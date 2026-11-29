@@ -96,6 +96,7 @@
 .p-chip-p4{background:var(--accent-light);color:var(--accent);border-color:var(--accent-border);}
 .p-chip-p5{background:var(--bg);color:var(--text-secondary);border-color:var(--border);}
 .p-chip-p6{background:var(--green-light);color:var(--green);border-color:var(--green-border);}
+.p-chip-p7{background:var(--bg);color:var(--text-secondary);border-color:var(--border);border-style:dashed;}
 .priority-stat-chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
 .priority-row:hover{background:var(--accent-light);}
 .prio-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
@@ -116,6 +117,7 @@ a.priority-sku{text-decoration:none;}a.priority-sku:hover{text-decoration:underl
 .priority-badge-p4{background:var(--accent-light);color:var(--accent);border-color:var(--accent-border);}
 .priority-badge-p5{background:var(--bg);color:var(--text-secondary);border-color:var(--border);}
 .priority-badge-p6{background:var(--green-light);color:var(--green);border-color:var(--green-border);}
+.priority-badge-p7{background:var(--bg);color:var(--text-secondary);border-color:var(--border);border-style:dashed;}
 .priority-sku{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--accent);}
 .audit-age-never{font-weight:700;color:var(--red);}
 .audit-age-old{color:var(--amber);font-weight:600;}
@@ -813,6 +815,7 @@ col.hl{background:var(--accent-light);}
     <div class="priority-stats-bar" id="priorityStatsBar" style="display:none;"><div id="priorityStatsContent" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;"></div></div>
     <div class="chips-zone pad" id="prioChipsZone"></div>
     <div id="priorityTruncWarn" class="export-warn" style="display:none;"></div>
+    <div id="priorityShelfNote" class="export-warn" style="display:none;"></div>
     <div class="tbl-body-wrap" id="prioTableZone"><div>
       <div class="tbl-scroll">
         <table class="data-table auto measuring" id="prioTbl" data-eco-notable>
@@ -982,12 +985,12 @@ col.hl{background:var(--accent-light);}
 </div>
 </div>
 
-<!-- نافذة تحميل الباركودات — بتتفتح من loadBulkIndex وبتتقفل في finally بس -->
+<!-- نافذة التحميل الموحّدة (الجرد الجماعي + أولويات الجرد) — بتتفتح من loadBulkIndex / loadPriorityData وبتتقفل في finally بس. العنوان والسطر بيتحدّدوا وقت الفتح -->
 <div class="modal-overlay" id="bulkLoadOverlay" role="alertdialog" aria-modal="true" aria-live="polite">
   <div class="modal bulk-load-modal">
     <div class="loading-spinner"></div>
-    <div class="bulk-load-title">⏳ انتظر ثواني لتحميل الباركودات من شوبيفاي...</div>
-    <div class="bulk-load-sub">الوقت المتوقع 15 - 30 ثانية (نصف دقيقة).</div>
+    <div class="bulk-load-title" id="loadOvTitle">⏳ انتظر ثواني لتحميل الباركودات من شوبيفاي...</div>
+    <div class="bulk-load-sub" id="loadOvSub">الوقت المتوقع 15 - 30 ثانية (نصف دقيقة).</div>
     <div style="margin-top:16px;"><button class="btn-modal-cancel cancel-red" id="bulkLoadCancelBtn" onclick="cancelBulkLoad()">إلغاء</button></div>
   </div>
 </div>
@@ -1032,7 +1035,18 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.82.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.83.0</span>
+          <span class="cl-ver-date">29-11-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🔒 <b>أولويات الجرد — «محجوز ومغلَّف بالكامل»:</b> الصنف اللي available = 0 وكل المحجوز منه اتغلّف (المتوقع على الرف = available + committed − المغلَّف = صفر) بقى في شريحة رمادية لوحده آخر الصفوف وبيتشال من عدّاد P0+P1 — مش بيتخفي، بضغطة عليها بتشوفه. الصنف المحجوز لسه على الرف (غير مغلَّف) أو مغلَّف جزئيًا بيفضل في P1، وP2 المغلَّف بالكامل بيتحسب P3. التغليف بييجي من مسح واحد للأوردرات المفتوحة (Worker v6.3.0) بعد ما القايمة تظهر؛ لو فشل أو اتقص القايمة بتفضل زي ما كانت بتنبيه.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>⏳ <b>نافذة الانتظار في أولويات الجرد</b> بقت نفس نافذة الجرد الجماعي (spinner + الوقت المتوقع + زرار «إلغاء»).</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.82.0</span>
           <span class="cl-ver-date">26-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -1537,10 +1551,23 @@ const PRIORITY_CFG={
   3:{label:'\u{1F7E1} \u0645\u0646 1-3 \u0642\u0637\u0639',cls:'p3'},
   4:{label:'\u{1F535} \u0645\u0646 4-6 \u0642\u0637\u0639',cls:'p4'},
   5:{label:'\u26AA \u0645\u0646 7-10 \u0642\u0637\u0639',cls:'p5'},
-  6:{label:'\u2705 \u0623\u0643\u0628\u0631 \u0645\u0646 10 \u0642\u0637\u0639',cls:'p6'}
+  6:{label:'\u2705 \u0623\u0643\u0628\u0631 \u0645\u0646 10 \u0642\u0637\u0639',cls:'p6'},
+  7:{label:'\u{1F512} \u0645\u062d\u062c\u0648\u0632 \u0648\u0645\u063a\u0644\u0651\u0641 \u0628\u0627\u0644\u0643\u0627\u0645\u0644',cls:'p7'}   // available=0 وكل المحجوز اتغلّف → المتوقع على الرف صفر → مفيش جرد
 };
 
 function getPriority(a,c){a=a??0;c=c??0;if(a<0)return 0;if(a===0&&c>0)return 1;if(a>=1&&a<=3&&c>0)return 2;if(a>=1&&a<=3&&c===0)return 3;if(a>=4&&a<=6)return 4;if(a>=7&&a<=10)return 5;return 6;}
+// الأولوية الفعلية = getPriority + حالة التغليف (من get_audit_shelf). المتوقع على الرف = available + committed − packed.
+//  • P1 (available=0) وpacked ≥ committed → المتوقع صفر → شريحة 7 (محجوز ومغلَّف بالكامل)
+//  • P2 (available 1-3) وpacked ≥ committed → اللي على الرف هو available بس → P3 (زي صنف بلا حجز)
+// ⛔ مفيش تنزيل من غير دليل: الصنف اللي مش في الفحص (فشل/اتقص/مش لاقيله أوردر) packed=0 → بيفضل زي ما هو.
+let shelfMap=null,shelfSeq=0;
+function effPriority(v){
+  const p=getPriority(v.available,v.committed);
+  if(p!==1&&p!==2)return p;
+  const rec=shelfMap&&shelfMap[v.variantId];
+  if(!rec||!((v.committed??0)>0)||!(rec.packed>=v.committed))return p;
+  return p===1?7:3;
+}
 function getDaysSince(d){if(!d)return Infinity;return Math.floor((Date.now()-new Date(d).getTime())/86400000);}
 function needsAudit(d,t){return getDaysSince(d)>t;}
 
@@ -1565,22 +1592,65 @@ function updatePriorityTimestamp(){
 setInterval(()=>{if(lastPriorityRefreshTime)updatePriorityTimestamp();},60000);
 
 async function loadPriorityData(){
+  if(prioLoadAbort||bulkLoadAbort)return;
   const body=document.getElementById('priorityBody'),statsBar=document.getElementById('priorityStatsBar'),refreshBtn=document.getElementById('priorityRefreshBtn');
-  priorityShown=[];
-  body.innerHTML='<tr><td colspan="6"><div class="state-box"><div class="loading-spinner"></div><p style="margin-top:8px;font-size:12px;">\u062c\u0627\u0631\u064a \u062a\u062d\u0645\u064a\u0644 \u0643\u0644 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0645\u0646 \u0627\u0644\u0645\u062a\u062c\u0631...</p></div></td></tr>';
+  priorityShown=[];shelfMap=null;shelfSeq++;renderShelfNote(null);
+  body.innerHTML='<tr><td colspan="6"><div class="state-box"><div class="state-icon">🎯</div><p>جاري تحميل أولويات الجرد...</p></div></td></tr>';
   statsBar.style.display='none';if(refreshBtn)refreshBtn.disabled=true;
   renderPriorityTruncWarn(null);
+  openLoadOverlay('⏳ انتظر ثواني لتحميل أولويات الجرد من شوبيفاي...','الوقت المتوقع 15 - 30 ثانية (نصف دقيقة).');
+  prioLoadAbort=new AbortController();
+  let ok=false;
   try{
-    const data=await apiGet('get_audit_priorities');
+    const data=await apiGet('get_audit_priorities',{},prioLoadAbort.signal);
     priorityData=data.variants||[];
     renderPriorityTruncWarn(data);
     lastPriorityRefreshTime=new Date();
     updatePriorityTimestamp();
     applyPriorityFilters();
-    showToast('\u062a\u0645 \u062a\u062d\u0645\u064a\u0644 '+priorityData.length.toLocaleString('en-US')+' variant \u2713','success');
+    showToast('تم تحميل '+priorityData.length.toLocaleString('en-US')+' variant ✓','success');
+    ok=true;
   }
-  catch(e){body.innerHTML='<tr><td colspan="6"><div class="state-box"><div class="state-icon">\u26a0\ufe0f</div><p>'+esc(e.message)+'</p></div></td></tr>';document.getElementById('priorityResultsCount').textContent='\u2014';showToast('\u062e\u0637\u0623: '+e.message,'error');}
-  finally{if(refreshBtn)refreshBtn.disabled=false;}
+  catch(e){
+    if(e.cancelled){
+      body.innerHTML='<tr><td colspan="6"><div class="state-box"><div class="state-icon">🎯</div><p>اتلغى التحميل — اضغط "تحديث القائمة" للمحاولة من جديد</p></div></td></tr>';
+      document.getElementById('priorityResultsCount').textContent='—';
+      showToast('اتلغى تحميل أولويات الجرد','neutral');
+    }else{
+      body.innerHTML='<tr><td colspan="6"><div class="state-box"><div class="state-icon">⚠️</div><p>'+esc(e.message)+'</p></div></td></tr>';
+      document.getElementById('priorityResultsCount').textContent='—';
+      showToast('خطأ: '+e.message,'error');
+    }
+  }
+  finally{prioLoadAbort=null;closeLoadOverlay();if(refreshBtn)refreshBtn.disabled=false;}
+  if(ok)loadPriorityShelf();   // بعد رسم القايمة ومن غير ما نوقف حد — فشله مايمسّش القايمة
+}
+
+// فحص التغليف للأصناف المحجوزة (P1/P2) — مسح واحد للأوردرات المفتوحة في الـ Worker (get_audit_shelf).
+// بيتنادى بس لو فيه صنف محجوز في الأولويات. الفشل = القايمة زي ما هي + تنبيه (مفيش تنزيل من غير دليل).
+async function loadPriorityShelf(){
+  if(!priorityData||!priorityData.some(v=>{const p=getPriority(v.available,v.committed);return p===1||p===2;}))return;
+  const seq=++shelfSeq;
+  renderShelfNote({state:'loading'});
+  try{
+    const data=await apiGet('get_audit_shelf');
+    if(seq!==shelfSeq)return;                      // اتعمل تحديث تاني في النص — الرد ده قديم
+    shelfMap=data.shelf||{};
+    renderShelfNote(data.truncated===true?{state:'truncated',cap:data.cap}:null);
+    applyPriorityFilters();
+  }catch(e){
+    if(seq!==shelfSeq)return;
+    shelfMap=null;
+    renderShelfNote({state:'failed',msg:e.message});
+  }
+}
+function renderShelfNote(n){
+  const box=document.getElementById('priorityShelfNote');if(!box)return;
+  if(!n){box.style.display='none';box.innerHTML='';return;}
+  if(n.state==='loading')box.innerHTML='⏳ جاري فحص حالة التغليف للأصناف المحجوزة…';
+  else if(n.state==='truncated')box.innerHTML='⚠️ <b>فحص التغليف اتقصّ</b> — وقف عند <b>'+Number(n.cap||0).toLocaleString('en-US')+'</b> أوردر، فبعض الأصناف المغلّفة ممكن تفضل في P1/P2.';
+  else box.innerHTML='⚠️ <b>تعذّر فحص التغليف</b> — الأصناف المحجوزة لسه كلها في P1/P2 (مش منزّلة حتى لو مغلّفة). '+esc(n.msg||'')+' (لو الـ Worker أقدم من 6.3.0 فده طبيعي).';
+  box.style.display='';
 }
 
 // الـ Worker بيرجّع truncated لو المتجر عدّى السقف — القايمة الناقصة لازم تبان (مش في السكوت).
@@ -1598,19 +1668,19 @@ function applyPriorityFilters(){
   const pm=PRIO_T.ms.priority,am=PRIO_T.ms.audit,q=PRIO_T.q.search.trim().toLowerCase();
 
   // عدّاد P0+P1 على التاب: بالعتبة بس (مش متأثر بفلاتر المستخدم)
-  prioUrgentCount=priorityData.filter(v=>needsAudit(v.lastAuditDate,threshold)&&getPriority(v.available,v.committed)<=1).length;
+  prioUrgentCount=priorityData.filter(v=>needsAudit(v.lastAuditDate,threshold)&&effPriority(v)<=1).length;
   // «الأساس» = العتبة + آخر جرد + البحث. شرائح الأولوية بتتعدّ منه، وفلتر الشرائح بيتطبّق فوقه.
   let base=priorityData.filter(v=>needsAudit(v.lastAuditDate,threshold));
   if(am.size)base=base.filter(v=>(v.lastAuditDate?am.has('audited'):am.has('never')));
   if(q)base=base.filter(v=>(v.sku||'').toLowerCase().includes(q)||(v.productTitle||'').toLowerCase().includes(q));
   if(PRIO_T.ms.available.size)base=base.filter(v=>PRIO_T.ms.available.has(String(v.available??'—')));
   if(PRIO_T.ms.committed.size)base=base.filter(v=>PRIO_T.ms.committed.has(String(v.committed??'—')));
-  const counts={};base.forEach(v=>{const p=getPriority(v.available,v.committed);counts[p]=(counts[p]||0)+1;});
-  const filtered=(pm.size?base.filter(v=>pm.has(String(getPriority(v.available,v.committed)))):base).slice();
+  const counts={};base.forEach(v=>{const p=effPriority(v);counts[p]=(counts[p]||0)+1;});
+  const filtered=(pm.size?base.filter(v=>pm.has(String(effPriority(v)))):base).slice();
 
   // الترتيب الافتراضي (أولوية ثم الأقدم جردًا) = «بلا ترتيب» + اللي بيعتمد عليه «التالي» بعد الجرد
   filtered.sort((a,b)=>{
-    const pa=getPriority(a.available,a.committed),pb=getPriority(b.available,b.committed);
+    const pa=effPriority(a),pb=effPriority(b);
     if(pa!==pb)return pa-pb;
     const da=getDaysSince(a.lastAuditDate),db=getDaysSince(b.lastAuditDate);
     if(da===Infinity&&db===Infinity)return 0;
@@ -1627,7 +1697,7 @@ function applyPriorityFilters(){
 }
 // ترتيب المستخدم من اسم العمود — على نسخة، مش على priorityFiltered
 const PRIO_SORTV={
-  priority:v=>getPriority(v.available,v.committed),sku:v=>String(v.sku||''),
+  priority:v=>effPriority(v),sku:v=>String(v.sku||''),
   available:v=>v.available??-Infinity,committed:v=>v.committed??-Infinity,
   lastAudit:v=>{const d=getDaysSince(v.lastAuditDate);return d===Infinity?1e9:d;}
 };
@@ -1646,7 +1716,7 @@ function togglePrioSort(key){
 // شرائح الأولوية = فلتر الأولوية: ضغطة تفعّل وضغطة تلغي (بتتخزّن في PRIO_T.ms.priority فـ«مسح كل الفلاتر» بيمسحها)
 function renderPriorityStats(counts){
   const statsBar=document.getElementById('priorityStatsBar'),pm=PRIO_T.ms.priority;
-  const chips=[0,1,2,3,4,5,6].filter(p=>counts[p]||pm.has(String(p))).map(p=>{
+  const chips=[0,1,2,3,4,5,6,7].filter(p=>counts[p]||pm.has(String(p))).map(p=>{
     const cfg=PRIORITY_CFG[p],on=pm.has(String(p));
     return '<button type="button" class="priority-stat-chip p-chip-'+cfg.cls+(on?' on':'')+'" aria-pressed="'+on+'" onclick="togglePrioChip('+p+')">'+cfg.label+' <strong>'+(counts[p]||0).toLocaleString('en-US')+'</strong></button>';
   });
@@ -1659,7 +1729,7 @@ function togglePrioChip(p){const pm=PRIO_T.ms.priority,k=String(p);if(pm.has(k))
 const PRIO_PAGE=150;let prioLimit=PRIO_PAGE;
 function stockLogUrl(iid){return 'https://admin.shopify.com/store/'+SHOP_HANDLE+'/products/inventory/'+iid+'/inventory_history?location_id=98849620290';}
 function prioRowHtml(v,i){
-  const p=getPriority(v.available,v.committed),cfg=PRIORITY_CFG[p],days=getDaysSince(v.lastAuditDate);
+  const p=effPriority(v),cfg=PRIORITY_CFG[p],days=getDaysSince(v.lastAuditDate);
   let auditText,auditCls;
   if(days===Infinity){auditText='\u0644\u0645 \u064a\u064f\u062c\u0631\u062f \u0642\u0637';auditCls='audit-age-never';}
   else{auditText='\u0645\u0646\u0630 '+days+' \u064a\u0648\u0645';auditCls=days>60?'audit-age-old':days>30?'audit-age-medium':'audit-age-recent';}
@@ -1678,7 +1748,7 @@ function prioRowHtml(v,i){
     :'<button type="button" class="prio-act" data-prio="log" data-i="'+i+'">'+logLbl+'</button>';
   const acts='<div class="prio-acts"><button type="button" class="prio-act" data-prio="audit" data-i="'+i+'">\u{1F3F7}\ufe0f \u062c\u0631\u062f \u0641\u0631\u062f\u064a</button>'+logBtn+'</div>';
   return '<tr class="priority-row"><td><span class="priority-badge priority-badge-'+cfg.cls+'">'+esc(cfg.label)+'</span></td>'
-    +'<td>'+skuCell+'</td><td class="centered'+neg+'">'+avail+'</td><td class="centered">'+comm+'</td>'
+    +'<td>'+skuCell+'</td><td class="centered'+neg+'">'+avail+'</td><td class="centered"'+((shelfMap&&shelfMap[v.variantId]&&(v.committed??0)>0)?' title="\u0645\u063a\u0644\u0651\u0641: '+shelfMap[v.variantId].packed+' \u00b7 \u063a\u064a\u0631 \u0645\u063a\u0644\u0651\u0641: '+shelfMap[v.variantId].unpacked+'"':'')+'>'+comm+'</td>'
     +'<td><span class="'+auditCls+'">'+auditText+'</span></td><td>'+acts+'</td></tr>';
 }
 function prioMoreRow(rest){return '<tr class="prio-more-row"><td colspan="6"><button type="button" class="prio-act" data-prio="more">\u0639\u0631\u0636 \u0627\u0644\u0645\u0632\u064a\u062f ('+rest.toLocaleString('en-US')+' \u0645\u062a\u0628\u0642\u0651\u064a)</button></td></tr>';}
@@ -1759,7 +1829,7 @@ function showPostAuditPopup(sameProductVariants,fromPriority){
   else btn1.style.display='none';
   if(fromPriority){
     btn2.style.display='flex';
-    if(priorityFiltered.length>0){const next=priorityFiltered[0],p=getPriority(next.available,next.committed);btn2Text.textContent='\u2190 \u0627\u0644\u062a\u0627\u0644\u064a ['+PRIORITY_CFG[p].label+'] '+next.sku;btn2.disabled=false;btn2.onclick=()=>{closePostAuditPopup();loadVariantFromPriority(next);};}
+    if(priorityFiltered.length>0){const next=priorityFiltered[0],p=effPriority(next);btn2Text.textContent='\u2190 \u0627\u0644\u062a\u0627\u0644\u064a ['+PRIORITY_CFG[p].label+'] '+next.sku;btn2.disabled=false;btn2.onclick=()=>{closePostAuditPopup();loadVariantFromPriority(next);};}
     else{btn2Text.textContent='\u{1F389} \u0627\u0646\u062a\u0647\u062a \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0623\u0648\u0644\u0648\u064a\u0627\u062a!';btn2.disabled=true;btn2.onclick=null;}
   }else btn2.style.display='none';
   if(!hasSame&&!fromPriority)return;
@@ -2997,14 +3067,22 @@ tblReg(BULK_T);
 let bulkLoadAbort = null;
 function openBulkStartPrompt(){ loadBulkIndex(); }
 function bulkLoadBtnClick(){ loadBulkIndex(); }
-function cancelBulkLoad(){ if (bulkLoadAbort) bulkLoadAbort.abort(); }
+let prioLoadAbort = null;
+function cancelBulkLoad(){ if (bulkLoadAbort) bulkLoadAbort.abort(); else if (prioLoadAbort) prioLoadAbort.abort(); }
+// نافذة التحميل المشتركة — نفس الشكل في التابين
+function openLoadOverlay(title, sub){
+  document.getElementById('loadOvTitle').textContent = title;
+  document.getElementById('loadOvSub').textContent   = sub;
+  document.getElementById('bulkLoadOverlay').classList.add('open');
+}
+function closeLoadOverlay(){ document.getElementById('bulkLoadOverlay').classList.remove('open'); }
 
 async function loadBulkIndex(){
-  if (isUpdatingBulk || bulkLoadAbort) return;
+  if (isUpdatingBulk || bulkLoadAbort || prioLoadAbort) return;
   const btn = document.getElementById('bulkLoadBtn');
   btn.disabled = true; const old = btn.textContent; btn.textContent = '⏳ جاري التحميل...';
   const loadOv = document.getElementById('bulkLoadOverlay');
-  loadOv.classList.add('open');                // نافذة بتفضل لحد ما التحميل يخلص (نجاح أو فشل أو إلغاء)
+  openLoadOverlay('⏳ انتظر ثواني لتحميل الباركودات من شوبيفاي...', 'الوقت المتوقع 15 - 30 ثانية (نصف دقيقة).');   // بتفضل لحد ما التحميل يخلص (نجاح أو فشل أو إلغاء)
   bulkLoadAbort = new AbortController();
   try {
     const data = await apiGet('get_bulk_index', {}, bulkLoadAbort.signal);

@@ -70,7 +70,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.2.2', bulkDelayMs = 0, prioTruncated = false, orders = [] } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.2.2', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0 } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -96,7 +96,12 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
                                       { ok: true, label: 'D1 (DB)', detail: 'متصل' },
                                       { ok: false, label: 'LOCATION_ID', detail: 'ناقص' } ] });
       case 'get_employees':         return reply({ ok: true, employees: EMPLOYEES });
-      case 'get_audit_priorities':  return reply({ ok: true, variants: PRIORITIES, truncated: prioTruncated, cap: 10000 });
+      case 'get_audit_priorities': {
+        if (prioDelayMs) await new Promise(r => setTimeout(r, prioDelayMs));
+        return reply({ ok: true, variants: [...PRIORITIES, ...prioExtra], truncated: prioTruncated, cap: 10000 });
+      }
+      case 'get_audit_shelf':       return shelfFail ? reply({ ok: false, error: 'boom' }, 500)
+                                      : reply({ ok: true, shelf: shelf || {}, truncated: shelfTrunc, cap: 2000, pages: 1, scannedOrders: 3 });
       case 'lookup_barcode':        return reply({ ok: true, variant: VARIANT });
       case 'list_skus':             return reply({ ok: true, variants: siblings ? [VARIANT, ...SIBLINGS] : [VARIANT] });
       case 'adjust_inventory':      return reply({ ok: true, status: 'success', auditDate: '2026-10-13T10:00:00Z', logged: true });
@@ -714,6 +719,102 @@ const ORDER_ODD  = { ...ORDER_UNPACKED, name: '#9003', orderId: 9003, s1Status: 
   is(await page.locator('#productTopbar.flash-ok').count() === 1, 'وميض أخضر على كارت المنتج');
   is(errors.length === 0, 'صفر أخطاء', errors.join(' | '));
   await ctx.close();
+}
+
+// ══════════════════════════════════════════════════════════════
+console.log('\n⑰ أولويات الجرد — «محجوز ومغلَّف بالكامل» + نافذة الانتظار الموحّدة (v1.83.0)');
+{
+  const mk = (n, a, c) => ({ variantId: 'gid://shopify/ProductVariant/90' + n, productId: 'gid://shopify/Product/99' + n, sku: 'ZZ' + n + ' / Black / 4' + n, productTitle: 'ZZ' + n, available: a, committed: c, lastAuditDate: null });
+  const EX = [mk(1, 0, 1), mk(2, 0, 1), mk(3, 2, 1), mk(4, 0, 2), mk(5, 0, 1)];
+  const SHELF = {
+    [EX[0].variantId]: { packed: 1, unpacked: 0, orders: 1 },   // محجوز ومغلَّف بالكامل → شريحة 7
+    [EX[1].variantId]: { packed: 0, unpacked: 1, orders: 1 },   // لسه على الرف → يفضل P1
+    [EX[2].variantId]: { packed: 1, unpacked: 0, orders: 1 },   // P2 مغلَّف → P3
+    [EX[3].variantId]: { packed: 1, unpacked: 1, orders: 2 },   // مغلَّف جزئي → يفضل P1
+    // EX[4] مش في المسح → يفضل P1 (مفيش تنزيل من غير دليل)
+  };
+  const open = async (opts) => {
+    const r = await makePage({ prioExtra: EX, shelf: SHELF, ...opts });
+    await r.page.goto(`${BASE}/${PAGE}`);
+    await r.page.waitForSelector('#mainTabPriority');
+    return r;
+  };
+  // ── نجاح
+  {
+    const { ctx, page, calls, errors } = await open();
+    await page.click('#mainTabPriority');
+    await page.waitForSelector('#priorityBody .priority-row', { timeout: 5000 });
+    await page.waitForFunction(() => shelfMap !== null, null, { timeout: 5000 });
+    is(calls.some(c => c.action === 'get_audit_shelf'), 'اتنادى get_audit_shelf');
+    is(calls.filter(c => c.action === 'get_audit_shelf').length === 1, 'نداء واحد بس للمسح');
+    const eff = await page.evaluate(() => priorityData.map(v => [v.sku, effPriority(v)]));
+    const e = Object.fromEntries(eff);
+    is(e['ZZ1 / Black / 41'] === 7, 'P1 مغلَّف بالكامل ← شريحة 7', JSON.stringify(e));
+    is(e['ZZ2 / Black / 42'] === 1, 'P1 غير مغلَّف يفضل P1');
+    is(e['ZZ3 / Black / 43'] === 3, 'P2 مغلَّف بالكامل ← P3');
+    is(e['ZZ4 / Black / 44'] === 1, 'مغلَّف جزئي (1 من 2) يفضل P1');
+    is(e['ZZ5 / Black / 45'] === 1, 'صنف مش في المسح يفضل P1 (مفيش تنزيل من غير دليل)');
+    is(await page.locator('.priority-stat-chip.p-chip-p7').count() === 1, 'شريحة 🔒 ظاهرة');
+    is((await page.locator('.priority-stat-chip.p-chip-p7').innerText()).includes('1'), 'عدد الشريحة = 1');
+    is(await page.locator('#prioTabBadge').innerText() === '4', 'عدّاد P0+P1 على التاب = 4 (من غير المغلَّف)', await page.locator('#prioTabBadge').innerText());
+    // الصف نفسه لسه ظاهر (مش مخفي) وبشارته
+    const row = await page.locator('#priorityBody tr.priority-row:has-text("ZZ1 / Black / 41") .priority-badge').innerText();
+    is(row.includes('مغلَّف') || row.includes('مغلّف'), 'الصف المنزَّل لسه ظاهر بشارة «محجوز ومغلَّف»', row);
+    // الشريحة بتفلتر
+    await page.click('.priority-stat-chip.p-chip-p7');
+    await page.waitForFunction(() => document.querySelectorAll('#priorityBody tr.priority-row').length === 1, null, { timeout: 3000 });
+    ok('ضغطة الشريحة بتعرض الصف المنزَّل بس');
+    // الترتيب الافتراضي: المنزَّل آخر الصفوف
+    await page.click('.priority-stat-chip.p-chip-p7');
+    const skus = await page.$$eval('#priorityBody tr.priority-row', trs => trs.map(t => t.innerText));
+    is(skus[skus.length - 1].includes('ZZ1 / Black / 41') || /ZZ1/.test(skus.slice(-3).join('')), 'المنزَّل في آخر الصفوف');
+    is(await page.locator('#priorityShelfNote').isHidden(), 'تنبيه الفحص مختفي بعد النجاح');
+    is(errors.length === 0, 'صفر أخطاء', errors.join(' | '));
+    await ctx.close();
+  }
+  // ── فشل المسح: القايمة زي ما هي + تنبيه
+  {
+    const { ctx, page, errors } = await open({ shelfFail: true });
+    await page.click('#mainTabPriority');
+    await page.waitForSelector('#priorityBody .priority-row', { timeout: 5000 });
+    await page.waitForFunction(() => document.getElementById('priorityShelfNote').innerText.includes('تعذّر'), null, { timeout: 5000 });
+    ok('فشل المسح بيظهر تنبيه «تعذّر فحص التغليف»');
+    is(await page.locator('.priority-stat-chip.p-chip-p7').count() === 0, 'مفيش تنزيل لما المسح فشل');
+    is(await page.locator('#prioTabBadge').innerText() === '5', 'العدّاد 5 (كله P1 زي ما كان)', await page.locator('#prioTabBadge').innerText());
+    is(await page.locator('#priorityBody .priority-row').count() === 3 + EX.length, 'القايمة سليمة (كل الصفوف)');
+    await ctx.close();
+  }
+  // ── اتقص
+  {
+    const { ctx, page } = await open({ shelfTrunc: true });
+    await page.click('#mainTabPriority');
+    await page.waitForFunction(() => document.getElementById('priorityShelfNote').innerText.includes('اتقصّ'), null, { timeout: 5000 });
+    ok('المسح المقصوص بيظهر تنبيه');
+    await ctx.close();
+  }
+  // ── نافذة الانتظار الموحّدة + الإلغاء
+  {
+    const { ctx, page, calls, errors } = await open({ prioDelayMs: 4000 });
+    await page.click('#mainTabPriority');
+    await page.waitForSelector('#bulkLoadOverlay.open', { timeout: 3000 });
+    ok('نافذة الانتظار فتحت في أولويات الجرد (نفس نافذة الجماعي)');
+    const t = await page.locator('#loadOvTitle').innerText();
+    is(t.includes('أولويات الجرد'), 'عنوان النافذة خاص بالأولويات', t);
+    is(await page.locator('#bulkLoadCancelBtn').count() === 1, 'زرار «إلغاء» موجود');
+    await page.click('#bulkLoadCancelBtn');
+    await page.waitForFunction(() => !document.getElementById('bulkLoadOverlay').classList.contains('open'), null, { timeout: 3000 });
+    ok('النافذة اتقفلت بعد «إلغاء»');
+    const toast = await page.locator('#toastContainer').innerText();
+    is(toast.includes('اتلغى تحميل أولويات الجرد'), 'توست «اتلغى»', toast);
+    is(!calls.some(c => c.action === 'get_audit_shelf'), 'مفيش مسح تغليف بعد الإلغاء');
+    is((await page.locator('#priorityBody').innerText()).includes('اتلغى'), 'الجدول بيقول إن التحميل اتلغى');
+    // نافذة الجماعي لسه بنصها
+    await page.click('#mainTabBulk');
+    await page.waitForSelector('#bulkLoadOverlay.open', { timeout: 3000 });
+    is((await page.locator('#loadOvTitle').innerText()).includes('الباركودات'), 'نافذة الجماعي رجعت لنصها (الباركودات)');
+    is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
+    await ctx.close();
+  }
 }
 
 await browser.close().catch(() => {});
