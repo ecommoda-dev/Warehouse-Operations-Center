@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v9.1.0 · worker-builder v3.7.1 · constants v3.1.0 · order-lifecycle v1.2.0 — 18-11-2026 -->
+<!-- skills: html-builder v9.1.1 · worker-builder v3.7.1 · constants v3.1.0 · order-lifecycle v1.2.0 — 30-11-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>حذف منتج من الأوردر — مركز عمليات المخزن</title>
@@ -67,6 +67,65 @@
 .field-input { border:1.5px solid var(--border-strong); border-radius:var(--radius-sm); padding:9px 11px; font-family:inherit; font-size:13px; color:var(--text-primary); background:var(--surface); outline:none; transition:border-color .15s; }
 .field-input:focus { border-color:var(--red); box-shadow:0 0 0 3px rgba(220,38,38,.08); }
 .field-input.has-value { border-color:var(--red); background:var(--red-light); }
+
+/* ── §STYLES::entry — مربع الإدخال الموحّد (v1.84.0) ─────────────────────
+   نسخة من `Orders-Packing-Checker.html` §STYLES::entry (نفس الشكل والألوان — درس R1).
+   مربع واحد + chips مقسّمة + حقل واحد. النوع بيتعرّف بالطول (`entryClassify`) والـ chip
+   بيتبع آخر نوع اتعرّف ويفضل عليه — مفيش تثبيت. اللون هو التمييز: أزرق شوبيفاي · أحمر
+   بوسطة · رمادي رقم الأوردر. ⚠️ صفر placeholder وصفر سطر شرح تحت المربع (Standards #7).
+   المرجع: ecommoda-html-builder → references/unified-entry-box.md §٥. */
+.scan-input-wrap{display:flex;gap:8px}
+.scan-input{flex:1;width:100%;padding:12px 14px;border:2px solid var(--accent);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:16px;background:var(--surface);outline:none;transition:box-shadow .15s,border-color .15s}
+.scan-input:focus{box-shadow:0 0 0 3px var(--focus-ring)}
+.entry-bar{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;
+  background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--accent);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px;
+  transition:border-color .15s}
+.entry-bar[data-view=bosta] {border-top-color:var(--red)}
+.entry-bar[data-view=manual]{border-top-color:var(--border-strong)}
+.entry-bar .scan-input{border-color:var(--accent);padding-block:0;min-height:52px}
+.entry-bar[data-view=bosta]  .scan-input{border-color:var(--red)}
+.entry-bar[data-view=manual] .scan-input{border-color:var(--border-strong)}
+.entry-bar[data-view=bosta]  .scan-input:focus{box-shadow:0 0 0 3px var(--focus-ring-red)}
+.entry-bar[data-view=manual] .scan-input:focus{box-shadow:0 0 0 3px var(--focus-ring-neutral)}
+.entry-bar .scan-input:disabled{background:var(--surface-2);color:var(--text-secondary)}
+.entry-bar .scan-input-wrap .btn-primary{background:var(--accent);min-width:96px;font-size:15px;padding:0 18px}
+.entry-bar[data-view=bosta]  .scan-input-wrap .btn-primary{background:var(--red)}
+.entry-bar[data-view=manual] .scan-input-wrap .btn-primary{background:var(--text-secondary)}
+.entry-bar .scan-input-wrap .btn-primary:disabled{opacity:.55;cursor:not-allowed}
+.entry-chips{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.entry-segs{display:inline-flex;flex-wrap:wrap;gap:1px;max-width:100%;
+  background:var(--border-strong);border:1.5px solid var(--border-strong);border-radius:10px;overflow:hidden}
+.entry-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:0;border-radius:0;
+  background:var(--surface);color:var(--text-secondary);
+  font-family:var(--font-body);font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;
+  transition:background .15s,color .15s}
+.entry-chip:hover{background:var(--surface-2)}
+.entry-chip:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.entry-chip[data-m=shopify].is-on{background:var(--accent);color:var(--on-accent)}
+.entry-chip[data-m=bosta].is-on  {background:var(--red);   color:var(--on-accent)}
+.entry-chip[data-m=manual].is-on {background:var(--text-secondary);color:var(--on-accent)}
+.entry-hint{display:inline-flex;align-items:center;gap:7px;padding:3px 14px;border-radius:20px;border:1.5px solid;
+  margin-inline-start:auto;font-size:13px;font-weight:800;pointer-events:none;user-select:none}
+.entry-hint svg{width:20px;height:20px;flex-shrink:0}
+.entry-hint[data-m=shopify]{background:var(--accent-light);border-color:var(--accent);color:var(--accent-dark)}
+.entry-hint[data-m=bosta]  {background:var(--red-light);   border-color:var(--red);   color:var(--red-dark)}
+.entry-hint[data-m=manual] {background:var(--surface-2);   border-color:var(--text-secondary);color:var(--text-mid)}
+.entry-chip-auto{padding:0 7px;line-height:17px;border-radius:20px;font-size:10px;font-weight:800;
+  background:var(--on-accent);color:var(--accent)}
+.entry-chip[data-m=bosta]  .entry-chip-auto{color:var(--red)}
+.entry-chip[data-m=manual] .entry-chip-auto{color:var(--text-secondary)}
+/* الصندوق الأحمر — رفض قبل الإرسال (طول مش معروف · خليط · مش رقم). سطر قصير + ✕ */
+.bc-fails{margin-bottom:12px;padding:10px 14px;border-radius:var(--radius-sm);
+  background:var(--red-light);border:1px solid var(--red-border);color:var(--red-dark);
+  font-size:12.5px;font-weight:700;line-height:1.8}
+.bc-fail-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bc-fail-row + .bc-fail-row{margin-top:4px;padding-top:4px;border-top:1px dashed var(--red-border)}
+.bc-fail-lbl{font-family:var(--font-mono);font-weight:800;direction:ltr}
+.bc-fail-why{flex:1;min-width:140px}
+.bc-fail-x{margin-inline-start:auto;border:none;background:transparent;cursor:pointer;
+  font-size:15px;font-weight:900;color:inherit;line-height:1;padding:2px 6px;border-radius:6px;opacity:.7}
+.bc-fail-x:hover{opacity:1;background:var(--red-border)}
 .btn-primary { padding:10px 20px; background:var(--red); color:var(--on-accent); border:none; border-radius:var(--radius-sm); font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:background .15s; }
 .btn-primary:hover:not(:disabled) { background:var(--red-dark); }
 .btn-primary:disabled { opacity:.5; cursor:not-allowed; }
@@ -191,6 +250,10 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="ico-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(-.4 -1.2) scale(.8)"><path d="M5.5 5.6 15.6 4.6Q16.6 4.5 16.3 5.5L14.3 11.3Q14.1 12 13.4 12H5.5A2.5 2.5 0 0 1 3 9.5V8.1A2.5 2.5 0 0 1 5.5 5.6Z"/><path d="M12.9 4.8 11.3 12"/><path d="M7 12 5.3 19.1Q5.1 20 6 20H9.2Q10 20 9.6 19.3L8.5 17.6 10.3 12"/></g><path d="M15.6 4.4Q16.7 5.6 15.6 6.8M17.9 3Q19.9 5.6 17.9 8.2" stroke-width="1.5"/><path d="M13.8 15.6v-2h2M20.2 13.6h2v2M22.2 19.6v2h-2M15.8 21.6h-2v-2" stroke-width="1.6"/><path d="M16 16.6v3M17.9 16.6v3M19.8 16.6v3" stroke-width="1.4"/></symbol>
+  <symbol id="ico-kbd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01" stroke-width="2.4"/><path d="M9.5 14.2h5"/></symbol>
+</defs></svg>
 
 <div class="container">
 
@@ -210,7 +273,19 @@
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.75.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.84.0</span>
+          <span class="cl-ver-date">30-11-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎛️ <b>مربع إدخال موحّد في «البحث والحذف»</b> — نفس مربع «قسم التغليف»: chips مقسّمة (فاتورة شوبيفاي · بوليصة بوسطة · رقم الأوردر) + حقل واحد + «بحث». النوع بيتعرّف <b>بالطول</b> والـ chip بيتبعه، والإضافة بـ <b>Enter أو «بحث» بس</b> (مفيش مؤقّت).</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🔎 البحث بقى بيقبل <b>باركود فاتورة شوبيفاي</b> (Order ID · ١٣–١٥ رقم) و<b>تراكينج بوسطة</b> (٩–١٠ أرقام) جنب رقم الأوردر. الرفض (طول مش معروف · باركود منتج · نص · أكتر من رقم) بيطلع في <b>صندوق أحمر بسطر قصير</b> من غير أي نداء للـ Worker.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔴 محتاج <b>Worker حذف منتج v1.7.0</b> (<code>lookup_order</code> بقى بيقبل <code>id</code> و<code>tracking</code>) — ومن غيره الحارس بيقول «Worker حذف منتج نسخة قديمة». التراكينج محتاج <code>BOSTA_API_KEY</code> (موجود أصلًا من v1.6.0).</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.75.0</span>
           <span class="cl-ver-date">18-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -444,7 +519,7 @@
           <h4>الـ Endpoints الرئيسية</h4>
           <table>
             <tr><th>action</th><th>الوصف</th></tr>
-            <tr><td><code>lookup_order</code></td><td>البحث عن أوردر بالاسم وجلب منتجاته Unfulfilled</td></tr>
+            <tr><td><code>lookup_order</code></td><td>البحث عن أوردر وجلب منتجاته Unfulfilled — بـ <code>order</code> (الاسم) أو <code>id</code> (باركود فاتورة شوبيفاي) أو <code>tracking</code> (تراكينج بوسطة) · باراميتر واحد</td></tr>
             <tr><td><code>remove_item</code></td><td>حذف بند من الأوردر (Order Editing API — quantity → 0، بدون استرجاع مخزون) + تحديث ميتافيلدات الحالة/السبب</td></tr>
             <tr><td><code>get_logs / get_logs_count / get_logs_export</code></td><td>سجل العمليات — صفحات + تصدير XLSX</td></tr>
             <tr><td><code>diag</code></td><td>فحص ذاتي: الصلاحيات (write_order_edits) و تعريفات الميتافيلدز و D1 والاتصال</td></tr>
@@ -476,6 +551,7 @@
           <ul>
             <li><code>§AUTH</code> — Universal D1 Auth</li>
             <li><code>§TOOL</code> — بحث الأوردر + عرض المنتجات + حذف بند (Order Editing API)</li>
+            <li><code>§SCAN::entryMode</code> — مربع الإدخال الموحّد: <code>ENTRY_CFG</code> (الأطوال) + <code>entryClassify</code> (الكشف بالطول) + <code>renderEntryBar</code> · <code>::entryFails</code> الصندوق الأحمر · <code>::entryFire</code> Enter/«بحث» بس — نسخة من <code>Orders-Packing-Checker.html</code></li>
             <li><code>§LOG</code> — سجل العمليات: قسم موحّد، فلاتر رأس العمود (<code>ecoSrvFilters</code>) + ترتيب + صفحات + تصدير، كلهم server-side بنفس <code>logParams()</code></li>
           </ul>
           <h4>KEY VARIABLES</h4>
@@ -552,15 +628,25 @@
 
 <!-- ══ §TOOL — Remove Tab ══ -->
 <div id="removeTabContent" class="tab-panel active">
-  <div class="card">
-    <div class="search-row">
-      <div class="log-fg" style="flex:1;min-width:180px;">
-        <span class="log-flabel">رقم الأوردر</span>
-        <input type="text" class="field-input" id="orderInput" aria-label="رقم الأوردر" style="width:100%;" oninput="toggleSearchActiveState(this)" onkeydown="if(event.key==='Enter')lookupOrder()">
+  <!-- ─── §TOOL::entry — مربع الإدخال الموحّد (v1.84.0) ─────────────
+       نفس مربع `Orders-Packing-Checker.html`: مربع واحد، النوع بيتعرّف بالطول (§SCAN::entryClassify)
+       والـ chip بيتبعه. الإضافة بـ Enter أو «بحث» **بس** — مفيش مؤقّت. ⚠️ مفيش أي حاجة تحت المربع. -->
+  <div class="entry-bar" id="entryBar" data-view="manual">
+    <div class="entry-chips" id="entryChips" role="group" aria-label="مصدر الإدخال">
+      <div class="entry-segs">
+        <button type="button" class="entry-chip" data-m="shopify" id="chip-shopify" aria-pressed="false">🔫 فاتورة شوبيفاي</button>
+        <button type="button" class="entry-chip" data-m="bosta" id="chip-bosta" aria-pressed="false">🚚 بوليصة بوسطة</button>
+        <button type="button" class="entry-chip is-on" data-m="manual" id="chip-manual" aria-pressed="true">⌨️ رقم الأوردر</button>
       </div>
-      <button class="btn-primary" id="searchBtn" onclick="lookupOrder()">🔍 بحث</button>
+      <span class="entry-hint" id="entryHint" data-m="manual" aria-hidden="true"></span>
+    </div>
+    <div class="scan-input-wrap">
+      <input type="text" class="scan-input" id="entryInput" dir="auto" autocomplete="off" autocapitalize="off"
+             spellcheck="false" enterkeyhint="search" inputmode="text" aria-label="رقم الأوردر">
+      <button type="button" class="btn-primary" id="btnLookup">بحث</button>
     </div>
   </div>
+  <div class="bc-fails" id="entryFails" role="alert" hidden></div>
 
   <div id="orderResultArea"></div>
 </div>
@@ -646,7 +732,203 @@ const { apiGet, apiPost } = ecoApi(ECO_WORKERS.remover);
 const PAGE_WORKERS = ['remover'];
 
 // خاصة بالصفحة — كانت في §CONFIG المحذوف
-function toggleSearchActiveState(el) { el.classList.toggle('has-value', el.value.trim().length > 0); }
+// ─── §SCAN::entryMode — مربع الإدخال الموحّد (v1.72.0) ───
+//
+// مربع واحد بيستقبل: باركود فاتورة شوبيفاي (Order ID) · تراكينج بوسطة ·
+// رقم الأوردر. **النوع بيتحدد بالطول** مش بالـ chip، والـ chip بيتبع آخر نوع
+// اتعرّف وبيفضل عليه (مفيش تثبيت ولا رجوع للقديم). الإضافة بـ Enter أو «بحث»
+// بس — مفيش مؤقّت إضافة تلقائية أبدًا: السكانر بيبعت Enter (أحمد 25-10-2026)،
+// والمؤقّت كان بيفتح أوردر ناقص (`6239` وأنت لسه بتكتب `62398`).
+//
+// ⚠️ **في ذاكرة الصفحة بس** — مش في التخزين المحلي (Standards #28).
+// ⚠️ الصفحة دي **بتفتح أوردر واحد في المرة**: مفيش لصق متعدد ولا بحث بالـ SKU ولا باركود منتج —
+//    كلهم بيترفضوا برسالة قصيرة في الصندوق الأحمر.
+// ⛔ الأطوال مصدرها قياس حقيقي (unified-entry-box.md §٢-أ) — **بنود مفتوحة**:
+//    تراكينج بطول غير ٩–١٠ ؟ · أوردر أكتر من ٧ خانات ؟ — أي طول تاني بيترفض
+//    بدل ما يتخمّن، وأول حالة حقيقية بتتضاف هنا في `ENTRY_CFG`.
+const ENTRY_CFG = {
+  ORDER_NAME:      { min: 1,  max: 7  },   // رقم الأوردر (#62403) — قرار أحمد: أكبر طول ٧
+  PRODUCT_BARCODE: { min: 8,  max: 8  },   // باركود منتج — مرفوض هنا (مش أوردر)
+  TRACKING:        { min: 9,  max: 10 },   // تراكينج بوسطة
+  ORDER_ID:        { min: 13, max: 15 },   // باركود فاتورة شوبيفاي (Order ID)
+  MISSING_ENTER_MS: 1500,                  // تحذير «مفيش Enter» — عمره ما بيفتح لوحده
+  TOAST_MS: { error: 6500 },
+};
+const ENTRY_MODES = {
+  shopify: { to: 'فاتورة شوبيفاي', aria: 'باركود فاتورة شوبيفاي' },
+  bosta:   { to: 'بوليصة بوسطة',   aria: 'رقم تتبع بوسطة' },
+  manual:  { to: 'رقم الأوردر',    aria: 'رقم الأوردر' },
+};
+const entryInRange = (n, r) => n >= r.min && n <= r.max;
+const ENTRY_AR_D = '٠١٢٣٤٥٦٧٨٩', ENTRY_FA_D = '۰۱۲۳۴۵۶۷۸۹';
+const entryToWestern = s => String(s ?? '')
+  .replace(/[٠-٩]/g, d => ENTRY_AR_D.indexOf(d)).replace(/[۰-۹]/g, d => ENTRY_FA_D.indexOf(d));
+
+// بيشيل `#` والمسافات غير المرئية (علامات RTL) ويحوّل الأرقام العربي/الفارسي.
+function entryNormalize(raw) {
+  let s = String(raw ?? '').replace(/[‎‏‪-‮⁦-⁩ ]/g, ' ');
+  s = entryToWestern(s).trim();
+  const noHash = s.replace(/#/g, '').trim();
+  if (/^\d[\d\s,،;]*$/.test(noHash)) return { clean: noHash, numeric: true };
+  return { clean: s, numeric: false };
+}
+
+// → { kind: 'empty' } | { kind: 'single', type, value, mode } | { kind: 'invalid', reason }
+function entryClassify(raw) {
+  const n = entryNormalize(raw);
+  if (!n.clean) return { kind: 'empty' };
+  if (!n.numeric)
+    return { kind: 'invalid', reason: 'مش رقم — اكتب رقم الأوردر أو امسح الملصق' };
+  const tokens = n.clean.split(/[\s,،;]+/).filter(Boolean);
+  if (tokens.length > 1)
+    return { kind: 'invalid', reason: `${tokens.length} أرقام — الأداة بتفتح أوردر واحد في المرة` };
+  const v = tokens[0], len = v.length;
+  if (entryInRange(len, ENTRY_CFG.ORDER_NAME)) {
+    const nv = String(Number(v));
+    if (nv === '0') return { kind: 'invalid', reason: 'رقم الأوردر مش ممكن يبقى صفر' };
+    return { kind: 'single', type: 'order_name', value: nv, mode: 'manual' };
+  }
+  if (entryInRange(len, ENTRY_CFG.PRODUCT_BARCODE))
+    return { kind: 'invalid', reason: `${len} أرقام — ده باركود منتج مش أوردر` };
+  if (entryInRange(len, ENTRY_CFG.TRACKING))
+    return { kind: 'single', type: 'tracking', value: v, mode: 'bosta' };
+  if (entryInRange(len, ENTRY_CFG.ORDER_ID))
+    return { kind: 'single', type: 'order_id', value: v, mode: 'shopify' };
+  return { kind: 'invalid', reason: len > ENTRY_CFG.ORDER_ID.max
+    ? `${len} خانة — غالبًا باركودين ملزوقين، اسكنهم واحد واحد`
+    : `${len} خانة — مش طول معروف، غالبًا اتقرا ناقص` };
+}
+
+const entryEl = document.getElementById('entryInput');
+let curMode = 'manual';          // الـ chip الحالي — بيتبع آخر نوع اتعرّف وبيفضل عليه
+let entryStartMode = 'manual';   // الـ chip وقت بداية الإدخال الحالي (عشان نكتب «تلقائي»)
+let entryMissingTimer = null;
+let entryFails = [], entryFailSeq = 0;
+
+function renderEntryBar() {
+  const c = entryClassify(entryEl.value);
+  if (c.kind === 'single') curMode = c.mode;           // مرفوض = الـ chip ما بيتغيّرش
+  if (!entryEl.value) entryStartMode = curMode;        // مفيش إدخال شغّال = البداية هي الحالي
+  const autoSwitched = !!entryEl.value && curMode !== entryStartMode;
+  document.getElementById('entryBar').dataset.view = curMode;
+  document.querySelectorAll('.entry-chip').forEach(ch => {
+    const on = ch.dataset.m === curMode;
+    ch.classList.toggle('is-on', on);
+    ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+    ch.querySelectorAll('.entry-chip-auto').forEach(x => x.remove());
+    if (on && autoSwitched) {
+      const t = document.createElement('span');
+      t.className = 'entry-chip-auto'; t.textContent = 'تلقائي';
+      ch.appendChild(t);
+    }
+  });
+  entryEl.setAttribute('aria-label', ENTRY_MODES[curMode].aria);
+  const hint = document.getElementById('entryHint');
+  hint.dataset.m = curMode;
+  const ico  = curMode === 'manual' ? 'ico-kbd' : 'ico-scan';
+  const text = autoSwitched ? 'اتحوّل تلقائيًا إلى ' + ENTRY_MODES[curMode].to
+             : curMode === 'manual' ? 'كتابة الرقم يدوي' : 'سكانر';
+  hint.innerHTML = `<svg viewBox="0 0 24 24"><use href="#${ico}"/></svg>${esc(text)}`;
+}
+
+// ─── §SCAN::entryFails — الصندوق الأحمر (رفض قبل الإرسال) ───
+// سطر واحد قصير لكل رفض: الرقم — السبب. ✕ بتشيله. فشل الاستعلام نفسه
+// (أوردر مش موجود · ملغي · …) لسه في `showPackOutcome` — ده بتاع الأوردرات
+// اللي **اتبعتت** فعلاً، والصندوق ده للي **ما اتبعتتش**.
+function entryRenderFails() {
+  const box = document.getElementById('entryFails');
+  box.hidden = entryFails.length === 0;
+  box.innerHTML = entryFails.map(f => `
+    <div class="bc-fail-row">
+      <span class="bc-fail-ico" aria-label="رفض">⚠️</span>
+      <span class="bc-fail-lbl">${esc(f.label)}</span>
+      <span class="bc-fail-why">— ${esc(f.reason)}</span>
+      <button class="bc-fail-x" type="button" data-fx="${f.id}" aria-label="شيل ${esc(f.label)} من الصندوق">✕</button>
+    </div>`).join('');
+}
+function entryAddFail(label, reason) {
+  label = String(label || '—').slice(0, 40);
+  if (!entryFails.some(f => f.label === label && f.reason === reason))
+    entryFails.unshift({ id: ++entryFailSeq, label, reason });
+  entryRenderFails();
+  playBeep('error');
+}
+document.getElementById('entryFails').addEventListener('click', e => {
+  const x = e.target.closest('[data-fx]');
+  if (!x) return;
+  entryFails = entryFails.filter(f => f.id !== +x.dataset.fx);
+  entryRenderFails();
+  focusEntryInput();
+});
+
+// بتتنادى من كل رجوع لشاشة الإدخال — الفوكس على الحقل الواحد.
+function focusEntryInput() {
+  if (entryEl && !entryEl.disabled) entryEl.focus();
+}
+function resetEntryMode() {
+  curMode = 'manual'; entryStartMode = 'manual';
+  entryEl.value = ''; entryFails = []; entryRenderFails(); renderEntryBar();
+}
+
+// ─── §SCAN::entryFire — Enter أو «بحث» بس ───
+// القراءة والمسح **جوّه fire()** مش جوّه الـ listener (Step 5) — والإدخال
+// بيتمسح قبل النداء، فسكانة تانية بعده مش بتتلزق في الرقم القديم.
+function entryFire() {
+  clearTimeout(entryMissingTimer);
+  const raw = entryEl.value;
+  const c = entryClassify(raw);
+  if (c.kind === 'empty') return;
+  // استعلام شغّال = الزرار متعطّل (lookupOrder) — سكانة في نصّه مابتتبعتش
+  if (document.getElementById('btnLookup').disabled) {
+    showToast('جاري الاستعلام — استنى لحد ما يخلص', 'error', 3000);
+    return;
+  }
+  entryEl.value = '';
+  entryStartMode = curMode;      // الـ chip اللي اتعرّف يفضل هو الحالي
+  renderEntryBar();
+  entryEl.focus();
+  if (c.kind === 'invalid') {
+    const shown = entryNormalize(raw).clean || String(raw).trim();
+    showToast(`${shown.slice(0, 40)} — ${c.reason}`, 'error', ENTRY_CFG.TOAST_MS.error);
+    entryAddFail(shown, c.reason);
+    return;
+  }
+  // أي إدخال سليم بيفضّي الصندوق الأحمر — الصف القديم فيه رقم ماتفتحش خلاص
+  if (entryFails.length) { entryFails = []; entryRenderFails(); }
+  lookupOrder(c.value, c.type);
+}
+
+entryEl.addEventListener('input', () => {
+  // أرقام عربي → إنجليزي لحظيًا (١٤ رقم عربي بيبقى Order ID عادي)
+  if (/[٠-٩۰-۹]/.test(entryEl.value)) entryEl.value = entryToWestern(entryEl.value);
+  clearTimeout(entryMissingTimer);
+  renderEntryBar();
+  const nn = entryNormalize(entryEl.value);
+  // الرقم وصل ومفيش Enter: تحذير بس — **عمره ما بيفتح لوحده**
+  if (nn.numeric && nn.clean.replace(/\D/g, '').length >= ENTRY_CFG.PRODUCT_BARCODE.min) {
+    const v = entryEl.value;
+    entryMissingTimer = setTimeout(() => {
+      if (entryEl.value !== v) return;
+      showToast(`الرقم وصل (${nn.clean.length} خانة) ولسه ماتفتحش — اضغط Enter أو «بحث». لو بيتكرر مع السكانر راجع إعداد Enter فيه`,
+                'error', ENTRY_CFG.TOAST_MS.error);
+    }, ENTRY_CFG.MISSING_ENTER_MS);
+  }
+});
+entryEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); entryFire(); }
+});
+document.getElementById('btnLookup').addEventListener('click', entryFire);
+
+// الضغط على chip = نقطة بداية (مفيش رفض ولا قفل). بيفضّي الحقل — نص قديم
+// تحت لون جديد كان هيتفسّر غلط. أي إدخال بعده بيتعرّف بطوله والـ chip بيتبعه.
+document.getElementById('entryChips').addEventListener('click', e => {
+  const ch = e.target.closest('.entry-chip');
+  if (!ch) return;
+  curMode = entryStartMode = ch.dataset.m;
+  entryEl.value = ''; clearTimeout(entryMissingTimer);
+  renderEntryBar(); entryEl.focus();
+});
+renderEntryBar();
 
 // ⚠️ الحلقة دي مكرّرة في الخمس صفحات **عن قصد**: `ECO_WORKERS` و`cmpVersion`
 //    في الـ shell، بس فحص Step 9 بيطلب وجودهم في كل صفحة، والقايمة نفسها
@@ -707,23 +989,28 @@ async function loadLogEmployees() {
 }
 
 // ─── §TOOL-JS::lookupOrder ───
-async function lookupOrder() {
-  const raw = document.getElementById('orderInput').value.trim();
+// بتاخد القيمة والنوع من مربع الإدخال الموحّد: type = order_name | order_id | tracking
+// (Worker v1.7.0+ — باراميتر واحد: order · id · tracking).
+async function lookupOrder(value, type = 'order_name') {
+  const raw = String(value ?? '').trim();
   const area = document.getElementById('orderResultArea');
-  if (!raw) { showToast('اكتب رقم الأوردر أولاً', 'error'); return; }
-  const btn = document.getElementById('searchBtn'); btn.disabled = true; btn.textContent = '⏳ جارٍ البحث...';
+  if (!raw) return;
+  const btn = document.getElementById('btnLookup'); btn.disabled = true; btn.textContent = '⏳ جارٍ البحث...';
   area.innerHTML = '<div class="card">' + ecoLoadingHTML('⏳ جاري البحث عن الأوردر برجاء الانتظار ...') + '</div>';
   try {
-    const data = await apiGetLookup(raw);
+    const data = await apiGetLookup(raw, type);
     currentOrder = data.order;
     renderOrder(currentOrder);
   } catch (err) {
-    area.innerHTML = `<div class="card"><div class="banner banner-red">${err.message}</div></div>`;
+    area.innerHTML = `<div class="card"><div class="banner banner-red">${esc(err.message)}</div></div>`;
   } finally {
-    btn.disabled = false; btn.textContent = '🔍 بحث';
+    btn.disabled = false; btn.textContent = 'بحث';
   }
 }
-async function apiGetLookup(orderRaw) { return apiGet('lookup_order', { order: orderRaw }); }
+async function apiGetLookup(raw, type) {
+  const key = type === 'tracking' ? 'tracking' : type === 'order_id' ? 'id' : 'order';
+  return apiGet('lookup_order', { [key]: raw });
+}
 
 // ─── §TOOL-JS::renderOrder ───
 function renderOrder(order) {
@@ -909,11 +1196,9 @@ function closeRemoveOutcome() {
 // ─── §TOOL-JS::resetRemoveTabToDefault ───
 function resetRemoveTabToDefault() {
   currentOrder = null;
-  const input = document.getElementById('orderInput');
-  input.value = '';
-  toggleSearchActiveState(input);
+  resetEntryMode();
   document.getElementById('orderResultArea').innerHTML = '';
-  input.focus();
+  focusEntryInput();
 }
 
 function renderRemoveResult(status, res) {
@@ -1150,10 +1435,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const num = p.get('order');
   if (p.get('from') === 'pack') showBackToQueue();
   if (num) {
-    const inp = document.getElementById('orderInput');
-    inp.value = num;
-    toggleSearchActiveState(inp);
-    lookupOrder();
+    // ?order= من رابط (جدول التغليف) = اسم أوردر دايمًا — بنمرّره كده من غير تصنيف بالطول
+    entryEl.value = '';
+    curMode = entryStartMode = 'manual'; renderEntryBar();
+    lookupOrder(num, 'order_name');
   }
 });
 </script>
