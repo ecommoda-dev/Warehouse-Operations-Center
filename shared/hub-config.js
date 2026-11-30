@@ -109,7 +109,7 @@ const ECO_WORKERS = {
   //    الاستبدال. على أقدم منها دورة تانية بنفس الصنف **بتتحجب** بـ«لم يتم
   //    اكتشاف أي تعديل» والطابور بيعرضها «جاهز» — الحارس بيسمّي السبب.
   pack:    { url: 'https://orders-packing-checker-worker.ecommoda-dev.workers.dev', min: '2.8.0', label: 'التغليف' },
-  remover: { url: 'https://order-item-remover-worker.ecommoda-dev.workers.dev',     min: '1.6.0', label: 'حذف منتج' },
+  remover: { url: 'https://order-item-remover-worker.ecommoda-dev.workers.dev',     min: '1.7.0', label: 'حذف منتج' },
   // 1.2.0 = أول نسخة فيها **سجل العمليات** (`log_print` · `get_logs` ·
   // `get_logs_count` · `get_logs_export`) و`[[d1_databases]]`.
   // `Order-SKU-Barcode-Printer.html` **معتمدة عليها فعلاً** من هب v1.15.0: تاب «سجل
@@ -217,7 +217,7 @@ const ECO_WORKERS = {
   defects: { url: 'https://defect-products-worker.ecommoda-dev.workers.dev', min: '1.0.0', label: 'ديفوهات' },
 };
 
-const TOOL_VERSION = 'v1.83.0';                     // الهب كله — مصدر واحد (#24)
+const TOOL_VERSION = 'v1.84.0';                     // الهب كله — مصدر واحد (#24)
 const LS_SECRET    = 'warehouse_ops_worker_secret';  // مفتاح مجموعة warehouse_ops (#39)
 const SHOP_HANDLE  = '6c7e1a-53';
 
