@@ -511,6 +511,7 @@
       <div class="confirm-info-row"><span class="confirm-info-label">SKU</span><span class="confirm-info-value" id="crmSku">—</span></div>
       <div class="confirm-info-row"><span class="confirm-info-label">الأوردر</span><span class="confirm-info-value" id="crmOrderName">—</span></div>
       <div class="banner banner-amber" style="margin-top:10px;">⚠️ هذا الإجراء لا يُلغى تلقائيًا — لو غلط، المنتج لازم يتضاف يدويًا من شوبيفاي. المخزون <strong>لن</strong> يُسترجع تلقائيًا.</div>
+      <div class="banner banner-red" id="crmBostaWarn" style="margin-top:10px;display:none;"></div>
       <div class="confirm-check-group">
         <label class="confirm-check-item"><input type="checkbox" id="crmCheck1" onchange="updateConfirmRemoveState()"> نعم، احذف المنتج — أنا راجعت كويس وهذا المنتج غير موجود في المخزن</label>
         <label class="confirm-check-item"><input type="checkbox" id="crmCheck2" onchange="updateConfirmRemoveState()"> نعم، قمت بقطع الفاتورة لهذا الأوردر</label>
@@ -780,6 +781,15 @@ function confirmRemove(lineItemId) {
   document.getElementById('crmProductName').textContent = item.title + (item.variantTitle ? ' — ' + item.variantTitle : '');
   document.getElementById('crmSku').textContent = item.sku || '—';
   document.getElementById('crmOrderName').textContent = currentOrder.name;
+  // 🔴 أوردر مرفوع على بوسطة (S1) — الحذف هيلغي الشحنة ويمسح التاج ورقم التتبع (Worker v1.6.0).
+  const bw = document.getElementById('crmBostaWarn');
+  const bu = currentOrder.bostaUpload;
+  if (bu && bu.uploaded) {
+    bw.innerHTML = bu.cannotCancel
+      ? '🚚 الأوردر <strong>مرفوع على بوسطة</strong> بس مفيش رقم تتبع صالح عليه — الحذف هيتمنع. ألغِ الشحنة يدويًا من داشبورد بوسطة الأول.'
+      : `🚚 الأوردر <strong>مرفوع على بوسطة</strong> (تتبع <strong>${bu.tracking}</strong>) — الحذف هيلغي الشحنة عند بوسطة <strong>ويمسح التاج ورقم التتبع</strong>. لو إلغاء الشحنة فشل، الحذف كله بيتلغي.`;
+    bw.style.display = '';
+  } else { bw.style.display = 'none'; bw.textContent = ''; }
   document.getElementById('crmCheck1').checked = false;
   document.getElementById('crmCheck2').checked = false;
   updateConfirmRemoveState();
