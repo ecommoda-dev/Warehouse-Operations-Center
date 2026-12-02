@@ -65,6 +65,21 @@
 .cf-cell-new.red{background:var(--red-light);border-color:var(--red-border,var(--red));}
 .cf-notes{width:100%;font-size:12.5px;color:var(--text-secondary);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;line-height:1.7;}
 .cf-emp{font-size:14px;font-weight:700;color:var(--accent);}
+/* نافذة التأكيد: تتمرّر جوّه نفسها بدل ما تعدّي الشاشة (أصناف كتير = زرار التأكيد كان بيختفي تحت) */
+#confirmOverlay .modal{display:flex;flex-direction:column;max-height:92vh;}
+#confirmOverlay .modal-body{overflow-y:auto;flex:1 1 auto;min-height:0;}
+#confirmOverlay .modal-header,#confirmOverlay .modal-footer{flex-shrink:0;}
+/* جرد لون كامل: شبكة مقاسات مدمجة */
+.cf-sizes-wrap{width:100%;display:flex;flex-direction:column;gap:8px;}
+.cf-sizes{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;}
+.cf-sz{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 6px;border-radius:var(--radius);background:var(--surface-2);border:1.5px solid var(--border);}
+.cf-sz .cf-size{font-size:15px;padding:2px 12px;}
+.cf-sz-txt{font-size:12px;font-weight:700;color:var(--green-dark);text-align:center;line-height:1.4;}
+.cf-sz.is-diff{background:var(--red-light);border-color:var(--red-border,var(--red));}
+.cf-sz.is-diff .cf-sz-txt{color:var(--red);}
+.cf-sz-lbl{font-size:12px;font-weight:700;color:var(--text-secondary);}
+.cf-note-row{width:100%;display:flex;flex-direction:column;gap:8px;}
+.cf-note-row .confirm-note{margin:0;}
 .btn-confirm-ok{padding:9px 20px;color:var(--on-accent);border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:12px;font-weight:700;cursor:pointer;}
 .btn-confirm-ok.green-btn{background:var(--green);}.btn-confirm-ok.accent-btn{background:var(--accent);}.btn-confirm-ok.btn-red{background:var(--red);}.btn-confirm-ok.btn-red:hover{background:var(--red-dark);}
 .btn-post-audit{display:none;align-items:center;gap:10px;width:100%;padding:14px 18px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;border:2px solid;transition:all .15s;}
@@ -4454,7 +4469,7 @@ async function colorLoadCode(code, filter, exactKey){
     colorResetSession();
     renderColorPicker();
     // لون واحد بس مطابق للفلتر → افتحه على طول
-    const list = colorVisibleGroups();
+    const list = colorMatchGroups();
     if (exactKey && colorData.groups.has(exactKey)) colorOpen(exactKey);
     else if (colorFilter && list.length === 1) colorOpen(list[0].key);
   } catch (e){
@@ -4500,11 +4515,15 @@ function colorResetSession(){
   colorResults.clear(); colorDone.clear();
   ecoFreshUnitSet('colorFresh', null);
 }
-function colorVisibleGroups(){
+// 🔴 قايمة الاختيار بتعرض **كل ألوان الكود** دايمًا (بدون فلتر) — قرار أحمد. الفلتر المكتوب بيستخدم بس لفتح اللون تلقائيًا لو طابق لون واحد.
+function colorMatchGroups(){
   if (!colorData) return [];
   const toks = colorKeyOf(colorFilter).split(' ').filter(Boolean);
+  return [...colorData.groups.values()].filter(g => toks.length && toks.every(t => g.key.includes(t)));
+}
+function colorVisibleGroups(){
+  if (!colorData) return [];
   return [...colorData.groups.values()]
-    .filter(g => !toks.length || toks.every(t => g.key.includes(t)))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
 }
 // أسوأ حالة: غير Active/Draft (Archived…) ثم Draft ثم Active
@@ -4980,21 +4999,27 @@ async function colorConfirmAll(){
   const changed = rows.filter(r => !r.edited && before.has(r.variantId) && before.get(r.variantId) !== r.expected).length;
   const skipped = rows.filter(r => !r.selected && !r.done).length;
 
-  const line = (label, val, cls) =>
-    `<div class="confirm-detail-row"><span class="confirm-detail-label">${label}</span><span class="confirm-detail-val${cls ? ' ' + cls : ''}">${val}</span></div>`;
-  let body = line('الموظف', esc(currentEmployee?.displayName || '—'), 'accent')
-    + line('اللون', esc(colorData.label + ' / ' + g.name), '')
-    + line('مقاسات هتتسجّل «مظبوط»', `${nOk.toLocaleString('en-US')} مقاس`, 'green')
-    + line('مقاسات هيتعدّل رصيدها', `${nAdjust.toLocaleString('en-US')} مقاس`, nAdjust ? 'red' : '');
-  if (nAdjust) body += line('إجمالي القطع', `+${plus.toLocaleString('en-US')} / −${minus.toLocaleString('en-US')}`, '');
-  body += '<div class="confirm-note" style="padding:6px 12px;">'
-    + exec.map(r => `<div class="confirm-detail-row" style="padding:5px 2px;"><span class="confirm-detail-label" style="font-family:var(--font-mono);direction:ltr;">${esc(r.size)}</span>`
-        + `<span class="confirm-detail-val${r.diff ? ' red' : ''}">على الرف ${r.expected.toLocaleString('en-US')}${r.diff ? ` ← معدود ${r.counted.toLocaleString('en-US')}` : ' ✓'}</span></div>`).join('')
-    + '</div>';
-  if (changed) body += `<div class="confirm-note">🔄 <b>${changed.toLocaleString('en-US')}</b> مقاس رصيده اتغيّر على شوبيفاي من وقت ما فتحت الشاشة — الأرقام فوق هي الحالية.</div>`;
-  if (skipped) body += `<div class="confirm-note">ℹ️ <b>${skipped.toLocaleString('en-US')}</b> مقاس مش محدّد ومش هيتسجّل.</div>`;
-  if (nNeg)    body += `<div class="confirm-note">⚠️ <b>${nNeg.toLocaleString('en-US')}</b> مقاس رصيده المتاح هيبقى بالسالب بعد التعديل — شوبيفاي ممكن ترفضه.</div>`;
-  body += `<div class="confirm-note">«مظبوط» بيسجّل تاريخ الجرد بس <b>من غير أي تعديل على المخزون</b>. التعديل (لو فيه) بيتبعت كقيمة مطلقة مع تحقق من الرصيد الحالي — لو اتغيّر بيترفض من غير أي أثر.</div>`;
+  const fmt = n => n.toLocaleString('en-US');
+  const img = g.image ? `<img class="cf-img" src="${esc(g.image)}" alt="">` : '<div class="cf-img cf-img-ph">📦</div>';
+  const cell = (lbl, num, cls, extra) => `<div class="cf-cell${extra ? ' ' + extra : ''}"><span class="cf-cell-lbl">${lbl}</span><span class="cf-cell-num${cls ? ' ' + cls : ''}">${num}</span></div>`;
+  const notes = [];
+  if (changed) notes.push(`🔄 <b>${fmt(changed)}</b> مقاس رصيده اتغيّر على شوبيفاي من وقت ما فتحت الشاشة — الأرقام فوق هي الحالية.`);
+  if (skipped) notes.push(`ℹ️ <b>${fmt(skipped)}</b> مقاس مش محدّد ومش هيتسجّل.`);
+  if (nNeg)    notes.push(`⚠️ <b>${fmt(nNeg)}</b> مقاس رصيده المتاح هيبقى بالسالب بعد التعديل — شوبيفاي ممكن ترفضه.`);
+  notes.push('«مظبوط» بيسجّل تاريخ الجرد بس <b>من غير أي تعديل على المخزون</b>. التعديل (لو فيه) بيتبعت كقيمة مطلقة مع تحقق من الرصيد الحالي — لو اتغيّر بيترفض من غير أي أثر.');
+  const body = '<div class="cf-audit">'
+    + `<div class="cf-prod">${img}<div class="cf-sku">${esc(colorData.label)} / ${esc(g.name)}</div></div>`
+    + '<div class="cf-section"><div class="cf-trio">'
+    + cell('هتتسجّل «مظبوط»', fmt(nOk), 'green', nOk ? 'cf-cell-new green' : '')
+    + cell('هيتعدّل رصيدها', fmt(nAdjust), nAdjust ? 'red' : '', nAdjust ? 'cf-cell-new red' : '')
+    + (nAdjust ? cell('إجمالي القطع', `+${fmt(plus)} / −${fmt(minus)}`, '') : '')
+    + '</div></div>'
+    + `<div class="cf-sizes-wrap"><div class="cf-sz-lbl">المقاسات (${fmt(exec.length)})</div><div class="cf-sizes">`
+    + exec.map(r => `<div class="cf-sz${r.diff ? ' is-diff' : ''}"><span class="cf-size">${esc(r.size)}</span>`
+        + `<span class="cf-sz-txt">${r.diff ? `على الرف ${fmt(r.expected)}<br>← معدود ${fmt(r.counted)}` : `على الرف ${fmt(r.expected)} ✓`}</span></div>`).join('')
+    + '</div></div>'
+    + `<div class="cf-emp">👤 ${esc(currentEmployee?.displayName || '—')}</div>`
+    + '<div class="cf-note-row">' + notes.map(t => `<div class="confirm-note">${t}</div>`).join('') + '</div></div>';
   openConfirm(`✅ تأكيد جرد اللون — ${esc(colorData.label)} / ${esc(g.name)}`, body,
     `تأكيد — ${exec.length.toLocaleString('en-US')} مقاس`, 'green-btn', colorExecute, 'cancel-red');
 }
