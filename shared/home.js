@@ -59,7 +59,7 @@ function ecoRawQueue({ cacheKey, fetchRaw, derive, valid }) {
 const homeK = key => key.charAt(0).toUpperCase() + key.slice(1);
 function homeIds(key) {
   const K = homeK(key);
-  return { row:'row'+K, count:'cnt'+K, chips:'chips'+K, money:'money'+K, fail:'fail'+K,
+  return { row:'row'+K, ctl:'ctl'+K, count:'cnt'+K, chips:'chips'+K, money:'money'+K, fail:'fail'+K,
            ago:'ago'+K, stamp:'stamp'+K, btn:'btn'+K, done:'done'+K };
 }
 const HOME_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
@@ -88,9 +88,10 @@ function homeQueueRowHTML(key, sid) {
   return `
       <a class="eco-row eco-qrow ${esc(d.idCls)} age-none" id="${ids.row}" href="${esc(d.href)}"${da}>${ea}${head}
         <div class="eco-row-num">
-          <span class="eco-count pending" id="${ids.count}">—</span><span class="eco-count-spin" aria-hidden="true">↻</span>
+          <span class="eco-count pending" id="${ids.count}">—</span><span class="eco-count-spin" aria-hidden="true">↻</span>${d.suffix ? `<span class="eco-count-sfx">${esc(d.suffix)}</span>` : ''}
         </div>
-        <div class="eco-row-mid">
+        <div class="eco-row-mid">${d.ctl ? `
+          <div class="eco-ctl" id="${ids.ctl}">${d.ctl()}</div>` : ''}
           <div class="eco-chips" id="${ids.chips}"></div>
           <div class="home-money-row" id="${ids.money}"></div>
           <div class="eco-fail" id="${ids.fail}" style="display:none"></div>
@@ -739,6 +740,16 @@ document.addEventListener('click', e => {
   if (fa) { foldAll(fa.dataset.foldAll === 'close'); return; }
   const h = e.target.closest && e.target.closest('[data-sec-toggle]');
   if (h) { toggleHomeSec(h); return; }
+  // 🎛️ أزرار تحكّم اختيارية جوّه الصف (`ctl()` ترجّع HTML · `onCtl(action)` بتتنادى بالضغطة) — مثال: اختيار اليوم في «دفتر الخزنة».
+  //    الصف لينك فـ`preventDefault`، والتحكّم بيتعاد رسمه بعد كل ضغطة. الجلب بيعمله `onCtl` نفسه (`loadQueue`).
+  const cb = e.target.closest && e.target.closest('[data-ctl]');
+  if (cb && !cb.disabled) {
+    e.preventDefault(); e.stopPropagation();
+    const def = HOME_QUEUES[cb.dataset.ctlKey];
+    if (def && def.onCtl) { def.onCtl(cb.dataset.ctl); const box = document.getElementById(def.ids.ctl); if (box) box.innerHTML = def.ctl(); }
+    return;
+  }
+  if (e.target.closest && e.target.closest('.eco-ctl')) { e.preventDefault(); return; }   // ضغطة فاضية جوّه التحكّم مابتفتحش الصفحة
   // زرار «تحديث» جوّه الصف (الصف نفسه لينك) — `preventDefault` عشان مايفتحش الصفحة.
   // 🔴 زرار لكل صف لوحده — ⛔ ممنوع يتوحّد في «تحديث الكل».
   const b = e.target.closest && e.target.closest('[data-refresh]');
