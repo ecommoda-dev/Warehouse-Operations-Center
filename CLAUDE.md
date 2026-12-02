@@ -84,6 +84,7 @@
 > واجهة بحتة: صفر Worker · صفر `min` · صفر قيمة D1 جديدة.
 
 - 🔎 **اقتراحات:** `#colorDropList` بتفتح من ٣ حروف (تأخير ٣٥٠ms · `colorSugSeq` حارس تزامن) من `list_skus`، **سطر لكل لون** (صورة + `CODE / Color` + عدد المقاسات)؛ الضغط بيفتح اللون مباشرة (`colorLoadCode(code, color, exactKey)`). ↑↓ + Enter + Esc.
+- 📊 **سطر الاقتراح:** badge حالة المنتج (أسوأ حالة · `colorWorstStatus`) + إجمالي `Available · Committed · On hand` للون (من `inventoryItem.inventoryLevels` في نفس رد `list_skus` — صفر نداء زيادة). ⚠️ أرقام مبدئية: أول موقع بس، وسقف ١٠٠ صنف في البحث؛ الأرقام الحيّة من `bulk_compare` بعد فتح اللون. مربع عدد المقاسات اتشال.
 - 🎨 **لون الكارت:** `colorToneOf(g)` = أسوأ حالة في اللون → Archived/غيرها أحمر · Draft كهرماني · Active أخضر، على `#colorHead` و`#colorBar`. **والجرد الفردي بقى بنفس الألوان** (`.product-topbar.status-draft` + badge `status-DRAFT`) — Draft كان أحمر.
 - ↻ **«تحديث»** بنفس شكل زرار الفردي (برتقالي) بدل «⚖️ حدّث الأرقام».
 - ➕➖ **أزرار ±١** على جنبي خانة المعدود (`colorApplyCount` مسار واحد للكتابة والأزرار · الحد الأدنى صفر).

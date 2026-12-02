@@ -1047,7 +1047,8 @@ console.log('\n⑲ جرد لون كامل — اقتراحات · لون الك�
     variantTitle: sku.split('/').pop().trim(), productTitle: 'CO1', productStatus: st, vendor: 'X', image: null,
     available: 2, committed: 0, onHand: 2, lastAuditDate: null, lastAuditEmployee: null, ...o });
   const COLOR = [V('CO1 / Beige / 42', 11, 'ACTIVE'), V('CO1 / Beige / 43', 11, 'ACTIVE'), V('CO1 / Navy / 42', 12, 'DRAFT'), V('CO1 / Navy / 43', 12, 'DRAFT'), V('CO1 / Grey / 42', 13, 'ARCHIVED')];
-  const SKUS = COLOR.map(v => ({ ...v, product: { featuredImage: null, status: v.productStatus } }));
+  const SKUS = COLOR.map(v => ({ ...v, product: { featuredImage: null, status: v.productStatus },
+    inventoryItem: { id: v.inventoryItemId, inventoryLevels: { nodes: [{ quantities: [{ name: 'available', quantity: v.available }, { name: 'committed', quantity: 1 }, { name: 'on_hand', quantity: v.available + 1 }] }] } } }));
   const open = async () => {
     const r = await makePage({ color: COLOR, skus: SKUS });
     await r.page.goto(`${BASE}/${PAGE}`);
@@ -1061,7 +1062,11 @@ console.log('\n⑲ جرد لون كامل — اقتراحات · لون الك�
     await page.waitForSelector('#colorDropList .dropdown-item[data-skey]', { timeout: 4000 });
     const rows = await page.locator('#colorDropList .dropdown-item[data-skey]').allInnerTexts();
     is(rows.length === 3, 'المقترحات سطر لكل لون (3 ألوان من 5 مقاسات)', JSON.stringify(rows));
-    is(rows.some(t => /CO1 \/ Beige/.test(t) && /2/.test(t)), 'سطر Beige بعدد المقاسات', JSON.stringify(rows));
+    is(rows.some(t => /CO1 \/ Beige/.test(t) && /Active/.test(t)) && rows.some(t => /CO1 \/ Navy/.test(t) && /Draft/.test(t)) && rows.some(t => /CO1 \/ Grey/.test(t) && /Archived/.test(t)), 'كل سطر فيه badge حالة المنتج (Active · Draft · Archived)', JSON.stringify(rows));
+    is(await page.locator('#colorDropList .item-size').count() === 0, 'مربع عدد المقاسات اتشال');
+    const beigeRow = await page.locator('#colorDropList .dropdown-item[data-scolor="Beige"] .sug-q b').allInnerTexts();
+    is(JSON.stringify(beigeRow) === JSON.stringify(['4', '2', '6']), 'Beige: Available 4 · Committed 2 · On hand 6 (مجموع مقاسين)', JSON.stringify(beigeRow));
+    if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/color-suggest.png', fullPage: false });
     is(calls.some(c => c.action === 'list_skus') && !calls.some(c => c.action === 'get_color_variants'), 'الاقتراحات بـ list_skus بس (من غير تحميل الكود)');
     await page.fill('#colorInput', 'co');
     await page.waitForTimeout(600);

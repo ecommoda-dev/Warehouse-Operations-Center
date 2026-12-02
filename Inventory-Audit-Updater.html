@@ -696,6 +696,12 @@ col.hl{background:var(--accent-light);}
 .color-step:hover:not(:disabled){background:var(--accent-light);color:var(--accent);}
 .color-step.minus:hover:not(:disabled){background:var(--red-light);color:var(--red);}
 .color-step:disabled{opacity:.4;cursor:not-allowed;}
+.dropdown-item .status-badge{flex-shrink:0;font-size:14px;font-weight:800;padding:6px 16px;}
+.sug-qty{display:flex;gap:6px;margin-inline-start:auto;flex-shrink:0;}
+.sug-q{display:flex;flex-direction:column;align-items:center;min-width:66px;padding:3px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);line-height:1.25;}
+.sug-q i{font-style:normal;font-size:10px;font-weight:700;color:var(--text-secondary);direction:ltr;}
+.sug-q b{font-family:var(--font-mono);font-size:15px;font-weight:800;color:var(--text-primary);}
+@media(max-width:560px){.sug-qty{display:none;}}
 .color-count-n{font-family:var(--font-mono);font-weight:800;direction:ltr;}
 @media(max-width:560px){.color-grid{grid-template-columns:1fr;}.color-head-title{font-size:17px;}}
 @media(max-width:760px){#colorTbl{min-width:860px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
@@ -1143,7 +1149,7 @@ col.hl{background:var(--accent-light);}
           <span class="cl-ver-date">02-12-2026</span>
         </div>
         <ul class="cl-items">
-          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🔎 <b>جرد لون كامل — اقتراحات:</b> قايمة منسدلة بتفتح وانت بتكتب الكود (من ٣ حروف)، سطر لكل لون بصورته وعدد مقاساته؛ الضغط على سطر بيفتح اللون على طول.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🔎 <b>جرد لون كامل — اقتراحات:</b> قايمة منسدلة بتفتح وانت بتكتب الكود (من ٣ حروف)، سطر لكل لون بصورته وحالة المنتج (Active/Draft/Archived) وإجمالي Available · Committed · On hand (أرقام مبدئية من البحث، الأرقام الحيّة بتتجاب بعد فتح اللون)؛ الضغط على سطر بيفتح اللون على طول.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎨 <b>لون كارت اللون حسب حالة المنتج</b> (الهيدر + شريط الأزرار): Active أخضر · Draft كهرماني · Archived أحمر (أسوأ حالة في اللون). نفس الألوان في الجرد الفردي — Draft بقى كهرماني بدل الأحمر.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>↻ زرار «تحديث» بنفس شكل الجرد الفردي بدل «حدّث الأرقام» · ➕➖ أزرار على جنبي خانة المعدود (±١ · الحد الأدنى صفر).</span></li>
         </ul>
@@ -4421,6 +4427,13 @@ function colorVisibleGroups(){
     .filter(g => !toks.length || toks.every(t => g.key.includes(t)))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
 }
+// أسوأ حالة: غير Active/Draft (Archived…) ثم Draft ثم Active
+function colorWorstStatus(set){
+  const st = [...set];
+  if (!st.length) return '';
+  const bad = st.find(x => x !== 'ACTIVE' && x !== 'DRAFT');
+  return bad || (st.includes('DRAFT') ? 'DRAFT' : 'ACTIVE');
+}
 function colorStatusBadge(st){
   if (!st) return '';
   return `<span class="status-badge ${st === 'ACTIVE' ? 'status-ACTIVE' : st === 'DRAFT' ? 'status-DRAFT' : 'status-OTHER'}">${esc(COLOR_STATUS_LABEL[st] || st)}</span>`;
@@ -4894,8 +4907,14 @@ async function colorSugLoad(q){
       const p = parseSku(v.sku); if (!p.ok) continue;
       const key = colorKeyOf(p.code) + '|' + colorKeyOf(p.color);
       let g = groups.get(key);
-      if (!g){ g = { code: p.code, color: p.color, key: colorKeyOf(p.color), n: 0, img: null }; groups.set(key, g); }
+      if (!g){ g = { code: p.code, color: p.color, key: colorKeyOf(p.color), n: 0, img: null, st: new Set(), av: 0, co: 0, oh: 0 }; groups.set(key, g); }
       g.n++;
+      if (v.product && v.product.status) g.st.add(v.product.status);
+      const qs = (((v.inventoryItem || {}).inventoryLevels || {}).nodes || [])[0];
+      for (const q of ((qs && qs.quantities) || [])){
+        const n = Number(q.quantity) || 0;
+        if (q.name === 'available') g.av += n; else if (q.name === 'committed') g.co += n; else if (q.name === 'on_hand') g.oh += n;
+      }
       if (!g.img && v.product && v.product.featuredImage && v.product.featuredImage.url) g.img = v.product.featuredImage.url;
     }
     colorSugIdx = -1;
@@ -4903,7 +4922,10 @@ async function colorSugLoad(q){
     colorDropEl.innerHTML = [...groups.values()].map(g =>
       `<div class="dropdown-item" role="option" data-scode="${esc(g.code)}" data-scolor="${esc(g.color)}" data-skey="${esc(g.key)}">`
       + (g.img ? `<img class="item-thumb" src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="item-thumb item-thumb-ph"></div>')
-      + `<span class="item-sku">${esc(g.code)} / ${esc(g.color)}</span><span class="item-size">${g.n.toLocaleString('en-US')}</span></div>`).join('');
+      + `<span class="item-sku">${esc(g.code)} / ${esc(g.color)}</span>${colorStatusBadge(colorWorstStatus(g.st))}`
+      + `<span class="sug-qty"><span class="sug-q" title="Available"><i>Available</i><b>${g.av.toLocaleString('en-US')}</b></span>`
+      + `<span class="sug-q" title="Committed"><i>Committed</i><b>${g.co.toLocaleString('en-US')}</b></span>`
+      + `<span class="sug-q" title="On hand"><i>On hand</i><b>${g.oh.toLocaleString('en-US')}</b></span></span></div>`).join('');
     colorSugOpen();
   } catch (e){
     if (seq !== colorSugSeq) return;
