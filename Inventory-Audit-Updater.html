@@ -165,13 +165,24 @@ td.centered{text-align:center;}
 .product-topbar.status-active{background:var(--green-light);border-color:var(--green-border);}
 .product-topbar.status-other{background:var(--red-light);border-color:var(--red-border);}
 .product-topbar.status-draft{background:var(--amber-light);border-color:var(--amber-border);}
-.product-main{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:12px;row-gap:8px;min-width:0;}
-.product-sku-row{grid-column:1 / span 2;display:flex;min-width:0;}
+.product-main{display:grid;grid-template-columns:auto auto auto auto minmax(0,1fr);align-items:center;column-gap:12px;row-gap:8px;min-width:0;}
+.product-sku-row{grid-column:1 / span 4;display:flex;min-width:0;}
 .product-side{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;}
 .product-size-box{width:96px;height:96px;box-sizing:border-box;border-radius:var(--radius-sm);background:var(--green-light);border:2px solid var(--green-border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--green-dark);flex-shrink:0;}
 .psb-lbl{font-size:12px;font-weight:700;}
 .psb-val{font-size:30px;font-weight:800;line-height:1.1;direction:ltr;}
 .product-id-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+/* مربع الحالة + مربع البراند — نفس مقاس مربع المقاس (٩٦px) في تابَي الجرد الفردي وجرد لون كامل */
+.status-box,.brand-box{height:96px;box-sizing:border-box;border-radius:var(--radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;text-align:center;}
+.status-box{width:96px;border:2px solid var(--border-strong);background:var(--surface-2);color:var(--text-secondary);}
+.status-box.sb-ACTIVE{background:var(--green-light);border-color:var(--green-border);color:var(--green-dark);}
+.status-box.sb-DRAFT{background:var(--amber-light);border-color:var(--amber-border);color:var(--amber-dark);}
+.status-box.sb-OTHER{background:var(--red-light);border-color:var(--red-border);color:var(--red);}
+.sb-lbl{font-size:12px;font-weight:700;}
+.sb-val{font-size:17px;font-weight:800;line-height:1.15;direction:ltr;}
+.brand-box{min-width:96px;max-width:190px;padding:0 14px;border:2px solid var(--border-strong);background:var(--surface);color:var(--text-primary);}
+.brand-box .sb-lbl{color:var(--text-secondary);}
+.brand-box .sb-val{font-size:18px;direction:ltr;overflow-wrap:anywhere;}
 .product-img-wrap{width:96px;height:96px;border-radius:var(--radius-sm);overflow:hidden;flex-shrink:0;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--text-muted);cursor:zoom-in;transition:border-color .15s;}
 .product-img-wrap:hover{border-color:var(--accent);}
 .product-img-wrap img{width:100%;height:100%;object-fit:cover;}
@@ -667,7 +678,9 @@ col.hl{background:var(--accent-light);}
 .color-card-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--text-secondary);}
 .color-flag{display:inline-block;padding:2px 8px;border-radius:5px;background:var(--amber-light);color:var(--amber-dark);border:1px solid var(--amber-border);font-size:11.5px;font-weight:800;}
 .color-head{display:flex;align-items:center;gap:14px;padding:14px 16px;flex-wrap:wrap;border-bottom:1px solid var(--border);}
-.color-head .item-thumb{width:64px;height:64px;}
+.color-head-main{flex:1 1 220px;min-width:0;}
+.color-head-side{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
+.color-head .item-thumb{width:96px;height:96px;}
 .color-head-title{font-family:var(--font-mono);font-size:20px;font-weight:800;direction:ltr;}
 .color-head-sub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;}
 .color-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
@@ -687,9 +700,6 @@ col.hl{background:var(--accent-light);}
 .color-head.tone-draft,.color-bar.tone-draft{background:var(--amber-light);border-bottom-color:var(--amber-border);}
 .color-head.tone-other,.color-bar.tone-other{background:var(--red-light);border-bottom-color:var(--red-border);}
 .color-head{border-radius:var(--radius) var(--radius) 0 0;}
-.color-refresh{color:var(--orange-dark);background:var(--orange-light);border-color:var(--orange-border);}
-.color-refresh:hover:not(:disabled){background:var(--orange);border-color:var(--orange);color:var(--on-accent);}
-.color-refresh:disabled{opacity:.55;cursor:not-allowed;}
 .color-stepper{display:inline-flex;align-items:stretch;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface);direction:ltr;}
 .color-stepper .color-count{border:none;border-radius:0;width:56px;box-shadow:none;}
 .color-step{width:32px;border:none;background:var(--surface-2);font-size:18px;font-weight:700;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
@@ -703,6 +713,7 @@ col.hl{background:var(--accent-light);}
 .sug-q b{font-family:var(--font-mono);font-size:15px;font-weight:800;color:var(--text-primary);}
 @media(max-width:560px){.sug-qty{display:none;}}
 .color-count-n{font-family:var(--font-mono);font-weight:800;direction:ltr;}
+@media(max-width:820px){.product-main{display:flex;flex-wrap:wrap;}.product-sku-row{flex-basis:100%;}}
 @media(max-width:560px){.color-grid{grid-template-columns:1fr;}.color-head-title{font-size:17px;}}
 @media(max-width:760px){#colorTbl{min-width:860px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
 </style>
@@ -743,6 +754,8 @@ col.hl{background:var(--accent-light);}
       <div class="product-main">
         <div class="product-img-wrap" id="productImgWrap" onclick="openImageLightbox()" title="اضغط لتكبير الصورة">📦</div>
         <div class="product-size-box" id="productSizeBox" title="المقاس"><span class="psb-lbl">مقاس</span><span class="psb-val" id="productSizeVal">—</span></div>
+        <div class="status-box" id="productStatusBox" title="حالة المنتج"><span class="sb-lbl">الحالة</span><span class="sb-val" id="productStatus">—</span></div>
+        <div class="brand-box" id="productBrandBox" title="البراند"><span class="sb-lbl">البراند</span><span class="sb-val" id="productBrand">—</span></div>
         <div class="product-side">
           <span class="product-color-line" id="productColorVal" style="display:none;"></span>
           <button type="button" class="sizes-btn" id="sizesBtn" onclick="openSizesPopup()">👟 باقي مقاسات المنتج</button>
@@ -752,7 +765,6 @@ col.hl{background:var(--accent-light);}
         </div>
       </div>
       <div class="product-nav-col">
-        <div class="product-id-row"><span class="product-brand-line" id="productBrand">—</span><span id="productStatus"></span></div>
         <div class="product-nav-btns">
           <button type="button" class="nav-link-btn refresh-btn" id="refreshBtn" onclick="refreshCurrent()">↻ تحديث</button>
           <a class="nav-link-btn" id="historyLink" href="#" target="_blank" rel="noopener">🧾 سجل حركة المخزون</a>
@@ -867,8 +879,7 @@ col.hl{background:var(--accent-light);}
     <div class="bulk-card" id="colorDetail" style="display:none;">
       <div class="color-head" id="colorHead"></div>
       <div class="color-bar" id="colorBar">
-        <button class="bulk-btn new" id="colorBackBtn" onclick="colorBack()">→ ألوان الكود</button>
-        <button class="bulk-btn color-refresh" id="colorCmpBtn" onclick="colorCompare()">↻ تحديث</button>
+        <div id="colorFreshMount"></div>
         <div class="bulk-card-spacer"></div>
         <button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ الجرد مظبوط لكل المقاسات</button>
       </div>
@@ -1149,6 +1160,7 @@ col.hl{background:var(--accent-light);}
           <span class="cl-ver-date">02-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🟩 <b>مربع الحالة ومربع البراند</b> (٩٦px · نفس مقاس مربع المقاس) في تابَي الجرد الفردي وجرد لون كامل · «آخر تحديث منذ» + «تحديث» بالتصميم الموحّد بتاع باقي أدوات الهب · زرار <b>«🎨 باقي ألوان الكود»</b> فوق في الكارت.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>🔎 <b>جرد لون كامل — اقتراحات:</b> قايمة منسدلة بتفتح وانت بتكتب الكود (من ٣ حروف)، سطر لكل لون بصورته وحالة المنتج (Active/Draft/Archived) وإجمالي Available · Committed · On hand (أرقام مبدئية من البحث، الأرقام الحيّة بتتجاب بعد فتح اللون)؛ الضغط على سطر بيفتح اللون على طول.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎨 <b>لون كارت اللون حسب حالة المنتج</b> (الهيدر + شريط الأزرار): Active أخضر · Draft كهرماني · Archived أحمر (أسوأ حالة في اللون). نفس الألوان في الجرد الفردي — Draft بقى كهرماني بدل الأحمر.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>↻ زرار «تحديث» بنفس شكل الجرد الفردي بدل «حدّث الأرقام» · ➕➖ أزرار على جنبي خانة المعدود (±١ · الحد الأدنى صفر).</span></li>
@@ -2114,7 +2126,7 @@ function renderProductCard(variant){
   const colorEl=document.getElementById('productColorVal');
   if(colorOpt){colorEl.textContent=colorOpt.value;colorEl.style.display='inline-flex';}else{colorEl.style.display='none';}
   const status=variant.product?.status||'',labels={ACTIVE:'Active ✓',DRAFT:'Draft',ARCHIVED:'Archived'};
-  document.getElementById('productStatus').innerHTML='<span class="status-badge '+(status==='ACTIVE'?'status-ACTIVE':status==='DRAFT'?'status-DRAFT':'status-OTHER')+'">'+esc(labels[status]||status)+'</span>';
+  {const sbx=document.getElementById('productStatusBox');sbx.classList.remove('sb-ACTIVE','sb-DRAFT','sb-OTHER');sbx.classList.add(status==='ACTIVE'?'sb-ACTIVE':status==='DRAFT'?'sb-DRAFT':'sb-OTHER');document.getElementById('productStatus').textContent=labels[status]||status||'—';}
   const topbar=document.getElementById('productTopbar');topbar.classList.remove('status-active','status-other','status-draft');topbar.classList.add(status==='ACTIVE'?'status-active':status==='DRAFT'?'status-draft':'status-other');
   document.getElementById('refreshBtn').style.display='inline-flex';
   const levels=variant.inventoryItem?.inventoryLevels?.nodes?.[0]?.quantities||[];const getQty=n=>{const q=levels.find(l=>l.name===n)?.quantity;return q!=null?q:null;};
@@ -4419,6 +4431,7 @@ function colorResetSession(){
   colorLive.clear(); colorComparedAt = null;
   colorEdits.clear(); colorIncl.clear(); colorOddPicked.clear();
   colorResults.clear(); colorDone.clear();
+  ecoFreshUnitSet('colorFresh', null);
 }
 function colorVisibleGroups(){
   if (!colorData) return [];
@@ -4531,14 +4544,20 @@ function colorToneOf(g){
 }
 function renderColorHead(){
   const g = colorData.groups.get(colorSel);
-  const statuses = [...g.statuses].map(colorStatusBadge).join('');
   const img = g.image ? `<img class="item-thumb" src="${esc(g.image)}" alt="">` : `<span class="item-thumb item-thumb-ph"></span>`;
   const tone = colorToneOf(g);
+  const st = colorWorstStatus(g.statuses);
+  const brand = (g.variants.find(v => v.vendor) || {}).vendor || '—';
   document.getElementById('colorBar').className = 'color-bar' + (tone ? ' tone-' + tone : '');
   document.getElementById('colorHead').className = 'color-head' + (tone ? ' tone-' + tone : '');
-  document.getElementById('colorHead').innerHTML = `${img}<div>
-    <div class="color-head-title">${esc(colorData.label)} / ${esc(g.name)}</div>
-    <div class="color-head-sub">${statuses}${colorGroupFlags(g)}<span class="color-audit" id="colorCmpAge"></span></div></div>`;
+  document.getElementById('colorHead').innerHTML = `${img}
+    <div class="status-box ${st === 'ACTIVE' ? 'sb-ACTIVE' : st === 'DRAFT' ? 'sb-DRAFT' : 'sb-OTHER'}" title="حالة المنتج"><span class="sb-lbl">الحالة</span><span class="sb-val">${esc(COLOR_STATUS_LABEL[st] || st || '—')}</span></div>
+    <div class="brand-box" title="البراند"><span class="sb-lbl">البراند</span><span class="sb-val">${esc(brand)}</span></div>
+    <div class="color-head-main">
+      <div class="color-head-title">${esc(colorData.label)} / ${esc(g.name)}</div>
+      <div class="color-head-sub">${colorGroupFlags(g)}</div></div>
+    <div class="color-head-side"><button type="button" class="sizes-btn" id="colorBackBtn" onclick="colorBack()">🎨 باقي ألوان الكود</button></div>`;
+  updateColorButtons();
 }
 function renderColorOdd(){
   const box = document.getElementById('colorOddBox');
@@ -4641,8 +4660,7 @@ function renderColorTable(){
     : `<tr><td colspan="9"><div class="state-box"><p>مفيش مقاسات</p></div></td></tr>`;
   updateColorButtons(rows);
   renderColorNotices(rows);
-  const age = document.getElementById('colorCmpAge');
-  if (age) age.textContent = colorComparedAt ? `🕐 الأرقام من ${formatDateTime(colorComparedAt.toISOString())}` : '';
+  ecoFreshUnitSet('colorFresh', colorComparedAt);
 }
 // تحديث صف واحد في مكانه — إعادة رسم الجدول أثناء التنقّل بين خانات المعدود كانت هتسحب الفوكس.
 function colorRowUpdate(variantId){
@@ -4740,6 +4758,7 @@ async function colorCompare(){
   if (colorBusy || !colorSel) return false;
   const vs = colorGroupVariants();
   if (!vs.length) return false;
+  ecoFreshUnitLoading('colorFresh', true);
   colorSetBusy(true);
   let ok = true, failed = 0, mismatched = 0, lastAt = null, netErr = null;
   try {
@@ -4759,7 +4778,7 @@ async function colorCompare(){
     }
     colorComparedAt = lastAt ? new Date(lastAt) : new Date();
   } catch (e){ netErr = e.message; ok = false; }
-  finally { colorSetBusy(false); }
+  finally { colorSetBusy(false); ecoFreshUnitLoading('colorFresh', false); }
   if (netErr) showToast('خطأ في المقارنة: ' + netErr, 'error', 9000);
   else if (mismatched) { ok = false; showToast(`⚠️ ${mismatched} مقاس رد الـ Worker عليه مش مطابق — راجع تاب الجرد الفردي`, 'error', 9000); }
   else if (failed) { ok = false; showToast(`⚠️ ${failed} مقاس تعذّرت مقارنته — مش هيتنفّذ`, 'warning', 8000); }
@@ -4885,6 +4904,10 @@ function showColorSummary(counts, total, doneCount, netErr){
   if (counts.warning) playBeep('error');
   openConfirm(bad ? '⚠️ نتيجة جرد اللون' : '✅ نتيجة جرد اللون', body, 'تمام', bad ? 'btn-red' : 'green-btn', () => {});
 }
+// ─── «آخر تحديث منذ» + زرار «تحديث» — الوحدة الموحّدة من core.js (نفس باقي أدوات الهب) ───
+document.getElementById('colorFreshMount').innerHTML = ecoFreshUnitHTML({ id: 'colorFresh', onclick: 'colorCompare()', btnId: 'colorCmpBtn' });
+setInterval(() => ecoFreshUnitSet('colorFresh'), 30000);   // نبضة عرض — صفر شبكة
+
 // ─── اقتراحات الألوان (سطر لكل لون — من list_skus) ───
 const colorDropEl = document.getElementById('colorDropList'), colorInputEl = document.getElementById('colorInput');
 let colorSugSeq = 0, colorSugTimer = null, colorSugIdx = -1;

@@ -697,10 +697,13 @@ const ORDER_ODD  = { ...ORDER_UNPACKED, name: '#9003', orderId: 9003, s1Status: 
   const sb = await g('#sizesBtn');
   is(Math.abs(sb.y - box.y) < 130 && sb.x < box.x, 'الزرار بجانب المقاس');
   const brand = await g('#productBrand'), hist = await g('#historyLink'), ref = await g('#refreshBtn');
-  is(brand.y < hist.y && brand.x + brand.w < img.x && Math.abs(brand.x - hist.x) < 200, 'البراند والحالة أقصى اليسار فوق زرار سجل الحركة', JSON.stringify({ brand, hist, img }));
+  const stb = await g('#productStatusBox'), brb = await g('#productBrandBox');
+  is(Math.abs(stb.w - box.w) < 2 && Math.abs(stb.h - box.h) < 2, 'مربع الحالة بنفس مقاس مربع المقاس', JSON.stringify({ stb, box }));
+  is(Math.abs(brb.y - box.y) < 4 && Math.abs(stb.y - box.y) < 4 && brb.h === box.h, 'البراند والحالة والمقاس في صف واحد بنفس الارتفاع', JSON.stringify({ brb, stb, box }));
+  is((await page.locator('#productBrand').innerText()).length > 1 && (await page.locator('#productStatus').innerText()).length > 1, 'قيمة البراند والحالة متعبّية');
   const col = id => page.locator(id).evaluate(e => getComputedStyle(e).backgroundColor);
   is(await col('#refreshBtn') !== await col('#historyLink'), 'لون «تحديث» مميّز عن «سجل حركة المخزون»');
-  if (process.env.SHOTS) { await page.setViewportSize({ width: 1000, height: 1000 }); await wait(800); await page.screenshot({ path: path.join(process.env.SHOTS, '6-product-card.png') }); }
+  if (process.env.SHOTS) { await page.setViewportSize({ width: 1300, height: 700 }); await wait(800); await page.screenshot({ path: path.join(process.env.SHOTS, '6-product-card.png') }); }
   // ── جدول الأوردرات
   is(await page.locator('#ordersBodyWrap.collapsed').count() === 0, 'فيه أوردرات ← الجدول مفتوح تلقائيًا');
   const heads = await page.$$eval('.orders-table th', hs => hs.map(h => h.textContent.trim()));
@@ -1078,8 +1081,14 @@ console.log('\n⑲ جرد لون كامل — اقتراحات · لون الك�
     is((await page.locator('#colorHead').innerText()).includes('Navy'), 'الضغط على السطر فتح لون Navy على طول');
     is(await page.locator('#colorHead').evaluate(e => e.classList.contains('tone-draft')), 'Draft ← هيدر كهرماني');
     is(await page.locator('#colorBar').evaluate(e => e.classList.contains('tone-draft')), 'Draft ← شريط الأزرار كهرماني');
-    is((await page.locator('#colorCmpBtn').innerText()).includes('تحديث') && await page.locator('#colorCmpBtn').evaluate(e => e.classList.contains('color-refresh')), 'زرار «↻ تحديث» بشكل الفردي');
+    is((await page.locator('#colorCmpBtn').innerText()).includes('تحديث') && await page.locator('#colorCmpBtn').evaluate(e => e.classList.contains('eco-qref')), 'زرار «تحديث» من وحدة §FRESH-UNIT الموحّدة');
+    is(await page.locator('#colorFresh .eco-agebox').count() === 1, 'مربع «آخر تحديث منذ» بالتصميم الموحّد');
+    is((await page.locator('#colorBackBtn').innerText()).includes('باقي ألوان الكود') && await page.locator('#colorHead #colorBackBtn').count() === 1, 'زرار «باقي ألوان الكود» فوق في الكارت');
+    const sbw = await page.locator('#colorHead .status-box').boundingBox();
+    is(Math.round(sbw.width) === 96 && Math.round(sbw.height) === 96, 'مربع الحالة ٩٦×٩٦', JSON.stringify(sbw));
+    is((await page.locator('#colorHead .brand-box .sb-val').innerText()).length > 0, 'مربع البراند موجود');
     await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    if (process.env.SHOTS) { await page.setViewportSize({ width: 1300, height: 760 }); await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOTS + '/color-detail.png' }); }
     const cnt = page.locator('#colorBody tr[data-vid]').first().locator('.color-count');
     const before = parseInt(await cnt.inputValue(), 10);
     await page.locator('#colorBody tr[data-vid]').first().locator('.color-step:not(.minus)').click();
