@@ -205,7 +205,7 @@ const ECO_WORKERS = {
   //    من غير الخطوة اليدوية دي كل نداء من الصفحة بيرجّع `401`.
   // 🔴 `min: '6.4.0'` (v1.85.0) — تاب «جرد لون كامل» بينادي `get_color_variants` (Worker 6.4.0) وبيبعت `scope: 'color'` في `bulk_adjust`.
   //    على Worker أقدم التاب بيقول بالاسم «محتاج Worker جرد المخزون v6.4.0» وباقي التابات شغّالة (التدهور محصور في التاب الجديد).
-  audit:    { url: 'https://inventory-audit-updater-worker.ecommoda-dev.workers.dev', min: '6.4.0', label: 'جرد المخزون' },
+  audit:    { url: 'https://inventory-audit-updater-worker.ecommoda-dev.workers.dev', min: '6.5.0', label: 'جرد المخزون' },
   // 🔴 رفع بوسطة — انضم للهب في v1.50.0 (نفس صفحة `Bosta-Orders-Upload.html` المتطابقة بالبايت مع هب الشحن والتحصيل).
   // `2.23.0` = **أول نسخة بتقبل سر مجموعة `warehouse_ops`** (`WORKER_SECRET_WAREHOUSE`) وبتسجّل `extra.via` في D1.
   // على نسخة أقدم كل نداء من هنا بيرجّع `401` (السر ده مش معروف عندها) — فالحارس هنا مش بيمسك تدهور آمن، هو بيسمّي الأداة.
@@ -219,7 +219,7 @@ const ECO_WORKERS = {
   defects: { url: 'https://defect-products-worker.ecommoda-dev.workers.dev', min: '1.0.0', label: 'ديفوهات' },
 };
 
-const TOOL_VERSION = 'v1.86.0';                     // الهب كله — مصدر واحد (#24)
+const TOOL_VERSION = 'v1.87.0';                     // الهب كله — مصدر واحد (#24)
 const LS_SECRET    = 'warehouse_ops_worker_secret';  // مفتاح مجموعة warehouse_ops (#39)
 const SHOP_HANDLE  = '6c7e1a-53';
 
