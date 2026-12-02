@@ -869,8 +869,6 @@ col.hl{background:var(--accent-light);}
     <div class="bulk-card" id="colorPickerCard" style="display:none;">
       <div class="bulk-card-hdr">
         <span class="bulk-card-title" id="colorPickerTitle">—</span>
-        <div class="bulk-card-spacer"></div>
-        <button class="bulk-btn" id="colorClearFilterBtn" style="display:none;" onclick="colorClearFilter()">✕ شيل فلتر اللون</button>
       </div>
       <div class="color-grid" id="colorGrid"></div>
     </div>
@@ -4474,7 +4472,6 @@ function renderColorPicker(){
   const total = colorData.groups.size;
   document.getElementById('colorPickerTitle').textContent =
     `🎨 ألوان ${colorData.label} — ${list.length.toLocaleString('en-US')}${list.length !== total ? ' من ' + total.toLocaleString('en-US') : ''}`;
-  document.getElementById('colorClearFilterBtn').style.display = colorFilter ? '' : 'none';
 
   const warn = [];
   if (colorData.truncated)
@@ -4510,7 +4507,6 @@ document.getElementById('colorGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-ckey]');
   if (b && !colorBusy) colorOpen(b.dataset.ckey);
 });
-function colorClearFilter(){ colorFilter = ''; if (colorData) renderColorPicker(); }
 
 // ─── لون واحد ───
 function colorOpen(key){
@@ -4527,7 +4523,7 @@ function colorOpen(key){
 }
 function colorBack(){
   if (colorBusy) return;
-  colorGuardPending(() => { colorSel = null; colorResetSession(); renderColorPicker(); });
+  colorGuardPending(() => { colorSel = null; colorFilter = ''; colorResetSession(); renderColorPicker(); });
 }
 function colorGroupVariants(){
   const g = colorData.groups.get(colorSel);
