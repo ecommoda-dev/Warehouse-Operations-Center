@@ -683,6 +683,7 @@ col.hl{background:var(--accent-light);}
 .color-odd-row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;font-family:var(--font-mono);direction:ltr;}
 .status-DRAFT{background:var(--amber-light);color:var(--amber-dark);border:1px solid var(--amber-border);}
 @media(max-width:560px){.color-grid{grid-template-columns:1fr;}.color-head-title{font-size:17px;}}
+@media(max-width:760px){#colorTbl{min-width:860px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
 </style>
 </head>
 <body>
@@ -4370,8 +4371,10 @@ function colorSetData(code, data){
     if (!g.image && v.image) g.image = v.image;
   }
   for (const g of groups.values()) g.variants.sort((a, b) => colorSizeCmp(colorSizeOf(a), colorSizeOf(b)));
+  // الكود المعروض/المسجّل = كما هو في الـ SKU (CO1) مش اللي اتكتب في المربع (co1)
+  const firstOk = variants.map(v => parseSku(v.sku)).find(p => p.ok);
   colorData = {
-    code, variants, groups, odd,
+    code, label: (firstOk && firstOk.code) || code, variants, groups, odd,
     truncated: data.truncated === true, cap: data.cap,
     skippedNoLevel: data.skippedNoLevel || 0, otherCodes: data.otherCodes || 0,
     count: variants.length,
@@ -4415,7 +4418,7 @@ function renderColorPicker(){
   const list = colorVisibleGroups();
   const total = colorData.groups.size;
   document.getElementById('colorPickerTitle').textContent =
-    `🎨 ألوان ${colorData.code} — ${list.length.toLocaleString('en-US')}${list.length !== total ? ' من ' + total.toLocaleString('en-US') : ''}`;
+    `🎨 ألوان ${colorData.label} — ${list.length.toLocaleString('en-US')}${list.length !== total ? ' من ' + total.toLocaleString('en-US') : ''}`;
   document.getElementById('colorClearFilterBtn').style.display = colorFilter ? '' : 'none';
 
   const warn = [];
@@ -4430,7 +4433,7 @@ function renderColorPicker(){
   const grid = document.getElementById('colorGrid');
   if (!list.length){
     grid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div class="state-icon">🎨</div><p>${
-      total ? 'مفيش لون مطابق للفلتر' : `مفيش أصناف للكود ${esc(colorData.code)} (أو كلها موقوفة / غير متتبّعة)`}</p></div>`;
+      total ? 'مفيش لون مطابق للفلتر' : `مفيش أصناف للكود ${esc(colorData.label)} (أو كلها موقوفة / غير متتبّعة)`}</p></div>`;
     return;
   }
   grid.innerHTML = list.map(g => {
@@ -4482,7 +4485,7 @@ function renderColorHead(){
   const statuses = [...g.statuses].map(colorStatusBadge).join('');
   const img = g.image ? `<img class="item-thumb" src="${esc(g.image)}" alt="">` : `<span class="item-thumb item-thumb-ph"></span>`;
   document.getElementById('colorHead').innerHTML = `${img}<div>
-    <div class="color-head-title">${esc(colorData.code)} / ${esc(g.name)}</div>
+    <div class="color-head-title">${esc(colorData.label)} / ${esc(g.name)}</div>
     <div class="color-head-sub">${statuses}${colorGroupFlags(g)}<span class="color-audit" id="colorCmpAge"></span></div></div>`;
 }
 function renderColorOdd(){
@@ -4717,7 +4720,7 @@ async function colorConfirmAll(){
   const line = (label, val, cls) =>
     `<div class="confirm-detail-row"><span class="confirm-detail-label">${label}</span><span class="confirm-detail-val${cls ? ' ' + cls : ''}">${val}</span></div>`;
   let body = line('الموظف', esc(currentEmployee?.displayName || '—'), 'accent')
-    + line('اللون', esc(colorData.code + ' / ' + g.name), '')
+    + line('اللون', esc(colorData.label + ' / ' + g.name), '')
     + line('مقاسات هتتسجّل «مظبوط»', `${nOk.toLocaleString('en-US')} مقاس`, 'green')
     + line('مقاسات هيتعدّل رصيدها', `${nAdjust.toLocaleString('en-US')} مقاس`, nAdjust ? 'red' : '');
   if (nAdjust) body += line('إجمالي القطع', `+${plus.toLocaleString('en-US')} / −${minus.toLocaleString('en-US')}`, '');
@@ -4729,11 +4732,11 @@ async function colorConfirmAll(){
   if (skipped) body += `<div class="confirm-note">ℹ️ <b>${skipped.toLocaleString('en-US')}</b> مقاس مش محدّد ومش هيتسجّل.</div>`;
   if (nNeg)    body += `<div class="confirm-note">⚠️ <b>${nNeg.toLocaleString('en-US')}</b> مقاس رصيده المتاح هيبقى بالسالب بعد التعديل — شوبيفاي ممكن ترفضه.</div>`;
   body += `<div class="confirm-note">«مظبوط» بيسجّل تاريخ الجرد بس <b>من غير أي تعديل على المخزون</b>. التعديل (لو فيه) بيتبعت كقيمة مطلقة مع تحقق من الرصيد الحالي — لو اتغيّر بيترفض من غير أي أثر.</div>`;
-  openConfirm(`✅ تأكيد جرد اللون — ${esc(colorData.code)} / ${esc(g.name)}`, body,
+  openConfirm(`✅ تأكيد جرد اللون — ${esc(colorData.label)} / ${esc(g.name)}`, body,
     `تأكيد — ${exec.length.toLocaleString('en-US')} مقاس`, 'green-btn', colorExecute, 'cancel-red');
 }
 function colorNoteFor(r, g){
-  let s = `جرد لون كامل — ${colorData.code} / ${g.name}`;
+  let s = `جرد لون كامل — ${colorData.label} / ${g.name}`;
   s += r.diff === 0 ? ' — مظبوط' : ` — معدود ${r.counted} مقابل المتوقع ${r.expected}`;
   if (r.packed) s += ` · مغلَّف ${r.packed}`;
   if (r.odd)    s += ' · SKU غير قياسي';
