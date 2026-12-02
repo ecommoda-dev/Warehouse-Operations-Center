@@ -70,7 +70,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, color = null, colorTrunc = false, adjustStale = [] } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, color = null, colorTrunc = false, adjustStale = [], skus = null } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -103,7 +103,7 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
       case 'get_audit_shelf':       return shelfFail ? reply({ ok: false, error: 'boom' }, 500)
                                       : reply({ ok: true, shelf: shelf || {}, truncated: shelfTrunc, cap: 2000, pages: 1, scannedOrders: 3 });
       case 'lookup_barcode':        return reply({ ok: true, variant: VARIANT });
-      case 'list_skus':             return reply({ ok: true, variants: siblings ? [VARIANT, ...SIBLINGS] : [VARIANT] });
+      case 'list_skus':             return reply({ ok: true, variants: skus || (siblings ? [VARIANT, ...SIBLINGS] : [VARIANT]) });
       case 'adjust_inventory':      return reply({ ok: true, status: 'success', auditDate: '2026-10-13T10:00:00Z', logged: true });
       case 'get_details':           return reply({ ok: true, orders });
       case 'get_audit_date':        return reply({ ok: true, auditDate: null });
@@ -1036,6 +1036,69 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     }));
     is(out.e === 2 && out.e2 === 3, 'calcExpected = available + committed − packed', JSON.stringify(out));
     is(out.m === 'match' && out.s === 'short' && out.o === 'over' && out.os === 'other_states' && out.nc === 'not_compared' && out.f === 'compare_failed', 'classifyRow بالحالات الستّ', JSON.stringify(out));
+    await ctx.close();
+  }
+}
+
+console.log('\n⑲ جرد لون كامل — اقتراحات · لون الكارت · تحديث · ±١ (v1.86.0)');
+{
+  const V = (sku, pid, st, o = {}) => ({ variantId: 'gid://shopify/ProductVariant/' + sku.replace(/\W+/g, ''), productId: 'gid://shopify/Product/' + pid,
+    inventoryItemId: 'gid://shopify/InventoryItem/' + sku.replace(/\W+/g, ''), sku, barcode: '1' + sku.length * 7919,
+    variantTitle: sku.split('/').pop().trim(), productTitle: 'CO1', productStatus: st, vendor: 'X', image: null,
+    available: 2, committed: 0, onHand: 2, lastAuditDate: null, lastAuditEmployee: null, ...o });
+  const COLOR = [V('CO1 / Beige / 42', 11, 'ACTIVE'), V('CO1 / Beige / 43', 11, 'ACTIVE'), V('CO1 / Navy / 42', 12, 'DRAFT'), V('CO1 / Navy / 43', 12, 'DRAFT'), V('CO1 / Grey / 42', 13, 'ARCHIVED')];
+  const SKUS = COLOR.map(v => ({ ...v, product: { featuredImage: null, status: v.productStatus } }));
+  const open = async () => {
+    const r = await makePage({ color: COLOR, skus: SKUS });
+    await r.page.goto(`${BASE}/${PAGE}`);
+    await r.page.waitForSelector('#mainTabColor');
+    await r.page.click('#mainTabColor');
+    return r;
+  };
+  {
+    const { ctx, page, calls, errors } = await open();
+    await page.fill('#colorInput', 'co1');
+    await page.waitForSelector('#colorDropList .dropdown-item[data-skey]', { timeout: 4000 });
+    const rows = await page.locator('#colorDropList .dropdown-item[data-skey]').allInnerTexts();
+    is(rows.length === 3, 'المقترحات سطر لكل لون (3 ألوان من 5 مقاسات)', JSON.stringify(rows));
+    is(rows.some(t => /CO1 \/ Beige/.test(t) && /2/.test(t)), 'سطر Beige بعدد المقاسات', JSON.stringify(rows));
+    is(calls.some(c => c.action === 'list_skus') && !calls.some(c => c.action === 'get_color_variants'), 'الاقتراحات بـ list_skus بس (من غير تحميل الكود)');
+    await page.fill('#colorInput', 'co');
+    await page.waitForTimeout(600);
+    is(!(await page.locator('#colorDropList').evaluate(e => e.classList.contains('open'))), 'أقل من ٣ حروف = مفيش قايمة');
+    await page.fill('#colorInput', 'co1');
+    await page.waitForSelector('#colorDropList .dropdown-item[data-skey]');
+    await page.locator('#colorDropList .dropdown-item[data-scolor="Navy"]').click();
+    await page.waitForSelector('#colorBody tr[data-vid]', { timeout: 5000 });
+    is((await page.locator('#colorHead').innerText()).includes('Navy'), 'الضغط على السطر فتح لون Navy على طول');
+    is(await page.locator('#colorHead').evaluate(e => e.classList.contains('tone-draft')), 'Draft ← هيدر كهرماني');
+    is(await page.locator('#colorBar').evaluate(e => e.classList.contains('tone-draft')), 'Draft ← شريط الأزرار كهرماني');
+    is((await page.locator('#colorCmpBtn').innerText()).includes('تحديث') && await page.locator('#colorCmpBtn').evaluate(e => e.classList.contains('color-refresh')), 'زرار «↻ تحديث» بشكل الفردي');
+    await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    const cnt = page.locator('#colorBody tr[data-vid]').first().locator('.color-count');
+    const before = parseInt(await cnt.inputValue(), 10);
+    await page.locator('#colorBody tr[data-vid]').first().locator('.color-step:not(.minus)').click();
+    is(parseInt(await cnt.inputValue(), 10) === before + 1 && await cnt.evaluate(e => e.classList.contains('is-edited')), '+ بتزوّد ١ وبتعلّم الصف معدَّل');
+    await page.locator('#colorBody tr[data-vid]').first().locator('.color-step.minus').click();
+    is(parseInt(await cnt.inputValue(), 10) === before && !(await cnt.evaluate(e => e.classList.contains('is-edited'))), '− بترجّع للمتوقع والتعديل بيتشال');
+    for (let i = 0; i < before + 2; i++) await page.locator('#colorBody tr[data-vid]').first().locator('.color-step.minus').click();
+    is(parseInt(await cnt.inputValue(), 10) === 0, 'الحد الأدنى صفر');
+    is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open();
+    await page.fill('#colorInput', 'co1');
+    await page.waitForSelector('#colorDropList .dropdown-item[data-skey]');
+    await page.locator('#colorDropList .dropdown-item[data-scolor="Grey"]').click();
+    await page.waitForSelector('#colorHead.tone-other', { timeout: 5000 });
+    is(true, 'Archived ← هيدر أحمر');
+    await page.locator('#colorBackBtn').click();
+    await page.fill('#colorInput', 'co1');
+    await page.waitForSelector('#colorDropList .dropdown-item[data-skey]');
+    await page.locator('#colorDropList .dropdown-item[data-scolor="Beige"]').click();
+    await page.waitForSelector('#colorHead.tone-active', { timeout: 5000 });
+    is(true, 'Active ← هيدر أخضر');
     await ctx.close();
   }
 }

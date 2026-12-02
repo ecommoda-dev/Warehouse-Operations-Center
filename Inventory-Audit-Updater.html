@@ -164,6 +164,7 @@ td.centered{text-align:center;}
 .product-topbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:10px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
 .product-topbar.status-active{background:var(--green-light);border-color:var(--green-border);}
 .product-topbar.status-other{background:var(--red-light);border-color:var(--red-border);}
+.product-topbar.status-draft{background:var(--amber-light);border-color:var(--amber-border);}
 .product-main{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:12px;row-gap:8px;min-width:0;}
 .product-sku-row{grid-column:1 / span 2;display:flex;min-width:0;}
 .product-side{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;}
@@ -682,6 +683,20 @@ col.hl{background:var(--accent-light);}
 .color-odd-list{display:flex;flex-direction:column;gap:6px;padding:4px 14px 12px;}
 .color-odd-row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;font-family:var(--font-mono);direction:ltr;}
 .status-DRAFT{background:var(--amber-light);color:var(--amber-dark);border:1px solid var(--amber-border);}
+.color-head.tone-active,.color-bar.tone-active{background:var(--green-light);border-bottom-color:var(--green-border);}
+.color-head.tone-draft,.color-bar.tone-draft{background:var(--amber-light);border-bottom-color:var(--amber-border);}
+.color-head.tone-other,.color-bar.tone-other{background:var(--red-light);border-bottom-color:var(--red-border);}
+.color-head{border-radius:var(--radius) var(--radius) 0 0;}
+.color-refresh{color:var(--orange-dark);background:var(--orange-light);border-color:var(--orange-border);}
+.color-refresh:hover:not(:disabled){background:var(--orange);border-color:var(--orange);color:var(--on-accent);}
+.color-refresh:disabled{opacity:.55;cursor:not-allowed;}
+.color-stepper{display:inline-flex;align-items:stretch;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface);direction:ltr;}
+.color-stepper .color-count{border:none;border-radius:0;width:56px;box-shadow:none;}
+.color-step{width:32px;border:none;background:var(--surface-2);font-size:18px;font-weight:700;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.color-step:hover:not(:disabled){background:var(--accent-light);color:var(--accent);}
+.color-step.minus:hover:not(:disabled){background:var(--red-light);color:var(--red);}
+.color-step:disabled{opacity:.4;cursor:not-allowed;}
+.color-count-n{font-family:var(--font-mono);font-weight:800;direction:ltr;}
 @media(max-width:560px){.color-grid{grid-template-columns:1fr;}.color-head-title{font-size:17px;}}
 @media(max-width:760px){#colorTbl{min-width:860px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
 </style>
@@ -823,9 +838,10 @@ col.hl{background:var(--accent-light);}
 
     <div class="entry-bar" id="colorEntryBar">
       <div class="entry-chips"><span class="entry-hint" style="margin-inline-start:0;">🎨 اكتب كود المنتج</span></div>
-      <div class="entry-row">
+      <div class="entry-row dropdown-wrap" id="colorDropWrap">
         <button type="button" class="entry-go" id="colorGoBtn" onclick="colorSearch()">بحث</button>
-        <input type="text" class="entry-input" id="colorInput" autocomplete="off" spellcheck="false" aria-label="كود المنتج — أو الكود وجزء من اللون" />
+        <input type="text" class="entry-input" id="colorInput" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="colorDropList" aria-label="كود المنتج — أو الكود وجزء من اللون" />
+        <div class="dropdown-list" id="colorDropList" role="listbox"></div>
       </div>
     </div>
 
@@ -844,9 +860,9 @@ col.hl{background:var(--accent-light);}
     <!-- تفاصيل لون واحد -->
     <div class="bulk-card" id="colorDetail" style="display:none;">
       <div class="color-head" id="colorHead"></div>
-      <div class="color-bar">
+      <div class="color-bar" id="colorBar">
         <button class="bulk-btn new" id="colorBackBtn" onclick="colorBack()">→ ألوان الكود</button>
-        <button class="bulk-btn" id="colorCmpBtn" onclick="colorCompare()">⚖️ حدّث الأرقام</button>
+        <button class="bulk-btn color-refresh" id="colorCmpBtn" onclick="colorCompare()">↻ تحديث</button>
         <div class="bulk-card-spacer"></div>
         <button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ الجرد مظبوط لكل المقاسات</button>
       </div>
@@ -1123,7 +1139,19 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.85.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.86.0</span>
+          <span class="cl-ver-date">02-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🔎 <b>جرد لون كامل — اقتراحات:</b> قايمة منسدلة بتفتح وانت بتكتب الكود (من ٣ حروف)، سطر لكل لون بصورته وعدد مقاساته؛ الضغط على سطر بيفتح اللون على طول.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎨 <b>لون كارت اللون حسب حالة المنتج</b> (الهيدر + شريط الأزرار): Active أخضر · Draft كهرماني · Archived أحمر (أسوأ حالة في اللون). نفس الألوان في الجرد الفردي — Draft بقى كهرماني بدل الأحمر.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>↻ زرار «تحديث» بنفس شكل الجرد الفردي بدل «حدّث الأرقام» · ➕➖ أزرار على جنبي خانة المعدود (±١ · الحد الأدنى صفر).</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.85.0</span>
           <span class="cl-ver-date">02-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -2080,8 +2108,8 @@ function renderProductCard(variant){
   const colorEl=document.getElementById('productColorVal');
   if(colorOpt){colorEl.textContent=colorOpt.value;colorEl.style.display='inline-flex';}else{colorEl.style.display='none';}
   const status=variant.product?.status||'',labels={ACTIVE:'Active ✓',DRAFT:'Draft',ARCHIVED:'Archived'};
-  document.getElementById('productStatus').innerHTML='<span class="status-badge '+(status==='ACTIVE'?'status-ACTIVE':'status-OTHER')+'">'+esc(labels[status]||status)+'</span>';
-  const topbar=document.getElementById('productTopbar');topbar.classList.remove('status-active','status-other');topbar.classList.add(status==='ACTIVE'?'status-active':'status-other');
+  document.getElementById('productStatus').innerHTML='<span class="status-badge '+(status==='ACTIVE'?'status-ACTIVE':status==='DRAFT'?'status-DRAFT':'status-OTHER')+'">'+esc(labels[status]||status)+'</span>';
+  const topbar=document.getElementById('productTopbar');topbar.classList.remove('status-active','status-other','status-draft');topbar.classList.add(status==='ACTIVE'?'status-active':status==='DRAFT'?'status-draft':'status-other');
   document.getElementById('refreshBtn').style.display='inline-flex';
   const levels=variant.inventoryItem?.inventoryLevels?.nodes?.[0]?.quantities||[];const getQty=n=>{const q=levels.find(l=>l.name===n)?.quantity;return q!=null?q:null;};
   const avail=getQty('available'),comm=getQty('committed'),onHand=getQty('on_hand');
@@ -4324,7 +4352,7 @@ function colorSearch(){
   }
   colorGuardPending(() => colorLoadCode(q.code, q.filter));
 }
-async function colorLoadCode(code, filter){
+async function colorLoadCode(code, filter, exactKey){
   const seq = ++colorLoadSeq;
   colorMsg('');
   const btn = document.getElementById('colorGoBtn');
@@ -4343,7 +4371,8 @@ async function colorLoadCode(code, filter){
     renderColorPicker();
     // لون واحد بس مطابق للفلتر → افتحه على طول
     const list = colorVisibleGroups();
-    if (colorFilter && list.length === 1) colorOpen(list[0].key);
+    if (exactKey && colorData.groups.has(exactKey)) colorOpen(exactKey);
+    else if (colorFilter && list.length === 1) colorOpen(list[0].key);
   } catch (e){
     if (seq !== colorLoadSeq) return;
     document.getElementById('colorPickerCard').style.display = 'none';
@@ -4480,10 +4509,20 @@ function colorGroupVariants(){
   const extra = colorData.odd.filter(v => colorOddPicked.has(v.variantId));
   return g.variants.concat(extra);
 }
+// لون الكارت = أسوأ حالة في اللون: Archived/غيرها (أحمر) ثم Draft (كهرماني) ثم Active (أخضر)
+function colorToneOf(g){
+  const st = [...g.statuses];
+  if (!st.length) return '';
+  if (st.some(x => x !== 'ACTIVE' && x !== 'DRAFT')) return 'other';
+  return st.includes('DRAFT') ? 'draft' : 'active';
+}
 function renderColorHead(){
   const g = colorData.groups.get(colorSel);
   const statuses = [...g.statuses].map(colorStatusBadge).join('');
   const img = g.image ? `<img class="item-thumb" src="${esc(g.image)}" alt="">` : `<span class="item-thumb item-thumb-ph"></span>`;
+  const tone = colorToneOf(g);
+  document.getElementById('colorBar').className = 'color-bar' + (tone ? ' tone-' + tone : '');
+  document.getElementById('colorHead').className = 'color-head' + (tone ? ' tone-' + tone : '');
   document.getElementById('colorHead').innerHTML = `${img}<div>
     <div class="color-head-title">${esc(colorData.label)} / ${esc(g.name)}</div>
     <div class="color-head-sub">${statuses}${colorGroupFlags(g)}<span class="color-audit" id="colorCmpAge"></span></div></div>`;
@@ -4576,7 +4615,7 @@ function colorRowHTML(r){
     <td>${skuLink}</td>
     <td>${colorAuditCell(r.v)}</td>
     <td class="col-num c-exp" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${r.compared ? r.expected.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
-    <td class="c-cnt"><input type="text" inputmode="numeric" class="color-count${r.edited ? ' is-edited' : ''}" data-cntvid="${esc(r.variantId)}" value="${r.compared ? esc(String(r.counted)) : ''}" ${canType ? '' : 'disabled'} aria-label="المعدود للمقاس ${esc(r.size)}"></td>
+    <td class="c-cnt"><div class="color-stepper"><button type="button" class="color-step minus" data-stepvid="${esc(r.variantId)}" data-d="-1" ${canType ? '' : 'disabled'} aria-label="نقّص">−</button><input type="text" inputmode="numeric" class="color-count${r.edited ? ' is-edited' : ''}" data-cntvid="${esc(r.variantId)}" value="${r.compared ? esc(String(r.counted)) : ''}" ${canType ? '' : 'disabled'} aria-label="المعدود للمقاس ${esc(r.size)}"><button type="button" class="color-step" data-stepvid="${esc(r.variantId)}" data-d="1" ${canType ? '' : 'disabled'} aria-label="زوّد">+</button></div></td>
     <td class="col-num c-diff"><span class="bulk-diff ${diffCls}">${esc(colorDiffTxt(r))}</span></td>
     <td class="c-state">${colorStateCell(r)}</td>
     <td class="c-res">${colorResultCell(r)}</td>
@@ -4604,10 +4643,31 @@ function colorRowUpdate(variantId){
   const cb = tr.querySelector('input[data-selvid]');
   cb.checked = r.selected; cb.disabled = !r.selectable;
   tr.querySelector('.color-count').classList.toggle('is-edited', r.edited);
+  const _cv = tr.querySelector('.color-count'); if (_cv) _cv.value = r.compared ? String(r.counted) : '';
   tr.classList.toggle('is-blocked', !r.selectable && !r.done);
   const rows = colorRows();
   updateColorButtons(rows); renderColorNotices(rows);
 }
+// تطبيق رقم معدود على صف — مسار واحد للكتابة والأزرار +/−
+function colorApplyCount(vid, num){
+  const row = colorRows().find(r => r.variantId === vid);
+  if (!row) return;
+  if (num === row.expected) colorEdits.delete(vid); else colorEdits.set(vid, num);
+  const tr = [...document.querySelectorAll('#colorBody tr[data-vid]')].find(t => t.dataset.vid === vid);
+  const r2 = colorRows().find(r => r.variantId === vid);
+  if (tr && r2){ const inp = tr.querySelector('.color-count'); if (inp) inp.value = r2.compared ? String(r2.counted) : ''; }
+  // الصف اللي اتعدّل رقمه بيتحدّد تلقائيًا
+  if (colorEdits.has(vid) && r2 && r2.selectable && !colorIncl.has(vid)) colorIncl.set(vid, true);
+  colorRowUpdate(vid);
+}
+document.getElementById('colorBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-stepvid]');
+  if (!b || b.disabled || colorBusy) return;
+  const vid = b.dataset.stepvid;
+  const row = colorRows().find(r => r.variantId === vid);
+  if (!row || !row.compared || row.done || row.state === 'other_states') return;
+  colorApplyCount(vid, Math.min(999999, Math.max(0, row.counted + parseInt(b.dataset.d, 10))));
+});
 document.getElementById('colorBody').addEventListener('change', e => {
   if (colorBusy) return;
   const sel = e.target.closest('[data-selvid]');
@@ -4617,14 +4677,9 @@ document.getElementById('colorBody').addEventListener('change', e => {
     const vid = cnt.dataset.cntvid;
     const raw = colorDigits(cnt.value).trim();
     const row = colorRows().find(r => r.variantId === vid);
-    if (raw === '' || (row && raw === String(row.expected))){ colorEdits.delete(vid); }
-    else if (/^\d{1,6}$/.test(raw)){ colorEdits.set(vid, parseInt(raw, 10)); }
-    else { showToast('اكتب رقم صحيح (٠ أو أكتر)', 'warning'); }
-    const r2 = colorRows().find(r => r.variantId === vid);
-    if (r2) cnt.value = r2.compared ? String(r2.counted) : '';
-    // الصف اللي اتعدّل رقمه بيتحدّد تلقائيًا
-    if (colorEdits.has(vid) && r2 && r2.selectable && !colorIncl.has(vid)) colorIncl.set(vid, true);
-    colorRowUpdate(vid);
+    if (raw === '' && row){ colorApplyCount(vid, row.expected); }
+    else if (/^\d{1,6}$/.test(raw)){ colorApplyCount(vid, parseInt(raw, 10)); }
+    else { showToast('اكتب رقم صحيح (٠ أو أكتر)', 'warning'); colorApplyCount(vid, row ? row.counted : 0); }
   }
 });
 document.getElementById('colorBody').addEventListener('keydown', e => {
@@ -4637,7 +4692,7 @@ function renderColorNotices(rows){
   const other = rows.filter(r => r.state === 'other_states').length;
   if (other) n.push(`❗ <b>${other.toLocaleString('en-US')}</b> مقاس عليه حالات مخزون تانية (تالف · فحص جودة · محجوز) — المعادلة مابتغطّيهوش، فمستبعَد من «مظبوط لكل المقاسات». ممكن تحدّده يدويًا ويتسجّل «مظبوط» بس (من غير تعديل كمية).`);
   const failed = rows.filter(r => r.state === 'compare_failed').length;
-  if (failed) n.push(`❌ <b>${failed.toLocaleString('en-US')}</b> مقاس تعذّرت مقارنته — مش هيتنفّذ لحد ما تضغط «حدّث الأرقام».`);
+  if (failed) n.push(`❌ <b>${failed.toLocaleString('en-US')}</b> مقاس تعذّرت مقارنته — مش هيتنفّذ لحد ما تضغط «تحديث».`);
   const old = colorComparedAt && (Date.now() - colorComparedAt.getTime()) > 15 * 60000;
   if (old) n.push('🕐 الأرقام أقدم من 15 دقيقة — هتتحدّث تلقائيًا قبل التأكيد.');
   el.innerHTML = n.map(t => `<div class="bulk-note warn" style="margin-bottom:8px;">${t}</div>`).join('');
@@ -4817,7 +4872,68 @@ function showColorSummary(counts, total, doneCount, netErr){
   if (counts.warning) playBeep('error');
   openConfirm(bad ? '⚠️ نتيجة جرد اللون' : '✅ نتيجة جرد اللون', body, 'تمام', bad ? 'btn-red' : 'green-btn', () => {});
 }
-document.getElementById('colorInput').addEventListener('keydown', e => { if (e.key === 'Enter') colorSearch(); });
+// ─── اقتراحات الألوان (سطر لكل لون — من list_skus) ───
+const colorDropEl = document.getElementById('colorDropList'), colorInputEl = document.getElementById('colorInput');
+let colorSugSeq = 0, colorSugTimer = null, colorSugIdx = -1;
+function colorSugClose(){ colorDropEl.classList.remove('open'); colorSugIdx = -1; colorInputEl.setAttribute('aria-expanded', 'false'); }
+function colorSugOpen(){ colorDropEl.classList.add('open'); colorInputEl.setAttribute('aria-expanded', 'true'); }
+colorInputEl.addEventListener('input', () => {
+  clearTimeout(colorSugTimer);
+  const v = colorDigits(colorClean(colorInputEl.value));
+  if (v.length < 3 || !COLOR_CODE_RE.test(parseColorQuery(v).code)){ colorSugSeq++; colorSugClose(); return; }
+  colorSugTimer = setTimeout(() => colorSugLoad(v), 350);
+});
+async function colorSugLoad(q){
+  const seq = ++colorSugSeq;
+  colorDropEl.innerHTML = '<div class="dropdown-loading"><div class="loading-spinner"></div></div>'; colorSugOpen();
+  try {
+    const data = await apiGet('list_skus', { search: q.replace(/\s*\/\s*/g, ' ') });
+    if (seq !== colorSugSeq) return;
+    const groups = new Map();
+    for (const v of (data.variants || [])){
+      const p = parseSku(v.sku); if (!p.ok) continue;
+      const key = colorKeyOf(p.code) + '|' + colorKeyOf(p.color);
+      let g = groups.get(key);
+      if (!g){ g = { code: p.code, color: p.color, key: colorKeyOf(p.color), n: 0, img: null }; groups.set(key, g); }
+      g.n++;
+      if (!g.img && v.product && v.product.featuredImage && v.product.featuredImage.url) g.img = v.product.featuredImage.url;
+    }
+    colorSugIdx = -1;
+    if (!groups.size){ colorDropEl.innerHTML = '<div class="dropdown-empty">لا توجد نتائج</div>'; return; }
+    colorDropEl.innerHTML = [...groups.values()].map(g =>
+      `<div class="dropdown-item" role="option" data-scode="${esc(g.code)}" data-scolor="${esc(g.color)}" data-skey="${esc(g.key)}">`
+      + (g.img ? `<img class="item-thumb" src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="item-thumb item-thumb-ph"></div>')
+      + `<span class="item-sku">${esc(g.code)} / ${esc(g.color)}</span><span class="item-size">${g.n.toLocaleString('en-US')}</span></div>`).join('');
+    colorSugOpen();
+  } catch (e){
+    if (seq !== colorSugSeq) return;
+    colorDropEl.innerHTML = '<div class="dropdown-empty">⚠️ ' + esc(e.message) + '</div>';
+  }
+}
+function colorSugPick(el){
+  if (colorBusy || !el) return;
+  const code = el.dataset.scode, color = el.dataset.scolor, key = el.dataset.skey;
+  colorSugSeq++; colorSugClose();
+  colorInputEl.value = code + ' ' + color;
+  colorGuardPending(() => colorLoadCode(code, color, key));
+}
+colorDropEl.addEventListener('click', e => colorSugPick(e.target.closest('.dropdown-item[data-skey]')));
+document.addEventListener('click', e => { if (!document.getElementById('colorDropWrap').contains(e.target)) colorSugClose(); });
+colorInputEl.addEventListener('keydown', e => {
+  const items = [...colorDropEl.querySelectorAll('.dropdown-item[data-skey]')];
+  const open = colorDropEl.classList.contains('open') && items.length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    if (!open) return; e.preventDefault();
+    colorSugIdx = e.key === 'ArrowDown' ? Math.min(items.length - 1, colorSugIdx + 1) : Math.max(0, colorSugIdx - 1);
+    items.forEach((it, i) => it.classList.toggle('hl', i === colorSugIdx));
+    items[colorSugIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Escape'){ colorSugClose(); }
+  else if (e.key === 'Enter'){
+    e.preventDefault();
+    if (open && colorSugIdx >= 0) colorSugPick(items[colorSugIdx]);
+    else { colorSugSeq++; colorSugClose(); colorSearch(); }
+  }
+});
 
 // ══════════════════════════════════════════════════════
 // §INIT — التحميل (الجلسة اتأكدت فوق)
