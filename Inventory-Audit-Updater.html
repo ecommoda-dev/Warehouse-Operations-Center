@@ -715,7 +715,23 @@ col.hl{background:var(--accent-light);}
 .color-count-n{font-family:var(--font-mono);font-weight:800;direction:ltr;}
 @media(max-width:820px){.product-main{display:flex;flex-wrap:wrap;}.product-sku-row{flex-basis:100%;}}
 @media(max-width:560px){.color-grid{grid-template-columns:1fr;}.color-head-title{font-size:17px;}}
-@media(max-width:760px){#colorTbl{min-width:860px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
+
+/* جدول جرد اللون: أرقام المربعات + خطوط أكبر + بادج المقاس + زرار الألوان */
+#colorTbl{font-size:15px;}
+#colorTbl thead th{font-size:13.5px;}
+#colorTbl tbody td{font-size:15px;padding:11px 8px;}
+#colorTbl th.th-q small{display:block;font-size:11px;font-weight:600;color:var(--text-secondary);margin-top:2px;}
+#colorTbl td.col-num.q-av,#colorTbl td.col-num.q-co,#colorTbl td.col-num.q-pk,#colorTbl td.col-num.q-oh{font-size:18px;font-weight:800;}
+#colorTbl td.q-oh.is-odd{color:var(--amber-dark);}
+#colorTbl td.q-ex,#colorTbl th.q-ex{background:var(--yellow-light);}
+#colorTbl td.q-ex{font-size:20px;font-weight:800;color:var(--amber-dark);}
+#colorTbl .bulk-sku-link{font-size:15px;}
+#colorTbl .color-audit{font-size:13.5px;}
+#colorTbl .bulk-state{font-size:13px;}
+#colorTbl .size-badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:52px;padding:0 6px;border:2px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-light);color:var(--accent-dark,var(--accent));font-family:var(--font-mono);font-size:20px;font-weight:800;direction:ltr;}
+#colorBackBtn{font-size:14.5px;font-weight:800;color:var(--green-dark);background:var(--green-light);border:2px solid var(--green);}
+#colorBackBtn:hover:not(:disabled){background:var(--green);border-color:var(--green);color:var(--on-accent);}
+@media(max-width:760px){#colorTbl{min-width:1300px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
 </style>
 </head>
 <body>
@@ -889,7 +905,7 @@ col.hl{background:var(--accent-light);}
       <div class="tbl-scroll">
         <table class="data-table auto" id="colorTbl" data-eco-notable>
           <thead><tr>
-            <th></th><th>المقاس</th><th>SKU</th><th>آخر جرد</th><th>المتوقع على الرف</th><th>المعدود</th><th>الفرق</th><th>الحالة</th><th>النتيجة</th>
+            <th></th><th>المقاس</th><th>SKU</th><th class="th-q q-av">Available<small>متاح للبيع</small></th><th class="th-q q-co">Committed<small>تحت التجهيز</small></th><th class="th-q q-pk">Packed<small>مغلَّف</small></th><th class="th-q q-oh">On Hand<small>إجمالي المخزن</small></th><th class="th-q q-ex">المتوقع على الرف</th><th>المعدود</th><th>الفرق</th><th>الحالة</th><th>آخر جرد</th><th>النتيجة</th>
           </tr></thead>
           <tbody id="colorBody"></tbody>
         </table>
@@ -4639,13 +4655,17 @@ function colorRowHTML(r){
   const diffCls = r.diff > 0 ? 'pos' : r.diff < 0 ? 'neg' : 'zero';
   return `<tr data-vid="${esc(r.variantId)}" class="${r.done ? 'is-done' : ''}${!r.selectable && !r.done ? ' is-blocked' : ''}">
     <td class="c-sel"><input type="checkbox" data-selvid="${esc(r.variantId)}" ${r.selected ? 'checked' : ''} ${r.selectable ? '' : 'disabled'}></td>
-    <td class="bulk-size-cell">${esc(r.size)}</td>
+    <td class="bulk-size-cell"><span class="size-badge">${esc(r.size)}</span></td>
     <td>${skuLink}</td>
-    <td>${colorAuditCell(r.v)}</td>
-    <td class="col-num c-exp" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${r.compared ? r.expected.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num q-av val-available">${r.compared ? r.available.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num q-co val-committed">${r.compared ? r.committed.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num q-pk val-packed">${r.compared ? r.packed.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num q-oh val-onhand${r.compared && r.state === 'other_states' ? ' is-odd' : ''}">${r.onHand == null ? '—' : Number(r.onHand).toLocaleString('en-US')}</td>
+    <td class="col-num c-exp q-ex" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${r.compared ? r.expected.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
     <td class="c-cnt"><div class="color-stepper"><button type="button" class="color-step minus" data-stepvid="${esc(r.variantId)}" data-d="-1" ${canType ? '' : 'disabled'} aria-label="نقّص">−</button><input type="text" inputmode="numeric" class="color-count${r.edited ? ' is-edited' : ''}" data-cntvid="${esc(r.variantId)}" value="${r.compared ? esc(String(r.counted)) : ''}" ${canType ? '' : 'disabled'} aria-label="المعدود للمقاس ${esc(r.size)}"><button type="button" class="color-step" data-stepvid="${esc(r.variantId)}" data-d="1" ${canType ? '' : 'disabled'} aria-label="زوّد">+</button></div></td>
     <td class="col-num c-diff"><span class="bulk-diff ${diffCls}">${esc(colorDiffTxt(r))}</span></td>
     <td class="c-state">${colorStateCell(r)}</td>
+    <td>${colorAuditCell(r.v)}</td>
     <td class="c-res">${colorResultCell(r)}</td>
   </tr>`;
 }
@@ -4653,7 +4673,7 @@ function renderColorTable(){
   const rows = colorRows();
   const body = document.getElementById('colorBody');
   body.innerHTML = rows.length ? rows.map(colorRowHTML).join('')
-    : `<tr><td colspan="9"><div class="state-box"><p>مفيش مقاسات</p></div></td></tr>`;
+    : `<tr><td colspan="13"><div class="state-box"><p>مفيش مقاسات</p></div></td></tr>`;
   updateColorButtons(rows);
   renderColorNotices(rows);
   ecoFreshUnitSet('colorFresh', colorComparedAt);

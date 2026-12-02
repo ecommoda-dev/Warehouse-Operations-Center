@@ -908,6 +908,14 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     is(cmp.length === 1 && cmp[0].body.items.length === 4, 'مقارنة تلقائية على 4 مقاسات Beige بس (من غير الـ SKU غير القياسي)', JSON.stringify(cmp.map(c => c.body?.items?.length)));
     const sizes = await page.locator('#colorBody .bulk-size-cell').allInnerTexts();
     is(JSON.stringify(sizes) === JSON.stringify(['42', '43', '44', '45']), 'المقاسات مرتبة رقميًا', JSON.stringify(sizes));
+    // ⑳ أرقام المربعات كأعمدة (Available · Committed · Packed · On Hand) + بادج المقاس
+    const q43 = await page.locator('#colorBody tr[data-vid]').nth(1).evaluate(tr => ['q-av','q-co','q-pk','q-oh','q-ex'].map(c => tr.querySelector('td.' + c).innerText.trim()));
+    is(q43[4] === '2' && q43[0] !== '' && q43[1] !== '' && q43[2] !== '', 'أعمدة الأرصدة معروضة والمتوقع = ٢', JSON.stringify(q43));
+    is(Number(q43[0]) + Number(q43[1]) - Number(q43[2]) === Number(q43[4]), 'available + committed − packed = المتوقع في الصف', JSON.stringify(q43));
+    const sb = await page.locator('#colorBody .size-badge').first().evaluate(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
+    is(sb[0] >= 50 && sb[1] >= 50, 'المقاس بادج مربع أكبر (≥٥٠px)', JSON.stringify(sb));
+    is(await page.locator('#colorTbl thead th').count() === await page.locator('#colorBody tr[data-vid]').first().locator('td').count(), 'خلايا الصف == أعمدة الهيدر');
+    is(await page.locator('#colorBody td.bulk-size-cell').first().evaluate(e => parseFloat(getComputedStyle(e).fontSize)) >= 15, 'خط الجدول ≥ 15px');
     const cnt = await page.locator('#colorBody .color-count').evaluateAll(els => els.map(e => e.value));
     is(JSON.stringify(cnt) === JSON.stringify(['0', '2', '1', '1']), 'المعدود معبّى = المتوقع (42=0 · 43=2+1−1 · 44=1 · 45=1)', JSON.stringify(cnt));
     is(await page.locator('#colorBody input[data-selvid]:checked').count() === 3, 'الثلاثة (من غير 45 ❗) محدّدين افتراضيًا');
