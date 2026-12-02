@@ -4454,7 +4454,7 @@ async function colorLoadCode(code, filter, exactKey){
     colorResetSession();
     renderColorPicker();
     // لون واحد بس مطابق للفلتر → افتحه على طول
-    const list = colorVisibleGroups();
+    const list = colorMatchGroups();
     if (exactKey && colorData.groups.has(exactKey)) colorOpen(exactKey);
     else if (colorFilter && list.length === 1) colorOpen(list[0].key);
   } catch (e){
@@ -4500,11 +4500,15 @@ function colorResetSession(){
   colorResults.clear(); colorDone.clear();
   ecoFreshUnitSet('colorFresh', null);
 }
-function colorVisibleGroups(){
+// 🔴 قايمة الاختيار بتعرض **كل ألوان الكود** دايمًا (بدون فلتر) — قرار أحمد. الفلتر المكتوب بيستخدم بس لفتح اللون تلقائيًا لو طابق لون واحد.
+function colorMatchGroups(){
   if (!colorData) return [];
   const toks = colorKeyOf(colorFilter).split(' ').filter(Boolean);
+  return [...colorData.groups.values()].filter(g => toks.length && toks.every(t => g.key.includes(t)));
+}
+function colorVisibleGroups(){
+  if (!colorData) return [];
   return [...colorData.groups.values()]
-    .filter(g => !toks.length || toks.every(t => g.key.includes(t)))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
 }
 // أسوأ حالة: غير Active/Draft (Archived…) ثم Draft ثم Active

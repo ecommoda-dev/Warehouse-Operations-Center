@@ -1162,7 +1162,7 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     inventoryItemId: 'gid://shopify/InventoryItem/' + sku.replace(/\W+/g, ''), sku, barcode: '1' + sku.length * 7919,
     variantTitle: sku.split('/').pop().trim(), productTitle: 'CO1', productStatus: st, vendor: 'X', image: null,
     available: av, committed: 0, onHand: av, lastAuditDate: null, lastAuditEmployee: null });
-  const COLOR = [V('CO1 / Beige / 42', 11, 'ACTIVE', 0), V('CO1 / Beige / 43', 11, 'ACTIVE', 0), V('CO1 / Navy / 42', 12, 'DRAFT', 0), V('CO1 / Navy / 43', 12, 'DRAFT', 3)];
+  const COLOR = [V('CO1 / Beige / 42', 11, 'ACTIVE', 0), V('CO1 / Beige / 43', 11, 'ACTIVE', 0), V('CO1 / Navy / 42', 12, 'DRAFT', 0), V('CO1 / Navy / 43', 12, 'DRAFT', 3), V('CO1 / Black / 42', 14, 'ACTIVE', 1), V('CO1 / Black x orange / 42', 15, 'ACTIVE', 1)];
   const SKUS = COLOR.map(v => ({ ...v, product: { featuredImage: null, status: v.productStatus },
     inventoryItem: { id: v.inventoryItemId, inventoryLevels: { nodes: [{ quantities: [{ name: 'available', quantity: v.available }, { name: 'committed', quantity: v.name === 'x' ? 1 : 0 }, { name: 'on_hand', quantity: v.available }] }] } } }));
   const openColor = async (color) => {
@@ -1206,7 +1206,12 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     const ac = r.calls.filter(c => c.action === 'archive_product');
     is(ac.length === 1 && ac[0].method === 'POST' && JSON.stringify(ac[0].body.productIds) === JSON.stringify(['gid://shopify/Product/11']) && ac[0].body.employee === 'Ahmed_Ibraheem',
       'نداء archive_product واحد بـ productId الصح والموظف', JSON.stringify(ac.map(c => c.body)));
-    is(r.calls.filter(c => c.action === 'get_color_variants').length === 3, 'الرجوع لقايمة الألوان بتحديث (تحميل Navy + Beige + تحديث بعد الأرشفة)');
+    // قايمة الألوان بدون فلتر: «co1 black» بيطابق لونين بس والقايمة لازم تعرض كل الألوان (٤)
+    await r.page.fill('#colorInput', 'co1 black'); await r.page.press('#colorInput', 'Enter');
+    await r.page.waitForSelector('.color-card');
+    is(await r.page.locator('.color-card').count() === 4, 'الفلتر المكتوب مابيخبّيش ألوان — القايمة بتعرض كل ألوان الكود', String(await r.page.locator('.color-card').count()));
+    is(!(await r.page.locator('#colorPickerTitle').innerText()).includes(' من '), 'العنوان من غير «N من M»');
+    is(r.calls.filter(c => c.action === 'get_color_variants').length === 4, 'الرجوع لقايمة الألوان بتحديث (تحميل Navy + Beige + تحديث بعد الأرشفة + بحث black)');
     await r.ctx.close();
   }
 }
