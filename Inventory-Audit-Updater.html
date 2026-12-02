@@ -770,6 +770,28 @@ col.hl{background:var(--accent-light);}
 #colorTbl .size-badge.sm,.color-orders .size-badge.sm{min-width:40px;height:40px;font-size:16px;}
 .color-orders .size-badge{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-light);color:var(--accent-dark,var(--accent));font-family:var(--font-mono);font-weight:800;direction:ltr;padding:0 6px;}
 .color-orders-prog{font-size:12px;font-weight:700;color:var(--text-secondary);}
+/* مربع إجمالي المتوقع على الرف (أصفر — نفس عمود «المتوقع على الرف» في الجدول) */
+.color-exp{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:150px;padding:6px 18px;border:2px solid var(--amber);border-radius:var(--radius-sm);background:var(--yellow-light);color:var(--amber-dark);line-height:1.2;text-align:center;}
+.color-exp i{font-style:normal;font-size:12.5px;font-weight:800;}
+.color-exp b{font-family:var(--font-mono);font-size:28px;font-weight:800;direction:ltr;}
+.color-exp small{font-size:11px;font-weight:700;opacity:.85;}
+/* قايمة ألوان الكود = جدول (صورة + اللون · الحالة · المقاسات · المخزون بنفس مربعات البحث · آخر جرد) */
+.color-pick-wrap{padding:0;}
+.color-pick-tbl{width:100%;}
+.color-pick-tbl tbody tr{cursor:pointer;}
+.color-pick-tbl tbody tr:hover{background:var(--accent-light);}
+.color-pick-tbl tbody tr:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;}
+.color-pick-tbl tbody tr.is-done{background:var(--green-light);}
+.color-pick-tbl td{vertical-align:middle;padding:10px 10px;}
+.cpt-color{display:flex;align-items:center;gap:12px;text-align:start;}
+.cpt-color .item-thumb{width:64px;height:64px;flex-shrink:0;}
+.cpt-name{font-size:18px;font-weight:800;overflow-wrap:anywhere;}
+.cpt-sizes{font-size:16px;font-weight:800;white-space:nowrap;}
+.color-pick-tbl .sug-qty{display:flex;gap:8px;justify-content:center;margin:0;}
+.color-pick-tbl .sug-q{min-width:84px;padding:6px 10px;border-width:2px;}
+.color-pick-tbl .sug-q i{font-size:11.5px;}
+.color-pick-tbl .sug-q b{font-size:22px;}
+.color-pick-note{padding:8px 14px;font-size:12px;font-weight:700;color:var(--text-secondary);border-top:1px solid var(--border);}
 #colorBackBtn{font-size:14.5px;font-weight:800;color:var(--green-dark);background:var(--green-light);border:2px solid var(--green);}
 #colorBackBtn:hover:not(:disabled){background:var(--green);border-color:var(--green);color:var(--on-accent);}
 /* الجدول بيتمرّر أفقيًا (.tbl-scroll) بدل ما الكلام يتكسر حرف حرف — من غير media query: «Desktop site» على الموبايل/التابلت بيدّي viewport ~980px */
@@ -929,13 +951,14 @@ col.hl{background:var(--accent-light);}
       <div class="bulk-card-hdr">
         <span class="bulk-card-title" id="colorPickerTitle">—</span>
       </div>
-      <div class="color-grid" id="colorGrid"></div>
+      <div class="tbl-scroll color-pick-wrap" id="colorGrid"></div>
     </div>
 
     <!-- تفاصيل لون واحد -->
     <div class="bulk-card" id="colorDetail" style="display:none;">
       <div class="color-head" id="colorHead"></div>
       <div class="color-bar" id="colorBar">
+        <div class="color-exp" id="colorExpBox" title="مجموع «المتوقع على الرف» لكل مقاسات اللون"><i>إجمالي المتوقع على الرف</i><b id="colorExpTotal">—</b><small id="colorExpSub"></small></div>
         <button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ الجرد مظبوط لكل المقاسات</button>
         <div class="bulk-card-spacer"></div>
         <div id="colorFreshMount"></div>
@@ -1221,7 +1244,18 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.87.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.88.0</span>
+          <span class="cl-ver-date">02-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🟨 <b>مربع أصفر «إجمالي المتوقع على الرف»</b> فوق جدول جرد اللون = مجموع «المتوقع على الرف» لكل المقاسات (بعد المقارنة الحيّة؛ قبلها «—»).</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎨 <b>شاشة «باقي ألوان الكود» بقت جدول</b>: اللون (صورة + اسم) · الحالة · عدد المقاسات · المخزون (Available · Committed · On hand بنفس مربعات قايمة البحث، مجموع مقاسات اللون) · آخر جرد. الضغط على الصف بيفتح اللون.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.87.0</span>
           <span class="cl-ver-date">02-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -4578,24 +4612,32 @@ function renderColorPicker(){
       total ? 'مفيش لون مطابق للفلتر' : `مفيش أصناف للكود ${esc(colorData.label)} (أو كلها موقوفة / غير متتبّعة)`}</p></div>`;
     return;
   }
-  grid.innerHTML = list.map(g => {
+  const qsum = (g, k) => g.variants.reduce((a, v) => a + (Number(v[k]) || 0), 0);
+  const rowsHtml = list.map(g => {
     const au = colorAuditSummary(g.variants);
     const done = colorDoneKeys.has(colorData.code.toLowerCase() + '|' + g.key);
-    const statuses = [...g.statuses].map(colorStatusBadge).join('');
+    const statuses = [...g.statuses].map(colorStatusBadge).join('') || '—';
     const img = g.image ? `<img class="item-thumb" src="${esc(g.image)}" alt="" loading="lazy">` : `<span class="item-thumb item-thumb-ph"></span>`;
-    return `<button type="button" class="color-card${done ? ' is-done' : ''}" data-ckey="${esc(g.key)}">
-      ${img}
-      <span class="color-card-main">
-        <span class="color-card-name">${esc(g.name)}${done ? ' ✅' : ''}</span>
-        <span class="color-card-meta"><span>${g.variants.length.toLocaleString('en-US')} مقاس</span>${statuses}</span>
-        <span class="color-audit${au.never ? ' is-never' : ''}">آخر جرد: ${esc(au.txt)}</span>
-        <span class="color-card-meta">${colorGroupFlags(g)}</span>
-      </span></button>`;
+    const flags = colorGroupFlags(g);
+    return `<tr class="${done ? 'is-done' : ''}" data-ckey="${esc(g.key)}" tabindex="0" role="button">
+      <td><div class="cpt-color">${img}<div><div class="cpt-name">${esc(g.name)}${done ? ' ✅' : ''}</div>${flags ? `<div class="color-card-meta">${flags}</div>` : ''}</div></div></td>
+      <td>${statuses}</td>
+      <td class="cpt-sizes">${g.variants.length.toLocaleString('en-US')} مقاس</td>
+      <td><span class="sug-qty">${sugQ('Available', qsum(g, 'available'), 'q-av')}${sugQ('Committed', qsum(g, 'committed'), 'q-co')}${sugQ('On hand', qsum(g, 'onHand'), 'q-oh')}</span></td>
+      <td><span class="color-audit${au.never ? ' is-never' : ''}">${esc(au.txt)}</span></td>
+    </tr>`;
   }).join('');
+  grid.innerHTML = `<table class="data-table auto color-pick-tbl" data-eco-notable><thead><tr><th>اللون</th><th>الحالة</th><th>المقاسات</th><th>المخزون</th><th>آخر جرد</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
+    + '<div class="color-pick-note">أرقام المخزون مبدئية — الأرقام الحيّة بتتسحب أول ما تفتح اللون.</div>';
 }
 document.getElementById('colorGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-ckey]');
   if (b && !colorBusy) colorOpen(b.dataset.ckey);
+});
+document.getElementById('colorGrid').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const b = e.target.closest('[data-ckey]');
+  if (b && !colorBusy){ e.preventDefault(); colorOpen(b.dataset.ckey); }
 });
 
 // ─── لون واحد ───
@@ -4869,6 +4911,10 @@ function updateColorButtons(rows){
   const btn = document.getElementById('colorConfirmBtn');
   btn.disabled = colorBusy || nSel === 0 || rows.some(r => !r.compared && !r.failed);
   btn.textContent = nSel ? `✅ الجرد مظبوط لكل المقاسات (${nSel.toLocaleString('en-US')})` : '✅ الجرد مظبوط لكل المقاسات';
+  const allCmp = rows.length > 0 && rows.every(r => r.compared);
+  const expTot = rows.reduce((a, r) => a + (r.compared ? r.expected : 0), 0);
+  document.getElementById('colorExpTotal').textContent = allCmp ? expTot.toLocaleString('en-US') : '—';
+  document.getElementById('colorExpSub').textContent = rows.length ? (allCmp ? `${rows.length.toLocaleString('en-US')} مقاس` : 'مستني المقارنة') : '';
   document.getElementById('colorCmpBtn').disabled  = colorBusy;
   document.getElementById('colorBackBtn').disabled = colorBusy;
   document.getElementById('colorGoBtn').disabled   = colorBusy;
