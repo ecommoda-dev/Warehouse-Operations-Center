@@ -652,7 +652,38 @@ th.flt-on .th-flt{background:var(--accent-light);border-color:var(--accent-borde
 .col-rz:hover::after,.col-rz.active::after{background:var(--accent);top:8%;bottom:8%;}
 body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:none!important;}
 col.hl{background:var(--accent-light);}
-.w-badge{position:fixed;z-index:220;bottom:14px;left:50%;transform:translateX(-50%);background:var(--neutral-dark);color:var(--on-accent);font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:20px;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25);}</style>
+.w-badge{position:fixed;z-index:220;bottom:14px;left:50%;transform:translateX(-50%);background:var(--neutral-dark);color:var(--on-accent);font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:20px;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25);}
+/* ── §COLOR — جرد لون كامل (v1.85.0) ── */
+.color-wrap{display:flex;flex-direction:column;gap:14px;}
+.color-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:14px 16px;}
+.color-card{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--border-strong);border-radius:var(--radius);background:var(--surface);font-family:var(--font-body);text-align:start;cursor:pointer;color:var(--text-primary);transition:border-color .15s,background .15s;}
+.color-card:hover{border-color:var(--accent);background:var(--accent-light);}
+.color-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+.color-card.is-done{border-color:var(--green-border);background:var(--green-light);}
+.color-card .item-thumb{width:56px;height:56px;}
+.color-card-main{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;}
+.color-card-name{font-size:16px;font-weight:800;overflow-wrap:anywhere;}
+.color-card-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--text-secondary);}
+.color-flag{display:inline-block;padding:2px 8px;border-radius:5px;background:var(--amber-light);color:var(--amber-dark);border:1px solid var(--amber-border);font-size:11.5px;font-weight:800;}
+.color-head{display:flex;align-items:center;gap:14px;padding:14px 16px;flex-wrap:wrap;border-bottom:1px solid var(--border);}
+.color-head .item-thumb{width:64px;height:64px;}
+.color-head-title{font-family:var(--font-mono);font-size:20px;font-weight:800;direction:ltr;}
+.color-head-sub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;}
+.color-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.color-confirm{font-size:15px;padding:10px 22px;}
+.color-count{width:74px;min-height:38px;padding:0 6px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:15px;font-weight:800;text-align:center;direction:ltr;background:var(--surface);color:var(--text-primary);}
+.color-count:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light);}
+.color-count.is-edited{border-color:var(--amber);background:var(--amber-light);}
+.color-count:disabled{opacity:.55;cursor:not-allowed;}
+.color-audit{font-size:12px;font-weight:700;color:var(--text-secondary);line-height:1.6;}
+.color-audit.is-never{color:var(--red);}
+.color-odd{margin:12px 16px 16px;border:1.5px solid var(--amber-border);border-radius:var(--radius-sm);background:var(--amber-light);}
+.color-odd summary{padding:10px 14px;font-size:13px;font-weight:800;color:var(--amber-dark);cursor:pointer;}
+.color-odd-list{display:flex;flex-direction:column;gap:6px;padding:4px 14px 12px;}
+.color-odd-row{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;font-family:var(--font-mono);direction:ltr;}
+.status-DRAFT{background:var(--amber-light);color:var(--amber-dark);border:1px solid var(--amber-border);}
+@media(max-width:560px){.color-grid{grid-template-columns:1fr;}.color-head-title{font-size:17px;}}
+</style>
 </head>
 <body>
 <div class="container">
@@ -661,6 +692,7 @@ col.hl{background:var(--accent-light);}
 
 <div class="main-tabs-bar" id="mainTabsBar">
   <button class="main-tab-btn active" id="mainTabAudit" onclick="switchMainTab('audit')">🏷️ جرد فردي</button>
+  <button class="main-tab-btn" id="mainTabColor" onclick="switchMainTab('color')">🎨 جرد لون كامل</button>
   <button class="main-tab-btn" id="mainTabBulk" onclick="switchMainTab('bulk')">📚 جرد جماعي<span class="tab-dot" id="bulkTabDot" style="display:none;" title="فيه جلسة جرد جماعي مفتوحة"></span></button>
   <button class="main-tab-btn" id="mainTabPriority" onclick="switchMainTab('priority')">🎯 أولويات الجرد<span class="tab-badge" id="prioTabBadge" style="display:none;" title="أصناف P0 + P1"></span></button>
   <button class="main-tab-btn" id="mainTabLog" onclick="switchMainTab('log')">📜 سجل العمليات</button>
@@ -784,6 +816,61 @@ col.hl{background:var(--accent-light);}
 </div>
 
 <!-- §TOOL — Priority Tab -->
+<!-- ═══ §COLOR — جرد لون كامل (v1.85.0) ═══ -->
+<div id="colorTabContent" style="display:none;">
+  <div class="color-wrap">
+
+    <div class="entry-bar" id="colorEntryBar">
+      <div class="entry-chips"><span class="entry-hint" style="margin-inline-start:0;">🎨 اكتب كود المنتج</span></div>
+      <div class="entry-row">
+        <button type="button" class="entry-go" id="colorGoBtn" onclick="colorSearch()">بحث</button>
+        <input type="text" class="entry-input" id="colorInput" autocomplete="off" spellcheck="false" aria-label="كود المنتج — أو الكود وجزء من اللون" />
+      </div>
+    </div>
+
+    <div id="colorWarn" class="export-warn" style="display:none;"></div>
+
+    <!-- قايمة ألوان الكود -->
+    <div class="bulk-card" id="colorPickerCard" style="display:none;">
+      <div class="bulk-card-hdr">
+        <span class="bulk-card-title" id="colorPickerTitle">—</span>
+        <div class="bulk-card-spacer"></div>
+        <button class="bulk-btn" id="colorClearFilterBtn" style="display:none;" onclick="colorClearFilter()">✕ شيل فلتر اللون</button>
+      </div>
+      <div class="color-grid" id="colorGrid"></div>
+    </div>
+
+    <!-- تفاصيل لون واحد -->
+    <div class="bulk-card" id="colorDetail" style="display:none;">
+      <div class="color-head" id="colorHead"></div>
+      <div class="color-bar">
+        <button class="bulk-btn new" id="colorBackBtn" onclick="colorBack()">→ ألوان الكود</button>
+        <button class="bulk-btn" id="colorCmpBtn" onclick="colorCompare()">⚖️ حدّث الأرقام</button>
+        <div class="bulk-card-spacer"></div>
+        <button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ الجرد مظبوط لكل المقاسات</button>
+      </div>
+      <div id="colorNotices" style="display:none;padding:12px 16px 0;"></div>
+      <div class="bulk-progress" id="colorProgress">
+        <div class="bulk-progress-track"><div class="bulk-progress-bar" id="colorProgressBar"></div></div>
+        <div class="bulk-progress-txt" id="colorProgressTxt">—</div>
+      </div>
+      <div class="tbl-scroll">
+        <table class="data-table auto" id="colorTbl" data-eco-notable>
+          <thead><tr>
+            <th></th><th>المقاس</th><th>SKU</th><th>آخر جرد</th><th>المتوقع على الرف</th><th>المعدود</th><th>الفرق</th><th>الحالة</th><th>النتيجة</th>
+          </tr></thead>
+          <tbody id="colorBody"></tbody>
+        </table>
+      </div>
+      <details class="color-odd" id="colorOddBox" style="display:none;">
+        <summary id="colorOddSummary">—</summary>
+        <div class="color-odd-list" id="colorOddList"></div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
 <div id="priorityTabContent" style="display:none;">
   <div class="priority-wrap">
     <!-- شريط واحد: النتائج + التحديث + وقت التحديث + العتبة + مسح الفلاتر (الشرائح تحته = فلتر الأولوية) -->
@@ -1035,7 +1122,19 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.83.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.85.0</span>
+          <span class="cl-ver-date">02-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🎨 <b>تاب «جرد لون كامل»</b> (بعد «جرد فردي»): اكتب كود المنتج (<code>CO1</code> أو الكود وجزء من اللون <code>CO1 beige</code>) فتظهر ألوانه أبجديًا بصورة وحالة المنتج وآخر جرد، تفتح لون واحد فتشوف كل مقاساته (حتى اللي رصيده صفر) بأرقام شوبيفاي الحيّة. المعدود معبّى = المتوقع، وضغطة <b>«✅ الجرد مظبوط لكل المقاسات»</b> تسجّل الكل مرة واحدة؛ المقاس اللي رقمه الحقيقي مختلف تكتبه في خانته فيتحوّل لتعديل (بقيمة مطلقة وتحقق من الرصيد). «مظبوط» بيسجّل تاريخ الجرد بس <b>من غير لمس المخزون</b>.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>⚠️ الأصناف الغريبة بتظهر بتحذير واختيار يدوي: SKU مش 3 أجزاء (قسم لوحده تضمّه بإيدك) · SKU بأكتر من 3 أجزاء · نفس اللون على أكتر من منتج · مقاس عليه حالات مخزون تانية (❗ مستبعَد من «مظبوط للكل»). التجميع بيطبّع المسافات والحروف (<code>Beige </code> = <code>beige</code>).</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>التاب محتاج Worker جرد المخزون <code>v6.4.0</code> (<code>get_color_variants</code> + <code>scope</code> في <code>bulk_adjust</code>) — <b>Promote من ريبو <code>Inventory-Audit-Updater</code></b>. باقي التابات شغّالة على الأقدم. الجرد الجماعي بقى يحسب «المتوقع» و«الحالة» من دالتين مشتركتين (<code>calcExpected</code> · <code>classifyRow</code>) بنفس النتيجة.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.83.0</span>
           <span class="cl-ver-date">29-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -1222,6 +1321,7 @@ col.hl{background:var(--accent-light);}
             <tr><th>action</th><th>بيعمل إيه</th></tr>
             <tr><td>get_employees</td><td>قايمة الموظفين — لفلتر الموظف في تاب السجل بس (الدخول في الهب، والأداة مابتنادش <code>check_employee</code>/<code>verify_employee</code>/<code>log_logout</code>)</td></tr>
             <tr><td>list_skus</td><td>بحث عن SKU / منتج</td></tr>
+            <tr><td>get_color_variants</td><td>كل أصناف كود واحد (بادئة <code>sku:CODE*</code>) بأرقام الموقع وآخر جرد — «جرد لون كامل» (v6.4.0)</td></tr>
             <tr><td>lookup_barcode</td><td>بحث بالباركود (سكانر)</td></tr>
             <tr><td>get_details</td><td>الأوردرات الغير مجهّزة لصنف — بيرجّع <code>orderId</code> الرقمي كمان</td></tr>
             <tr><td>get_audit_date</td><td>آخر تاريخ/موظف/ملاحظات جرد لصنف</td></tr>
@@ -1282,6 +1382,7 @@ col.hl{background:var(--accent-light);}
           <h4>NOTES / QUIRKS</h4>
           <ul>
             <li><b>جدول الأوردرات غير المشحونة:</b> حالة S1/S2 والمندوب ومكان الشحنة بتيجي <b>خام</b> من <code>get_details</code> (Worker v6.2.6). القيمة الغريبة بتتعلّم ⚠ ومابتتحرّكش. مفيش أي منطق مبني على <code>zone</code>/<code>Other_Regions</code>، والفاضي في مكان الشحنة «غير مسجّل» مش «في المخزن». الحالات العابرة (New Order · WhatsApp-* · Pending Edit) معاها ⏳ وعمر الأوردر (وقت دخول الحالة نفسها مش متسجّل في شوبيفاي).</li>
+            <li><b>جرد لون كامل:</b> البحث بالكود بس (<code>get_color_variants</code> — بادئة <code>sku:CODE*</code>؛ البحث بالعبارة <code>sku:"CO1 / Beige"</code> بيرجّع صفر) والتجميع بالـ SKU (<code>CODE / COLOR / SIZE</code> بعد تطبيع المسافات والحروف). المعدود معبّى = المتوقع، «مظبوط» = <code>bulk_adjust</code> بـ<code>delta 0</code> (تاريخ جرد بس)، والمقاس المعدّل بقيمة مطلقة + CAS. صفر سكانر وصفر فهرس كامل.</li>
             <li><b>باقي مقاسات المنتج:</b> بيدوّر بـ model code (أول جزء من الـ SKU) عن طريق <code>list_skus</code> وبيفلتر بـ <code>productId</code> — في المتجر ده كل لون منتج مستقل والمتغيّرات هي المقاسات. لو النتيجة وصلت ١٠٠ بيظهر تنبيه إن القايمة ممكن تكون ناقصة.</li>
             <li><b>الفلاتر في رأس العمود:</b> محرّك <code>§TBL-JS</code> واحد للجدولين. القايمة عائمة على <code>body</code> (<code>position:fixed</code>) وبتفضل مفتوحة بعد الاختيار (حارس <code>document.contains</code>). السجل بيبعت الفلاتر والترتيب للسيرفر، والجماعي بيفلتر في المتصفح.</li>
             <li><b>عرض الأعمدة:</b> بيتقاس أول مرة على صفوف حقيقية وبيتجمّد، وآخر عمود بيمتص الفراغ عشان الجدول يملا الكارت. التاب المخفي مابيتقاسش لحد ما يظهر.</li>
@@ -1372,7 +1473,7 @@ async function apiPost(action, body = {})                { return _auditOk(await
 // مصدر الخروج الوحيد: زرار الاسم في الهيدر (`doLogout` في الـ shell). الأداة المستقلة
 // كانت بتمنع الخروج أثناء تنفيذ جماعي (Standards #43) — الخطّاف ده بيحافظ على نفس الحماية.
 function onBeforeLogout() {
-  if (typeof isUpdatingBulk !== 'undefined' && isUpdatingBulk) {
+  if ((typeof isUpdatingBulk !== 'undefined' && isUpdatingBulk) || (typeof colorBusy !== 'undefined' && colorBusy)) {
     showToast('فيه دفعة بتتنفّذ دلوقتي — استنى لحد ما تخلص', 'warning');
     return false;
   }
@@ -1386,17 +1487,20 @@ function bulkHasUnsavedSession() {
   return typeof bulkScans !== 'undefined' && (bulkScans.size > 0 || bulkResults.size > 0 || bulkLive.size > 0);
 }
 function confirmLeaveBulk() {
+  if (typeof colorHasPending === 'function' && colorHasPending() && !bulkHasUnsavedSession())
+    return window.confirm('«جرد لون كامل» فيه أرقام كتبتها ولسه ما اتسجّلتش — لو خرجت هتضيع. تكمّل الخروج؟');
   return !bulkHasUnsavedSession() || window.confirm('جلسة الجرد الجماعي لسه فيها مسحات ما اتنفّذتش — لو خرجت هتضيع. تكمّل الخروج؟');
 }
 window.addEventListener('beforeunload', e => {
-  if (bulkHasUnsavedSession()) { e.preventDefault(); e.returnValue = ''; }
+  if (bulkHasUnsavedSession() || (typeof colorHasPending === 'function' && colorHasPending())) { e.preventDefault(); e.returnValue = ''; }
 });
 
 // ⚠️ مفيش `esc` ولا `cmpVersion` ولا `showToast` هنا — الثلاثة في الـ shell (مصدر واحد).
 // 🔴 الخروج التلقائي لعدم النشاط (٦٠ د · v1.43.0) في الـ shell §IDLE. **وهنا حارس الدفعة:**
 //    الجرد الجماعي في الذاكرة، فالخروج التلقائي موقوف طول ما فيه تنفيذ شغّال **أو** جلسة فيها
 //    مسحات ما اتنفّذتش (وإلا ساعة عدّ كانت هتضيع بلا تحذير). العدّ بيبدأ من جديد بعد ما تخلص.
-window.shellIsBusy = () => (typeof isUpdatingBulk !== 'undefined' && isUpdatingBulk) || bulkHasUnsavedSession();
+window.shellIsBusy = () => (typeof isUpdatingBulk !== 'undefined' && isUpdatingBulk) || bulkHasUnsavedSession()
+  || (typeof colorBusy !== 'undefined' && colorBusy) || (typeof colorHasPending === 'function' && colorHasPending());
 
 // ─── §CONFIG::time — توقيت القاهرة من الـ core ───
 // `cairoParts` و`formatDateTime`/`formatDate`/`formatTimeOnly` في `shared/core.js` (`Intl` على
@@ -1452,12 +1556,12 @@ async function renderAboutWorkers() {
 // §SHELL-JS — اتشال: الإعدادات · التوست · النسخة · الفحص الذاتي · الخروج كلهم في
 // `shared/core.js`. اللي فاضل هنا هو تبديل التابات (خاص بالصفحة — القايمة السودا).
 // ══════════════════════════════════════════════════════
-const MAIN_TABS = ['audit','bulk','priority','log'];
-const MAIN_TAB_BTN = { audit:'mainTabAudit', bulk:'mainTabBulk', priority:'mainTabPriority', log:'mainTabLog' };
+const MAIN_TABS = ['audit','color','bulk','priority','log'];
+const MAIN_TAB_BTN = { audit:'mainTabAudit', color:'mainTabColor', bulk:'mainTabBulk', priority:'mainTabPriority', log:'mainTabLog' };
 // آخر تاب اتفتح — تفضيل شاشة في sessionStorage (بيموت بقفل التاب، ومش هوية ولا سر). كل وصول جوّه try/catch.
 const MAIN_TAB_KEY = 'woc_audit_tab';
 function switchMainTab(tab){
-  // أربع تابات في شريط واحد: جرد فردي · جرد جماعي · أولويات الجرد · سجل العمليات
+  // خمس تابات في شريط واحد: جرد فردي · جرد لون كامل · جرد جماعي · أولويات الجرد · سجل العمليات
   MAIN_TABS.forEach(t => {
     document.getElementById(t + 'TabContent').style.display = t === tab ? 'block' : 'none';
     document.getElementById(MAIN_TAB_BTN[t]).classList.toggle('active', t === tab);
@@ -1467,6 +1571,7 @@ function switchMainTab(tab){
   if (tab === 'priority' && priorityData === null) loadPriorityData();
   if (tab === 'bulk' && !bulkIndex && !isUpdatingBulk) openBulkStartPrompt();
   if (tab === 'audit' && window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(() => entryInput.focus(), 0);
+  if (tab === 'color' && window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(() => document.getElementById('colorInput').focus(), 0);
   setTimeout(() => Object.values(TBL).forEach(tblEnsureW), 0);   // التاب المخفي عرضه صفر — القياس بعد ما يظهر
 }
 // نقطة الجلسة على «جرد جماعي» + عدّاد P0+P1 على «أولويات الجرد»
@@ -3013,6 +3118,21 @@ const BULK_COMPARE_STALE_MS = 15 * 60 * 1000;
 // ⚠️ `sel` = الصف ده ممكن يتنفّذ · `auto` = بيتحدّد لوحده.
 //    أي صف **ما اتقارنش** مش قابل للتنفيذ مهما كان شكل الفرق — الرقم اللي
 //    قدامه مبدئي، والتنفيذ على رقم مبدئي هو بالظبط اللي البند ده اتكتب ضده.
+// ─── قواعد مشتركة بين الجرد الجماعي و«جرد لون كامل» (v1.85.0) — مصدر واحد ───
+// 🔴 معادلة «المتوقع على الرف» (نفس معادلة الجرد الفردي: available + unpackedCommitted).
+function calcExpected(available, committed, packed){
+  return (available || 0) + (committed || 0) - (packed || 0);
+}
+// 🔴 تصنيف الصف بعد المقارنة. onHand ≠ available+committed = حالات مخزون تانية (تالف · فحص جودة · محجوز)
+//    فالمعادلة مابتغطّيهاش والصنف بيتشال من التنفيذ التلقائي.
+function classifyRow({ compared, failed, onHand, available, committed, diff }){
+  if (failed)    return 'compare_failed';
+  if (!compared) return 'not_compared';
+  if (onHand != null && onHand !== available + committed) return 'other_states';
+  if (diff === 0) return 'match';
+  return diff < 0 ? 'short' : 'over';
+}
+
 const BULK_STATES = {
   match:        { label: '✅ مظبوط',            sel: true,  auto: true  },
   short:        { label: '🔴 عجز',              sel: true,  auto: true  },
@@ -3452,25 +3572,16 @@ function computeBulkRows(){
     const committed = compared ? (live.committed ?? 0) : (v.committed ?? 0);
     const onHand    = compared ?  live.onHand          :  v.onHand;
     const packed    = compared ? (live.packed ?? 0)    : 0;
-    const expected  = available + committed - packed;
+    const expected  = calcExpected(available, committed, packed);
     const diff      = counted - expected;
 
-    // onHand مش مساوي available+committed معناه إن الصنف عليه حالات مخزون تانية
-    // (تالف · محجوز · فحص جودة) — معادلة الرف مش بتغطّيها، فالصنف بيتشال من
-    // التنفيذ الجماعي بدل ما يتعدّل برقم ناقص.
-    const otherStates = compared && onHand != null && onHand !== available + committed;
     const untouched   = counted === 0 && scanned === 0 && manual === 0 && !bulkScans.has(v.variantId);
 
-    let state;
-    if (untouched && !v.barcode)           state = 'no_barcode';
-    else if (live && live.ok === false)    state = 'compare_failed';
-    else if (!compared)                    state = 'not_compared';
-    else if (otherStates)                  state = 'other_states';
-    // (v6.12.0) مفيش حالة «مش متسكن» — المقاس اللي ما اتمسحش بيتحسب معدوده صفر،
-    // فلو شوبيفاي شايفة منه رصيد بيطلع «عجز» تلقائيًا، ولو صفر بيطلع «مظبوط».
-    else if (diff === 0)                   state = 'match';
-    else if (diff < 0)                     state = 'short';
-    else                                   state = 'over';
+    // (v6.12.0) مفيش حالة «مش متسكن» — المقاس اللي ما اتمسحش بيتحسب معدوده صفر، فلو شوبيفاي شايفة منه رصيد
+    // بيطلع «عجز» تلقائيًا، ولو صفر بيطلع «مظبوط». التصنيف نفسه في `classifyRow` (مشترك مع «جرد لون كامل»).
+    const state = (untouched && !v.barcode)
+      ? 'no_barcode'
+      : classifyRow({ compared, failed: !!(live && live.ok === false), onHand, available, committed, diff });
 
     bulkRows.push({
       variantId: v.variantId, productId: v.productId,
@@ -4120,6 +4231,590 @@ async function exportBulkXLSX(){
     showToast('خطأ في التصدير: ' + err.message, 'error', 6000);
   } finally { btn.disabled = false; btn.textContent = old; }
 }
+
+// ══════════════════════════════════════════════════════
+// §COLOR-JS — جرد لون كامل (v1.85.0)
+// ══════════════════════════════════════════════════════
+// الفكرة: الموظف يختار **لون واحد** من كود واحد، فتظهر كل مقاساته بأرقام شوبيفاي الحيّة
+// والمعدود معبّى مسبقًا = المتوقع. ضغطة «الجرد مظبوط لكل المقاسات» تسجّل كل المقاسات مرة واحدة،
+// والمقاس اللي رقمه الحقيقي مختلف بيتكتب يدويًا فيتحوّل لتعديل (نفس `bulk_adjust` بالـ CAS).
+// 🔴 `delta = 0` مابيلمسش المخزون — ميتافيلد تاريخ الجرد وصف `ok` بس (نفس `set_audit_date` لمجموعة).
+// ⛔ مفيش سكانر هنا. ⛔ مفيش فهرس كامل: البحث بالكود (`get_color_variants` — بادئة `sku:CODE*`) والتجميع من الـ SKU.
+//    القياس الحي: `sku:"CO1 / Beige"` (عبارة) = صفر نتيجة؛ `sku:CO1*` = كل أصناف الكود.
+const COLOR_CODE_RE = /^[A-Za-z0-9._-]{1,40}$/;
+const COLOR_STATUS_LABEL = { ACTIVE: 'Active ✓', DRAFT: 'Draft', ARCHIVED: 'Archived' };
+
+let colorData      = null;        // { code, variants, groups:Map, odd:[], truncated, cap, skippedNoLevel, otherCodes }
+let colorFilter    = '';          // فلتر اللون المكتوب (جزء من الاسم)
+let colorSel       = null;        // مفتاح اللون المفتوح
+let colorLive      = new Map();   // variantId → { ok, available, committed, onHand, packed, inventoryItemId, at } | { ok:false, error }
+let colorComparedAt= null;
+let colorEdits     = new Map();   // variantId → العدد اللي الموظف كتبه
+let colorIncl      = new Map();   // variantId → اختيار صريح (بيغلب الافتراضي)
+let colorOddPicked = new Set();    // SKU غير قياسي ضمّه الموظف يدويًا للّون
+let colorResults   = new Map();
+let colorDone      = new Set();    // اتنفّذ في الجلسة — بيتقفل
+let colorDoneKeys  = new Set();    // `code|colorKey` اتجرد بنجاح في الجلسة
+let colorBusy      = false;
+let colorLoadSeq   = 0;
+
+function colorHasPending(){ return colorEdits.size > 0; }
+
+// ─── تحليل الـ SKU: CODE / COLOR / SIZE ───
+const colorClean = s => String(s || '').replace(/\s+/g, ' ').trim();
+const colorKeyOf = s => colorClean(s).toLowerCase();
+function parseSku(sku){
+  const parts = String(sku || '').split('/').map(colorClean);
+  if (parts.length === 3 && parts.every(Boolean))
+    return { ok: true, code: parts[0], color: parts[1], size: parts[2], extra: false };
+  // أكتر من 3 أجزاء: الأول كود · الأخير مقاس · الباقي لون (⚠️ بيتعلّم)
+  if (parts.length > 3 && parts[0] && parts[parts.length - 1] && parts.slice(1, -1).every(Boolean))
+    return { ok: true, code: parts[0], color: parts.slice(1, -1).join(' / '), size: parts[parts.length - 1], extra: true };
+  return { ok: false, code: parts[0] || '', color: '', size: '', extra: false };
+}
+function colorDigits(s){
+  return String(s == null ? '' : s)
+    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+}
+const COLOR_SIZE_RANK = ['xxs','xs','s','m','l','xl','xxl','2xl','xxxl','3xl','4xl'];
+function colorSizeCmp(a, b){
+  const na = parseFloat(a), nb = parseFloat(b);
+  if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
+  const ra = COLOR_SIZE_RANK.indexOf(String(a).toLowerCase()), rb = COLOR_SIZE_RANK.indexOf(String(b).toLowerCase());
+  if (ra >= 0 && rb >= 0 && ra !== rb) return ra - rb;
+  return String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
+}
+function colorSizeOf(v){
+  const p = parseSku(v.sku);
+  if (p.ok) return p.size;
+  const last = String(v.sku || '').split('/').pop();
+  return colorClean(last) || colorClean(v.variantTitle) || '—';
+}
+// «CO1 beig» → كود CO1 + فلتر «beig» · «CO1 / Beige» → كود + لون
+function parseColorQuery(q){
+  const s = colorDigits(colorClean(q));
+  if (s.includes('/')){
+    const p = s.split('/').map(colorClean);
+    return { code: p[0], filter: p[1] || '', slash: true };
+  }
+  const t = s.split(' ');
+  return { code: t[0] || '', filter: t.slice(1).join(' '), slash: false };
+}
+
+// ─── التحميل ───
+function colorMsg(html, tone){
+  const el = document.getElementById('colorWarn');
+  if (!html){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.innerHTML = html; el.style.display = 'block';
+}
+function colorGuardPending(next){
+  if (!colorHasPending()) { next(); return; }
+  openConfirm('⚠️ تعديلات ما اتسجّلتش',
+    `<div class="confirm-note">فيه <b>${colorEdits.size.toLocaleString('en-US')}</b> مقاس كتبت رقمه يدويًا ولسه ما اتسجّلش — لو كمّلت هتتمسح.</div>`,
+    'كمّل وامسح', 'btn-red', () => { colorEdits.clear(); next(); }, 'cancel-red');
+}
+function colorSearch(){
+  if (colorBusy) return;
+  const q = parseColorQuery(document.getElementById('colorInput').value);
+  if (!COLOR_CODE_RE.test(q.code)){
+    colorMsg('اكتب كود المنتج (حروف وأرقام وشرطة بس) — مثال: <b>CO1</b>، أو الكود وجزء من اللون: <b>CO1 beige</b>.');
+    playBeep('error'); return;
+  }
+  colorGuardPending(() => colorLoadCode(q.code, q.filter));
+}
+async function colorLoadCode(code, filter){
+  const seq = ++colorLoadSeq;
+  colorMsg('');
+  const btn = document.getElementById('colorGoBtn');
+  btn.disabled = true;
+  document.getElementById('colorPickerCard').style.display = 'block';
+  document.getElementById('colorDetail').style.display = 'none';
+  document.getElementById('colorPickerTitle').textContent = `⏳ جاري البحث عن ${code} ...`;
+  document.getElementById('colorGrid').innerHTML = '';
+  try {
+    const data = await apiGet('get_color_variants', { code });
+    if (seq !== colorLoadSeq) return;
+    colorSetData(code, data);
+    colorFilter = filter || '';
+    colorSel = null;
+    colorResetSession();
+    renderColorPicker();
+    // لون واحد بس مطابق للفلتر → افتحه على طول
+    const list = colorVisibleGroups();
+    if (colorFilter && list.length === 1) colorOpen(list[0].key);
+  } catch (e){
+    if (seq !== colorLoadSeq) return;
+    document.getElementById('colorPickerCard').style.display = 'none';
+    colorMsg(/Unknown action/i.test(e.message || '')
+      ? '⚠️ الـ Worker نسخة قديمة — «جرد لون كامل» محتاج Worker جرد المخزون v6.4.0 (Promote).'
+      : 'تعذّر تحميل الكود: ' + esc(e.message || ''));
+    showToast('تعذّر تحميل الكود: ' + (e.message || ''), 'error', 8000);
+  } finally {
+    if (seq === colorLoadSeq) btn.disabled = false;
+  }
+}
+function colorSetData(code, data){
+  const variants = data.variants || [];
+  const groups = new Map(), odd = [];
+  for (const v of variants){
+    const p = parseSku(v.sku);
+    if (!p.ok){ odd.push(v); continue; }
+    const key = colorKeyOf(p.color);
+    let g = groups.get(key);
+    if (!g){ g = { key, name: p.color, variants: [], productIds: new Set(), statuses: new Set(), extra: false, image: null }; groups.set(key, g); }
+    g.variants.push(v);
+    g.productIds.add(v.productId);
+    if (v.productStatus) g.statuses.add(v.productStatus);
+    if (p.extra) g.extra = true;
+    if (!g.image && v.image) g.image = v.image;
+  }
+  for (const g of groups.values()) g.variants.sort((a, b) => colorSizeCmp(colorSizeOf(a), colorSizeOf(b)));
+  colorData = {
+    code, variants, groups, odd,
+    truncated: data.truncated === true, cap: data.cap,
+    skippedNoLevel: data.skippedNoLevel || 0, otherCodes: data.otherCodes || 0,
+    count: variants.length,
+  };
+}
+function colorResetSession(){
+  colorLive.clear(); colorComparedAt = null;
+  colorEdits.clear(); colorIncl.clear(); colorOddPicked.clear();
+  colorResults.clear(); colorDone.clear();
+}
+function colorVisibleGroups(){
+  if (!colorData) return [];
+  const toks = colorKeyOf(colorFilter).split(' ').filter(Boolean);
+  return [...colorData.groups.values()]
+    .filter(g => !toks.length || toks.every(t => g.key.includes(t)))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
+}
+function colorStatusBadge(st){
+  if (!st) return '';
+  return `<span class="status-badge ${st === 'ACTIVE' ? 'status-ACTIVE' : st === 'DRAFT' ? 'status-DRAFT' : 'status-OTHER'}">${esc(COLOR_STATUS_LABEL[st] || st)}</span>`;
+}
+function colorGroupFlags(g){
+  const f = [];
+  if (g.productIds.size > 1) f.push(`⚠️ ${g.productIds.size.toLocaleString('en-US')} منتجات بنفس اللون`);
+  if (g.extra)               f.push('⚠️ SKU بأكتر من 3 أجزاء');
+  return f.map(t => `<span class="color-flag">${esc(t)}</span>`).join('');
+}
+function colorAuditSummary(variants){
+  let oldest = null, never = 0;
+  for (const v of variants){ if (!v.lastAuditDate) never++; else if (!oldest || v.lastAuditDate < oldest) oldest = v.lastAuditDate; }
+  if (never === variants.length) return { txt: 'لم يُجرد', never: true };
+  const base = formatDateTime(oldest);
+  return { txt: never ? `${base} (+${never.toLocaleString('en-US')} لم يُجرد)` : base, never: false };
+}
+
+// ─── قايمة الألوان ───
+function renderColorPicker(){
+  const card = document.getElementById('colorPickerCard');
+  document.getElementById('colorDetail').style.display = 'none';
+  card.style.display = 'block';
+  const list = colorVisibleGroups();
+  const total = colorData.groups.size;
+  document.getElementById('colorPickerTitle').textContent =
+    `🎨 ألوان ${colorData.code} — ${list.length.toLocaleString('en-US')}${list.length !== total ? ' من ' + total.toLocaleString('en-US') : ''}`;
+  document.getElementById('colorClearFilterBtn').style.display = colorFilter ? '' : 'none';
+
+  const warn = [];
+  if (colorData.truncated)
+    warn.push(`⚠️ النتايج وصلت للسقف (${(colorData.cap || 0).toLocaleString('en-US')} صنف) — <b>ممكن يكون فيه ألوان أو مقاسات ناقصة</b>. لا تعتمد على القايمة دي كاملة.`);
+  if (colorData.skippedNoLevel)
+    warn.push(`ℹ️ ${colorData.skippedNoLevel.toLocaleString('en-US')} صنف مش مخزّن في موقع الجرد — مش ظاهرين هنا.`);
+  if (colorData.odd.length)
+    warn.push(`⚠️ ${colorData.odd.length.toLocaleString('en-US')} صنف بـ SKU غير قياسي (مش 3 أجزاء) — مش داخلين في أي لون تلقائيًا؛ افتح اللون وضمّهم يدويًا لو تخصّه.`);
+  colorMsg(warn.join('<br>'));
+
+  const grid = document.getElementById('colorGrid');
+  if (!list.length){
+    grid.innerHTML = `<div class="state-box" style="grid-column:1/-1;"><div class="state-icon">🎨</div><p>${
+      total ? 'مفيش لون مطابق للفلتر' : `مفيش أصناف للكود ${esc(colorData.code)} (أو كلها موقوفة / غير متتبّعة)`}</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(g => {
+    const au = colorAuditSummary(g.variants);
+    const done = colorDoneKeys.has(colorData.code.toLowerCase() + '|' + g.key);
+    const statuses = [...g.statuses].map(colorStatusBadge).join('');
+    const img = g.image ? `<img class="item-thumb" src="${esc(g.image)}" alt="" loading="lazy">` : `<span class="item-thumb item-thumb-ph"></span>`;
+    return `<button type="button" class="color-card${done ? ' is-done' : ''}" data-ckey="${esc(g.key)}">
+      ${img}
+      <span class="color-card-main">
+        <span class="color-card-name">${esc(g.name)}${done ? ' ✅' : ''}</span>
+        <span class="color-card-meta"><span>${g.variants.length.toLocaleString('en-US')} مقاس</span>${statuses}</span>
+        <span class="color-audit${au.never ? ' is-never' : ''}">آخر جرد: ${esc(au.txt)}</span>
+        <span class="color-card-meta">${colorGroupFlags(g)}</span>
+      </span></button>`;
+  }).join('');
+}
+document.getElementById('colorGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-ckey]');
+  if (b && !colorBusy) colorOpen(b.dataset.ckey);
+});
+function colorClearFilter(){ colorFilter = ''; if (colorData) renderColorPicker(); }
+
+// ─── لون واحد ───
+function colorOpen(key){
+  const g = colorData && colorData.groups.get(key);
+  if (!g) return;
+  colorSel = key;
+  colorResetSession();
+  document.getElementById('colorPickerCard').style.display = 'none';
+  document.getElementById('colorDetail').style.display = 'block';
+  renderColorHead();
+  renderColorOdd();
+  renderColorTable();
+  colorCompare();      // أول ما اللون يتفتح: الأرقام الحيّة
+}
+function colorBack(){
+  if (colorBusy) return;
+  colorGuardPending(() => { colorSel = null; colorResetSession(); renderColorPicker(); });
+}
+function colorGroupVariants(){
+  const g = colorData.groups.get(colorSel);
+  if (!g) return [];
+  const extra = colorData.odd.filter(v => colorOddPicked.has(v.variantId));
+  return g.variants.concat(extra);
+}
+function renderColorHead(){
+  const g = colorData.groups.get(colorSel);
+  const statuses = [...g.statuses].map(colorStatusBadge).join('');
+  const img = g.image ? `<img class="item-thumb" src="${esc(g.image)}" alt="">` : `<span class="item-thumb item-thumb-ph"></span>`;
+  document.getElementById('colorHead').innerHTML = `${img}<div>
+    <div class="color-head-title">${esc(colorData.code)} / ${esc(g.name)}</div>
+    <div class="color-head-sub">${statuses}${colorGroupFlags(g)}<span class="color-audit" id="colorCmpAge"></span></div></div>`;
+}
+function renderColorOdd(){
+  const box = document.getElementById('colorOddBox');
+  if (!colorData.odd.length){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  document.getElementById('colorOddSummary').textContent =
+    `⚠️ ${colorData.odd.length.toLocaleString('en-US')} صنف بـ SKU غير قياسي — ضمّ اللي يخصّ اللون ده يدويًا`;
+  document.getElementById('colorOddList').innerHTML = colorData.odd.map(v =>
+    `<label class="color-odd-row"><input type="checkbox" data-oddvid="${esc(v.variantId)}" ${colorOddPicked.has(v.variantId) ? 'checked' : ''} ${colorBusy ? 'disabled' : ''}>`
+    + `<span>${esc(v.sku)}</span></label>`).join('');
+}
+document.getElementById('colorOddList').addEventListener('change', e => {
+  const cb = e.target.closest('[data-oddvid]');
+  if (!cb || colorBusy) return;
+  if (cb.checked) { colorOddPicked.add(cb.dataset.oddvid); colorIncl.set(cb.dataset.oddvid, true); }
+  else { colorOddPicked.delete(cb.dataset.oddvid); colorEdits.delete(cb.dataset.oddvid); colorIncl.delete(cb.dataset.oddvid); }
+  renderColorTable();
+  if (cb.checked) colorCompare();
+});
+
+// ─── الصفوف ───
+function colorBuildRow(v){
+  const live = colorLive.get(v.variantId) || null;
+  const compared = !!(live && live.ok);
+  const failed   = !!(live && live.ok === false);
+  const available = compared ? (live.available ?? 0) : (v.available ?? 0);
+  const committed = compared ? (live.committed ?? 0) : (v.committed ?? 0);
+  const onHand    = compared ?  live.onHand          :  v.onHand;
+  const packed    = compared ? (live.packed ?? 0)    : 0;
+  const expected  = calcExpected(available, committed, packed);
+  const edited    = colorEdits.has(v.variantId);
+  const counted   = edited ? colorEdits.get(v.variantId) : expected;
+  const diff      = counted - expected;
+  const state     = classifyRow({ compared, failed, onHand, available, committed, diff });
+  const done      = colorDone.has(v.variantId);
+  const okState   = state === 'match' || state === 'short' || state === 'over' || (state === 'other_states' && diff === 0);
+  const selectable = okState && !done && !colorBusy;
+  let sel = false;
+  if (okState && !done){
+    if (colorIncl.has(v.variantId)) sel = colorIncl.get(v.variantId);
+    else sel = state !== 'other_states';
+  }
+  const p = parseSku(v.sku);
+  return { v, variantId: v.variantId, productId: v.productId, sku: v.sku, size: colorSizeOf(v),
+    inventoryItemId: (compared && live.inventoryItemId) || v.inventoryItemId,
+    productTitle: v.productTitle, available, committed, onHand, packed, expected, counted, diff, edited,
+    state, compared, failed, done, selectable, selected: sel, odd: !p.ok, extra: p.ok && p.extra,
+    compareError: failed ? live.error : null, result: colorResults.get(v.variantId) || null };
+}
+function colorRows(){ return colorGroupVariants().map(colorBuildRow); }
+
+function colorAuditCell(v){
+  if (!v.lastAuditDate) return '<span class="color-audit is-never">لم يُجرد</span>';
+  const emp = v.lastAuditEmployee ? `<br>👤 ${esc(String(v.lastAuditEmployee).replace(/_/g, ' '))}` : '';
+  return `<span class="color-audit">${esc(formatDateTime(v.lastAuditDate))}${emp}</span>`;
+}
+function colorStateCell(r){
+  const warn = [];
+  if (r.odd)   warn.push('SKU غير قياسي');
+  if (r.extra) warn.push('SKU بأكتر من 3 أجزاء');
+  const g = colorData.groups.get(colorSel);
+  if (g && g.productIds.size > 1) warn.push('منتج …' + String(r.productId).split('/').pop().slice(-5));
+  const w = warn.map(t => `<span class="color-flag">⚠️ ${esc(t)}</span>`).join(' ');
+  const st = `<span class="bulk-state st-${esc(r.state)}">${esc(BULK_STATES[r.state]?.label || r.state)}</span>`;
+  return `<div class="bulk-state-cell">${st}${w ? '<br>' + w : ''}</div>`;
+}
+function colorDiffTxt(r){
+  if (!r.compared) return '—';
+  return (r.diff > 0 ? '+' : '') + r.diff.toLocaleString('en-US');
+}
+function colorResultCell(r){
+  const res = r.result;
+  if (res) return `<span class="log-res-badge res-${esc(res.status)}" title="${esc((res.warnings||[]).join(' · ') || res.error || (res.actions||[]).join(' · '))}">${esc(resultLabel(res.status))}</span>`;
+  if (r.compareError) return `<span class="log-res-badge res-error" title="${esc(r.compareError)}">تعذّرت المقارنة</span>`;
+  return '<span class="res-none">—</span>';
+}
+function colorRowHTML(r){
+  const _pid = String(r.productId || '').split('/').pop(), _vid = String(r.variantId || '').split('/').pop();
+  const skuLink = (_pid && _vid)
+    ? `<a class="bulk-sku-link" href="${esc(shopifyVariantUrl(_pid, _vid))}" target="_blank" rel="noopener">${esc(r.sku)}</a>`
+    : `<span class="bulk-sku-link">${esc(r.sku)}</span>`;
+  const canType = r.compared && !r.done && !colorBusy && r.state !== 'other_states';
+  const diffCls = r.diff > 0 ? 'pos' : r.diff < 0 ? 'neg' : 'zero';
+  return `<tr data-vid="${esc(r.variantId)}" class="${r.done ? 'is-done' : ''}${!r.selectable && !r.done ? ' is-blocked' : ''}">
+    <td class="c-sel"><input type="checkbox" data-selvid="${esc(r.variantId)}" ${r.selected ? 'checked' : ''} ${r.selectable ? '' : 'disabled'}></td>
+    <td class="bulk-size-cell">${esc(r.size)}</td>
+    <td>${skuLink}</td>
+    <td>${colorAuditCell(r.v)}</td>
+    <td class="col-num c-exp" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${r.compared ? r.expected.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="c-cnt"><input type="text" inputmode="numeric" class="color-count${r.edited ? ' is-edited' : ''}" data-cntvid="${esc(r.variantId)}" value="${r.compared ? esc(String(r.counted)) : ''}" ${canType ? '' : 'disabled'} aria-label="المعدود للمقاس ${esc(r.size)}"></td>
+    <td class="col-num c-diff"><span class="bulk-diff ${diffCls}">${esc(colorDiffTxt(r))}</span></td>
+    <td class="c-state">${colorStateCell(r)}</td>
+    <td class="c-res">${colorResultCell(r)}</td>
+  </tr>`;
+}
+function renderColorTable(){
+  const rows = colorRows();
+  const body = document.getElementById('colorBody');
+  body.innerHTML = rows.length ? rows.map(colorRowHTML).join('')
+    : `<tr><td colspan="9"><div class="state-box"><p>مفيش مقاسات</p></div></td></tr>`;
+  updateColorButtons(rows);
+  renderColorNotices(rows);
+  const age = document.getElementById('colorCmpAge');
+  if (age) age.textContent = colorComparedAt ? `🕐 الأرقام من ${formatDateTime(colorComparedAt.toISOString())}` : '';
+}
+// تحديث صف واحد في مكانه — إعادة رسم الجدول أثناء التنقّل بين خانات المعدود كانت هتسحب الفوكس.
+function colorRowUpdate(variantId){
+  const v = colorGroupVariants().find(x => x.variantId === variantId);
+  const tr = [...document.querySelectorAll('#colorBody tr[data-vid]')].find(t => t.dataset.vid === variantId);
+  if (!v || !tr) return;
+  const r = colorBuildRow(v);
+  const diffCls = r.diff > 0 ? 'pos' : r.diff < 0 ? 'neg' : 'zero';
+  tr.querySelector('.c-diff').innerHTML = `<span class="bulk-diff ${diffCls}">${esc(colorDiffTxt(r))}</span>`;
+  tr.querySelector('.c-state').innerHTML = colorStateCell(r);
+  const cb = tr.querySelector('input[data-selvid]');
+  cb.checked = r.selected; cb.disabled = !r.selectable;
+  tr.querySelector('.color-count').classList.toggle('is-edited', r.edited);
+  tr.classList.toggle('is-blocked', !r.selectable && !r.done);
+  const rows = colorRows();
+  updateColorButtons(rows); renderColorNotices(rows);
+}
+document.getElementById('colorBody').addEventListener('change', e => {
+  if (colorBusy) return;
+  const sel = e.target.closest('[data-selvid]');
+  if (sel){ colorIncl.set(sel.dataset.selvid, sel.checked); colorRowUpdate(sel.dataset.selvid); return; }
+  const cnt = e.target.closest('[data-cntvid]');
+  if (cnt){
+    const vid = cnt.dataset.cntvid;
+    const raw = colorDigits(cnt.value).trim();
+    const row = colorRows().find(r => r.variantId === vid);
+    if (raw === '' || (row && raw === String(row.expected))){ colorEdits.delete(vid); }
+    else if (/^\d{1,6}$/.test(raw)){ colorEdits.set(vid, parseInt(raw, 10)); }
+    else { showToast('اكتب رقم صحيح (٠ أو أكتر)', 'warning'); }
+    const r2 = colorRows().find(r => r.variantId === vid);
+    if (r2) cnt.value = r2.compared ? String(r2.counted) : '';
+    // الصف اللي اتعدّل رقمه بيتحدّد تلقائيًا
+    if (colorEdits.has(vid) && r2 && r2.selectable && !colorIncl.has(vid)) colorIncl.set(vid, true);
+    colorRowUpdate(vid);
+  }
+});
+document.getElementById('colorBody').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.closest('[data-cntvid]')) e.target.blur();
+});
+
+function renderColorNotices(rows){
+  const el = document.getElementById('colorNotices');
+  const n = [];
+  const other = rows.filter(r => r.state === 'other_states').length;
+  if (other) n.push(`❗ <b>${other.toLocaleString('en-US')}</b> مقاس عليه حالات مخزون تانية (تالف · فحص جودة · محجوز) — المعادلة مابتغطّيهوش، فمستبعَد من «مظبوط لكل المقاسات». ممكن تحدّده يدويًا ويتسجّل «مظبوط» بس (من غير تعديل كمية).`);
+  const failed = rows.filter(r => r.state === 'compare_failed').length;
+  if (failed) n.push(`❌ <b>${failed.toLocaleString('en-US')}</b> مقاس تعذّرت مقارنته — مش هيتنفّذ لحد ما تضغط «حدّث الأرقام».`);
+  const old = colorComparedAt && (Date.now() - colorComparedAt.getTime()) > 15 * 60000;
+  if (old) n.push('🕐 الأرقام أقدم من 15 دقيقة — هتتحدّث تلقائيًا قبل التأكيد.');
+  el.innerHTML = n.map(t => `<div class="bulk-note warn" style="margin-bottom:8px;">${t}</div>`).join('');
+  el.style.display = n.length ? 'block' : 'none';
+}
+function updateColorButtons(rows){
+  rows = rows || colorRows();
+  const nSel = rows.filter(r => r.selected).length;
+  const btn = document.getElementById('colorConfirmBtn');
+  btn.disabled = colorBusy || nSel === 0 || rows.some(r => !r.compared && !r.failed);
+  btn.textContent = nSel ? `✅ الجرد مظبوط لكل المقاسات (${nSel.toLocaleString('en-US')})` : '✅ الجرد مظبوط لكل المقاسات';
+  document.getElementById('colorCmpBtn').disabled  = colorBusy;
+  document.getElementById('colorBackBtn').disabled = colorBusy;
+  document.getElementById('colorGoBtn').disabled   = colorBusy;
+}
+function colorSetBusy(on){
+  colorBusy = on;
+  document.getElementById('colorProgress').classList.toggle('on', on);
+  if (!on) document.getElementById('colorProgressBar').style.width = '0';
+  document.getElementById('colorInput').disabled = on;
+  if (colorSel) { renderColorOdd(); renderColorTable(); }
+}
+function colorProgress(done, total, label){
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('colorProgressBar').style.width = pct + '%';
+  document.getElementById('colorProgressTxt').textContent = `${label}: ${done.toLocaleString('en-US')} / ${total.toLocaleString('en-US')} (${pct}%)`;
+}
+
+// ─── المقارنة — الأرصدة الحيّة + المغلَّف في نفس اللحظة (نفس bulk_compare) ───
+// ⛔ فشل المقارنة على مقاس = `compare_failed` مش صفر، ومابيتنفّذش.
+async function colorCompare(){
+  if (colorBusy || !colorSel) return false;
+  const vs = colorGroupVariants();
+  if (!vs.length) return false;
+  colorSetBusy(true);
+  let ok = true, failed = 0, mismatched = 0, lastAt = null, netErr = null;
+  try {
+    for (let i = 0; i < vs.length; i += bulkCaps.compareChunk){
+      const chunk = vs.slice(i, i + bulkCaps.compareChunk);
+      colorProgress(i, vs.length, 'سحب الأرقام من شوبيفاي');
+      const data = await apiPost('bulk_compare', { items: chunk.map(v => ({ variantId: v.variantId, productId: v.productId })) });
+      lastAt = data.at || lastAt;
+      const results = data.results || [];
+      chunk.forEach((v, idx) => {
+        const res = results[idx];
+        if (!res || (res.variantId && res.variantId !== v.variantId)){ mismatched++; colorLive.set(v.variantId, { ok: false, error: 'رد الـ Worker مش مطابق للترتيب' }); return; }
+        if (res.ok) colorLive.set(v.variantId, { ok: true, at: res.at || lastAt, inventoryItemId: res.inventoryItemId,
+          available: res.available, committed: res.committed, onHand: res.onHand, packed: res.packed });
+        else { colorLive.set(v.variantId, { ok: false, error: res.error || 'تعذّرت المقارنة' }); failed++; }
+      });
+    }
+    colorComparedAt = lastAt ? new Date(lastAt) : new Date();
+  } catch (e){ netErr = e.message; ok = false; }
+  finally { colorSetBusy(false); }
+  if (netErr) showToast('خطأ في المقارنة: ' + netErr, 'error', 9000);
+  else if (mismatched) { ok = false; showToast(`⚠️ ${mismatched} مقاس رد الـ Worker عليه مش مطابق — راجع تاب الجرد الفردي`, 'error', 9000); }
+  else if (failed) { ok = false; showToast(`⚠️ ${failed} مقاس تعذّرت مقارنته — مش هيتنفّذ`, 'warning', 8000); }
+  return ok;
+}
+
+// ─── التأكيد: مقارنة جديدة أولًا، وبعدين نافذة بالأرقام الحيّة ───
+async function colorConfirmAll(){
+  if (colorBusy || !colorSel) return;
+  const before = new Map(colorRows().map(r => [r.variantId, r.expected]));
+  const ok = await colorCompare();
+  if (!ok) return;
+  const rows = colorRows();
+  const exec = rows.filter(r => r.selected);
+  if (!exec.length){ showToast('مفيش مقاسات محدّدة للتسجيل', 'warning'); return; }
+  const g = colorData.groups.get(colorSel);
+
+  const nAdjust = exec.filter(r => r.diff !== 0).length;
+  const nOk     = exec.length - nAdjust;
+  const plus  = exec.reduce((s, r) => s + (r.diff > 0 ?  r.diff : 0), 0);
+  const minus = exec.reduce((s, r) => s + (r.diff < 0 ? -r.diff : 0), 0);
+  const nNeg  = exec.filter(r => r.available + r.diff < 0).length;
+  const changed = rows.filter(r => !r.edited && before.has(r.variantId) && before.get(r.variantId) !== r.expected).length;
+  const skipped = rows.filter(r => !r.selected && !r.done).length;
+
+  const line = (label, val, cls) =>
+    `<div class="confirm-detail-row"><span class="confirm-detail-label">${label}</span><span class="confirm-detail-val${cls ? ' ' + cls : ''}">${val}</span></div>`;
+  let body = line('الموظف', esc(currentEmployee?.displayName || '—'), 'accent')
+    + line('اللون', esc(colorData.code + ' / ' + g.name), '')
+    + line('مقاسات هتتسجّل «مظبوط»', `${nOk.toLocaleString('en-US')} مقاس`, 'green')
+    + line('مقاسات هيتعدّل رصيدها', `${nAdjust.toLocaleString('en-US')} مقاس`, nAdjust ? 'red' : '');
+  if (nAdjust) body += line('إجمالي القطع', `+${plus.toLocaleString('en-US')} / −${minus.toLocaleString('en-US')}`, '');
+  body += '<div class="confirm-note" style="padding:6px 12px;">'
+    + exec.map(r => `<div class="confirm-detail-row" style="padding:5px 2px;"><span class="confirm-detail-label" style="font-family:var(--font-mono);direction:ltr;">${esc(r.size)}</span>`
+        + `<span class="confirm-detail-val${r.diff ? ' red' : ''}">على الرف ${r.expected.toLocaleString('en-US')}${r.diff ? ` ← معدود ${r.counted.toLocaleString('en-US')}` : ' ✓'}</span></div>`).join('')
+    + '</div>';
+  if (changed) body += `<div class="confirm-note">🔄 <b>${changed.toLocaleString('en-US')}</b> مقاس رصيده اتغيّر على شوبيفاي من وقت ما فتحت الشاشة — الأرقام فوق هي الحالية.</div>`;
+  if (skipped) body += `<div class="confirm-note">ℹ️ <b>${skipped.toLocaleString('en-US')}</b> مقاس مش محدّد ومش هيتسجّل.</div>`;
+  if (nNeg)    body += `<div class="confirm-note">⚠️ <b>${nNeg.toLocaleString('en-US')}</b> مقاس رصيده المتاح هيبقى بالسالب بعد التعديل — شوبيفاي ممكن ترفضه.</div>`;
+  body += `<div class="confirm-note">«مظبوط» بيسجّل تاريخ الجرد بس <b>من غير أي تعديل على المخزون</b>. التعديل (لو فيه) بيتبعت كقيمة مطلقة مع تحقق من الرصيد الحالي — لو اتغيّر بيترفض من غير أي أثر.</div>`;
+  openConfirm(`✅ تأكيد جرد اللون — ${esc(colorData.code)} / ${esc(g.name)}`, body,
+    `تأكيد — ${exec.length.toLocaleString('en-US')} مقاس`, 'green-btn', colorExecute, 'cancel-red');
+}
+function colorNoteFor(r, g){
+  let s = `جرد لون كامل — ${colorData.code} / ${g.name}`;
+  s += r.diff === 0 ? ' — مظبوط' : ` — معدود ${r.counted} مقابل المتوقع ${r.expected}`;
+  if (r.packed) s += ` · مغلَّف ${r.packed}`;
+  if (r.odd)    s += ' · SKU غير قياسي';
+  return s;
+}
+async function colorExecute(){
+  if (colorBusy || !colorSel) return;
+  const g = colorData.groups.get(colorSel);
+  const batch = colorRows().filter(r => r.selected && r.compared);
+  if (!batch.length) return;
+  const batchId = 'bulk-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  const counts = { success: 0, warning: 0, error: 0, stale: 0, mismatched: 0 };
+  let netErr = null, doneCount = 0;
+  colorSetBusy(true);
+  try {
+    for (let i = 0; i < batch.length; i += bulkCaps.chunk){
+      const chunk = batch.slice(i, i + bulkCaps.chunk);
+      colorProgress(i, batch.length, 'تسجيل الجرد');
+      const data = await apiPost('bulk_adjust', {
+        employee: currentEmployee?.username || '', batchId, scope: 'color',
+        items: chunk.map(r => ({
+          variantId: r.variantId, inventoryItemId: r.inventoryItemId, sku: r.sku, productTitle: r.productTitle,
+          counted: r.counted, expected: r.expected, delta: r.diff,
+          availableAtScan: r.available, committedAtScan: r.committed, packedAtScan: r.packed,
+          notes: colorNoteFor(r, g),
+        })),
+      });
+      const results = data.results || [];
+      chunk.forEach((r, idx) => {
+        const res = results[idx];
+        if (!res || (res.variantId && res.variantId !== r.variantId)){
+          counts.mismatched++;
+          colorResults.set(r.variantId, { status: 'error', error: 'رد الـ Worker مش مطابق لترتيب الطلب — راجع تاب السجل قبل أي إعادة محاولة' });
+          return;
+        }
+        colorResults.set(r.variantId, res);
+        counts[res.status] = (counts[res.status] || 0) + 1;
+        if (res.stale) counts.stale++;
+        // الصف اللي اتنفّذ بيتنزع سلاحه فورًا — وقود الضغطة التانية (نفس درس الجماعي)
+        if (res.status !== 'error'){
+          colorDone.add(r.variantId); colorIncl.set(r.variantId, false); colorEdits.delete(r.variantId);
+          if (res.auditDate){ r.v.lastAuditDate = res.auditDate; r.v.lastAuditEmployee = currentEmployee?.username || null; }
+        } else if (res.stale) colorIncl.set(r.variantId, false);
+      });
+      doneCount = Math.min(i + chunk.length, batch.length);
+      renderColorTable();
+    }
+  } catch (e){ netErr = e.message; }
+  finally { colorSetBusy(false); }
+  showColorSummary(counts, batch.length, doneCount, netErr);
+  const clean = !(counts.error || counts.warning || counts.mismatched || counts.stale || netErr);
+  if (clean){
+    colorDoneKeys.add(colorData.code.toLowerCase() + '|' + colorSel);
+    const code = colorData.code, filter = colorFilter;
+    colorSel = null; colorResetSession();
+    // نرجع لقايمة ألوان الكود بتواريخ الجرد المحدّثة — اللون اللي بعده ضغطتين
+    try { colorSetData(code, await apiGet('get_color_variants', { code })); } catch {}
+    colorFilter = filter; renderColorPicker();
+  }
+}
+function showColorSummary(counts, total, doneCount, netErr){
+  const box = (label, v, tone) =>
+    `<div class="res-stat ${tone}${v ? ' on' : ''}"><span class="res-stat-num">${v.toLocaleString('en-US')}</span><span class="res-stat-lbl">${label}</span></div>`;
+  const bad = (counts.error || 0) + (counts.warning || 0) + (counts.mismatched || 0) + (counts.stale || 0) + (netErr ? 1 : 0);
+  let body = `<div class="res-verdict ${bad ? 'warn' : 'ok'}">اتبعت ${doneCount.toLocaleString('en-US')} من ${total.toLocaleString('en-US')} مقاس</div>`
+    + `<div class="res-stats">` + box('نجاح', counts.success || 0, 'success') + box('تحذير', counts.warning || 0, 'warn')
+    + box('فشل', (counts.error || 0) + (counts.mismatched || 0), 'error') + box('الإجمالي', total, 'total') + `</div>`;
+  if (counts.stale)
+    body += `<div class="confirm-note">🔄 <b>${counts.stale.toLocaleString('en-US')}</b> مقاس رصيده اتغيّر على شوبيفاي بعد المقارنة — <b>مفيش أي تعديل اتعمل عليهم</b>. اضغط «الجرد مظبوط» تاني (الأرقام بتتحدّث تلقائيًا).</div>`;
+  if (counts.mismatched)
+    body += `<div class="confirm-note">🔴 <b>${counts.mismatched.toLocaleString('en-US')}</b> مقاس رد الـ Worker عليه مش مطابق لترتيب الطلب — <b>راجع تاب السجل</b> قبل أي إعادة محاولة.</div>`;
+  if (netErr)
+    body += `<div class="confirm-note">⚠️ الدفعة اتقطعت: ${esc(netErr)} — <b>راجع تاب السجل</b> قبل ما تعيد، ممكن تكون آخر مجموعة تمّت.</div>`;
+  if (counts.warning)
+    body += `<div class="confirm-note">⚠️ صفوف «تم جزئيًا» الكمية فيها <b>اتعدّلت فعلاً</b> وتاريخ الجرد بس هو اللي ما اتكتبش — <b>متعيدش التعديل عليهم</b>، سجّل الجرد يدويًا من تاب «جرد فردي».</div>`;
+  showToast(bad ? `الجرد خلص — ${counts.success || 0} تم · ${counts.warning || 0} جزئيًا · ${counts.error || 0} فشل`
+                : `✓ تم جرد اللون — ${counts.success || 0} مقاس`, bad ? 'warning' : 'success', bad ? 9000 : 4000);
+  if (counts.warning) playBeep('error');
+  openConfirm(bad ? '⚠️ نتيجة جرد اللون' : '✅ نتيجة جرد اللون', body, 'تمام', bad ? 'btn-red' : 'green-btn', () => {});
+}
+document.getElementById('colorInput').addEventListener('keydown', e => { if (e.key === 'Enter') colorSearch(); });
 
 // ══════════════════════════════════════════════════════
 // §INIT — التحميل (الجلسة اتأكدت فوق)
