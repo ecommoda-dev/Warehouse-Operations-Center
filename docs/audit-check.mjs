@@ -121,6 +121,7 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
         });
         return reply({ ok: true, at: new Date().toISOString(), results });
       }
+      case 'archive_product':       return reply({ ok: true, allOk: true, results: (rec.body?.productIds || []).map(id => ({ productId: id, status: 'success', already: false, error: null, title: 'CO1', logged: true })) });
       case 'bulk_adjust': {
         const results = (rec.body?.items || []).map(it => {
           const stale = adjustStale.includes(it.variantId);
@@ -1153,6 +1154,61 @@ console.log('\n⑳ جرد لون كامل — الأوردرات غير المش
   await e.page.waitForSelector('#colorOrdersBody .state-box:has-text("لا توجد")', { state: 'attached', timeout: 6000 });
   is(await e.page.locator('#colorOrdersWrap.collapsed').count() === 1, 'مفيش أوردرات = مطوي');
   await e.ctx.close();
+}
+
+console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قايمة أكبر · تمييز الأرقام (v1.87.0)');
+{
+  const V = (sku, pid, st, av) => ({ variantId: 'gid://shopify/ProductVariant/' + sku.replace(/\W+/g, ''), productId: 'gid://shopify/Product/' + pid,
+    inventoryItemId: 'gid://shopify/InventoryItem/' + sku.replace(/\W+/g, ''), sku, barcode: '1' + sku.length * 7919,
+    variantTitle: sku.split('/').pop().trim(), productTitle: 'CO1', productStatus: st, vendor: 'X', image: null,
+    available: av, committed: 0, onHand: av, lastAuditDate: null, lastAuditEmployee: null });
+  const COLOR = [V('CO1 / Beige / 42', 11, 'ACTIVE', 0), V('CO1 / Beige / 43', 11, 'ACTIVE', 0), V('CO1 / Navy / 42', 12, 'DRAFT', 0), V('CO1 / Navy / 43', 12, 'DRAFT', 3)];
+  const SKUS = COLOR.map(v => ({ ...v, product: { featuredImage: null, status: v.productStatus },
+    inventoryItem: { id: v.inventoryItemId, inventoryLevels: { nodes: [{ quantities: [{ name: 'available', quantity: v.available }, { name: 'committed', quantity: v.name === 'x' ? 1 : 0 }, { name: 'on_hand', quantity: v.available }] }] } } }));
+  const openColor = async (color) => {
+    const r = await makePage({ color: COLOR, skus: SKUS });
+    await r.page.setViewportSize({ width: 1300, height: 800 });
+    await r.page.goto(`${BASE}/${PAGE}`); await r.page.waitForSelector('#mainTabColor'); await r.page.click('#mainTabColor');
+    await r.page.fill('#colorInput', 'co1');
+    await r.page.waitForSelector('#colorDropList .dropdown-item[data-skey]');
+    return r;
+  };
+  {
+    const r = await openColor();
+    const q = r.page.locator('#colorDropList .dropdown-item[data-scolor="Navy"] .sug-q');
+    is(await q.evaluateAll(els => els.map(e => e.classList.contains('is-pos') ? 'pos' : e.classList.contains('is-zero') ? 'zero' : '?').join()) === 'pos,zero,pos', 'Navy: Available 3 مميّز · Committed 0 باهت · On hand 3 مميّز');
+    const bw = await r.page.locator('#colorDropList .dropdown-item').first().evaluate(e => e.offsetHeight);
+    is(bw >= 80, 'سطر الاقتراح أكبر (≥ 80px)', String(bw));
+    const mh = await r.page.locator('#colorDropList').evaluate(e => parseFloat(getComputedStyle(e).maxHeight));
+    is(mh >= 500, 'القايمة أطول (max-height ≥ 500px)', String(mh));
+    const op = await r.page.locator('#colorDropList .dropdown-item[data-scolor="Beige"] .sug-q.is-zero').first().evaluate(e => +getComputedStyle(e).opacity);
+    is(op < 0.6, 'الصفر faded');
+    if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/archive-suggest.png' });
+    // Navy فيه مقاس رصيده 3 → الأرشفة مقفولة
+    await r.page.locator('#colorDropList .dropdown-item[data-scolor="Navy"]').click();
+    await r.page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    is(await r.page.locator('#colorArchiveBtn').isDisabled(), 'Navy (فيه Available 3) ← زرار الأرشفة مقفول');
+    is((await r.page.locator('#colorArchiveHint').innerText()).includes('مش صفر'), 'السبب مكتوب جنب الزرار');
+    if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/archive-disabled.png' });
+    is(!r.calls.some(c => c.action === 'archive_product'), 'صفر نداء أرشفة');
+    await r.page.click('#colorBackBtn');
+    await r.page.fill('#colorInput', 'co1 beig'); await r.page.press('#colorInput', 'Enter');
+    await r.page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    is(await r.page.locator('#colorArchiveBtn').isEnabled(), 'Beige (كل Available = 0) ← الزرار شغّال');
+    if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/archive-enabled.png' });
+    await r.page.click('#colorArchiveBtn');
+    await r.page.waitForSelector('.confirm-note');
+    is((await r.page.locator('body').innerText()).includes('تأكيد أرشفة المنتج'), 'نافذة تأكيد قبل الأرشفة');
+    is(!r.calls.some(c => c.action === 'archive_product'), 'مفيش نداء قبل التأكيد');
+    if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/archive-confirm.png' });
+    await r.page.locator('button:has-text("أرشفة")').last().click();
+    await r.page.waitForFunction(() => !colorSel, null, { timeout: 5000 });
+    const ac = r.calls.filter(c => c.action === 'archive_product');
+    is(ac.length === 1 && ac[0].method === 'POST' && JSON.stringify(ac[0].body.productIds) === JSON.stringify(['gid://shopify/Product/11']) && ac[0].body.employee === 'Ahmed_Ibraheem',
+      'نداء archive_product واحد بـ productId الصح والموظف', JSON.stringify(ac.map(c => c.body)));
+    is(r.calls.filter(c => c.action === 'get_color_variants').length === 3, 'الرجوع لقايمة الألوان بتحديث (تحميل Navy + Beige + تحديث بعد الأرشفة)');
+    await r.ctx.close();
+  }
 }
 
 server.close();

@@ -712,6 +712,29 @@ col.hl{background:var(--accent-light);}
 .sug-q i{font-style:normal;font-size:10px;font-weight:700;color:var(--text-secondary);direction:ltr;}
 .sug-q b{font-family:var(--font-mono);font-size:15px;font-weight:800;color:var(--text-primary);}
 @media(max-width:560px){.sug-qty{display:none;}}
+/* قايمة اقتراحات «جرد لون كامل» أكبر + تمييز الأرقام (>0 مميّز · 0 باهت) */
+#colorDropList{max-height:min(72vh,640px);}
+#colorDropList .dropdown-item{padding:14px 18px;gap:14px;}
+#colorDropList .item-thumb{width:64px;height:64px;}
+#colorDropList .item-sku{font-size:19px;}
+#colorDropList .status-badge{font-size:15px;padding:7px 18px;}
+#colorDropList .sug-qty{gap:8px;}
+#colorDropList .sug-q{min-width:84px;padding:6px 10px;border-width:2px;}
+#colorDropList .sug-q i{font-size:11.5px;}
+#colorDropList .sug-q b{font-size:22px;}
+.sug-q.is-pos{background:var(--accent-light);border-color:var(--accent);}
+.sug-q.is-pos i{color:var(--accent-dark,var(--accent));}
+.sug-q.is-pos b{color:var(--accent-dark,var(--accent));}
+.sug-q.is-pos.q-av{background:var(--green-light);border-color:var(--green);}
+.sug-q.is-pos.q-av i,.sug-q.is-pos.q-av b{color:var(--green-dark);}
+.sug-q.is-pos.q-co{background:var(--amber-light);border-color:var(--amber-border);}
+.sug-q.is-pos.q-co i,.sug-q.is-pos.q-co b{color:var(--amber-dark);}
+.sug-q.is-zero{opacity:.38;}
+.sug-q.is-zero b{font-weight:600;}
+#colorArchiveBtn{font-size:14.5px;font-weight:800;color:var(--red);background:var(--red-light);border:2px solid var(--red-border);}
+#colorArchiveBtn:hover:not(:disabled){background:var(--red);border-color:var(--red);color:var(--on-accent);}
+#colorArchiveBtn:disabled{opacity:.45;cursor:not-allowed;}
+.color-archive-hint{font-size:11.5px;font-weight:700;color:var(--text-secondary);max-width:210px;line-height:1.35;}
 .color-count-n{font-family:var(--font-mono);font-weight:800;direction:ltr;}
 @media(max-width:820px){.product-main{display:flex;flex-wrap:wrap;}.product-sku-row{flex-basis:100%;}}
 @media(max-width:560px){.color-grid{grid-template-columns:1fr;}.color-head-title{font-size:17px;}}
@@ -1181,7 +1204,18 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.86.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.87.0</span>
+          <span class="cl-ver-date">02-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🗄️ <b>زرار «أرشفة المنتج»</b> في كارت اللون (جرد لون كامل): بيشتغل بس لما <b>كل الـ Available = 0</b> بعد المقارنة الحيّة، وإلا بيتقفل مع سبب. الـ Worker بيعيد فحص الرصيد حيًّا ويرفض لو أي مقاس مش صفر. (Worker v6.5.0 + صلاحية <code>write_products</code>)</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔎 قايمة اقتراحات اللون أكبر (ارتفاع وخط وصور) · مربعات Available/Committed/On hand: <b>الرقم أكبر من صفر = مميّز بلون</b>، والصفر = باهت.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.86.0</span>
           <span class="cl-ver-date">02-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -4629,7 +4663,9 @@ function renderColorHead(){
     <div class="color-head-main">
       <div class="color-head-title">${esc(colorData.label)} / ${esc(g.name)}</div>
       <div class="color-head-sub">${colorGroupFlags(g)}</div></div>
-    <div class="color-head-side"><button type="button" class="sizes-btn" id="colorBackBtn" onclick="colorBack()">🎨 باقي ألوان الكود</button></div>`;
+    <div class="color-head-side"><button type="button" class="sizes-btn" id="colorBackBtn" onclick="colorBack()">🎨 باقي ألوان الكود</button>
+      <button type="button" class="sizes-btn" id="colorArchiveBtn" onclick="colorArchive()">🗄️ أرشفة المنتج</button>
+      <span class="color-archive-hint" id="colorArchiveHint"></span></div>`;
   updateColorButtons();
 }
 function renderColorOdd(){
@@ -4815,6 +4851,69 @@ function updateColorButtons(rows){
   document.getElementById('colorCmpBtn').disabled  = colorBusy;
   document.getElementById('colorBackBtn').disabled = colorBusy;
   document.getElementById('colorGoBtn').disabled   = colorBusy;
+  updateColorArchiveBtn();
+}
+// 🗄️ الأرشفة: كل مقاسات اللون (من غير SKU غير القياسي المضموم يدويًا) لازم تتقارن حيًّا و Available = 0
+function colorArchiveState(){
+  const g = colorSel && colorData && colorData.groups.get(colorSel);
+  if (!g) return { ok: false, why: '' };
+  if (colorBusy) return { ok: false, why: 'جاري التنفيذ…' };
+  if ([...g.statuses].every(x => x === 'ARCHIVED')) return { ok: false, why: 'المنتج مؤرشف بالفعل' };
+  const rows = g.variants.map(colorBuildRow);
+  if (rows.some(r => !r.compared && !r.failed)) return { ok: false, why: 'اضغط «تحديث» لمقارنة الأرصدة الحيّة الأول' };
+  if (rows.some(r => r.failed)) return { ok: false, why: 'فيه مقاس فشلت مقارنته — حدّث الأرقام' };
+  const nz = rows.filter(r => r.available !== 0);
+  if (nz.length) return { ok: false, why: `فيه ${nz.length.toLocaleString('en-US')} مقاس Available مش صفر` };
+  return { ok: true, why: 'كل الـ Available = 0' };
+}
+function updateColorArchiveBtn(){
+  const b = document.getElementById('colorArchiveBtn'); if (!b) return;
+  const st = colorArchiveState();
+  b.disabled = !st.ok;
+  b.title = st.why;
+  const h = document.getElementById('colorArchiveHint'); if (h) h.textContent = st.ok ? '' : st.why;
+}
+function colorArchive(){
+  const st = colorArchiveState();
+  if (!st.ok || !colorSel) return;
+  const g = colorData.groups.get(colorSel);
+  const label = `${colorData.label} / ${g.name}`;
+  const body = `<div class="confirm-note" style="font-weight:800;">🗄️ <b>${esc(label)}</b></div>`
+    + `<div class="confirm-note">المنتج هيتشال من قنوات البيع ومن قايمة المنتجات في شوبيفاي (الحالة <b>Archived</b>). ممكن ترجّعه من الأدمن (تغيير الحالة).</div>`
+    + `<div class="confirm-note">الـ Worker هيراجع الأرصدة حيًّا قبل الأرشفة — لو أي مقاس Available مش صفر <b>مش هيتأرشف</b>.</div>`
+    + (g.productIds.size > 1 ? `<div class="confirm-note">⚠️ اللون ده على <b>${g.productIds.size.toLocaleString('en-US')}</b> منتجات — هتتأرشف كلها.</div>` : '');
+  openConfirm('🗄️ تأكيد أرشفة المنتج', body, 'أرشفة', 'btn-red', () => colorArchiveRun(label), 'cancel-red');
+}
+async function colorArchiveRun(label){
+  if (colorBusy || !colorSel) return;
+  const g = colorData.groups.get(colorSel);
+  const ids = [...g.productIds];
+  colorSetBusy(true);
+  let data = null, err = null;
+  try {
+    data = await apiPost('archive_product', { employee: currentEmployee?.username || '', label, productIds: ids });
+  } catch (e){
+    // الـ Worker بيرجّع ok:false مع results لو فيه رفض — نحاول نفرد النتيجة
+    err = e.message;
+  } finally { colorSetBusy(false); }
+  if (err){
+    playBeep('error');
+    openConfirm('❌ فشلت الأرشفة', `<div class="confirm-note">${esc(err)}</div>`
+      + (/Unknown action/i.test(err) ? '<div class="confirm-note">الـ Worker محتاج نسخة <b>6.5.0</b> (Promote).</div>' : ''), 'تمام', 'btn-red', () => {});
+    return;
+  }
+  const bad = (data.results || []).filter(r => r.status === 'error');
+  if (bad.length){
+    playBeep('error');
+    openConfirm('❌ الأرشفة ما تمّتش', bad.map(r => `<div class="confirm-note">${esc(r.error || 'خطأ')}</div>`).join(''), 'تمام', 'btn-red', () => {});
+    return;
+  }
+  showToast(`✓ اتأرشف: ${label}`, 'success', 5000);
+  playBeep('success');
+  const code = colorData.code, filter = colorFilter;
+  colorSel = null; colorResetSession();
+  try { colorSetData(code, await apiGet('get_color_variants', { code })); } catch {}
+  colorFilter = filter; renderColorPicker();
 }
 function colorSetBusy(on){
   colorBusy = on;
@@ -4996,6 +5095,10 @@ colorInputEl.addEventListener('input', () => {
   if (v.length < 3 || !COLOR_CODE_RE.test(parseColorQuery(v).code)){ colorSugSeq++; colorSugClose(); return; }
   colorSugTimer = setTimeout(() => colorSugLoad(v), 350);
 });
+// مربع رقم: >0 = مميّز بلونه · 0 = باهت
+function sugQ(label, n, cls){
+  return `<span class="sug-q ${cls} ${n > 0 ? 'is-pos' : 'is-zero'}" title="${label}"><i>${label}</i><b>${n.toLocaleString('en-US')}</b></span>`;
+}
 async function colorSugLoad(q){
   const seq = ++colorSugSeq;
   colorDropEl.innerHTML = '<div class="dropdown-loading"><div class="loading-spinner"></div></div>'; colorSugOpen();
@@ -5023,9 +5126,7 @@ async function colorSugLoad(q){
       `<div class="dropdown-item" role="option" data-scode="${esc(g.code)}" data-scolor="${esc(g.color)}" data-skey="${esc(g.key)}">`
       + (g.img ? `<img class="item-thumb" src="${esc(g.img)}" alt="" loading="lazy">` : '<div class="item-thumb item-thumb-ph"></div>')
       + `<span class="item-sku">${esc(g.code)} / ${esc(g.color)}</span>${colorStatusBadge(colorWorstStatus(g.st))}`
-      + `<span class="sug-qty"><span class="sug-q" title="Available"><i>Available</i><b>${g.av.toLocaleString('en-US')}</b></span>`
-      + `<span class="sug-q" title="Committed"><i>Committed</i><b>${g.co.toLocaleString('en-US')}</b></span>`
-      + `<span class="sug-q" title="On hand"><i>On hand</i><b>${g.oh.toLocaleString('en-US')}</b></span></span></div>`).join('');
+      + `<span class="sug-qty">${sugQ('Available', g.av, 'q-av')}${sugQ('Committed', g.co, 'q-co')}${sugQ('On hand', g.oh, 'q-oh')}</span></div>`).join('');
     colorSugOpen();
   } catch (e){
     if (seq !== colorSugSeq) return;
