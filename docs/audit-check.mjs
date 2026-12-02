@@ -908,6 +908,14 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     is(cmp.length === 1 && cmp[0].body.items.length === 4, 'مقارنة تلقائية على 4 مقاسات Beige بس (من غير الـ SKU غير القياسي)', JSON.stringify(cmp.map(c => c.body?.items?.length)));
     const sizes = await page.locator('#colorBody .bulk-size-cell').allInnerTexts();
     is(JSON.stringify(sizes) === JSON.stringify(['42', '43', '44', '45']), 'المقاسات مرتبة رقميًا', JSON.stringify(sizes));
+    // ⑳ أرقام المربعات كأعمدة (Available · Committed · Packed · On Hand) + بادج المقاس
+    const q43 = await page.locator('#colorBody tr[data-vid]').nth(1).evaluate(tr => ['q-av','q-co','q-pk','q-oh','q-ex'].map(c => tr.querySelector('td.' + c).innerText.trim()));
+    is(q43[4] === '2' && q43[0] !== '' && q43[1] !== '' && q43[2] !== '', 'أعمدة الأرصدة معروضة والمتوقع = ٢', JSON.stringify(q43));
+    is(Number(q43[0]) + Number(q43[1]) - Number(q43[2]) === Number(q43[4]), 'available + committed − packed = المتوقع في الصف', JSON.stringify(q43));
+    const sb = await page.locator('#colorBody .size-badge').first().evaluate(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
+    is(sb[0] >= 50 && sb[1] >= 50, 'المقاس بادج مربع أكبر (≥٥٠px)', JSON.stringify(sb));
+    is(await page.locator('#colorTbl thead th').count() === await page.locator('#colorBody tr[data-vid]').first().locator('td').count(), 'خلايا الصف == أعمدة الهيدر');
+    is(await page.locator('#colorBody td.bulk-size-cell').first().evaluate(e => parseFloat(getComputedStyle(e).fontSize)) >= 15, 'خط الجدول ≥ 15px');
     const cnt = await page.locator('#colorBody .color-count').evaluateAll(els => els.map(e => e.value));
     is(JSON.stringify(cnt) === JSON.stringify(['0', '2', '1', '1']), 'المعدود معبّى = المتوقع (42=0 · 43=2+1−1 · 44=1 · 45=1)', JSON.stringify(cnt));
     is(await page.locator('#colorBody input[data-selvid]:checked').count() === 3, 'الثلاثة (من غير 45 ❗) محدّدين افتراضيًا');
@@ -1117,7 +1125,37 @@ console.log('\n⑲ جرد لون كامل — اقتراحات · لون الك�
   }
 }
 
-await browser.close().catch(() => {});
+console.log('\n⑳ جرد لون كامل — الأوردرات غير المشحونة (تلقائي · عمود مقاس)');
+{
+  const V = (sku, pid) => ({ variantId: 'gid://shopify/ProductVariant/' + sku.replace(/\W+/g, ''), productId: 'gid://shopify/Product/' + pid,
+    inventoryItemId: 'gid://shopify/InventoryItem/' + sku.replace(/\W+/g, ''), sku, barcode: '1' + sku.length * 7919,
+    variantTitle: sku.split('/').pop().trim(), productTitle: 'CO1', productStatus: 'ACTIVE', vendor: 'X', image: null,
+    available: 2, committed: 1, onHand: 3, lastAuditDate: null, lastAuditEmployee: null });
+  const COLOR = [V('CO1 / Beige / 42', 11), V('CO1 / Beige / 43', 11), V('CO1 / Beige / 44', 11)];
+  const r = await makePage({ color: COLOR, orders: [ORDER_UNPACKED] });
+  await r.page.goto(`${BASE}/${PAGE}`); await r.page.waitForSelector('#mainTabColor'); await r.page.click('#mainTabColor');
+  await r.page.fill('#colorInput', 'co1 beig'); await r.page.press('#colorInput', 'Enter');
+  await r.page.waitForSelector('#colorOrdersBody table', { timeout: 6000 });
+  const dets = r.calls.filter(c => c.action === 'get_details');
+  is(dets.length === 3, 'get_details لكل مقاس (٣ نداءات) تلقائيًا', String(dets.length));
+  is(await r.page.locator('#colorOrdersBody tbody tr').count() === 3, 'صف لكل (مقاس × أوردر)');
+  is((await r.page.locator('#colorOrdersBadge').innerText()).trim() === '3', 'العدّاد = عدد الصفوف');
+  is(await r.page.locator('#colorOrdersBody thead th').count() === await r.page.locator('#colorOrdersBody tbody tr').first().locator('td').count(), 'خلايا الصف == أعمدة الهيدر');
+  is(JSON.stringify(await r.page.locator('#colorOrdersBody .size-badge').allInnerTexts()) === JSON.stringify(['42', '43', '44']), 'عمود المقاس بالترتيب');
+  is(await r.page.locator('#colorOrdersWrap.collapsed').count() === 0, 'فيه أوردرات = مفتوح تلقائيًا');
+  if (process.env.SHOTS) { await r.page.setViewportSize({ width: 1400, height: 800 }); await r.page.waitForTimeout(500); await r.page.locator('#colorOrdersCard').scrollIntoViewIfNeeded(); await r.page.screenshot({ path: process.env.SHOTS + '/color-orders.png' }); }
+  await r.page.click('#colorBackBtn');
+  is(await r.page.locator('#colorOrdersCard').isHidden(), 'الرجوع لقايمة الألوان بيخفي الكارت');
+  await r.ctx.close();
+  const e = await makePage({ color: COLOR, orders: [] });
+  await e.page.goto(`${BASE}/${PAGE}`); await e.page.waitForSelector('#mainTabColor'); await e.page.click('#mainTabColor');
+  await e.page.fill('#colorInput', 'co1 beig'); await e.page.press('#colorInput', 'Enter');
+  await e.page.waitForSelector('#colorOrdersBody .state-box:has-text("لا توجد")', { state: 'attached', timeout: 6000 });
+  is(await e.page.locator('#colorOrdersWrap.collapsed').count() === 1, 'مفيش أوردرات = مطوي');
+  await e.ctx.close();
+}
+
 server.close();
+await browser.close().catch(() => {});
 console.log(`\n${fail ? '❌' : '✅'} ${pass} عدّى · ${fail} فشل`);
 process.exit(fail ? 1 : 0);

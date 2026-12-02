@@ -715,7 +715,26 @@ col.hl{background:var(--accent-light);}
 .color-count-n{font-family:var(--font-mono);font-weight:800;direction:ltr;}
 @media(max-width:820px){.product-main{display:flex;flex-wrap:wrap;}.product-sku-row{flex-basis:100%;}}
 @media(max-width:560px){.color-grid{grid-template-columns:1fr;}.color-head-title{font-size:17px;}}
-@media(max-width:760px){#colorTbl{min-width:860px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
+
+/* جدول جرد اللون: أرقام المربعات + خطوط أكبر + بادج المقاس + زرار الألوان */
+#colorTbl{font-size:15px;}
+#colorTbl thead th{font-size:13.5px;}
+#colorTbl tbody td{font-size:15px;padding:11px 8px;}
+#colorTbl th.th-q small{display:block;font-size:11px;font-weight:600;color:var(--text-secondary);margin-top:2px;}
+#colorTbl td.col-num.q-av,#colorTbl td.col-num.q-co,#colorTbl td.col-num.q-pk,#colorTbl td.col-num.q-oh{font-size:18px;font-weight:800;}
+#colorTbl td.q-oh.is-odd{color:var(--amber-dark);}
+#colorTbl td.q-ex,#colorTbl th.q-ex{background:var(--yellow-light);}
+#colorTbl td.q-ex{font-size:20px;font-weight:800;color:var(--amber-dark);}
+#colorTbl .bulk-sku-link{font-size:15px;}
+#colorTbl .color-audit{font-size:13.5px;}
+#colorTbl .bulk-state{font-size:13px;}
+#colorTbl .size-badge{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:52px;padding:0 6px;border:2px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-light);color:var(--accent-dark,var(--accent));font-family:var(--font-mono);font-size:20px;font-weight:800;direction:ltr;}
+#colorTbl .size-badge.sm,.color-orders .size-badge.sm{min-width:40px;height:40px;font-size:16px;}
+.color-orders .size-badge{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-light);color:var(--accent-dark,var(--accent));font-family:var(--font-mono);font-weight:800;direction:ltr;padding:0 6px;}
+.color-orders-prog{font-size:12px;font-weight:700;color:var(--text-secondary);}
+#colorBackBtn{font-size:14.5px;font-weight:800;color:var(--green-dark);background:var(--green-light);border:2px solid var(--green);}
+#colorBackBtn:hover:not(:disabled){background:var(--green);border-color:var(--green);color:var(--on-accent);}
+@media(max-width:760px){#colorTbl{min-width:1300px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
 </style>
 </head>
 <body>
@@ -889,7 +908,7 @@ col.hl{background:var(--accent-light);}
       <div class="tbl-scroll">
         <table class="data-table auto" id="colorTbl" data-eco-notable>
           <thead><tr>
-            <th></th><th>المقاس</th><th>SKU</th><th>آخر جرد</th><th>المتوقع على الرف</th><th>المعدود</th><th>الفرق</th><th>الحالة</th><th>النتيجة</th>
+            <th></th><th>المقاس</th><th>SKU</th><th class="th-q q-av">Available<small>متاح للبيع</small></th><th class="th-q q-co">Committed<small>تحت التجهيز</small></th><th class="th-q q-pk">Packed<small>مغلَّف</small></th><th class="th-q q-oh">On Hand<small>إجمالي المخزن</small></th><th class="th-q q-ex">المتوقع على الرف</th><th>المعدود</th><th>الفرق</th><th>الحالة</th><th>آخر جرد</th><th>النتيجة</th>
           </tr></thead>
           <tbody id="colorBody"></tbody>
         </table>
@@ -898,6 +917,14 @@ col.hl{background:var(--accent-light);}
         <summary id="colorOddSummary">—</summary>
         <div class="color-odd-list" id="colorOddList"></div>
       </details>
+    </div>
+
+    <div class="orders-card color-orders" id="colorOrdersCard" style="display:none;margin-top:14px;">
+      <div class="orders-card-header" onclick="colorToggleOrders()">
+        <div class="orders-header-right"><div class="orders-card-title">الأوردرات غير المشحونة (Unfulfilled)</div><div class="orders-count-badge" id="colorOrdersBadge">…</div><span class="color-orders-prog" id="colorOrdersProg"></span></div>
+        <div class="orders-header-left"><span class="orders-collapse-icon" id="colorOrdersIcon">▼</span></div>
+      </div>
+      <div class="orders-body-wrap collapsed" id="colorOrdersWrap"><div id="colorOrdersBody"></div></div>
     </div>
 
   </div>
@@ -2451,22 +2478,18 @@ function whereaboutsCell(o,machine){
   if(v){const k=WHEREABOUTS_CFG[machine].known[v];return k?'<span class="os-badge '+k[1]+'">'+k[0]+'</span>':'<span class="os-badge os-unknown" title="قيمة مش في قايمة الاختيارات على شوبيفاي">⚠ '+esc(v)+'</span>';}
   return '<span class="os-none">غير مسجّل</span>';
 }
-function renderOrders(orders){
-  document.getElementById('ordersLoading').style.display='none';const card=document.getElementById('ordersCard');card.style.display='block';document.getElementById('ordersCountBadge').textContent=orders.length;
-  const body=document.getElementById('ordersBody');
-  const num=id=>parseInt(document.getElementById(id).textContent.replace(/,/g,''))||0;
-  if(!orders.length){body.innerHTML='<div class="state-box"><div class="state-icon">✅</div><p>لا توجد أوردرات Unfulfilled لهذا الـ SKU</p></div>';const avail=num('qtyAvailable');currentShelfQty=avail;document.getElementById('qtyShelf').textContent=avail.toLocaleString('en-US');document.getElementById('qtyPacked').textContent='0';currentUnpacked={qty:0,committed:num('qtyCommitted'),packed:0,orders:[]};setOrdersCollapsed(true);return;}   // مفيش أوردرات = الجدول مطوي تلقائيًا
-  let packedQty=0,unpackedCommitted=0,noMeta=false;const unpackedNames=[];
-  const rows=orders.map(order=>{
-    const unf=order.items.reduce((s,i)=>s+i.unfulfilledQuantity,0);const isPacked=!!order.packedBy;if(isPacked)packedQty+=unf;else{unpackedCommitted+=unf;unpackedNames.push(order.name);}
+// صف أوردر واحد — مشترك بين الجرد الفردي وجرد لون كامل (lead = خلية إضافية أول الصف، زي المقاس)
+function ordersRowHTML(order,lead){
+    const isPacked=!!order.packedBy;
+    const unf=order.items.reduce((s,i)=>s+i.unfulfilledQuantity,0);
     const isS2=order.orderStage==='S2';
     // ⚠️ الـ ID الرقمي بييجي من الـ Worker دلوقتي — الاشتقاق من الـ GID fallback بس
     const orderId=String(order.orderId||order.id.split('/').pop()).replace(/\D/g,'');
     const stageHtml=isS2?'<span class="stage-pill stage-s2">S2 — استبدال</span>':'<span class="stage-pill stage-s1">S1 — عادي</span>';
     const packHtml=isPacked?'<span class="pack-status pack-done">🔴 مغلَّف · '+esc(order.packedBy)+'</span>':'<span class="pack-status pack-shelf">🟢 على الرف</span>';
-    const hasMeta=('courier' in order);if(!hasMeta)noMeta=true;   // Worker أقدم من v6.2.5 — الأعمدة الجديدة «—»
+    const hasMeta=('courier' in order);
     const dash='<span class="os-none">—</span>';
-    return '<tr><td><a class="order-name-link" href="'+shopifyOrderUrl(orderId)+'" target="_blank" rel="noopener">'+esc(order.name)+'</a></td>'
+    return '<tr>'+lead+'<td><a class="order-name-link" href="'+shopifyOrderUrl(orderId)+'" target="_blank" rel="noopener">'+esc(order.name)+'</a></td>'
       +'<td><span class="order-date">'+formatDate(order.createdAt)+'</span></td>'
       +'<td><span class="order-date">'+(order.packingDateTime?formatDate(order.packingDateTime):'—')+'</span></td>'
       +'<td><span class="order-date">'+(order.packingDateTime?formatTimeOnly(order.packingDateTime):'—')+'</span></td>'
@@ -2477,6 +2500,17 @@ function renderOrders(orders){
       +'<td>'+(hasMeta?(order.courier?'<span class="order-courier">'+esc(order.courier)+'</span>':dash):dash)+'</td>'
       +'<td>'+(hasMeta?whereaboutsCell(order,'S1'):dash)+'</td>'
       +'<td>'+(hasMeta?whereaboutsCell(order,'S2'):dash)+'</td></tr>';
+}
+function renderOrders(orders){
+  document.getElementById('ordersLoading').style.display='none';const card=document.getElementById('ordersCard');card.style.display='block';document.getElementById('ordersCountBadge').textContent=orders.length;
+  const body=document.getElementById('ordersBody');
+  const num=id=>parseInt(document.getElementById(id).textContent.replace(/,/g,''))||0;
+  if(!orders.length){body.innerHTML='<div class="state-box"><div class="state-icon">✅</div><p>لا توجد أوردرات Unfulfilled لهذا الـ SKU</p></div>';const avail=num('qtyAvailable');currentShelfQty=avail;document.getElementById('qtyShelf').textContent=avail.toLocaleString('en-US');document.getElementById('qtyPacked').textContent='0';currentUnpacked={qty:0,committed:num('qtyCommitted'),packed:0,orders:[]};setOrdersCollapsed(true);return;}   // مفيش أوردرات = الجدول مطوي تلقائيًا
+  let packedQty=0,unpackedCommitted=0,noMeta=false;const unpackedNames=[];
+  const rows=orders.map(order=>{
+    const unf=order.items.reduce((s,i)=>s+i.unfulfilledQuantity,0);const isPacked=!!order.packedBy;if(isPacked)packedQty+=unf;else{unpackedCommitted+=unf;unpackedNames.push(order.name);}
+    const hasMeta=('courier' in order);if(!hasMeta)noMeta=true;   // Worker أقدم من v6.2.5 — الأعمدة الجديدة «—»
+    return ordersRowHTML(order,'');
   }).join('');
   body.innerHTML='<div class="orders-scroll"><table class="orders-table"><thead><tr><th>رقم الأوردر</th><th>تاريخ الأوردر</th><th>تاريخ التغليف</th><th>وقت التغليف</th><th style="text-align:center;">القطع غير مشحونة</th><th>نوع الأوردر</th><th>حالة التغليف</th><th>حالة S1</th><th>حالة S2</th><th>المندوب</th><th>مكان شحنة S1</th><th>مكان شحنة S2</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
     +(noMeta?'<div class="orders-meta-note">⚠️ حالة S1/S2 ومكان الشحنة محتاجين Worker v6.2.6 — Promote من ريبو Inventory-Audit-Updater</div>':'');
@@ -4426,6 +4460,7 @@ function colorSetData(code, data){
   };
 }
 function colorResetSession(){
+  colorOrdersReset();
   colorLive.clear(); colorComparedAt = null;
   colorEdits.clear(); colorIncl.clear(); colorOddPicked.clear();
   colorResults.clear(); colorDone.clear();
@@ -4519,8 +4554,50 @@ function colorOpen(key){
   renderColorHead();
   renderColorOdd();
   renderColorTable();
-  colorCompare();      // أول ما اللون يتفتح: الأرقام الحيّة
+  colorCompare().finally(colorLoadOrders);      // أول ما اللون يتفتح: الأرقام الحيّة ثم أوردراته
 }
+// ─── الأوردرات غير المشحونة للون كله (جدول واحد · عمود مقاس) — get_details لكل مقاس بتزامن 3، عرض فقط ───
+let colorOrdersSeq = 0, colorOrdersCollapsed = true;
+function colorSetOrdersCollapsed(c){ colorOrdersCollapsed = c; document.getElementById('colorOrdersWrap').classList.toggle('collapsed', c); document.getElementById('colorOrdersIcon').classList.toggle('open', !c); }
+function colorToggleOrders(){ colorSetOrdersCollapsed(!colorOrdersCollapsed); }
+function colorOrdersReset(){ colorOrdersSeq++; document.getElementById('colorOrdersCard').style.display = 'none'; }
+async function colorLoadOrders(){
+  if (!colorSel) return;
+  const seq = ++colorOrdersSeq, sel = colorSel;
+  const vs = colorGroupVariants();
+  const card = document.getElementById('colorOrdersCard'), body = document.getElementById('colorOrdersBody');
+  const badge = document.getElementById('colorOrdersBadge'), prog = document.getElementById('colorOrdersProg');
+  card.style.display = 'block'; badge.textContent = '…'; colorSetOrdersCollapsed(true);
+  body.innerHTML = '<div class="state-box"><div class="loading-spinner"></div><p>جاري تحميل الأوردرات...</p></div>';
+  const results = new Map(), failed = [];
+  let next = 0, done = 0;
+  const work = async () => {
+    while (next < vs.length){
+      const v = vs[next++];
+      try { const d = await apiGet('get_details', { variantId: v.variantId, productId: v.productId }); results.set(v.variantId, d.orders || []); }
+      catch (e){ failed.push(colorSizeOf(v)); }
+      done++;
+      if (seq === colorOrdersSeq) prog.textContent = done < vs.length ? `(${done}/${vs.length} مقاس)` : '';
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+  if (seq !== colorOrdersSeq || sel !== colorSel) return;
+  prog.textContent = '';
+  let noMeta = false, total = 0;
+  const rows = [];
+  vs.forEach(v => (results.get(v.variantId) || []).forEach(o => {
+    total++; if (!('courier' in o)) noMeta = true;
+    rows.push(ordersRowHTML(o, `<td class="bulk-size-cell"><span class="size-badge sm">${esc(colorSizeOf(v))}</span></td>`));
+  }));
+  badge.textContent = total.toLocaleString('en-US');
+  const warn = failed.length ? `<div class="bulk-note warn" style="margin:10px 14px;">⚠️ تعذّر تحميل أوردرات المقاس: <b>${failed.map(esc).join('، ')}</b> — القايمة ممكن تكون ناقصة. اضغط «تحديث».</div>` : '';
+  body.innerHTML = warn + (rows.length
+    ? `<div class="orders-scroll"><table class="orders-table"><thead><tr><th>المقاس</th><th>رقم الأوردر</th><th>تاريخ الأوردر</th><th>تاريخ التغليف</th><th>وقت التغليف</th><th style="text-align:center;">القطع غير مشحونة</th><th>نوع الأوردر</th><th>حالة التغليف</th><th>حالة S1</th><th>حالة S2</th><th>المندوب</th><th>مكان شحنة S1</th><th>مكان شحنة S2</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+      + (noMeta ? '<div class="orders-meta-note">⚠️ حالة S1/S2 ومكان الشحنة محتاجين Worker v6.2.6</div>' : '')
+    : (failed.length ? '' : '<div class="state-box"><div class="state-icon">✅</div><p>لا توجد أوردرات Unfulfilled لهذا اللون</p></div>'));
+  colorSetOrdersCollapsed(!total);   // فيه أوردرات = مفتوح تلقائيًا
+}
+async function colorRefresh(){ await colorCompare(); colorLoadOrders(); }
 function colorBack(){
   if (colorBusy) return;
   colorGuardPending(() => { colorSel = null; colorFilter = ''; colorResetSession(); renderColorPicker(); });
@@ -4639,13 +4716,17 @@ function colorRowHTML(r){
   const diffCls = r.diff > 0 ? 'pos' : r.diff < 0 ? 'neg' : 'zero';
   return `<tr data-vid="${esc(r.variantId)}" class="${r.done ? 'is-done' : ''}${!r.selectable && !r.done ? ' is-blocked' : ''}">
     <td class="c-sel"><input type="checkbox" data-selvid="${esc(r.variantId)}" ${r.selected ? 'checked' : ''} ${r.selectable ? '' : 'disabled'}></td>
-    <td class="bulk-size-cell">${esc(r.size)}</td>
+    <td class="bulk-size-cell"><span class="size-badge">${esc(r.size)}</span></td>
     <td>${skuLink}</td>
-    <td>${colorAuditCell(r.v)}</td>
-    <td class="col-num c-exp" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${r.compared ? r.expected.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num q-av val-available">${r.compared ? r.available.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num q-co val-committed">${r.compared ? r.committed.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num q-pk val-packed">${r.compared ? r.packed.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num q-oh val-onhand${r.compared && r.state === 'other_states' ? ' is-odd' : ''}">${r.onHand == null ? '—' : Number(r.onHand).toLocaleString('en-US')}</td>
+    <td class="col-num c-exp q-ex" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${r.compared ? r.expected.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
     <td class="c-cnt"><div class="color-stepper"><button type="button" class="color-step minus" data-stepvid="${esc(r.variantId)}" data-d="-1" ${canType ? '' : 'disabled'} aria-label="نقّص">−</button><input type="text" inputmode="numeric" class="color-count${r.edited ? ' is-edited' : ''}" data-cntvid="${esc(r.variantId)}" value="${r.compared ? esc(String(r.counted)) : ''}" ${canType ? '' : 'disabled'} aria-label="المعدود للمقاس ${esc(r.size)}"><button type="button" class="color-step" data-stepvid="${esc(r.variantId)}" data-d="1" ${canType ? '' : 'disabled'} aria-label="زوّد">+</button></div></td>
     <td class="col-num c-diff"><span class="bulk-diff ${diffCls}">${esc(colorDiffTxt(r))}</span></td>
     <td class="c-state">${colorStateCell(r)}</td>
+    <td>${colorAuditCell(r.v)}</td>
     <td class="c-res">${colorResultCell(r)}</td>
   </tr>`;
 }
@@ -4653,7 +4734,7 @@ function renderColorTable(){
   const rows = colorRows();
   const body = document.getElementById('colorBody');
   body.innerHTML = rows.length ? rows.map(colorRowHTML).join('')
-    : `<tr><td colspan="9"><div class="state-box"><p>مفيش مقاسات</p></div></td></tr>`;
+    : `<tr><td colspan="13"><div class="state-box"><p>مفيش مقاسات</p></div></td></tr>`;
   updateColorButtons(rows);
   renderColorNotices(rows);
   ecoFreshUnitSet('colorFresh', colorComparedAt);
@@ -4901,7 +4982,7 @@ function showColorSummary(counts, total, doneCount, netErr){
   openConfirm(bad ? '⚠️ نتيجة جرد اللون' : '✅ نتيجة جرد اللون', body, 'تمام', bad ? 'btn-red' : 'green-btn', () => {});
 }
 // ─── «آخر تحديث منذ» + زرار «تحديث» — الوحدة الموحّدة من core.js (نفس باقي أدوات الهب) ───
-document.getElementById('colorFreshMount').innerHTML = ecoFreshUnitHTML({ id: 'colorFresh', onclick: 'colorCompare()', btnId: 'colorCmpBtn' });
+document.getElementById('colorFreshMount').innerHTML = ecoFreshUnitHTML({ id: 'colorFresh', onclick: 'colorRefresh()', btnId: 'colorCmpBtn' });
 setInterval(() => ecoFreshUnitSet('colorFresh'), 30000);   // نبضة عرض — صفر شبكة
 
 // ─── اقتراحات الألوان (سطر لكل لون — من list_skus) ───
