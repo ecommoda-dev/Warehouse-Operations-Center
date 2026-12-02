@@ -772,7 +772,9 @@ col.hl{background:var(--accent-light);}
 .color-orders-prog{font-size:12px;font-weight:700;color:var(--text-secondary);}
 #colorBackBtn{font-size:14.5px;font-weight:800;color:var(--green-dark);background:var(--green-light);border:2px solid var(--green);}
 #colorBackBtn:hover:not(:disabled){background:var(--green);border-color:var(--green);color:var(--on-accent);}
-@media(max-width:760px){#colorTbl{min-width:1300px;}#colorTbl th,#colorTbl td{white-space:nowrap;}}   /* الجدول بيتمرّر أفقيًا على الموبايل بدل ما الكلام يتكسر حرف حرف */
+/* الجدول بيتمرّر أفقيًا (.tbl-scroll) بدل ما الكلام يتكسر حرف حرف — من غير media query: «Desktop site» على الموبايل/التابلت بيدّي viewport ~980px */
+#colorTbl{min-width:1300px;}
+#colorTbl th,#colorTbl td{white-space:nowrap;}
 </style>
 </head>
 <body>
