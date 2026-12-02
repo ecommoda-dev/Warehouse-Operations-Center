@@ -70,7 +70,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.2.2', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0 } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, color = null, colorTrunc = false, adjustStale = [] } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -110,6 +110,25 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
       case 'set_audit_date':        return reply({ ok: true, result: 'success', auditDate: '2026-10-13T10:00:00Z', logged: true });
       case 'get_logs':              return reply({ ok: true, entries: LOG_ROWS });
       case 'get_logs_count':        return reply({ ok: true, total: LOG_ROWS.length });
+      case 'get_color_variants':    return color ? reply({ ok: true, code: u.searchParams.get('code'), variants: color, count: color.length, truncated: colorTrunc, cap: 750, skippedNoLevel: 0, otherCodes: 0 })
+                                      : reply({ ok: false, error: 'Unknown action' }, 400);
+      case 'bulk_compare': {
+        const results = (rec.body?.items || []).map(it => {
+          const v = (color || []).find(x => x.variantId === it.variantId);
+          return v ? { variantId: it.variantId, productId: it.productId, ok: true, at: new Date().toISOString(), inventoryItemId: v.inventoryItemId,
+                       available: v.available, committed: v.committed, onHand: v.onHand, packed: v._packed || 0, unpacked: 0, orders: 0 }
+                   : { variantId: it.variantId, productId: it.productId, ok: false, error: 'مش موجود' };
+        });
+        return reply({ ok: true, at: new Date().toISOString(), results });
+      }
+      case 'bulk_adjust': {
+        const results = (rec.body?.items || []).map(it => {
+          const stale = adjustStale.includes(it.variantId);
+          return { variantId: it.variantId, sku: it.sku, status: stale ? 'error' : 'success', stale, actions: [], warnings: [], logged: true,
+                   error: stale ? 'CHANGE_FROM_QUANTITY_STALE' : null, auditDate: '2026-12-02T10:00:00Z', delta: it.delta, counted: it.counted, expected: it.expected };
+        });
+        return reply({ ok: true, batchId: rec.body?.batchId, results, counts: {} });
+      }
       case 'get_bulk_index': {
         if (bulkDelayMs) {
           // الطلب بيتأخر عن قصد: اختبار «إلغاء» محتاج طلب لسه في الطيران
@@ -172,7 +191,8 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   is((await page.locator('#clLatestVerBadge').innerText()) === tv, 'بادج الـ changelog مطابق لنسخة الهب');
   is(await page.locator('#settingsOverlay').count() === 1 && !(await page.locator('#settingsOverlay').evaluate(e => e.classList.contains('open'))), 'مودال الإعدادات من الـ shell ومش مفتوح لوحده');
   is(await page.locator('#toastContainer').count() === 1, 'حاوية التوست من الـ shell');
-  is(await page.locator('.main-tabs-bar .main-tab-btn').count() === 4, '٤ تابات: جرد فردي · جرد جماعي · أولويات الجرد · سجل العمليات');
+  is(await page.locator('.main-tabs-bar .main-tab-btn').count() === 5, '٥ تابات: جرد فردي · جرد لون كامل · جرد جماعي · أولويات الجرد · سجل العمليات');
+  is((await page.locator('.main-tabs-bar .main-tab-btn').nth(1).getAttribute('id')) === 'mainTabColor', '«جرد لون كامل» التاب التاني (بعد الفردي)');
   is(await page.locator('.inv-hub-card, .inv-back-btn').count() === 0, 'مفيش شاشة اختيار ولا أزرار رجوع (التابات هي التنقل)');
   is(await page.locator('#mainTabAudit.active').count() === 1 && await page.locator('#auditTabContent').isVisible(), 'الجرد الفردي هو التاب الافتراضي');
 
@@ -193,7 +213,7 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   const cfgCalls = calls.filter(c => c.action === 'get_config');
   is(cfgCalls.length >= 1 && cfgCalls.every(c => c.auth === `Bearer ${SECRET}`), 'get_config اتنادى بسر الهب (warehouse_ops_worker_secret)', JSON.stringify(cfgCalls.map(c => c.auth)));
   is(!calls.some(c => ['check_employee', 'verify_employee', 'register_pin', 'log_logout'].includes(c.action)), 'صفر نداء دخول/خروج على Worker الجرد');
-  is(await page.locator('#verStaleBtn').isHidden(), 'Worker 6.2.2 ≥ الحد الأدنى → مفيش تحذير نسخة');
+  is(await page.locator('#verStaleBtn').isHidden(), 'Worker 6.4.0 ≥ الحد الأدنى → مفيش تحذير نسخة');
 
   // localStorage
   const keys = await page.evaluate(() => Object.keys(localStorage));
@@ -233,12 +253,19 @@ console.log('\n④ حارس نسخة الـ Worker (الاتجاهين) وغيا
   await old.page.goto(`${BASE}/${PAGE}`);
   await old.page.waitForSelector('#verStaleBtn', { state: 'attached' });
   await old.page.waitForFunction(() => document.getElementById('verStaleBtn').style.display !== 'none', null, { timeout: 5000 }).catch(() => {});
-  is(await old.page.locator('#verStaleBtn').isVisible(), 'Worker 6.0.0 < 6.2.1 → تحذير «نسخة قديمة» ظاهر');
+  is(await old.page.locator('#verStaleBtn').isVisible(), 'Worker 6.0.0 < 6.4.0 → تحذير «نسخة قديمة» ظاهر');
   await old.page.click('#verStaleBtn');
   await wait(200);
   const toast = await old.page.locator('#toastContainer').innerText();
   is(toast.includes('جرد المخزون'), 'رسالة التحذير بتسمّي الأداة', toast);
+  is(toast.includes('6.4.0'), 'والرسالة بتذكر الحد الأدنى 6.4.0', toast);
   await old.ctx.close();
+  // Worker 6.2.2 (كان كافي قبل v1.85.0) → دلوقتي تحذير
+  const mid = await makePage({ workerVersion: '6.2.2' });
+  await mid.page.goto(`${BASE}/${PAGE}`);
+  await mid.page.waitForFunction(() => document.getElementById('verStaleBtn')?.style.display !== 'none', null, { timeout: 5000 }).catch(() => {});
+  is(await mid.page.locator('#verStaleBtn').isVisible(), 'Worker 6.2.2 < 6.4.0 → تحذير (التاب الجديد محتاج 6.4.0)');
+  await mid.ctx.close();
 
   const nosec = await makePage({ secret: '' });
   await nosec.page.goto(`${BASE}/${PAGE}`);
@@ -813,6 +840,202 @@ console.log('\n⑰ أولويات الجرد — «محجوز ومغلَّف ب�
     await page.waitForSelector('#bulkLoadOverlay.open', { timeout: 3000 });
     is((await page.locator('#loadOvTitle').innerText()).includes('الباركودات'), 'نافذة الجماعي رجعت لنصها (الباركودات)');
     is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+console.log('\n⑱ جرد لون كامل (v1.85.0)');
+{
+  const V = (sku, pid, o = {}) => ({ variantId: 'gid://shopify/ProductVariant/' + sku.replace(/\W+/g, ''), productId: 'gid://shopify/Product/' + pid,
+    inventoryItemId: 'gid://shopify/InventoryItem/' + sku.replace(/\W+/g, ''), sku, barcode: '1' + Math.abs(sku.length * 7919),
+    variantTitle: sku.split('/').pop().trim(), productTitle: 'CO1', productStatus: 'ARCHIVED', vendor: 'Columbia', image: null,
+    available: 0, committed: 0, onHand: 0, lastAuditDate: null, lastAuditEmployee: null, ...o });
+  const COLOR = [
+    V('CO1 / Beige  / 44', 11, { available: 1, onHand: 1, lastAuditDate: '2026-11-10T09:00:00Z', lastAuditEmployee: 'Abo_Selim' }),   // مسافتين
+    V('CO1 / Beige / 42', 11, { available: 0, onHand: 0 }),
+    V('CO1 / beige / 43', 11, { available: 2, committed: 1, onHand: 3, _packed: 1 }),                                                 // حروف صغيرة · متوقع 2+1-1 = 2
+    V('CO1 / Beige / 45', 11, { available: 1, onHand: 4 }),                                                                           // حالات مخزون تانية
+    V('CO1 / Navy / 42', 12, { available: 0, onHand: 0 }),
+    V('CO1 / Navy / 43', 12, { available: 0, onHand: 0 }),
+    V('CO1 / black x black / 41', 13, { available: 3, onHand: 3 }),
+    V('CO1 / Grey / 42', 14, { available: 1, onHand: 1 }),
+    V('CO1 / Grey / 43', 15, { available: 1, onHand: 1 }),                                                                            // نفس اللون على منتج تاني
+    V('CO1 / Olive / extra / 44', 16, { available: 1, onHand: 1 }),                                                                   // أكتر من 3 أجزاء
+    V('CO1 / Beige', 11, { available: 5, onHand: 5 }),                                                                                // SKU غير قياسي
+  ];
+  const open = async (opts) => {
+    const r = await makePage({ color: COLOR, ...opts });
+    await r.page.goto(`${BASE}/${PAGE}`);
+    await r.page.waitForSelector('#mainTabColor');
+    await r.page.click('#mainTabColor');
+    return r;
+  };
+  const search = async (page, q) => { await page.fill('#colorInput', q); await page.press('#colorInput', 'Enter'); };
+  const confirmOpen = async (page) => page.waitForSelector('#confirmOverlay.open', { timeout: 4000 });
+
+  // ── البحث بالكود + قايمة الألوان
+  {
+    const { ctx, page, calls, errors } = await open();
+    await search(page, 'co1');
+    await page.waitForSelector('.color-card', { timeout: 5000 });
+    const gc = calls.filter(c => c.action === 'get_color_variants');
+    is(gc.length === 1 && gc[0].params.code === 'co1', 'اتنادى get_color_variants بالكود', JSON.stringify(gc.map(c => c.params)));
+    is(!calls.some(c => c.action === 'get_bulk_index'), 'مفيش تحميل للفهرس الكامل');
+    const names = await page.locator('.color-card-name').allInnerTexts();
+    is(JSON.stringify(names.map(n => n.replace(/ ✅/, ''))) === JSON.stringify(['Beige', 'black x black', 'Grey', 'Navy', 'Olive / extra']), 'الألوان أبجدي والمسافتين/الحروف اتدمجوا', JSON.stringify(names));
+    const beige = await page.locator('.color-card:has-text("Beige")').first().innerText();
+    is(/4\s*مقاس/.test(beige), 'Beige = 4 مقاسات (42·43·44·45 — مسافتين وحروف صغيرة اتطبّعوا) — والـ SKU غير القياسي مش جواهم', beige);
+    is((await page.locator('#colorPickerTitle').innerText()).includes('CO1'), 'العنوان بالكود الحقيقي CO1 مش اللي اتكتب (co1)', await page.locator('#colorPickerTitle').innerText());
+    is((await page.locator('.color-card:has-text("Grey")').innerText()).includes('منتجات بنفس اللون'), 'لون على أكتر من منتج بـ ⚠️');
+    is((await page.locator('.color-card:has-text("Olive")').innerText()).includes('أكتر من 3 أجزاء'), 'SKU بأكتر من 3 أجزاء بـ ⚠️');
+    is((await page.locator('#colorWarn').innerText()).includes('SKU غير قياسي'), 'تنبيه الـ SKU غير القياسي فوق القايمة');
+    is((await page.locator('.color-card:has-text("Beige")').first().innerText()).includes('Archived'), 'حالة المنتج معروضة (Archived)');
+    is(!calls.some(c => c.action === 'bulk_compare'), 'مفيش مقارنة قبل ما تفتح لون');
+    is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
+    await ctx.close();
+  }
+  // ── كود + جزء لون → يفتح لوحده · مقارنة · المعبّى = المتوقع · تأكيد للكل
+  {
+    const { ctx, page, calls, errors } = await open();
+    await search(page, 'co1 beig');
+    await page.waitForSelector('#colorBody tr[data-vid]', { timeout: 5000 });
+    await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    const cmp = calls.filter(c => c.action === 'bulk_compare');
+    is(cmp.length === 1 && cmp[0].body.items.length === 4, 'مقارنة تلقائية على 4 مقاسات Beige بس (من غير الـ SKU غير القياسي)', JSON.stringify(cmp.map(c => c.body?.items?.length)));
+    const sizes = await page.locator('#colorBody .bulk-size-cell').allInnerTexts();
+    is(JSON.stringify(sizes) === JSON.stringify(['42', '43', '44', '45']), 'المقاسات مرتبة رقميًا', JSON.stringify(sizes));
+    const cnt = await page.locator('#colorBody .color-count').evaluateAll(els => els.map(e => e.value));
+    is(JSON.stringify(cnt) === JSON.stringify(['0', '2', '1', '1']), 'المعدود معبّى = المتوقع (42=0 · 43=2+1−1 · 44=1 · 45=1)', JSON.stringify(cnt));
+    is(await page.locator('#colorBody input[data-selvid]:checked').count() === 3, 'الثلاثة (من غير 45 ❗) محدّدين افتراضيًا');
+    is((await page.locator('#colorHead').innerText()).includes('Archived'), 'حالة المنتج في رأس اللون');
+    is((await page.locator('#colorBody tr[data-vid]').nth(2).innerText()).includes('Abo Selim'), 'آخر جرد + اسم الموظف ظاهرين');
+    is(await page.locator('#colorBody tr[data-vid]').nth(0).locator('.color-audit.is-never').count() === 1, 'مقاس ما اتجردش = «لم يُجرد»');
+    // تأكيد الكل: مقارنة تانية قبل النافذة
+    await page.click('#colorConfirmBtn');
+    await confirmOpen(page);
+    is(calls.filter(c => c.action === 'bulk_compare').length === 2, 'المقارنة اتعادت قبل نافذة التأكيد');
+    const mt = await page.locator('#confirmBody').innerText();
+    is(mt.includes('3') && mt.includes('مظبوط'), 'النافذة بتسمّي عدد المقاسات «مظبوط»', mt);
+    is(mt.includes('من غير أي تعديل على المخزون'), 'النافذة بتقول إن «مظبوط» مابيلمسش المخزون');
+    await page.click('#confirmOkBtn');
+    await page.waitForFunction(() => document.querySelector('#colorPickerCard').style.display === 'block' && !colorBusy, null, { timeout: 8000 });
+    const adj = calls.filter(c => c.action === 'bulk_adjust');
+    is(adj.length === 1, 'bulk_adjust نداء واحد');
+    const b = adj[0].body;
+    is(b.scope === 'color', 'scope = color', JSON.stringify(b.scope));
+    is(b.employee === 'Ahmed_Ibraheem', 'employee في جسم الكتابة');
+    is(/^bulk-/.test(b.batchId), 'batchId بصيغة bulk-…');
+    is(b.items.length === 3 && b.items.every(i => i.delta === 0 && i.counted === i.expected), '3 مقاسات delta=0 (تاريخ جرد بس — صفر تعديل مخزون)', JSON.stringify(b.items.map(i => [i.counted, i.expected, i.delta])));
+    is(b.items.every(i => i.notes.includes('جرد لون كامل') && i.notes.includes('مظبوط')), 'الملاحظة «جرد لون كامل — … — مظبوط»', b.items[0].notes);
+    is(b.items.every(i => i.notes.includes('CO1 / Beige')), 'الملاحظة بالكود الحقيقي CO1 مش co1', b.items[0].notes);
+    const it43 = b.items.find(i => i.sku.includes('43'));
+    is(it43.expected === 2 && it43.packedAtScan === 1 && it43.committedAtScan === 1, 'المتوقع = available + committed − مغلَّف', JSON.stringify(it43));
+    is(await page.locator('.color-card.is-done').count() === 1, 'رجع لقايمة الألوان واللون اللي اتجرد معلّم ✅');
+    is(calls.filter(c => c.action === 'get_color_variants').length === 2, 'القايمة اتحدّثت (get_color_variants تاني)');
+    is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
+    await ctx.close();
+  }
+  // ── تعديل رقم يدويًا (ارقام عربي) + استبعاد حالات مخزون تانية + SKU غير قياسي + حارس الخروج
+  {
+    const { ctx, page, calls, errors } = await open();
+    await search(page, 'CO1');
+    await page.waitForSelector('.color-card');
+    await page.click('.color-card:has-text("Beige")');
+    await page.waitForSelector('#colorBody tr[data-vid]');
+    await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    const rows = await page.locator('#colorBody tr[data-vid]').count();
+    is(rows === 4, 'Beige = 4 صفوف (المقاس 45 عليه حالات مخزون تانية ظاهر)', String(rows));
+    const r45 = page.locator('#colorBody tr[data-vid]:has-text("CO1 / Beige / 45")');
+    is(await r45.locator('input[data-selvid]').isChecked() === false, 'مقاس «حالات مخزون تانية» مستبعَد من التحديد الافتراضي');
+    is((await r45.innerText()).includes('حالات مخزون تانية'), 'وعليه علامة ❗ حالات مخزون تانية');
+    is(await r45.locator('.color-count').isDisabled(), 'ومابيقبلش كتابة رقم');
+    is((await page.locator('#colorNotices').innerText()).includes('حالات مخزون تانية'), 'تنبيه فوق الجدول بيشرحها');
+    // عدّل 43 بأرقام عربي: المتوقع 2 → المعدود 3
+    const r43 = page.locator('#colorBody tr[data-vid]:has-text("CO1 / beige / 43")');
+    await r43.locator('.color-count').fill('٣'); await r43.locator('.color-count').press('Enter');
+    await page.waitForFunction(() => colorEdits.size === 1);
+    is(await page.evaluate(() => [...colorEdits.values()][0]) === 3, 'الرقم العربي ٣ اتقرا 3');
+    is((await r43.locator('.c-diff').innerText()).trim() === '+1', 'الفرق +1', await r43.locator('.c-diff').innerText());
+    is((await r43.locator('.c-state').innerText()).includes('زيادة'), 'الحالة «زيادة»');
+    is(await page.evaluate(() => window.shellIsBusy()) === true, 'shellIsBusy = true وفيه رقم ما اتسجّلش');
+    // ضمّ SKU غير قياسي يدويًا → مقارنة تانية ويدخل الجدول بـ ⚠️
+    await page.click('#colorOddBox summary');
+    await page.check('#colorOddList input[data-oddvid]');
+    await page.waitForFunction(() => document.querySelectorAll('#colorBody tr[data-vid]').length === 5 && !colorBusy && colorLive.size === 5, null, { timeout: 5000 });
+    const cmpLast = calls.filter(c => c.action === 'bulk_compare').pop();
+    is(cmpLast.body.items.length === 5, 'المقارنة شملت الصنف المضموم');
+    is((await page.locator('#colorBody tr[data-vid]:has-text("CO1 / Beige")').last().innerText()).includes('SKU غير قياسي'), 'الصنف المضموم معلَّم «SKU غير قياسي»');
+    is(await page.locator('#colorBody input[data-cntvid]').evaluateAll(els => els.filter(e => e.value === '3').length) >= 1, 'رقمك لسه 3 بعد المقارنة');
+    // تأكيد
+    await page.click('#colorConfirmBtn'); await confirmOpen(page);
+    const mt = await page.locator('#confirmBody').innerText();
+    is(mt.includes('هيتعدّل رصيدها') && /\+1/.test(mt), 'النافذة بتعرض التعديل (+1)', mt);
+    await page.click('#confirmOkBtn');
+    await page.waitForFunction(() => document.querySelector('#colorPickerCard').style.display === 'block' && !colorBusy, null, { timeout: 8000 });
+    const b = calls.filter(c => c.action === 'bulk_adjust').pop().body;
+    is(b.items.length === 4, '4 أصناف في الكتابة (من غير ❗)', String(b.items.length));
+    const i43 = b.items.find(i => i.sku.includes('43'));
+    is(i43.counted === 3 && i43.expected === 2 && i43.delta === 1, 'المقاس المعدّل counted=3 expected=2 delta=1', JSON.stringify(i43));
+    is(i43.notes.includes('معدود 3 مقابل المتوقع 2'), 'ملاحظته بتقول المعدود والمتوقع', i43.notes);
+    is(b.items.filter(i => i.delta === 0).length === 3, 'الباقي «مظبوط» delta=0');
+    is(b.items.find(i => i.sku === 'CO1 / Beige').notes.includes('SKU غير قياسي'), 'ملاحظة الصنف غير القياسي');
+    is(!b.items.some(i => i.sku.includes('45')), 'مقاس الحالات التانية ما اتكتبش');
+    await ctx.close();
+  }
+  // ── رفض بسبب تغيّر الرصيد (stale): مفيش رجوع لقايمة الألوان والصف مش «اتنفّذ»
+  {
+    const stale = [COLOR.find(v => v.sku === 'CO1 / Navy / 43').variantId];
+    const { ctx, page, calls } = await open({ adjustStale: stale });
+    await search(page, 'co1 navy');
+    await page.waitForSelector('#colorBody tr[data-vid]');
+    await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    await page.click('#colorConfirmBtn'); await confirmOpen(page); await page.click('#confirmOkBtn');
+    await page.waitForFunction(() => !colorBusy && colorResults.size === 2, null, { timeout: 8000 });
+    await page.waitForSelector('#confirmOverlay.open');
+    const t = await page.locator('#confirmBody').innerText();
+    is(t.includes('رصيده اتغيّر') && t.includes('مفيش أي تعديل'), 'ملخّص بيقول الرصيد اتغيّر ومفيش تعديل', t);
+    await page.click('#confirmOkBtn');
+    is(await page.locator('#colorDetail').isVisible(), 'فضل في شاشة اللون للمراجعة');
+    is(await page.evaluate(() => colorDone.size) === 1, 'الصف الناجح بس اتنزع سلاحه');
+    await ctx.close();
+  }
+  // ── تنبيه التقصّ · Worker قديم · كود غلط
+  {
+    const { ctx, page } = await open({ colorTrunc: true });
+    await search(page, 'co1'); await page.waitForSelector('.color-card');
+    is((await page.locator('#colorWarn').innerText()).includes('ممكن يكون فيه ألوان أو مقاسات ناقصة'), 'لو الـ Worker رجّع truncated → تحذير «ممكن ناقص»');
+    await ctx.close();
+  }
+  {
+    const r = await makePage({ color: null });
+    await r.page.goto(`${BASE}/${PAGE}`); await r.page.waitForSelector('#mainTabColor'); await r.page.click('#mainTabColor');
+    await search(r.page, 'co1');
+    await r.page.waitForFunction(() => document.getElementById('colorWarn').style.display === 'block', null, { timeout: 5000 });
+    is((await r.page.locator('#colorWarn').innerText()).includes('6.4.0'), 'Worker قديم → رسالة بتسمّي v6.4.0');
+    await r.ctx.close();
+  }
+  {
+    const { ctx, page, calls } = await open();
+    await search(page, 'CO1"x');
+    await page.waitForFunction(() => document.getElementById('colorWarn').style.display === 'block');
+    is(!calls.some(c => c.action === 'get_color_variants'), 'كود فيه رموز غلط ← صفر نداء');
+    await ctx.close();
+  }
+  // ── الجماعي لسه بيصنّف بنفس القواعد (دوال مشتركة)
+  {
+    const { ctx, page } = await open();
+    const out = await page.evaluate(() => ({
+      e: calcExpected(2, 1, 1), e2: calcExpected(null, 3, 0),
+      m: classifyRow({ compared: true, failed: false, onHand: 3, available: 2, committed: 1, diff: 0 }),
+      s: classifyRow({ compared: true, failed: false, onHand: 3, available: 2, committed: 1, diff: -1 }),
+      o: classifyRow({ compared: true, failed: false, onHand: 3, available: 2, committed: 1, diff: 2 }),
+      os: classifyRow({ compared: true, failed: false, onHand: 9, available: 2, committed: 1, diff: 0 }),
+      nc: classifyRow({ compared: false, failed: false, onHand: 3, available: 2, committed: 1, diff: 0 }),
+      f: classifyRow({ compared: false, failed: true, onHand: 3, available: 2, committed: 1, diff: 0 }),
+    }));
+    is(out.e === 2 && out.e2 === 3, 'calcExpected = available + committed − packed', JSON.stringify(out));
+    is(out.m === 'match' && out.s === 'short' && out.o === 'over' && out.os === 'other_states' && out.nc === 'not_compared' && out.f === 'compare_failed', 'classifyRow بالحالات الستّ', JSON.stringify(out));
     await ctx.close();
   }
 }
