@@ -777,7 +777,9 @@ col.hl{background:var(--accent-light);}
 .color-exp small{font-size:11px;font-weight:700;opacity:.85;}
 /* قايمة ألوان الكود = جدول (صورة + اللون · الحالة · المقاسات · المخزون بنفس مربعات البحث · آخر جرد) */
 .color-pick-wrap{padding:0;}
-.color-pick-tbl{width:100%;}
+.color-pick-tbl{width:100%;min-width:780px;}
+.color-pick-tbl .cpt-name{min-width:90px;}
+.color-pick-tbl td .status-badge{white-space:nowrap;}
 .color-pick-tbl tbody tr{cursor:pointer;}
 .color-pick-tbl tbody tr:hover{background:var(--accent-light);}
 .color-pick-tbl tbody tr:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;}
