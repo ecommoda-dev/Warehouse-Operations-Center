@@ -265,8 +265,8 @@ function setCount(key, r) {
   const ids = HOME_QUEUES[key].ids;
   homeQ[key].total = r.total;     // للملخّص وهو مطوي
   const c = document.getElementById(ids.count);
-  c.textContent = String(r.total);
-  c.setAttribute('aria-label', `${r.total} ${HOME_QUEUES[key].unit || 'أوردر'}`);
+  c.textContent = r.totalText ?? String(r.total);   // `totalText` اختياري: رقم منسّق (مبلغ بفواصل) بدل الرقم الخام
+  c.setAttribute('aria-label', `${r.totalText ?? r.total} ${HOME_QUEUES[key].unit || 'أوردر'}`);
   c.classList.remove('pending', 'failed');
   // 🔴 `ch.row` (اختياري) بيحط المربع في سطر لوحده — «In-Return» تحت مربعات المحاولات. من غيره
   //    كل المربعات في سطر واحد بيلفّ لوحده.
@@ -279,7 +279,7 @@ function setCount(key, r) {
   const attHtml = ch => ch.att && ch.att.n
     ? `<span class="eco-att" title="${esc(ch.att.title)}" aria-label="${esc(ch.att.title)}: ${ch.att.n}">${ATT_SVG}${ch.att.n}</span>` : '';
   const chipHtml = ch => ch.grp
-    ? `<span class="eco-chip ${esc(ch.cls)}${ch.n ? '' : ' z0'}"><b>${ch.n}</b><span>${esc(ch.label)}</span>${attHtml(ch)}</span>`
+    ? `<span class="eco-chip ${esc(ch.cls)}${ch.n ? '' : ' z0'}"><b>${ch.nText ?? ch.n}</b><span>${esc(ch.label)}</span>${attHtml(ch)}</span>`
     : `<span class="eco-chip ${esc(ch.cls)}">${esc(ch.label)} <b>${ch.n}</b></span>`;
   const chipsHtml = list => {
     const g = list.filter(c => c.grp);
