@@ -1214,6 +1214,24 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     is(r.calls.filter(c => c.action === 'get_color_variants').length === 4, 'الرجوع لقايمة الألوان بتحديث (تحميل Navy + Beige + تحديث بعد الأرشفة + بحث black)');
     await r.ctx.close();
   }
+  // نافذة تأكيد «الجرد مظبوط لكل المقاسات» — تصميم .cf-* + بتتمرّر جوّه نفسها
+  {
+    const r = await openColor();
+    await r.page.setViewportSize({ width: 1100, height: 520 });
+    await r.page.fill('#colorInput', 'co1 beig'); await r.page.press('#colorInput', 'Enter');
+    await r.page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    await r.page.click('#colorConfirmBtn');
+    await r.page.waitForSelector('#confirmOverlay.open .cf-sizes');
+    is(await r.page.locator('#confirmBody .cf-sz').count() === 2, 'شبكة مقاسات: chip لكل مقاس');
+    is(await r.page.locator('#confirmBody .cf-trio .cf-cell').count() >= 2, 'خلايا الملخّص (مظبوط · هيتعدّل) بتصميم .cf-cell');
+    is(await r.page.locator('#confirmBody .cf-emp').count() === 1 && await r.page.locator('#confirmBody .cf-prod').count() === 1, 'المنتج بالنص + الموظف');
+    const box = await r.page.locator('#confirmOverlay .modal').boundingBox();
+    const okb = await r.page.locator('#confirmOkBtn').boundingBox();
+    is(box.y >= 0 && box.y + box.height <= 520 && okb.y + okb.height <= 520, 'النافذة جوّه الشاشة وزرار التأكيد ظاهر (viewport قصير)', JSON.stringify({ box, okb }));
+    await r.page.waitForTimeout(600);
+    if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/confirm-color.png' });
+    await r.ctx.close();
+  }
 }
 
 server.close();
