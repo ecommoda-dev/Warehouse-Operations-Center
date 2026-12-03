@@ -778,6 +778,21 @@ col.hl{background:var(--accent-light);}
 
 /* جدول جرد اللون: أرقام المربعات + خطوط أكبر + بادج المقاس + زرار الألوان */
 #colorTbl{font-size:15px;}
+#colorTbl tbody tr.is-unsel td:not(:first-child){opacity:.5;}
+#colorTbl .res-unsel{font-size:12px;font-weight:700;color:var(--text-secondary);}
+#colorTbl .res-unsel.warn{color:var(--amber-dark);}
+#colorSelAll{width:18px;height:18px;cursor:pointer;}
+.color-selall{align-self:center;}
+#imageLightboxOverlay{z-index:800;}
+img.cf-img{cursor:zoom-in;}
+/* أولويات الجرد — خط أكبر وأوضح (v1.93.0) */
+#prioTbl thead th{font-size:15px;}
+#prioTbl tbody td{font-size:16px;font-weight:700;padding:12px 8px;}
+#prioTbl .priority-sku{font-size:16px;font-weight:700;}
+#prioTbl .priority-badge{font-size:14px;padding:6px 13px;}
+#prioTbl .prio-act{font-size:14px;padding:8px 13px;}
+#prioTbl .prio-copy{width:30px;height:30px;}
+#prioTbl .audit-age-never,#prioTbl .audit-age-old,#prioTbl .audit-age-medium,#prioTbl .audit-age-recent{font-size:15px;font-weight:800;}
 #colorTbl thead th{font-size:13.5px;}
 #colorTbl tbody td{font-size:15px;padding:11px 8px;}
 #colorTbl th.th-q small{display:block;font-size:11px;font-weight:600;color:var(--text-secondary);margin-top:2px;}
@@ -990,6 +1005,7 @@ col.hl{background:var(--accent-light);}
       <div class="color-head" id="colorHead"></div>
       <div class="color-bar" id="colorBar">
         <div class="color-exp" id="colorExpBox" title="مجموع «المتوقع على الرف» لكل مقاسات اللون"><i>إجمالي المتوقع على الرف</i><b id="colorExpTotal">—</b><small id="colorExpSub"></small></div>
+        <button type="button" class="sizes-btn color-selall" id="colorSelAllBtn" onclick="colorToggleAll()">☑️ تحديد كل المقاسات</button>
         <div class="color-confirm-wrap"><button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ تسجيل الجرد مظبوط لكل المقاسات</button><div class="color-confirm-eff" id="colorConfirmEff"></div></div>
         <div class="bulk-card-spacer"></div>
         <div id="colorFreshMount"></div>
@@ -1002,7 +1018,7 @@ col.hl{background:var(--accent-light);}
       <div class="tbl-scroll">
         <table class="data-table auto" id="colorTbl" data-eco-notable>
           <thead><tr>
-            <th></th><th>المقاس</th><th>SKU</th><th class="th-q q-av">Available<small>متاح للبيع</small></th><th class="th-q q-co">Committed<small>تحت التجهيز</small></th><th class="th-q q-pk">Packed<small>مغلَّف</small></th><th class="th-q q-oh">On Hand<small>إجمالي المخزن</small></th><th class="th-q q-ex">المتوقع على الرف</th><th>الجرد الفعلي</th><th>الفرق</th><th>الحالة</th><th>آخر جرد</th><th>النتيجة</th>
+            <th><input type="checkbox" id="colorSelAll" aria-label="تحديد كل المقاسات" title="تحديد / إلغاء تحديد كل المقاسات"></th><th>المقاس</th><th>SKU</th><th class="th-q q-av">Available<small>متاح للبيع</small></th><th class="th-q q-co">Committed<small>تحت التجهيز</small></th><th class="th-q q-pk">Packed<small>مغلَّف</small></th><th class="th-q q-oh">On Hand<small>إجمالي المخزن</small></th><th class="th-q q-ex">المتوقع على الرف</th><th>الجرد الفعلي</th><th>الفرق</th><th>الحالة</th><th>آخر جرد</th><th>النتيجة</th>
           </tr></thead>
           <tbody id="colorBody"></tbody>
         </table>
@@ -1275,7 +1291,18 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.92.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.93.0</span>
+          <span class="cl-ver-date">03-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎨 <b>جرد لون كامل — تسجيل المقاسات المحددة:</b> مفيش حاجة متحدّدة افتراضيًا؛ اختار المقاسات اللي هتسجّل ليها الجرد (checkbox في كل صف) أو «☑️ تحديد كل المقاسات» (وفي رأس العمود). الزرار والنافذة بيشتغلوا على المحدد بس، والباقي باهت «مش هيتسجّل». بعد تسجيل جزئي بتفضل في شاشة اللون واللي اتسجّل بيتقفل ✅. تعديل رقم مقاس غير محدد بيتعلّم «مش هيتنفّذ». الأرشفة بتتجاهل الاختيار وبتسجّل كل المقاسات.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🧹 اتشالت جملتا «فيه N مقاس Available أو الجرد الفعلي…» و«بتسجيل تاريخ الجرد بس…» · 🖼️ الضغط على صورة المنتج في نافذتَي التأكيد والأرشفة بيعرضها full screen · 🎯 خط جدول أولويات الجرد أكبر وأوضح.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.92.0</span>
           <span class="cl-ver-date">03-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -2308,9 +2335,9 @@ function openImageLightbox(){if(!currentImgUrl)return;document.getElementById('l
 function openImageLightboxUrl(u){if(!u)return;document.getElementById('lightboxImg').src=u;document.getElementById('imageLightboxOverlay').classList.add('open');}
 // 🖼️ تاب «جرد لون كامل»: الضغط على أي صورة منتج يفتح الصورة full screen بس (من غير فتح اللون)
 document.addEventListener('click', e => {
-  const im = e.target.closest && e.target.closest('img.item-thumb');
+  const im = e.target.closest && e.target.closest('img.item-thumb, img.cf-img');
   if (!im || !im.src) return;
-  if (!im.closest('#colorTabContent') && !im.closest('#colorDropList')) return;
+  if (!im.closest('#colorTabContent') && !im.closest('#colorDropList') && !im.closest('#confirmOverlay')) return;
   e.preventDefault(); e.stopPropagation();
   openImageLightboxUrl(im.src);
 }, true);
@@ -4889,8 +4916,8 @@ function colorBuildRow(v){
   const selectable = okState && !done && !colorBusy;
   let sel = false;
   if (okState && !done){
-    if (colorIncl.has(v.variantId)) sel = colorIncl.get(v.variantId);
-    else sel = state !== 'other_states';
+    // v1.93.0: مفيش حاجة متحدّدة افتراضيًا — الموظف بيختار المقاسات اللي هتتسجّل (أو «تحديد كل المقاسات»)
+    sel = colorIncl.has(v.variantId) ? colorIncl.get(v.variantId) : false;
   }
   const p = parseSku(v.sku);
   return { v, variantId: v.variantId, productId: v.productId, sku: v.sku, size: colorSizeOf(v),
@@ -4922,6 +4949,8 @@ function colorDiffTxt(r){
 }
 function colorResultCell(r){
   const res = r.result;
+  if (!res && r.selectable && !r.selected)
+    return r.edited ? '<span class="res-unsel warn">⚠️ التعديل مش هيتنفّذ (غير محدد)</span>' : '<span class="res-unsel">مش هيتسجّل</span>';
   if (res) return `<span class="log-res-badge res-${esc(res.status)}" title="${esc((res.warnings||[]).join(' · ') || res.error || (res.actions||[]).join(' · '))}">${esc(resultLabel(res.status))}</span>`;
   if (r.compareError) return `<span class="log-res-badge res-error" title="${esc(r.compareError)}">تعذّرت المقارنة</span>`;
   return '<span class="res-none">—</span>';
@@ -4933,7 +4962,7 @@ function colorRowHTML(r){
     : `<span class="bulk-sku-link">${esc(r.sku)}</span>`;
   const canType = r.compared && !r.done && !colorBusy && r.state !== 'other_states';
   const diffCls = r.diff > 0 ? 'pos' : r.diff < 0 ? 'neg' : 'zero';
-  return `<tr data-vid="${esc(r.variantId)}" class="${r.done ? 'is-done' : ''}${!r.selectable && !r.done ? ' is-blocked' : ''}">
+  return `<tr data-vid="${esc(r.variantId)}" class="${r.done ? 'is-done' : ''}${!r.selectable && !r.done ? ' is-blocked' : ''}${r.selectable && !r.selected ? ' is-unsel' : ''}">
     <td class="c-sel"><input type="checkbox" data-selvid="${esc(r.variantId)}" ${r.selected ? 'checked' : ''} ${r.selectable ? '' : 'disabled'}></td>
     <td class="bulk-size-cell"><span class="size-badge">${esc(r.size)}</span></td>
     <td><span class="sku-wrap">${skuLink}${skuCopyBtn(r.sku)}</span></td>
@@ -4972,6 +5001,8 @@ function colorRowUpdate(variantId){
   tr.querySelector('.color-count').classList.toggle('is-edited', r.edited);
   const _cv = tr.querySelector('.color-count'); if (_cv) _cv.value = r.compared ? String(r.counted) : '';
   tr.classList.toggle('is-blocked', !r.selectable && !r.done);
+  tr.classList.toggle('is-unsel', r.selectable && !r.selected);
+  tr.querySelector('.c-res').innerHTML = colorResultCell(r);
   const rows = colorRows();
   updateColorButtons(rows); renderColorNotices(rows);
 }
@@ -5026,6 +5057,18 @@ function renderColorNotices(rows){
   el.style.display = n.length ? 'block' : 'none';
 }
 // وصف اللي هيتسجّل فعلاً (مظبوط / تعديل) — مصدر واحد للزرار والنافذتين والتوست
+// تحديد/إلغاء تحديد كل المقاسات القابلة للتحديد (مستبعد ❗ حالات المخزون التانية — بيتحدّد يدويًا)
+function colorSetAll(on){
+  if (colorBusy) return;
+  colorRows().filter(r => r.selectable && r.state !== 'other_states').forEach(r => colorIncl.set(r.variantId, on));
+  renderColorTable();
+}
+function colorToggleAll(){
+  const rows = colorRows().filter(r => r.selectable && r.state !== 'other_states');
+  if (!rows.length) return;
+  colorSetAll(!rows.every(r => r.selected));
+}
+document.addEventListener('change', e => { if (e.target && e.target.id === 'colorSelAll') colorSetAll(e.target.checked); });
 function colorSelSummary(list){
   const nAdj = list.filter(r => r.diff !== 0).length;
   const nOk = list.length - nAdj;
@@ -5037,24 +5080,34 @@ function colorSelSummary(list){
 function updateColorButtons(rows){
   rows = rows || colorRows();
   const nSel = rows.filter(r => r.selected).length;
+  const nTot = rows.filter(r => !r.done).length;   // الإجمالي من غير اللي اتسجّل في الجلسة
   const btn = document.getElementById('colorConfirmBtn');
   btn.disabled = colorBusy || nSel === 0 || rows.some(r => !r.compared && !r.failed);
   const fm = n => n.toLocaleString('en-US');
   const sm = colorSelSummary(rows.filter(r => r.selected && r.compared));
-  let label = '✅ تسجيل الجرد مظبوط لكل المقاسات', eff = '', cls = '';
-  if (nSel && sm.n === nSel){
-    if (sm.mode === 'ok') label = `✅ تسجيل الجرد مظبوط لكل المقاسات (${fm(sm.n)})`;
+  let label = '✅ تسجيل الجرد مظبوط للمقاسات المحددة', eff = '', cls = '';
+  const part = nSel < nTot ? `المحدد ${fm(nSel)} من ${fm(nTot)}` : '';
+  if (!nSel) eff = 'حدّد المقاسات اللي هتسجّل ليها الجرد (أو «تحديد كل المقاسات»)';
+  else if (sm.n === nSel){
+    if (sm.mode === 'ok') label = nSel < nTot ? `✅ تسجيل الجرد مظبوط للمقاسات المحددة (${fm(sm.n)} من ${fm(nTot)})` : `✅ تسجيل الجرد مظبوط لكل المقاسات (${fm(sm.n)})`;
     else if (sm.mode === 'adjust'){ label = `🔧 تعديل ${fm(sm.nAdj)} مقاس`; cls = 'is-adjust'; }
     else { label = `🔧 تسجيل الجرد وتعديل ${fm(sm.nAdj)} مقاس (+${fm(sm.nOk)} مظبوط)`; cls = 'is-adjust'; }
     if (sm.nAdj){
       eff = `هيتعدّل رصيد ${fm(sm.nAdj)} مقاس: ` + [sm.plus ? `+${fm(sm.plus)}` : '', sm.minus ? `−${fm(sm.minus)}` : ''].filter(Boolean).join(' / ');
       if (sm.short) cls = 'is-short';
-    } else eff = 'بتسجيل تاريخ الجرد بس — من غير أي تعديل على المخزون';
-  } else if (nSel) label = `✅ تسجيل الجرد مظبوط لكل المقاسات (${fm(nSel)})`;
+      if (part) eff = part + ' — ' + eff;
+    } else eff = part;
+  } else label = `✅ تسجيل الجرد مظبوط للمقاسات المحددة (${fm(nSel)} من ${fm(nTot)})`;
   btn.textContent = label;
   btn.classList.toggle('is-adjust', cls === 'is-adjust');
   btn.classList.toggle('is-short', cls === 'is-short');
   const effEl = document.getElementById('colorConfirmEff'); if (effEl) effEl.textContent = eff;
+  {
+    const pick = rows.filter(r => r.selectable && r.state !== 'other_states');
+    const all = pick.length > 0 && pick.every(r => r.selected), some = pick.some(r => r.selected);
+    const hc = document.getElementById('colorSelAll'); if (hc){ hc.checked = all; hc.indeterminate = !all && some; hc.disabled = colorBusy || !pick.length; }
+    const sb = document.getElementById('colorSelAllBtn'); if (sb){ sb.textContent = all ? '☐ إلغاء التحديد' : '☑️ تحديد كل المقاسات'; sb.disabled = colorBusy || !pick.length; }
+  }
   const allCmp = rows.length > 0 && rows.every(r => r.compared);
   const expTot = rows.reduce((a, r) => a + (r.compared ? r.expected : 0), 0);
   document.getElementById('colorExpTotal').textContent = allCmp ? expTot.toLocaleString('en-US') : '—';
@@ -5083,7 +5136,7 @@ function updateColorArchiveBtn(){
   const st = colorArchiveState();
   b.disabled = !st.ok;
   b.title = st.why;
-  const h = document.getElementById('colorArchiveHint'); if (h) h.textContent = st.ok ? '' : st.why;
+  const h = document.getElementById('colorArchiveHint'); if (h) h.textContent = '';   // السبب في tooltip الزرار بس (v1.93.0)
 }
 async function colorArchive(){
   if (!colorArchiveState().ok || !colorSel) return;
@@ -5106,7 +5159,7 @@ async function colorArchiveRun(label){
   if (colorBusy || !colorSel) return;
   const g = colorData.groups.get(colorSel);
   const ids = [...g.productIds];
-  const audit = await colorExecute({ silent: true });
+  const audit = await colorExecute({ silent: true, all: true });
   if (!audit) return;
   if (!audit.clean){
     playBeep('error');
@@ -5212,7 +5265,7 @@ async function colorConfirmAll(){
   if (nNeg)    notes.push(`⚠️ <b>${fmt(nNeg)}</b> مقاس رصيده المتاح هيبقى بالسالب بعد التعديل — شوبيفاي ممكن ترفضه.`);
   const adjTxt = d => d === 0 ? '<span class="cf-adj ok">مظبوط</span>'
     : `<span class="cf-adj ${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : '-'}${fmt(Math.abs(d))}</span>`;
-  const tbl = `<div class="cf-sizes-wrap"><table class="cf-tbl"><thead><tr><th>المقاس</th><th>على الرف</th><th>الجرد الفعلي</th><th>التعديل</th></tr></thead><tbody>`
+  const tbl = `<div class="cf-sizes-wrap"><table class="cf-tbl" data-eco-notable><thead><tr><th>المقاس</th><th>على الرف</th><th>الجرد الفعلي</th><th>التعديل</th></tr></thead><tbody>`
     + exec.map(r => `<tr${r.diff ? ' class="is-diff"' : ''}><td><span class="cf-size">${esc(r.size)}</span></td><td>${fmt(r.expected)}</td><td>${fmt(r.counted)}</td><td>${adjTxt(r.diff)}</td></tr>`).join('')
     + `</tbody></table></div>`;
   const body = '<div class="cf-audit cf-audit-lg">'
@@ -5241,7 +5294,8 @@ async function colorExecute(opts){
   opts = opts || {};
   if (colorBusy || !colorSel) return null;
   const g = colorData.groups.get(colorSel);
-  const batch = colorRows().filter(r => r.selected && r.compared);
+  // الأرشفة (opts.all) بتتجاهل الاختيار وبتسجّل كل المقاسات القابلة للتسجيل
+  const batch = colorRows().filter(r => (opts.all ? r.selectable : r.selected) && r.compared);
   if (!batch.length) return opts.silent ? { clean: true, empty: true, counts: {}, total: 0, doneCount: 0, netErr: null, sumInfo: null } : undefined;
   const batchId = 'bulk-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
   const sumInfo = colorSelSummary(batch);
@@ -5286,7 +5340,10 @@ async function colorExecute(opts){
   const clean = !(counts.error || counts.warning || counts.mismatched || counts.stale || netErr);
   if (opts.silent) return { clean, counts, total: batch.length, doneCount, netErr, sumInfo };
   showColorSummary(counts, batch.length, doneCount, netErr, sumInfo);
-  if (clean){
+  if (clean && !colorRows().every(r => r.done)){
+    // تسجيل جزئي (v1.93.0): نفضل في شاشة اللون — اللي اتسجّل اتقفل ✅ والباقي متاح
+    renderColorTable(); colorLoadOrders();
+  } else if (clean){
     colorDoneKeys.add(colorData.code.toLowerCase() + '|' + colorSel);
     const code = colorData.code, filter = colorFilter;
     colorSel = null; colorResetSession();
