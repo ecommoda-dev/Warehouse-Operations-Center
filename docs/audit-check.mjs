@@ -882,19 +882,19 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
   {
     const { ctx, page, calls, errors } = await open();
     await search(page, 'co1');
-    await page.waitForSelector('.color-card', { timeout: 5000 });
+    await page.waitForSelector('tr[data-ckey]', { timeout: 5000 });
     const gc = calls.filter(c => c.action === 'get_color_variants');
     is(gc.length === 1 && gc[0].params.code === 'co1', 'اتنادى get_color_variants بالكود', JSON.stringify(gc.map(c => c.params)));
     is(!calls.some(c => c.action === 'get_bulk_index'), 'مفيش تحميل للفهرس الكامل');
-    const names = await page.locator('.color-card-name').allInnerTexts();
+    const names = await page.locator('.cpt-name').allInnerTexts();
     is(JSON.stringify(names.map(n => n.replace(/ ✅/, ''))) === JSON.stringify(['Beige', 'black x black', 'Grey', 'Navy', 'Olive / extra']), 'الألوان أبجدي والمسافتين/الحروف اتدمجوا', JSON.stringify(names));
-    const beige = await page.locator('.color-card:has-text("Beige")').first().innerText();
-    is(/4\s*مقاس/.test(beige), 'Beige = 4 مقاسات (42·43·44·45 — مسافتين وحروف صغيرة اتطبّعوا) — والـ SKU غير القياسي مش جواهم', beige);
+    const beige = await page.locator('tr[data-ckey]:has-text("Beige")').first().innerText();
+    is((await page.locator('tr[data-ckey]:has-text("Beige")').first().locator('.color-sz-chip').allInnerTexts()).join(',') === '42,43,44,45', 'Beige = 4 مقاسات (42·43·44·45 — مسافتين وحروف صغيرة اتطبّعوا) — والـ SKU غير القياسي مش جواهم', beige);
     is((await page.locator('#colorPickerTitle').innerText()).includes('CO1'), 'العنوان بالكود الحقيقي CO1 مش اللي اتكتب (co1)', await page.locator('#colorPickerTitle').innerText());
-    is((await page.locator('.color-card:has-text("Grey")').innerText()).includes('منتجات بنفس اللون'), 'لون على أكتر من منتج بـ ⚠️');
-    is((await page.locator('.color-card:has-text("Olive")').innerText()).includes('أكتر من 3 أجزاء'), 'SKU بأكتر من 3 أجزاء بـ ⚠️');
+    is((await page.locator('tr[data-ckey]:has-text("Grey")').innerText()).includes('منتجات بنفس اللون'), 'لون على أكتر من منتج بـ ⚠️');
+    is((await page.locator('tr[data-ckey]:has-text("Olive")').innerText()).includes('أكتر من 3 أجزاء'), 'SKU بأكتر من 3 أجزاء بـ ⚠️');
     is((await page.locator('#colorWarn').innerText()).includes('SKU غير قياسي'), 'تنبيه الـ SKU غير القياسي فوق القايمة');
-    is((await page.locator('.color-card:has-text("Beige")').first().innerText()).includes('Archived'), 'حالة المنتج معروضة (Archived)');
+    is((await page.locator('tr[data-ckey]:has-text("Beige")').first().innerText()).includes('Archived'), 'حالة المنتج معروضة (Archived)');
     is(!calls.some(c => c.action === 'bulk_compare'), 'مفيش مقارنة قبل ما تفتح لون');
     is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
     await ctx.close();
@@ -943,7 +943,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     is(b.items.every(i => i.notes.includes('CO1 / Beige')), 'الملاحظة بالكود الحقيقي CO1 مش co1', b.items[0].notes);
     const it43 = b.items.find(i => i.sku.includes('43'));
     is(it43.expected === 2 && it43.packedAtScan === 1 && it43.committedAtScan === 1, 'المتوقع = available + committed − مغلَّف', JSON.stringify(it43));
-    is(await page.locator('.color-card.is-done').count() === 1, 'رجع لقايمة الألوان واللون اللي اتجرد معلّم ✅');
+    is(await page.locator('tr.is-done[data-ckey]').count() === 1, 'رجع لقايمة الألوان واللون اللي اتجرد معلّم ✅');
     is(calls.filter(c => c.action === 'get_color_variants').length === 2, 'القايمة اتحدّثت (get_color_variants تاني)');
     is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
     await ctx.close();
@@ -952,8 +952,8 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
   {
     const { ctx, page, calls, errors } = await open();
     await search(page, 'CO1');
-    await page.waitForSelector('.color-card');
-    await page.click('.color-card:has-text("Beige")');
+    await page.waitForSelector('tr[data-ckey]');
+    await page.click('tr[data-ckey]:has-text("Beige")');
     await page.waitForSelector('#colorBody tr[data-vid]');
     await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
     const rows = await page.locator('#colorBody tr[data-vid]').count();
@@ -1015,7 +1015,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
   // ── تنبيه التقصّ · Worker قديم · كود غلط
   {
     const { ctx, page } = await open({ colorTrunc: true });
-    await search(page, 'co1'); await page.waitForSelector('.color-card');
+    await search(page, 'co1'); await page.waitForSelector('tr[data-ckey]');
     is((await page.locator('#colorWarn').innerText()).includes('ممكن يكون فيه ألوان أو مقاسات ناقصة'), 'لو الـ Worker رجّع truncated → تحذير «ممكن ناقص»');
     await ctx.close();
   }
@@ -1208,8 +1208,8 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
       'نداء archive_product واحد بـ productId الصح والموظف', JSON.stringify(ac.map(c => c.body)));
     // قايمة الألوان بدون فلتر: «co1 black» بيطابق لونين بس والقايمة لازم تعرض كل الألوان (٤)
     await r.page.fill('#colorInput', 'co1 black'); await r.page.press('#colorInput', 'Enter');
-    await r.page.waitForSelector('.color-card');
-    is(await r.page.locator('.color-card').count() === 4, 'الفلتر المكتوب مابيخبّيش ألوان — القايمة بتعرض كل ألوان الكود', String(await r.page.locator('.color-card').count()));
+    await r.page.waitForSelector('tr[data-ckey]');
+    is(await r.page.locator('tr[data-ckey]').count() === 4, 'الفلتر المكتوب مابيخبّيش ألوان — القايمة بتعرض كل ألوان الكود', String(await r.page.locator('tr[data-ckey]').count()));
     is(!(await r.page.locator('#colorPickerTitle').innerText()).includes(' من '), 'العنوان من غير «N من M»');
     is(r.calls.filter(c => c.action === 'get_color_variants').length === 4, 'الرجوع لقايمة الألوان بتحديث (تحميل Navy + Beige + تحديث بعد الأرشفة + بحث black)');
     await r.ctx.close();
@@ -1230,6 +1230,86 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     is(box.y >= 0 && box.y + box.height <= 520 && okb.y + okb.height <= 520, 'النافذة جوّه الشاشة وزرار التأكيد ظاهر (viewport قصير)', JSON.stringify({ box, okb }));
     await r.page.waitForTimeout(600);
     if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/confirm-color.png' });
+    await r.ctx.close();
+  }
+  // v1.88.0 — قايمة ألوان الكود جدول بمخزن + مربع إجمالي المتوقع على الرف
+  console.log('\n㉒ جرد لون كامل — جدول الألوان · إجمالي المتوقع (v1.88.0)');
+  {
+    const r = await openColor();
+    await r.page.fill('#colorInput', 'co1'); await r.page.press('#colorInput', 'Enter');
+    await r.page.waitForSelector('tr[data-ckey]');
+    is(await r.page.locator('#colorGrid table.color-pick-tbl').count() === 1, 'قايمة الألوان جدول');
+    const heads = await r.page.locator('#colorGrid thead th').allInnerTexts();
+    is(['اللون','الحالة','المقاسات','المخزون','آخر جرد'].every(h => heads.includes(h)), 'أعمدة الجدول', JSON.stringify(heads));
+    const first = r.page.locator('tr[data-ckey]').first();
+    is(await first.locator('.sug-q').count() === 3, 'المخزن: ٣ مربعات (Available · Committed · On hand) زي قايمة البحث');
+    is(await first.locator('.sug-q:visible').count() === 3, 'المربعات ظاهرة');
+    is(await first.locator('.item-thumb').count() === 1, 'صورة اللون');
+    if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/color-table.png' });
+    await r.page.fill('#colorInput', 'co1 beig'); await r.page.press('#colorInput', 'Enter');
+    await r.page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    const tot = await r.page.locator('#colorExpTotal').innerText();
+    const sum = await r.page.evaluate(() => colorRows().reduce((a, x) => a + x.expected, 0));
+    is(tot.trim() === String(sum), 'إجمالي المتوقع على الرف = مجموع عمود المتوقع', tot + ' / ' + sum);
+    const bg = await r.page.locator('#colorExpBox').evaluate(el => getComputedStyle(el).backgroundColor);
+    is(bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(255, 255, 255)', 'المربع ملوّن (أصفر)', bg);
+    if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/color-exp.png' });
+    await r.ctx.close();
+  }
+
+  console.log('\n㉓ جرد لون كامل — زرار/نوافذ حسب المحتوى · مقاسات فعلية · صورة full screen (v1.89.0)');
+  {
+    const r = await openColor();
+    const p = r.page;
+    await p.fill('#colorInput', 'co1'); await p.press('#colorInput', 'Enter');
+    await p.waitForSelector('tr[data-ckey]');
+    if (process.env.SHOTS) await p.locator('#colorGrid').screenshot({ path: process.env.SHOTS + '/picker.png' });
+    const heads = await p.locator('#colorGrid thead th').allInnerTexts();
+    is(heads.join('|') === ['اللون','الحالة','آخر جرد','المقاسات','المخزون'].join('|'), '«آخر جرد» بعد «الحالة» مباشرة', heads.join('|'));
+    const chips = await p.locator('tr[data-ckey]').first().locator('.color-sz-chip').allInnerTexts();
+    is(chips.length > 0 && chips.every(t => t.trim() && !t.includes('مقاس')), 'المقاسات الفعلية chips مش «N مقاس»', chips.join(','));
+    // صورة الصف: فتح lightbox بس من غير فتح اللون
+    await p.evaluate(() => { for (const g of colorData.groups.values()) g.image = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#94a3b8"/></svg>'); renderColorPicker(); });
+    const thumb = p.locator('tr[data-ckey] img.item-thumb').first();
+    await thumb.click();
+    is(await p.locator('#imageLightboxOverlay.open').count() === 1, 'الضغط على الصورة بيفتح full screen');
+    is(await p.evaluate(() => !colorSel), 'ومفتحش اللون');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/lightbox.png' });
+    await p.evaluate(() => closeImageLightbox());
+    await p.fill('#colorInput', 'co1 beig'); await p.press('#colorInput', 'Enter');
+    await p.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    const sel = await p.evaluate(() => colorRows().filter(x => x.selected).length);
+    let t = (await p.locator('#colorConfirmBtn').innerText()).trim();
+    is(t.startsWith('✅ الجرد مظبوط') && !(await p.locator('#colorConfirmBtn.is-adjust').count()), 'كله مظبوط ← زرار «مظبوط» أخضر', t);
+    if (process.env.SHOTS) await p.locator('#colorBar').screenshot({ path: process.env.SHOTS + '/btn1-ok.png' });
+    await p.evaluate(() => { const x = colorRows()[0]; colorApplyCount(x.variantId, x.expected + 2); });
+    t = (await p.locator('#colorConfirmBtn').innerText()).trim();
+    is(t.includes('تسجيل الجرد وتعديل 1 مقاس') && t.includes('مظبوط') && await p.locator('#colorConfirmBtn.is-adjust').count() === 1, 'مختلط ← «تسجيل الجرد وتعديل…» كهرماني', t);
+    is((await p.locator('#colorConfirmEff').innerText()).includes('+2'), 'سطر الأثر بيقول +2');
+    if (process.env.SHOTS) await p.locator('#colorBar').screenshot({ path: process.env.SHOTS + '/btn2-mixed.png' });
+    await p.evaluate(() => { const x = colorRows()[1]; const l = colorLive.get(x.variantId); colorLive.set(x.variantId, { ...l, available: 5, onHand: 5 + (l.committed || 0) }); colorEdits.set(x.variantId, 4); updateColorButtons(); });
+    is(await p.locator('#colorConfirmBtn.is-short').count() === 1, 'عجز ← الزرار أحمر');
+    if (process.env.SHOTS) await p.locator('#colorBar').screenshot({ path: process.env.SHOTS + '/btn3-short.png' });
+    await p.evaluate(() => { colorRows().forEach(x => colorApplyCount(x.variantId, x.expected + 1)); });
+    t = (await p.locator('#colorConfirmBtn').innerText()).trim();
+    is(t.startsWith('🔧 تعديل ') && !t.includes('مظبوط'), 'كله تعديل ← «🔧 تعديل N مقاس»', t);
+    // 📌 عمود المقاس ثابت: بعد تمرير الجدول أفقيًا مكانه على الشاشة ما يتغيّرش
+    await p.setViewportSize({ width: 800, height: 800 });
+    const stk = await p.evaluate(async () => {
+      const sc = document.querySelector('#colorTbl').closest('.tbl-scroll');
+      const cell = document.querySelector('#colorBody tr td:nth-child(2)');
+      const before = cell.getBoundingClientRect().right;
+      sc.scrollLeft = -200; await new Promise(r => setTimeout(r, 100));
+      const after = cell.getBoundingClientRect().right;
+      return { before, after, pos: getComputedStyle(cell).position, can: sc.scrollWidth > sc.clientWidth };
+    });
+    is(stk.can && stk.pos === 'sticky' && Math.abs(stk.before - stk.after) < 2, 'عمود المقاس ثابت مع التمرير الأفقي', JSON.stringify(stk));
+    await p.locator('#colorConfirmBtn').click();
+    await p.waitForSelector('#confirmOverlay.open');
+    const hdr = await p.locator('#confirmHeader').innerText();
+    const ok = (await p.locator('#confirmOkBtn').innerText()).trim();
+    is(hdr.includes('تأكيد تعديل الأرصدة') && ok.startsWith('تأكيد التعديل'), 'نافذة التأكيد بصياغة التعديل', hdr + ' | ' + ok);
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/color-confirm-adjust.png' });
     await r.ctx.close();
   }
 }
