@@ -1293,6 +1293,17 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await p.evaluate(() => { colorRows().forEach(x => colorApplyCount(x.variantId, x.expected + 1)); });
     t = (await p.locator('#colorConfirmBtn').innerText()).trim();
     is(t.startsWith('🔧 تعديل ') && !t.includes('مظبوط'), 'كله تعديل ← «🔧 تعديل N مقاس»', t);
+    // 📌 عمود المقاس ثابت: بعد تمرير الجدول أفقيًا مكانه على الشاشة ما يتغيّرش
+    await p.setViewportSize({ width: 800, height: 800 });
+    const stk = await p.evaluate(async () => {
+      const sc = document.querySelector('#colorTbl').closest('.tbl-scroll');
+      const cell = document.querySelector('#colorBody tr td:nth-child(2)');
+      const before = cell.getBoundingClientRect().right;
+      sc.scrollLeft = -200; await new Promise(r => setTimeout(r, 100));
+      const after = cell.getBoundingClientRect().right;
+      return { before, after, pos: getComputedStyle(cell).position, can: sc.scrollWidth > sc.clientWidth };
+    });
+    is(stk.can && stk.pos === 'sticky' && Math.abs(stk.before - stk.after) < 2, 'عمود المقاس ثابت مع التمرير الأفقي', JSON.stringify(stk));
     await p.locator('#colorConfirmBtn').click();
     await p.waitForSelector('#confirmOverlay.open');
     const hdr = await p.locator('#confirmHeader').innerText();

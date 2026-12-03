@@ -808,6 +808,12 @@ col.hl{background:var(--accent-light);}
 /* الجدول بيتمرّر أفقيًا (.tbl-scroll) بدل ما الكلام يتكسر حرف حرف — من غير media query: «Desktop site» على الموبايل/التابلت بيدّي viewport ~980px */
 #colorTbl{min-width:1300px;}
 #colorTbl th,#colorTbl td{white-space:nowrap;}
+/* 📌 عمودا الاختيار والمقاس ثابتين على اليمين (RTL) — مايتحركوش مع التمرير الأفقي */
+#colorTbl th:nth-child(1),#colorTbl td:nth-child(1){position:sticky;right:0;width:44px;min-width:44px;max-width:44px;box-sizing:border-box;}
+#colorTbl th:nth-child(2),#colorTbl td:nth-child(2){position:sticky;right:44px;box-shadow:-6px 0 8px -6px rgba(0,0,0,.18);}
+#colorTbl tbody td:nth-child(1),#colorTbl tbody td:nth-child(2){z-index:5;background:var(--surface);}
+#colorTbl tbody tr.is-done td:nth-child(1),#colorTbl tbody tr.is-done td:nth-child(2){background:var(--green-light);}
+#colorTbl thead th:nth-child(1),#colorTbl thead th:nth-child(2){z-index:30;background:var(--surface-2);}
 </style>
 </head>
 <body>
@@ -1255,7 +1261,17 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.89.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.90.0</span>
+          <span class="cl-ver-date">03-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>📌 جدول «جرد لون كامل»: عمودا الاختيار والمقاس <b>ثابتين</b> على اليمين ومايتحركوش مع التمرير الأفقي.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.89.0</span>
           <span class="cl-ver-date">03-12-2026</span>
         </div>
         <ul class="cl-items">
