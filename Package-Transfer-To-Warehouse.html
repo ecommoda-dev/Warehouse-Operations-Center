@@ -386,7 +386,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
            واحد للنسخة (Standards #24). الرقم هنا **مش** مكتوب بإيد. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.88.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.93.0</span>
+          <span class="cl-ver-date">03-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔁 <b>نوع دورة S2 (استبدال / استرجاع) بقى من دفتر المبيعات</b> مش من <code>exchangeLineItems</code> — تعديل الأوردر بعد المرتجع كان بيقلب النوع. الدورة اللي ما اتعالجتش في الدفتر أو الدفتر المقصوص بتظهر «استبدال/استرجاع» (غير معروف) بدل التخمين. ⚠️ محتاج Promote لـ Worker <code>1.14.0</code> — قبله النوع بالطريقة القديمة.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🏷️ مسار «خلاص متعمل» (العهدة Warehouse أصلاً) بقى بيشيل أي تاج مكتب زيادة، وشيل التاج بيحاول مرتين. وقيمة العهدة <code>Client</code> (على S1) بقت معروفة — مابتطلعش «قيمة غير معروفة».</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.88.0</span>
           <span class="cl-ver-date">03-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -2690,8 +2701,9 @@ function rqRender() {
     //    الأوردر» في `Orders-Packing-Checker.html` بالحرف — نص عادي بلون بدل بادج.
     // 🔴 **v1.53.0 (طلب أحمد 22-10-2026):** صف S2 بقى بيتقسّم لـ«استبدال» / «استرجاع» من `o.s2Cycle`
     //    (Worker v1.7.0 — `returns[].exchangeLineItems` في استعلام منفصل). `s2Cycle` فاضي (Worker قديم أو
-    //    `read_returns` ناقصة) = «استبدال/استرجاع» — **مش تخمين**. ⚠️ و«استرجاع» هو الأرجح مش المؤكد:
-    //    استبدال اتعدّل يدويًا بيفضل `exchangeLineItems` فاضي (قاعدة ٨). ⛔ مايتركّبش عليه أي فعل.
+    //    `read_returns` ناقصة) = «استبدال/استرجاع» — **مش تخمين**. 🔴 **v1.93.0 (Worker 1.14.0):** `s2Cycle` بقى من
+    //    دفتر المبيعات `order.agreements` (`readCycleTypes` — قاعدة ٨) — «استرجاع» مؤكَّد مش أرجح. دورة لسه ما اتعالجتش
+    //    (`NO_AGREEMENT`) أو دفتر مقصوص = `null` = «استبدال/استرجاع» (غير معروف، مش تخمين). ⛔ مايتركّبش عليه أي فعل.
     const typeClass = o.machine === 's2' ? 'type-s2' : 'type-s1';
     const typeLabel = rqTypeLabel(o);
     // 🔴 **عمود «الحالة» — السبب اللي الأوردر ده في القايمة عشانه.**
