@@ -845,7 +845,7 @@ console.log('\n⑰ أولويات الجرد — «محجوز ومغلَّف ب�
     is((await page.locator('#priorityBody').innerText()).includes('اتلغى'), 'الجدول بيقول إن التحميل اتلغى');
     // نافذة الجماعي لسه بنصها
     await page.click('#mainTabBulk');
-    await page.waitForSelector('#bulkLoadOverlay.open', { timeout: 3000 });
+    await page.waitForFunction(() => (document.getElementById('loadOvTitle').textContent || '').includes('الباركودات'), null, { timeout: 15000 });   // العنوان بيفضل حتى لو التحميل خلص بسرعة
     is((await page.locator('#loadOvTitle').innerText()).includes('الباركودات'), 'نافذة الجماعي رجعت لنصها (الباركودات)');
     is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
     await ctx.close();
@@ -909,6 +909,8 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     await search(page, 'co1 beig');
     await page.waitForSelector('#colorBody tr[data-vid]', { timeout: 5000 });
     await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    is(await page.locator('#colorBody input[data-selvid]:checked').count() === 0 && await page.locator('#colorConfirmBtn').isDisabled(), 'مفيش حاجة متحدّدة افتراضيًا والزرار مقفول');
+    await page.click('#colorSelAllBtn');
     const cmp = calls.filter(c => c.action === 'bulk_compare');
     is(cmp.length === 1 && cmp[0].body.items.length === 4, 'مقارنة تلقائية على 4 مقاسات Beige بس (من غير الـ SKU غير القياسي)', JSON.stringify(cmp.map(c => c.body?.items?.length)));
     const sizes = await page.locator('#colorBody .bulk-size-cell').allInnerTexts();
@@ -923,7 +925,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     is(await page.locator('#colorBody td.bulk-size-cell').first().evaluate(e => parseFloat(getComputedStyle(e).fontSize)) >= 15, 'خط الجدول ≥ 15px');
     const cnt = await page.locator('#colorBody .color-count').evaluateAll(els => els.map(e => e.value));
     is(JSON.stringify(cnt) === JSON.stringify(['0', '2', '1', '1']), 'المعدود معبّى = المتوقع (42=0 · 43=2+1−1 · 44=1 · 45=1)', JSON.stringify(cnt));
-    is(await page.locator('#colorBody input[data-selvid]:checked').count() === 3, 'الثلاثة (من غير 45 ❗) محدّدين افتراضيًا');
+    is(await page.locator('#colorBody input[data-selvid]:checked').count() === 3, '«تحديد كل المقاسات» بيحدّد الثلاثة (من غير 45 ❗)');
     is((await page.locator('#colorHead').innerText()).includes('Archived'), 'حالة المنتج في رأس اللون');
     is((await page.locator('#colorBody tr[data-vid]').nth(2).innerText()).includes('Abo Selim'), 'آخر جرد + اسم الموظف ظاهرين');
     is(await page.locator('#colorBody tr[data-vid]').nth(0).locator('.color-audit.is-never').count() === 1, 'مقاس ما اتجردش = «لم يُجرد»');
@@ -935,7 +937,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     is(mt.includes('3') && mt.includes('مظبوط'), 'النافذة بتسمّي عدد المقاسات «مظبوط»', mt);
     is(!mt.includes('من غير أي تعديل على المخزون'), 'اتشالت جملة «مظبوط بيسجّل…»');
     await page.click('#confirmOkBtn');
-    await page.waitForFunction(() => document.querySelector('#colorPickerCard').style.display === 'block' && !colorBusy, null, { timeout: 8000 });
+    await page.waitForFunction(() => !colorBusy && colorRows().filter(r => r.done).length === 3, null, { timeout: 8000 });
     const adj = calls.filter(c => c.action === 'bulk_adjust');
     is(adj.length === 1, 'bulk_adjust نداء واحد');
     const b = adj[0].body;
@@ -947,8 +949,8 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     is(b.items.every(i => i.notes.includes('CO1 / Beige')), 'الملاحظة بالكود الحقيقي CO1 مش co1', b.items[0].notes);
     const it43 = b.items.find(i => i.sku.includes('43'));
     is(it43.expected === 2 && it43.packedAtScan === 1 && it43.committedAtScan === 1, 'المتوقع = available + committed − مغلَّف', JSON.stringify(it43));
-    is(await page.locator('tr.is-done[data-ckey]').count() === 1, 'رجع لقايمة الألوان واللون اللي اتجرد معلّم ✅');
-    is(calls.filter(c => c.action === 'get_color_variants').length === 2, 'القايمة اتحدّثت (get_color_variants تاني)');
+    is(await page.locator('#colorBody tr.is-done').count() === 3 && await page.locator('#colorDetail').isVisible(), 'تسجيل جزئي (45 ❗ لسه): فضلنا في شاشة اللون واللي اتسجّل اتقفل ✅');
+    is(await page.locator('#colorBody tr[data-vid]:not(.is-done) input[data-selvid]').isChecked() === false, 'المقاس اللي ما اتسجّلش لسه غير محدد');
     is(!errors.some(e => /Uncaught|TypeError|ReferenceError/.test(e)), 'صفر أخطاء JS', errors.join(' | '));
     await ctx.close();
   }
@@ -960,6 +962,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     await page.click('tr[data-ckey]:has-text("Beige")');
     await page.waitForSelector('#colorBody tr[data-vid]');
     await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    await page.evaluate(() => colorSetAll(true));
     const rows = await page.locator('#colorBody tr[data-vid]').count();
     is(rows === 4, 'Beige = 4 صفوف (المقاس 45 عليه حالات مخزون تانية ظاهر)', String(rows));
     const r45 = page.locator('#colorBody tr[data-vid]:has-text("CO1 / Beige / 45")');
@@ -988,7 +991,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     const mt = await page.locator('#confirmBody').innerText();
     is(/\+1/.test(mt) && await page.locator('#confirmBody .cf-adj.pos').count() === 1, 'النافذة بتعرض التعديل (+1) بالأخضر', mt);
     await page.click('#confirmOkBtn');
-    await page.waitForFunction(() => document.querySelector('#colorPickerCard').style.display === 'block' && !colorBusy, null, { timeout: 8000 });
+    await page.waitForFunction(() => !colorBusy && colorRows().filter(r => r.done).length === 4, null, { timeout: 8000 });
     const b = calls.filter(c => c.action === 'bulk_adjust').pop().body;
     is(b.items.length === 4, '4 أصناف في الكتابة (من غير ❗)', String(b.items.length));
     const i43 = b.items.find(i => i.sku.includes('43'));
@@ -1006,6 +1009,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     await search(page, 'co1 navy');
     await page.waitForSelector('#colorBody tr[data-vid]');
     await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    await page.evaluate(() => colorSetAll(true));
     await page.click('#colorConfirmBtn'); await confirmOpen(page); await page.click('#confirmOkBtn');
     await page.waitForFunction(() => !colorBusy && colorResults.size === 2, null, { timeout: 8000 });
     await page.waitForSelector('#confirmOverlay.open');
@@ -1149,7 +1153,7 @@ console.log('\n⑳ جرد لون كامل — الأوردرات غير المش
   is(JSON.stringify(await r.page.locator('#colorOrdersBody .size-badge').allInnerTexts()) === JSON.stringify(['42', '43', '44']), 'عمود المقاس بالترتيب');
   is(await r.page.locator('#colorOrdersWrap.collapsed').count() === 0, 'فيه أوردرات = مفتوح تلقائيًا');
   if (process.env.SHOTS) { await r.page.setViewportSize({ width: 1400, height: 800 }); await r.page.waitForTimeout(500); await r.page.locator('#colorOrdersCard').scrollIntoViewIfNeeded(); await r.page.screenshot({ path: process.env.SHOTS + '/color-orders.png' }); }
-  await r.page.click('#colorBackBtn');
+  await r.page.evaluate(() => colorBack());
   is(await r.page.locator('#colorOrdersCard').isHidden(), 'الرجوع لقايمة الألوان بيخفي الكارت');
   await r.ctx.close();
   const e = await makePage({ color: COLOR, orders: [] });
@@ -1177,6 +1181,25 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await r.page.waitForSelector('#colorDropList .dropdown-item[data-skey]');
     return r;
   };
+  // v1.93.0 — لقطات: اختيار المقاسات (افتراضي لا شيء) · تحديد جزئي · نافذة التأكيد · صورة full screen
+  if (process.env.SHOTS) {
+    const r = await openColor(); const S = process.env.SHOTS;
+    await r.page.setViewportSize({ width: 1350, height: 900 });
+    await r.page.fill('#colorInput', 'co1 beig'); await r.page.press('#colorInput', 'Enter');
+    await r.page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    await r.page.waitForTimeout(700); await r.page.evaluate(() => { colorSugSeq++; colorSugClose(); });
+    await r.page.screenshot({ path: S + '/v193-1-nothing-selected.png' });
+    await r.page.click('#colorSelAllBtn');
+    await r.page.locator('#colorBody input[data-selvid]').first().click();
+    await r.page.waitForTimeout(400);
+    await r.page.screenshot({ path: S + '/v193-2-partial.png' });
+    await r.page.evaluate(() => { colorData.groups.get(colorSel).image = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><rect width="600" height="600" fill="#cbd5e1"/><text x="300" y="320" font-size="60" text-anchor="middle">product image</text></svg>'); });
+    await r.page.click('#colorConfirmBtn'); await r.page.waitForSelector('#confirmOverlay.open .cf-tbl'); await r.page.waitForTimeout(500);
+    await r.page.screenshot({ path: S + '/v193-3-confirm.png' });
+    await r.page.click('#confirmBody .cf-img'); await r.page.waitForSelector('#imageLightboxOverlay.open'); await r.page.waitForTimeout(400);
+    await r.page.screenshot({ path: S + '/v193-4-lightbox-from-confirm.png' });
+    await r.ctx.close();
+  }
   {
     const r = await openColor();
     const q = r.page.locator('#colorDropList .dropdown-item[data-scolor="Navy"] .sug-q');
@@ -1192,7 +1215,7 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await r.page.locator('#colorDropList .dropdown-item[data-scolor="Navy"]').click();
     await r.page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
     is(await r.page.locator('#colorArchiveBtn').isDisabled(), 'Navy (فيه Available 3) ← زرار الأرشفة مقفول');
-    is((await r.page.locator('#colorArchiveHint').innerText()).includes('مش صفر'), 'السبب مكتوب جنب الزرار');
+    is((await r.page.locator('#colorArchiveHint').innerText()) === '' && (await r.page.locator('#colorArchiveBtn').getAttribute('title')).includes('مش صفر'), 'الجملة اتشالت من الشاشة والسبب في tooltip الزرار');
     if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/archive-disabled.png' });
     is(!r.calls.some(c => c.action === 'archive_product'), 'صفر نداء أرشفة');
     await r.page.click('#colorBackBtn');
@@ -1204,7 +1227,7 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await r.page.waitForSelector('#confirmOverlay.open .cf-question');
     is((await r.page.locator('body').innerText()).includes('تأكيد أرشفة المنتج'), 'نافذة تأكيد قبل الأرشفة');
     is(!r.calls.some(c => c.action === 'archive_product') && !r.calls.some(c => c.action === 'bulk_adjust'), 'مفيش نداء أرشفة ولا جرد قبل التأكيد');
-    if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/archive-confirm.png' });
+    if (process.env.SHOTS) { await r.page.waitForTimeout(600); await r.page.screenshot({ path: process.env.SHOTS + '/archive-confirm.png' }); }
     is((await r.page.locator('#confirmBody .cf-question').innerText()).includes('هل انت متأكد انك تريد أرشفة هذا المنتج؟') && (await r.page.locator('#confirmOkBtn').innerText()).includes('نعم متأكد أرشف المنتج'), 'سؤال أحمر واحد وزرار «نعم متأكد أرشف المنتج»');
     is(await r.page.locator('#confirmBody .confirm-note').count() === 0, 'اتشالت جمل الشرح القديمة');
     is(await r.page.locator('#confirmBody .cf-prod-link').count() === 1, 'كود المنتج رابط لصفحة المنتج');
@@ -1230,6 +1253,7 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await r.page.setViewportSize({ width: 1100, height: 520 });
     await r.page.fill('#colorInput', 'co1 beig'); await r.page.press('#colorInput', 'Enter');
     await r.page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    await r.page.evaluate(() => colorSetAll(true));
     await r.page.click('#colorConfirmBtn');
     await r.page.waitForSelector('#confirmOverlay.open .cf-tbl');
     is(await r.page.locator('#confirmBody .cf-tbl tbody tr').count() === 2, 'جدول مقاسات: صف لكل مقاس');
@@ -1309,6 +1333,7 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await p.evaluate(() => closeImageLightbox());
     await p.fill('#colorInput', 'co1 beig'); await p.press('#colorInput', 'Enter');
     await p.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    await p.evaluate(() => colorSetAll(true));
     const sel = await p.evaluate(() => colorRows().filter(x => x.selected).length);
     let t = (await p.locator('#colorConfirmBtn').innerText()).trim();
     is(t.startsWith('✅ تسجيل الجرد مظبوط') && !(await p.locator('#colorConfirmBtn.is-adjust').count()), 'كله مظبوط ← زرار «مظبوط» أخضر', t);
@@ -1335,6 +1360,7 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
       return { before, after, pos: getComputedStyle(cell).position, can: sc.scrollWidth > sc.clientWidth };
     });
     is(stk.can && stk.pos === 'sticky' && Math.abs(stk.before - stk.after) < 2, 'عمود المقاس ثابت مع التمرير الأفقي', JSON.stringify(stk));
+    await p.evaluate(() => { colorSugSeq++; colorSugClose(); });
     await p.locator('#colorConfirmBtn').click();
     await p.waitForSelector('#confirmOverlay.open');
     const hdr = await p.locator('#confirmHeader').innerText();
