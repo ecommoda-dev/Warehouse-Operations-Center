@@ -889,7 +889,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     const names = await page.locator('.cpt-name').allInnerTexts();
     is(JSON.stringify(names.map(n => n.replace(/ ✅/, ''))) === JSON.stringify(['Beige', 'black x black', 'Grey', 'Navy', 'Olive / extra']), 'الألوان أبجدي والمسافتين/الحروف اتدمجوا', JSON.stringify(names));
     const beige = await page.locator('tr[data-ckey]:has-text("Beige")').first().innerText();
-    is(/4\s*مقاس/.test(beige), 'Beige = 4 مقاسات (42·43·44·45 — مسافتين وحروف صغيرة اتطبّعوا) — والـ SKU غير القياسي مش جواهم', beige);
+    is((await page.locator('tr[data-ckey]:has-text("Beige")').first().locator('.color-sz-chip').allInnerTexts()).join(',') === '42,43,44,45', 'Beige = 4 مقاسات (42·43·44·45 — مسافتين وحروف صغيرة اتطبّعوا) — والـ SKU غير القياسي مش جواهم', beige);
     is((await page.locator('#colorPickerTitle').innerText()).includes('CO1'), 'العنوان بالكود الحقيقي CO1 مش اللي اتكتب (co1)', await page.locator('#colorPickerTitle').innerText());
     is((await page.locator('tr[data-ckey]:has-text("Grey")').innerText()).includes('منتجات بنفس اللون'), 'لون على أكتر من منتج بـ ⚠️');
     is((await page.locator('tr[data-ckey]:has-text("Olive")').innerText()).includes('أكتر من 3 أجزاء'), 'SKU بأكتر من 3 أجزاء بـ ⚠️');
@@ -1254,6 +1254,46 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     const bg = await r.page.locator('#colorExpBox').evaluate(el => getComputedStyle(el).backgroundColor);
     is(bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(255, 255, 255)', 'المربع ملوّن (أصفر)', bg);
     if (process.env.SHOTS) await r.page.screenshot({ path: process.env.SHOTS + '/color-exp.png' });
+    await r.ctx.close();
+  }
+
+  console.log('\n㉓ جرد لون كامل — زرار/نوافذ حسب المحتوى · مقاسات فعلية · صورة full screen (v1.89.0)');
+  {
+    const r = await openColor();
+    const p = r.page;
+    await p.fill('#colorInput', 'co1'); await p.press('#colorInput', 'Enter');
+    await p.waitForSelector('tr[data-ckey]');
+    const heads = await p.locator('#colorGrid thead th').allInnerTexts();
+    is(heads.join('|') === ['اللون','الحالة','آخر جرد','المقاسات','المخزون'].join('|'), '«آخر جرد» بعد «الحالة» مباشرة', heads.join('|'));
+    const chips = await p.locator('tr[data-ckey]').first().locator('.color-sz-chip').allInnerTexts();
+    is(chips.length > 0 && chips.every(t => t.trim() && !t.includes('مقاس')), 'المقاسات الفعلية chips مش «N مقاس»', chips.join(','));
+    // صورة الصف: فتح lightbox بس من غير فتح اللون
+    await p.evaluate(() => { for (const g of colorData.groups.values()) g.image = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#94a3b8"/></svg>'); renderColorPicker(); });
+    const thumb = p.locator('tr[data-ckey] img.item-thumb').first();
+    await thumb.click();
+    is(await p.locator('#imageLightboxOverlay.open').count() === 1, 'الضغط على الصورة بيفتح full screen');
+    is(await p.evaluate(() => !colorSel), 'ومفتحش اللون');
+    await p.evaluate(() => closeImageLightbox());
+    await p.fill('#colorInput', 'co1 beig'); await p.press('#colorInput', 'Enter');
+    await p.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+    const sel = await p.evaluate(() => colorRows().filter(x => x.selected).length);
+    let t = (await p.locator('#colorConfirmBtn').innerText()).trim();
+    is(t.startsWith('✅ الجرد مظبوط') && !(await p.locator('#colorConfirmBtn.is-adjust').count()), 'كله مظبوط ← زرار «مظبوط» أخضر', t);
+    await p.evaluate(() => { const x = colorRows()[0]; colorApplyCount(x.variantId, x.expected + 2); });
+    t = (await p.locator('#colorConfirmBtn').innerText()).trim();
+    is(t.includes('تسجيل الجرد وتعديل 1 مقاس') && t.includes('مظبوط') && await p.locator('#colorConfirmBtn.is-adjust').count() === 1, 'مختلط ← «تسجيل الجرد وتعديل…» كهرماني', t);
+    is((await p.locator('#colorConfirmEff').innerText()).includes('+2'), 'سطر الأثر بيقول +2');
+    await p.evaluate(() => { const x = colorRows()[1]; const l = colorLive.get(x.variantId); colorLive.set(x.variantId, { ...l, available: 5, onHand: 5 + (l.committed || 0) }); colorEdits.set(x.variantId, 4); updateColorButtons(); });
+    is(await p.locator('#colorConfirmBtn.is-short').count() === 1, 'عجز ← الزرار أحمر', JSON.stringify(await p.evaluate(() => colorRows().map(x => [x.expected, x.counted, x.diff, x.selected]))));
+    await p.evaluate(() => { colorRows().forEach(x => colorApplyCount(x.variantId, x.expected + 1)); });
+    t = (await p.locator('#colorConfirmBtn').innerText()).trim();
+    is(t.startsWith('🔧 تعديل ') && !t.includes('مظبوط'), 'كله تعديل ← «🔧 تعديل N مقاس»', t);
+    await p.locator('#colorConfirmBtn').click();
+    await p.waitForSelector('#confirmOverlay.open');
+    const hdr = await p.locator('#confirmHeader').innerText();
+    const ok = (await p.locator('#confirmOkBtn').innerText()).trim();
+    is(hdr.includes('تأكيد تعديل الأرصدة') && ok.startsWith('تأكيد التعديل'), 'نافذة التأكيد بصياغة التعديل', hdr + ' | ' + ok);
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/color-confirm-adjust.png' });
     await r.ctx.close();
   }
 }
