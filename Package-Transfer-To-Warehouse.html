@@ -172,6 +172,28 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 .rq-empty { padding: 26px 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
 .rq-empty .ico { font-size: 26px; margin-bottom: 6px; }
 .rq-fail { margin: 12px 16px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--red-light); border: 1px solid var(--red-border); color: var(--red-dark); font-size: 12.5px; }
+/* 🔴 §TAG-MISMATCH — بانر «عليه تاج المكتب والعهدة مش Office» (v1.88.0) — أصفر: تنبيه مش فشل */
+.rq-mismatch { margin: 12px 16px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--amber-light); border: 1px solid var(--amber-border); color: var(--amber-dark); font-size: 12.5px; line-height: 1.7; }
+.rq-mismatch .mm-list { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.rq-mismatch .mm-chip { padding: 2px 9px; border-radius: 12px; background: var(--surface); border: 1px solid var(--amber-border); font-size: 12px; font-weight: 700; color: var(--text-primary); }
+/* 🔴 §TAG-CHECK — تاب «فحص التاج»: ثيم أحمر (أداة تشخيص بتكشف طرود مختفية، مش شغل يومي) */
+.main-tab-btn.tab-danger { color: var(--red-dark); }
+.main-tab-btn.tab-danger:hover { background: var(--red-light); color: var(--red-dark); }
+.main-tab-btn.tab-danger.active { background: var(--red); border-color: var(--red); color: var(--on-accent); box-shadow: var(--shadow-md); }
+.tg-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 16px 18px 6px; }
+.tg-title { font-size: 15px; font-weight: 800; color: var(--red-dark); }
+.tg-sub { margin-top: 4px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.7; max-width: 760px; }
+.tg-busy { margin: 12px 16px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px dashed var(--border-strong); font-size: 12.5px; color: var(--text-secondary); }
+.tg-sum { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 18px 12px; }
+.tg-pill { padding: 6px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 700; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-primary); }
+.tg-pill.red { background: var(--red-light); border-color: var(--red-border); color: var(--red-dark); }
+.tg-pill.amber { background: var(--amber-light); border-color: var(--amber-border); color: var(--amber-dark); }
+.tg-pill.green { background: var(--green-light); border-color: var(--green-border); color: var(--green-dark); }
+.tg-sec { padding: 4px 18px 16px; }
+.tg-sec h3 { margin: 10px 0 6px; font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tg-sec h3.red { color: var(--red-dark); } .tg-sec h3.amber { color: var(--amber-dark); }
+.tg-empty { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--green-light); border: 1px solid var(--green-border); color: var(--green-dark); font-size: 12.5px; font-weight: 700; }
+.tg-tbl-wrap { overflow-x: auto; }
 .rq-warn { margin: 12px 16px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--amber-light); border: 1px solid var(--amber-border); color: var(--amber-dark); font-size: 12.5px; }
 /* «نوع الأوردر» — نسخة طبق الأصل من `Orders-Packing-Checker.html` بالحرف: نص عادي بلون
    بدل بادج (عادي = أزرق التفاعل · استبدال = بنفسجي). نفس القاعدة —
@@ -346,6 +368,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
     <button class="main-tab-btn"        id="tabBosta"   onclick="switchMainTab('bosta')">🚚 تحويل بوسطة</button>
     <button class="main-tab-btn"        id="tabPartial" onclick="switchMainTab('partial')">📦 منتجات التسليم الجزئي</button>
     <button class="main-tab-btn"        id="tabLog"     onclick="switchMainTab('log')">📋 سجل العمليات</button>
+    <button class="main-tab-btn tab-danger" id="tabTags" onclick="switchMainTab('tags')">🏷️ فحص التاج</button>
   </div>
 
 </div><!-- /.sticky-header-wrap -->
@@ -363,7 +386,20 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
            واحد للنسخة (Standards #24). الرقم هنا **مش** مكتوب بإيد. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.62.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.88.0</span>
+          <span class="cl-ver-date">03-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🏷️ <b>الطابور بقى بتاج المكتب</b> (<code>in_OFFICE_S1</code> / <code>in_OFFICE_S2</code>) — استعلام واحد بدل مسح ~١٨٬٥٠٠ أوردر على تمريرتين. التحميل أسرع بكتير، والنافذة ٢٥٠ يوم اتشالت (الطرد المنسي مابقاش بيختفي بالوقت). <b>القاعدة:</b> التاج موجود ⟺ العهدة Office؛ أداة المكتب بتضيفه وأداة المرتجعات بتشيله لما تكتب Warehouse. ⚠️ محتاج Promote لـ Worker <code>1.13.0</code> (<code>warehouse.min</code> اترفع) — وأداة المكتب تضيف التاج والـ Backfill يتعمل <b>قبله</b> وإلا الطابور بيفتح فاضي.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>⚠️ <b>بانر «عليه تاج المكتب والعهدة مش Office»</b> في التلات طوابير: فلتر الأمان في الـ Worker بيتأكد إن العهدة Office فعلاً (التاج مسرّع للبحث بس)، وأي اختلاف بيتشال من الطابور وبيتنبّه بيه بالاسم.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🏷️ <b>تاب «فحص التاج»</b> (أحمر): بيمسح بالحالة بالطريقة القديمة ويطلّع <b>🔴 عهدة Office والتاج ناقص</b> (طرد مش بيظهر في الطابور) و<b>🟡 تاج زيادة</b>. قراءة بحتة، بضغطة يدوية (تقيل عن قصد)، ومعاه نسخ أرقام الأوردرات.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🚫 المرتجعات بتستبعد المندوب بوسطة في الاستعلام نفسه (الزون لسه في البوابة). والملغي على شوبيفاي نفسها من غير <code>manual_status</code> لسه بره الطابور بقرار.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.62.0</span>
           <span class="cl-ver-date">25-10-2026</span>
         </div>
         <ul class="cl-items">
@@ -675,7 +711,9 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
           <h4>الـ Endpoints الرئيسية</h4>
           <table>
             <tr><th>action</th><th>الوصف</th></tr>
-            <tr><td><code>get_ready_to_warehouse</code></td><td>المرتجع/الملغي في آخر ٢٥٠ يوم (تلات استعلامات على تمريرتين) بحقوله الخام — <b>قراءة بحتة</b></td></tr>
+            <tr><td><code>get_ready_to_warehouse</code></td><td>(v1.88.0) المرتجع/الملغي اللي عليه تاج المكتب <code>in_OFFICE_S1/S2</code> (استعلام واحد بالتاج، المندوب مش بوسطة) بحقوله الكاملة + <code>mismatches</code> (عليه التاج والعهدة مش Office) — <b>قراءة بحتة</b></td></tr>
+            <tr><td><code>get_ready_edited</code></td><td>(v1.88.0) المعدّل (<code>Confirmed</code> · <code>Confirmed + Edit</code> · S2 <code>Confirmed + EXCHANGE</code>) اللي عليه تاج المكتب — مشترك لتابَي «أوردرات معدّلة» و«تحويل بوسطة» — <b>قراءة بحتة</b></td></tr>
+            <tr><td><code>check_office_tags</code></td><td>(v1.88.0) تاب «🏷️ فحص التاج»: بيمسح بالحالة (الطريقة القديمة) ويقارن عهدة الطرد بالتاج — <b>قراءة بحتة</b>، ضغطة يدوية (تقيل)</td></tr>
             <tr><td><code>order_items</code></td><td>(v1.51.0) قراءة الأوردر حيًّا + نفس الحكم + <b>قطع الطرد</b> — <b>قراءة بحتة</b>، والرفض/«خلاص متعمل» بيتسجّلوا صف زي ما كانوا</td></tr>
             <tr><td><code>receive_order</code></td><td>(v1.51.0) إعادة قراءة طازة + تحقق إن كل قطعة اتسكنت أو اتعلّمت ناقصة بإقرار → <code>metafieldsSet</code> (<code>Warehouse</code>) + سطور الدفتر (<code>received</code>/<code>missing</code>) + صف D1</td></tr>
             <tr><td><code>get_return_items</code></td><td>(v1.51.0) دفتر <code>warehouse_return_items</code> — القطع <code>pending</code> + <code>missing</code> (قراءة D1 بحتة)</td></tr>
@@ -757,14 +795,15 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
               بيجيب المرتجع/الملغي بس، والأهلية بتتحسب في
               <code>§WAREHOUSE-GATE</code> بتاع الـ shell — <b>مصدر واحد</b>
               للصفحة وللشاشة الرئيسية.</li>
-            <li>🔴 <b>نافذة الطابور ٢٥٠ يوم متحرّكة</b> (قرار أحمد 19-09-2026 §٩).
-              <code>Returned</code> و<code>Cancelled</code> حالتان <b>نهائيتان
-              بتتراكم</b> — كل مرتجع وكل ملغي في تاريخ المتجر بيطابق الفلتر، ومن غير
-              النافذة الاستعلام بيرجّع آلاف الصفوف. التاريخ الفعلي بيجي من
-              <code>ordersSince</code> في رد الـ Worker (السطر التوضيحي اتشال من الشاشة بقرار — v1.62.0).
-              ⚠️ <b>والنافذة عرض بس</b> — الأوردر الأقدم منها بيتسكن عادي والـ Worker
-              بيكتب عليه. ⚠️ والثمن: طرد منسي أكتر من ٢٥٠ يوم مش ظاهر في القايمة
-              (شبكة الأمان = تقرير دوري يدوي).</li>
+            <li>🔴 <b>الطابور بتاج المكتب (v1.88.0 · قرار أحمد 03-12-2026).</b> كل طرد عهدته <code>Office</code>
+              عليه تاج <code>in_OFFICE_S1</code> (أو <code>in_OFFICE_S2</code> لدورة الاستبدال/الاسترجاع) — تاجات الأوردر
+              <b>قابلة للفلترة بلا حد</b> عكس الميتافيلد (٥ تعريفات بس). فالطابور استعلام <b>واحد</b> بالتاج بدل مسح تاريخ
+              <code>Returned</code>/<code>Cancelled</code> كله (~١٨٬٥٠٠ أوردر). <b>النافذة ٢٥٠ يوم اتشالت</b>: النتيجة محصورة في
+              الطرود اللي في المكتب فمش بتكبر مع عمر المتجر.
+              🔴 <b>القاعدة:</b> التاج موجود ⟺ العهدة <code>Office</code>. أداة المكتب بتضيفه، والأداة دي بتشيله لما بتكتب
+              <code>Warehouse</code> (فشل الشيل = تحذير ظاهر). ⚠️ <b>التاج مسرّع للبحث بس — الميتافيلد هو الحقيقة</b>: أي أوردر
+              عليه التاج والعهدة مش <code>Office</code> بيتشال من الطابور وبيتنبّه بيه في بانر أصفر. والاتجاه الخطير (عهدة
+              <code>Office</code> والتاج ناقص = الطرد مش بيظهر) بيتلقط من تاب «🏷️ فحص التاج» بضغطة يدوية.</li>
             <li>⚠️ <b>الملغي على شوبيفاي نفسها مش في الطابور</b> — الأوردر اللي
               عليه <code>cancelledAt</code> من غير <code>manual_status =
               Cancelled</code> مش بيطابق أي من التلات استعلامات (فلتر
@@ -915,6 +954,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
           </div>
           <div id="rqFail" class="rq-fail" style="display:none;"></div>
           <div id="rqTrunc" class="rq-warn" style="display:none;"></div>
+          <div id="rqMismatch" class="rq-mismatch" style="display:none;"></div>
 
           <div class="tbl-bar" onclick="toggleRqTable()">
             <div class="tbl-bar-right">
@@ -981,6 +1021,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
         </div>
         <div id="edFail" class="rq-fail" style="display:none;"></div>
         <div id="edTrunc" class="rq-warn" style="display:none;"></div>
+        <div id="edMismatch" class="rq-mismatch" style="display:none;"></div>
 
         <div class="tbl-bar" onclick="edToggleTable('ed')">
           <div class="tbl-bar-right">
@@ -1040,6 +1081,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
         </div>
         <div id="ebFail" class="rq-fail" style="display:none;"></div>
         <div id="ebTrunc" class="rq-warn" style="display:none;"></div>
+        <div id="ebMismatch" class="rq-mismatch" style="display:none;"></div>
 
         <div class="tbl-bar" onclick="edToggleTable('eb')">
           <div class="tbl-bar-right">
@@ -1211,6 +1253,47 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
     </div>
   </div><!-- /panelLog -->
 
+  <!-- ══════════════════════════════════════════════════════════════
+       §TAG-CHECK — «فحص تطابق تاج المكتب» (v1.88.0 · قرار أحمد 03-12-2026)
+       🔴 الطابور بقى بتاج `in_OFFICE_S1`/`in_OFFICE_S2` — والاتجاه الخطير (عهدة Office والتاج ناقص = الطرد يختفي من
+          الطابور في صمت) مايتلقطش من الاستعلام نفسه. الفحص ده بيمسح بالحالة (بالطريقة القديمة) ويقارن. قراءة بحتة،
+          وبضغطة يدوية بس (تقيل عن قصد). التصليح بإيدك من الأدمن. تاب مستقل بثيم أحمر عن قصد: أداة تشخيص مش شغل يومي،
+          وزرار جوّه تاب الطابور كان هيتداس بالغلط وسط الشغل.
+       ══════════════════════════════════════════════════════════════ -->
+  <div id="panelTags" class="tab-panel">
+    <div class="unified-section">
+      <div class="tg-head">
+        <div>
+          <div class="tg-title">🏷️ فحص تطابق تاج المكتب</div>
+          <div class="tg-sub">
+            القاعدة: <code>in_OFFICE_S1</code> موجود ⟺ <code>package_whereabouts_s1 = Office</code> (ونفس الكلام لـ<code>_S2</code>).
+            الفحص بيمسح المرتجعات والملغيات والمعدّلة على شوبيفاي ويقارن العهدة بالتاج، وبيطلّع:
+            <b>🔴 عهدة Office والتاج ناقص</b> (طرد مش هيظهر في الطابور) · <b>🟡 تاج موجود والعهدة مش Office</b> (تاج زيادة).
+            <b>قراءة بحتة</b> — مفيش حاجة بتتغيّر، والتصليح من الأدمن.
+          </div>
+        </div>
+        <button class="btn-red" id="tgRunBtn" type="button" onclick="tgRun()">🔍 شغّل الفحص</button>
+      </div>
+      <div class="rq-warn" id="tgNote">⏳ الفحص <b>تقيل عن قصد</b> (بيمسح آلاف الأوردرات بالطريقة القديمة) — ممكن ياخد من نص دقيقة لدقيقتين. شغّله لما تحتاج، مش وسط الشغل. لو ظهر <code>THROTTLED</code> أعد المحاولة بعد دقيقة.</div>
+      <div id="tgBusy" class="tg-busy" style="display:none;">⏳ جاري مسح الأوردرات على شوبيفاي … ماتقفلش الصفحة.</div>
+      <div id="tgFail" class="rq-fail" style="display:none;"></div>
+      <div id="tgResult" style="display:none;">
+        <div class="tg-sum" id="tgSum"></div>
+        <div class="rq-warn" id="tgTrunc" style="display:none;"></div>
+        <div class="tg-sec">
+          <h3 class="red">🔴 عهدة Office والتاج ناقص <span id="tgMissCnt"></span>
+            <button class="btn btn-sm btn-danger-outline" type="button" onclick="tgCopy('miss')">📋 نسخ الأرقام</button></h3>
+          <div id="tgMissBox"></div>
+        </div>
+        <div class="tg-sec">
+          <h3 class="amber">🟡 تاج موجود والعهدة مش Office <span id="tgStaleCnt"></span>
+            <button class="btn btn-sm btn-danger-outline" type="button" onclick="tgCopy('stale')">📋 نسخ الأرقام</button></h3>
+          <div id="tgStaleBox"></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /panelTags -->
+
 </main>
 </div><!-- /.container -->
 
@@ -1276,10 +1359,10 @@ function onSettingsSaved() {
 // ══════════════════════════════════════════════════════════════
 // Main Tabs
 // ══════════════════════════════════════════════════════════════
-const TAB_IDS = ['scanner', 'edited', 'bosta', 'partial', 'log'];
+const TAB_IDS = ['scanner', 'edited', 'bosta', 'partial', 'log', 'tags'];
 let currentTab = 'scanner';
 
-const TAB_PANEL_ID = { scanner: 'panelScanner', edited: 'panelEdited', bosta: 'panelBosta', partial: 'panelPartial', log: 'panelLog' };
+const TAB_PANEL_ID = { scanner: 'panelScanner', edited: 'panelEdited', bosta: 'panelBosta', partial: 'panelPartial', log: 'panelLog', tags: 'panelTags' };
 function switchMainTab(tab) {
   currentTab = tab;
   for (const id of TAB_IDS) {
@@ -1287,6 +1370,7 @@ function switchMainTab(tab) {
     document.getElementById(TAB_PANEL_ID[id]).classList.toggle('active', tab === id);
   }
   if (tab === 'log') loadLog();
+  else if (tab === 'tags') { /* §TAG-CHECK — مفيش جلب تلقائي: ضغطة يدوية بس (الفحص تقيل) */ }
   else {
     if (tab === 'edited' || tab === 'bosta') edEnsureLoaded();   // §EDITED-JS — الجلب كسول عند أول فتح
     focusScan();
@@ -1343,7 +1427,7 @@ window.addEventListener('resize', () => {
 });
 
 // ─── §SHELL-JS::tabChip — بديل شريط التابات المقفول وقت الـ Sticky ───
-const TAB_BTN_ID = { scanner: 'tabScanner', edited: 'tabEdited', bosta: 'tabBosta', partial: 'tabPartial', log: 'tabLog' };
+const TAB_BTN_ID = { scanner: 'tabScanner', edited: 'tabEdited', bosta: 'tabBosta', partial: 'tabPartial', log: 'tabLog', tags: 'tabTags' };
 
 function updateTabChip() {
   const label = document.getElementById(TAB_BTN_ID[currentTab]).textContent.trim();
@@ -2670,6 +2754,7 @@ async function rqLoad(silent, pre) {
     rqState.at     = pre ? new Date(pre.at) : new Date();
     rqState.failed = false;
     document.getElementById('rqFail').style.display = 'none';
+    mmRender('rqMismatch', data.mismatches);   // §TAG-MISMATCH — الفلتر الاحتياطي في الـ Worker
 
     // ⚠️ الاقتطاع بانر **منفصل** عن بانر الفشل — «الطابور أطول من اللي
     //    بيتعرض» حاجة تانية خالص عن «الطابور ما اتجابش».
@@ -2701,6 +2786,106 @@ async function rqLoad(silent, pre) {
 // النبضة عرض بحت — بتحدّث «منذ كام» في لوحة «آخر تحديث» **بلا أي نداء شبكة**.
 // (بادج عمر الأوردر اتشال مع عمود «تاريخ الأوردر» — v1.52.0.)
 setInterval(rqSetFresh, RQ_TICK_MS);
+
+// ══════════════════════════════════════════════════════════════
+// §TAG-MISMATCH — بانر «عليه تاج المكتب والعهدة مش Office» (v1.88.0 · قرار أحمد 03-12-2026)
+// ══════════════════════════════════════════════════════════════
+// 🔴 الطابور بقى بتاج `in_OFFICE_S1`/`in_OFFICE_S2` والميتافيلد هو الحقيقة: الـ Worker بيستبعد أي أوردر عليه التاج
+//    والعهدة مش `Office` ويرجّعه في `mismatches`، والبانر بيقول بالاسم. ⚠️ ده الاتجاه الآمن (الطرد مخفي لسبب معلن) —
+//    الاتجاه الخطير (عهدة Office والتاج ناقص) مايتلقطش من هنا: تاب «🏷️ فحص التاج».
+function mmRender(id, list) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const arr = Array.isArray(list) ? list : [];
+  if (!arr.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const MAX = 15;
+  const chips = arr.slice(0, MAX).map(m =>
+    `<span class="mm-chip" title="${esc(m.message || '')}">${esc(m.orderName || '—')} · ${esc(m.machine || '')} · ${esc(m.whereabouts || 'مش مسجّلة')}</span>`).join('');
+  el.style.display = '';
+  el.innerHTML = `⚠️ <b>${arr.length}</b> أوردر عليه تاج المكتب (<code>in_OFFICE_S1/S2</code>) والعهدة <b>مش Office</b> — اتشالوا من الطابور (الميتافيلد هو الحقيقة). `
+    + `راجعهم من تاب «🏷️ فحص التاج» أو من الأدمن:<div class="mm-list">${chips}${arr.length > MAX ? `<span class="mm-chip">… و${arr.length - MAX} كمان</span>` : ''}</div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// §TAG-CHECK-JS — «فحص تطابق تاج المكتب» (v1.88.0) — `check_office_tags` (قراءة بحتة، ضغطة يدوية)
+// ══════════════════════════════════════════════════════════════
+// ⛔ مفيش تشغيل تلقائي ولا كاش: الفحص تقيل (بيمسح بالحالة بالطريقة القديمة)، وأي نتيجة قديمة تحت زرار «شغّل» بتتقري
+//    كأنها حالية. النتيجة بتتختم بوقتها. التصليح من الأدمن — الفحص مابيغيّرش حاجة.
+const tgState = { running: false, data: null };
+async function tgRun() {
+  if (tgState.running) return;
+  tgState.running = true;
+  const btn = document.getElementById('tgRunBtn');
+  btn.disabled = true;
+  document.getElementById('tgBusy').style.display = '';
+  document.getElementById('tgFail').style.display = 'none';
+  try {
+    const data = await apiGet('check_office_tags');
+    if (!data || data.ok === false) throw new Error((data && data.error) || 'رد غير متوقع من الـ Worker');
+    tgState.data = data;
+    tgRender(data);
+  } catch (err) {
+    const fail = document.getElementById('tgFail');
+    fail.style.display = '';
+    fail.textContent = /Unknown action/i.test(err.message)
+      ? '⚠️ الـ Worker نسخة قديمة — الفحص محتاج «مرتجعات + لواغي المكتب» Worker 1.13.0 (Promote).'
+      : `⚠️ الفحص فشل — ${err.message}. ممكن يكون THROTTLED: أعد المحاولة بعد دقيقة.`;
+  } finally {
+    tgState.running = false;
+    btn.disabled = false;
+    document.getElementById('tgBusy').style.display = 'none';
+  }
+}
+
+function tgTable(rows, withWhy) {
+  if (!rows.length) return `<div class="tg-empty">✅ مفيش اختلاف</div>`;
+  const body = rows.map(r => `<tr>
+      <td>${orderLink(r.orderName, r.orderId)}</td>
+      <td>${esc(r.machine || '—')}</td>
+      <td><code>${esc(r.tag || '—')}</code></td>
+      <td>${esc(r.whereabouts || 'مش مسجّلة')}</td>
+      <td>${esc(r.s1 || '—')} / ${esc(r.s2 || '—')}</td>
+      <td style="text-align:start">${esc(r.why || '')}</td>
+    </tr>`).join('');
+  return `<div class="tg-tbl-wrap"><table class="data-table"><thead><tr>
+      <th>رقم الأوردر</th><th>الماكينة</th><th>التاج</th><th>العهدة الحالية</th><th>الحالة S1 / S2</th><th>السبب</th>
+    </tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function tgRender(d) {
+  const sm = d.summary || {};
+  const when = d.checkedAt ? formatDateTime(d.checkedAt) : '';
+  document.getElementById('tgSum').innerHTML =
+    `<span class="tg-pill ${sm.missingTag ? 'red' : 'green'}">🔴 تاج ناقص: ${sm.missingTag ?? 0}</span>`
+    + `<span class="tg-pill ${sm.staleTag ? 'amber' : 'green'}">🟡 تاج زيادة: ${sm.staleTag ?? 0}</span>`
+    + `<span class="tg-pill">🏷️ عليهم تاج: S1 ${sm.taggedS1 ?? 0} · S2 ${sm.taggedS2 ?? 0}</span>`
+    + `<span class="tg-pill">🔎 اتمسح ${sm.ordersScanned ?? 0} أوردر</span>`
+    + (when ? `<span class="tg-pill">${esc(when)}</span>` : '');
+  const trunc = document.getElementById('tgTrunc');
+  const notes = [];
+  if (d.truncated) notes.push('اتقطع جزء من المسح (وصل لحد الصفحات) — النتيجة ممكن تكون ناقصة.');
+  if (d.listTruncated) notes.push('القوايم اتقصّت للحد الأقصى المعروض.');
+  trunc.style.display = notes.length ? '' : 'none';
+  trunc.textContent = notes.length ? `⚠️ ${notes.join(' ')}` : '';
+  document.getElementById('tgMissCnt').textContent = `(${(d.missingTag || []).length})`;
+  document.getElementById('tgStaleCnt').textContent = `(${(d.staleTag || []).length})`;
+  document.getElementById('tgMissBox').innerHTML = tgTable(d.missingTag || [], true);
+  document.getElementById('tgStaleBox').innerHTML = tgTable(d.staleTag || [], true);
+  document.getElementById('tgResult').style.display = '';
+}
+
+async function tgCopy(which) {
+  const rows = (tgState.data && (which === 'miss' ? tgState.data.missingTag : tgState.data.staleTag)) || [];
+  if (!rows.length) { showToast('مفيش أرقام تتنسخ', 'warning'); return; }
+  const text = rows.map(r => r.orderName).join('\n');
+  try { await navigator.clipboard.writeText(text); showToast(`اتنسخ ${rows.length} رقم أوردر`, 'success'); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(`اتنسخ ${rows.length} رقم أوردر`, 'success'); }
+    catch { showToast('تعذّر النسخ', 'error'); }
+    ta.remove();
+  }
+}
 
 // ══════════════════════════════════════════════════════════════
 // §EDITED-JS — «أوردرات معدّلة» + «تحويل بوسطة» (v1.62.0 · طلب أحمد 25-10-2026)
@@ -2801,14 +2986,13 @@ async function edLoad(silent, pre) {
     edState.at     = pre ? new Date(pre.at) : new Date();
     edState.failed = false;
     edState.loaded = true;
-    const since = ecoYmdToDMY(data.ordersSince);   // ⛔ من الرد مش مكتوب بالإيد (درس R1)
+    // v1.88.0: النافذة المتحرّكة اتشالت (الطابور بالتاج) — `ordersSince` مابقاش بيتعرض.
     for (const [mode, v] of Object.entries(ED_VIEWS)) {
       document.getElementById(v.p + 'Fail').style.display = 'none';
       const trunc = document.getElementById(v.p + 'Trunc');
       trunc.style.display = data.truncated ? '' : 'none';
       if (data.truncated) trunc.textContent = '⚠️ فيه أوردرات أكتر من الحد المعروض — فيه طرود مش ظاهرة في القايمة. اسكن عادي، والـ Worker هو اللي بيحكم.';
-      const sub = document.getElementById(v.p + 'Sub');
-      if (sub && since) sub.textContent += (sub.textContent.includes('أوردرات من') ? '' : ` · أوردرات من ${since}`);
+      mmRender(v.p + 'Mismatch', data.mismatches);   // §TAG-MISMATCH
     }
   } catch (err) {
     edState.failed = true;
