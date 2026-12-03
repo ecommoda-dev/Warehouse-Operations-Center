@@ -713,6 +713,10 @@ col.hl{background:var(--accent-light);}
 .color-count:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light);}
 .color-count.is-edited{border-color:var(--amber);background:var(--amber-light);}
 .color-count:disabled{opacity:.55;cursor:not-allowed;}
+.csa-same{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.csa-list{display:flex;flex-direction:column;gap:4px;align-items:stretch;}
+.csa-line{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.csa-line .color-sz-chip{min-width:44px;text-align:center;flex-shrink:0;}
 .color-audit{font-size:12px;font-weight:700;color:var(--text-secondary);line-height:1.6;}
 .color-audit.is-never{color:var(--red);}
 .color-odd{margin:12px 16px 16px;border:1.5px solid var(--amber-border);border-radius:var(--radius-sm);background:var(--amber-light);}
@@ -1261,7 +1265,18 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.90.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.91.0</span>
+          <span class="cl-ver-date">03-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎨 جدول «باقي ألوان الكود»: عمودا «المقاسات» و«آخر جرد» اندمجوا في عمود واحد — كل مقاس في سطر وجنبه تاريخ الجرد والموظف، ولو كل المقاسات بياناتها متطابقة بتتكتب مرة واحدة.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🎨 تاب «أولويات الجرد»: زرار «جرد لون كامل» في عمود الإجراءات بيفتح تاب جرد لون كامل على لون الصنف مباشرة.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.90.0</span>
           <span class="cl-ver-date">03-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -2047,7 +2062,7 @@ function prioRowHtml(v,i){
   const logBtn=iid
     ?'<a class="prio-act" href="'+esc(stockLogUrl(iid))+'" target="_blank" rel="noopener">'+logLbl+'</a>'
     :'<button type="button" class="prio-act" data-prio="log" data-i="'+i+'">'+logLbl+'</button>';
-  const acts='<div class="prio-acts"><button type="button" class="prio-act" data-prio="audit" data-i="'+i+'">\u{1F3F7}\ufe0f \u062c\u0631\u062f \u0641\u0631\u062f\u064a</button>'+logBtn+'</div>';
+  const acts='<div class="prio-acts"><button type="button" class="prio-act" data-prio="audit" data-i="'+i+'">\u{1F3F7}\ufe0f \u062c\u0631\u062f \u0641\u0631\u062f\u064a</button>'+'<button type="button" class="prio-act" data-prio="color" data-i="'+i+'">\u{1F3A8} \u062c\u0631\u062f \u0644\u0648\u0646 \u0643\u0627\u0645\u0644</button>'+logBtn+'</div>';
   return '<tr class="priority-row"><td><span class="priority-badge priority-badge-'+cfg.cls+'">'+esc(cfg.label)+'</span></td>'
     +'<td>'+skuCell+'</td><td class="centered'+neg+'">'+avail+'</td><td class="centered"'+((shelfMap&&shelfMap[v.variantId]&&(v.committed??0)>0)?' title="\u0645\u063a\u0644\u0651\u0641: '+shelfMap[v.variantId].packed+' \u00b7 \u063a\u064a\u0631 \u0645\u063a\u0644\u0651\u0641: '+shelfMap[v.variantId].unpacked+'"':'')+'>'+comm+'</td>'
     +'<td><span class="'+auditCls+'">'+auditText+'</span></td><td>'+acts+'</td></tr>';
@@ -2073,7 +2088,7 @@ document.getElementById('priorityBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-prio]');if(!b)return;
   const a=b.dataset.prio,i=+b.dataset.i;
   if(a==='copy')copyPrioSku(i,b);else if(a==='audit')loadVariantFromPriorityIdx(i);
-  else if(a==='log')openStockLogFromPriority(i);else if(a==='more')showMorePrio();
+  else if(a==='color')openColorFromPriorityIdx(i);else if(a==='log')openStockLogFromPriority(i);else if(a==='more')showMorePrio();
 });
 const PRIO_COPY_ICO='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',PRIO_OK_ICO='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // نسخ الـ SKU — clipboard API ثم احتياطي execCommand (صفحة http/iframe أو متصفح قديم)
@@ -2086,6 +2101,14 @@ async function copyPrioSku(i,btn){
   if(!ok){showToast('\u062a\u0639\u0630\u0651\u0631 \u0627\u0644\u0646\u0633\u062e','error');return;}
   btn.innerHTML=PRIO_OK_ICO;btn.classList.add('is-ok');
   setTimeout(()=>{btn.innerHTML=PRIO_COPY_ICO;btn.classList.remove('is-ok');},1200);
+}
+function openColorFromPriorityIdx(i){
+  const v=priorityShown[i];if(!v)return;
+  const p=parseSku(v.sku);
+  if(!p.ok){showToast('الـ SKU مش قياسي — مش هينفع يتفتح كلون','warning');return;}
+  switchMainTab('color');
+  colorInputEl.value=p.code+' '+p.color;
+  colorGuardPending(()=>colorLoadCode(p.code,p.color,colorKeyOf(p.color)));
 }
 function loadVariantFromPriorityIdx(i){const v=priorityShown[i];if(v)loadVariantFromPriority(v);}
 // سجل حركة المخزون من صف الأولويات — الصف مفيهوش inventoryItem.id فبنجيبه بـ list_skus.
@@ -4635,6 +4658,20 @@ function colorAuditSummary(variants){
   return { txt: never ? `${base} (+${never.toLocaleString('en-US')} لم يُجرد)` : base, never: false };
 }
 
+// ─── عمود «المقاسات وآخر جرد»: مقاس في سطر + تاريخ الجرد والموظف؛ لو الكل متطابق بيتكتب مرة واحدة ───
+function colorAuditSig(v){ return v.lastAuditDate ? v.lastAuditDate + '|' + (v.lastAuditEmployee || '') : ''; }
+function colorAuditTxt(v){
+  if (!v.lastAuditDate) return '<span class="color-audit is-never">لم يُجرد</span>';
+  const emp = v.lastAuditEmployee ? ` · 👤 ${esc(String(v.lastAuditEmployee).replace(/_/g, ' '))}` : '';
+  return `<span class="color-audit">${esc(formatDateTime(v.lastAuditDate))}${emp}</span>`;
+}
+function colorSizesAuditHTML(variants){
+  if (!variants.length) return '—';
+  const same = variants.every(v => colorAuditSig(v) === colorAuditSig(variants[0]));
+  if (same)
+    return `<div class="csa-same"><div class="color-sz-chips">${variants.map(v => `<span class="color-sz-chip">${esc(colorSizeOf(v))}</span>`).join('')}</div>${colorAuditTxt(variants[0])}</div>`;
+  return `<div class="csa-list">${variants.map(v => `<div class="csa-line"><span class="color-sz-chip">${esc(colorSizeOf(v))}</span>${colorAuditTxt(v)}</div>`).join('')}</div>`;
+}
 // ─── قايمة الألوان ───
 function renderColorPicker(){
   const card = document.getElementById('colorPickerCard');
@@ -4662,7 +4699,6 @@ function renderColorPicker(){
   }
   const qsum = (g, k) => g.variants.reduce((a, v) => a + (Number(v[k]) || 0), 0);
   const rowsHtml = list.map(g => {
-    const au = colorAuditSummary(g.variants);
     const done = colorDoneKeys.has(colorData.code.toLowerCase() + '|' + g.key);
     const statuses = [...g.statuses].map(colorStatusBadge).join('') || '—';
     const img = g.image ? `<img class="item-thumb" src="${esc(g.image)}" alt="" loading="lazy">` : `<span class="item-thumb item-thumb-ph"></span>`;
@@ -4670,12 +4706,11 @@ function renderColorPicker(){
     return `<tr class="${done ? 'is-done' : ''}" data-ckey="${esc(g.key)}" tabindex="0" role="button">
       <td><div class="cpt-color">${img}<div><div class="cpt-name">${esc(g.name)}${done ? ' ✅' : ''}</div>${flags ? `<div class="color-card-meta">${flags}</div>` : ''}</div></div></td>
       <td>${statuses}</td>
-      <td><span class="color-audit${au.never ? ' is-never' : ''}">${esc(au.txt)}</span></td>
-      <td class="cpt-sizes"><div class="color-sz-chips">${g.variants.map(v => `<span class="color-sz-chip">${esc(colorSizeOf(v))}</span>`).join('')}</div></td>
+      <td class="cpt-sizes">${colorSizesAuditHTML(g.variants)}</td>
       <td><span class="sug-qty">${sugQ('Available', qsum(g, 'available'), 'q-av')}${sugQ('Committed', qsum(g, 'committed'), 'q-co')}${sugQ('On hand', qsum(g, 'onHand'), 'q-oh')}</span></td>
     </tr>`;
   }).join('');
-  grid.innerHTML = `<table class="data-table auto color-pick-tbl" data-eco-notable><thead><tr><th>اللون</th><th>الحالة</th><th>آخر جرد</th><th>المقاسات</th><th>المخزون</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
+  grid.innerHTML = `<table class="data-table auto color-pick-tbl" data-eco-notable><thead><tr><th>اللون</th><th>الحالة</th><th>المقاسات وآخر جرد</th><th>المخزون</th></tr></thead><tbody>${rowsHtml}</tbody></table>`
     + '<div class="color-pick-note">أرقام المخزون مبدئية — الأرقام الحيّة بتتسحب أول ما تفتح اللون.</div>';
 }
 document.getElementById('colorGrid').addEventListener('click', e => {

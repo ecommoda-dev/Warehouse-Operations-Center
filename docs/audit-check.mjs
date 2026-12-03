@@ -1240,7 +1240,7 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await r.page.waitForSelector('tr[data-ckey]');
     is(await r.page.locator('#colorGrid table.color-pick-tbl').count() === 1, 'قايمة الألوان جدول');
     const heads = await r.page.locator('#colorGrid thead th').allInnerTexts();
-    is(['اللون','الحالة','المقاسات','المخزون','آخر جرد'].every(h => heads.includes(h)), 'أعمدة الجدول', JSON.stringify(heads));
+    is(['اللون','الحالة','المقاسات وآخر جرد','المخزون'].every(h => heads.includes(h)), 'أعمدة الجدول', JSON.stringify(heads));
     const first = r.page.locator('tr[data-ckey]').first();
     is(await first.locator('.sug-q').count() === 3, 'المخزن: ٣ مربعات (Available · Committed · On hand) زي قايمة البحث');
     is(await first.locator('.sug-q:visible').count() === 3, 'المربعات ظاهرة');
@@ -1265,9 +1265,26 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await p.waitForSelector('tr[data-ckey]');
     if (process.env.SHOTS) await p.locator('#colorGrid').screenshot({ path: process.env.SHOTS + '/picker.png' });
     const heads = await p.locator('#colorGrid thead th').allInnerTexts();
-    is(heads.join('|') === ['اللون','الحالة','آخر جرد','المقاسات','المخزون'].join('|'), '«آخر جرد» بعد «الحالة» مباشرة', heads.join('|'));
+    is(heads.join('|') === ['اللون','الحالة','المقاسات وآخر جرد','المخزون'].join('|'), 'عمود المقاسات وآخر جرد مدموج', heads.join('|'));
     const chips = await p.locator('tr[data-ckey]').first().locator('.color-sz-chip').allInnerTexts();
     is(chips.length > 0 && chips.every(t => t.trim() && !t.includes('مقاس')), 'المقاسات الفعلية chips مش «N مقاس»', chips.join(','));
+    // ── v1.91.0: دمج المقاسات + آخر جرد
+    {
+      const htmlSame = await p.evaluate(() => { const g = [...colorData.groups.values()][0]; g.variants.forEach(v => { v.lastAuditDate = '2026-11-01T10:00:00Z'; v.lastAuditEmployee = 'Abo_Selim'; }); renderColorPicker(); return document.querySelector('tr[data-ckey]').innerText; });
+      is((htmlSame.match(/Abo Selim/g) || []).length === 1, 'بيانات جرد متطابقة = مرة واحدة بدون تكرار', htmlSame);
+      const n = await p.evaluate(() => { const g = [...colorData.groups.values()][0]; g.variants[0].lastAuditDate = null; g.variants[0].lastAuditEmployee = null; renderColorPicker(); const r = document.querySelector('tr[data-ckey]'); return { lines: r.querySelectorAll('.csa-line').length, total: g.variants.length, txt: r.innerText }; });
+      is(n.lines === n.total && n.lines > 1, 'بيانات مختلفة = سطر لكل مقاس', JSON.stringify(n));
+      is(n.txt.includes('لم يُجرد') && n.txt.includes('Abo Selim'), 'سطر «لم يُجرد» وسطر بالموظف');
+    }
+    // ── v1.91.0: زرار «جرد لون كامل» في الأولويات
+    {
+      const btn = await p.evaluate(() => { priorityShown = [{ sku: 'CO1 / Beige / 42', productId: 1 }]; return typeof openColorFromPriorityIdx === 'function' && /data-prio="color"/.test(document.documentElement.innerHTML + String(renderPriorityTable)); });
+      is(btn, 'زرار جرد لون كامل موجود في صف الأولويات');
+      await p.evaluate(() => { priorityShown = [{ sku: 'CO1 / Beige / 42', productId: 1 }]; openColorFromPriorityIdx(0); });
+      await p.waitForSelector('#colorDetail', { state: 'visible' });
+      is(await p.evaluate(() => colorSel && colorData.code.toLowerCase() === 'co1' && colorSel.includes('beige')), 'فتح لون Beige من الأولويات', await p.evaluate(() => String(colorSel)));
+      await p.evaluate(() => { colorSel = null; colorResetSession(); renderColorPicker(); });
+    }
     // صورة الصف: فتح lightbox بس من غير فتح اللون
     await p.evaluate(() => { for (const g of colorData.groups.values()) g.image = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#94a3b8"/></svg>'); renderColorPicker(); });
     const thumb = p.locator('tr[data-ckey] img.item-thumb').first();
