@@ -325,7 +325,26 @@ function editedScanReply(b) {
            warnings:[], valueBefore:'Office', valueAfter:'Warehouse', logged:true };
 }
 
-const ORDERS_SINCE = '2026-04-01';
+// 🔴 v1.88.0 — الطابور بالتاج: `ordersSince` بقى `null` في الرد، والـ Worker بيرجّع `mismatches` (عليه التاج والعهدة مش Office).
+let MISMATCH_ON = true;
+const MISMATCHES = [
+  { orderId:'9001', orderName:'#70001', machine:'S1', tag:'in_OFFICE_S1', whereabouts:'Warehouse', reason:'tag_without_office', message:'عليه تاج in_OFFICE_S1 والعهدة «Warehouse» مش Office' },
+  { orderId:'9002', orderName:'#70002', machine:'S2', tag:'in_OFFICE_S2', whereabouts:null,        reason:'tag_without_office', message:'عليه تاج in_OFFICE_S2 والعهدة مش مسجّلة مش Office' },
+];
+const mismatchList = () => MISMATCH_ON ? MISMATCHES : [];
+// فحص التطابق (`check_office_tags`) — قراءة بحتة بضغطة يدوية
+const checkCalls = [];
+let CHECK_MODE = 'ok';   // ok | old (Worker قديم: Unknown action) | fail
+const CHECK_REPLY = {
+  ok:true, checkedAt:'2026-12-03T10:00:00Z', since:null, truncated:false, listTruncated:false,
+  summary:{ missingTag:2, staleTag:1, ordersScanned:18500, taggedS1:50, taggedS2:3 },
+  missingTag:[
+    { orderId:'8001', orderName:'#80001', machine:'S1', tag:'in_OFFICE_S1', whereabouts:'Office', s1:'Returned',  s2:null, why:'عهدة Office والتاج ناقص — الطرد مش هيظهر في الطابور' },
+    { orderId:'8002', orderName:'#80002', machine:'S2', tag:'in_OFFICE_S2', whereabouts:'Office', s1:'Delivered', s2:'Returned', why:'عهدة Office والتاج ناقص — الطرد مش هيظهر في الطابور' },
+  ],
+  staleTag:[ { orderId:'8003', orderName:'#80003', machine:'S1', tag:'in_OFFICE_S1', whereabouts:'Warehouse', s1:'Delivered', s2:null, why:'العهدة «Warehouse» والتاج لسه موجود — شيله' } ],
+  queryCost:{ calls:120, pageSize:250, requestedTotal:9000, actualTotal:3800, detail:[] },
+};
 const scanCalls = [];
 const logCalls  = [];
 const countCalls = [];
@@ -340,11 +359,18 @@ function makeStub() {
       body = { ok:true, employees:[{ username:'tester', display_name:'الموظف التجريبي' }, { username:"o'neil", display_name:"O'Neil <i>x</i>" }] };
     // 🔴 **خام** — نفس عقد الـ Worker الحقيقي: مرتجع/ملغي بلا أي فلترة أهلية.
     else if (action === 'get_ready_to_warehouse')
-      body = { ok:true, orders:RAW, truncated:false, ordersSince:ORDERS_SINCE,
+      body = { ok:true, orders:RAW, mismatches:mismatchList(), truncated:false, ordersSince:null, queryMode:'tag',
                fetchedAt:new Date().toISOString() };
     else if (action === 'get_ready_edited') {
       editedCalls.push(url.toString());
-      body = { ok:true, orders:EDITED_RAW, truncated:false, ordersSince:ORDERS_SINCE, fetchedAt:new Date().toISOString() };
+      body = { ok:true, orders:EDITED_RAW, mismatches:mismatchList(), truncated:false, ordersSince:null, queryMode:'tag', fetchedAt:new Date().toISOString() };
+    }
+    else if (action === 'check_office_tags') {
+      checkCalls.push(url.toString());
+      if (CHECK_MODE === 'old')  { await route.fulfill({ status:404, contentType:'application/json', body:JSON.stringify({ error:'Unknown action: check_office_tags' }) }); return; }
+      if (CHECK_MODE === 'fail') { await route.fulfill({ status:500, contentType:'application/json', body:JSON.stringify({ ok:false, error:'check_tagS1: Throttled [THROTTLED]' }) }); return; }
+      await new Promise(r => setTimeout(r, 500));   // يتيح قياس حالة «جاري المسح»
+      body = CHECK_REPLY;
     }
     else if (action === 'scan' && JSON.parse(route.request().postData() || '{}').mode) {
       const b = JSON.parse(route.request().postData() || '{}');
@@ -895,9 +921,9 @@ console.log('③-ب قطع مستنية الرجوع للمخزن');
   await scan(page, '44444444');
   // 🔴 **v1.52.0 — تاب «منتجات التسليم الجزئي»:** القايمة في تاب لوحده وفيه مربع سكان قطع خاص بيه
   const tabNames = await page.$$eval('#mainTabsBar .main-tab-btn', b => b.map(x => x.textContent.trim()));
-  is(tabNames.length === 5 && tabNames[0].includes('مرتجعات + لواغي') && tabNames[1].includes('أوردرات معدّلة') && tabNames[2].includes('تحويل بوسطة')
-     && tabNames[3].includes('منتجات التسليم الجزئي') && tabNames[4].includes('سجل العمليات'),
-     '🔴 التابات: «مرتجعات + لواغي» · «أوردرات معدّلة» · «تحويل بوسطة» · «منتجات التسليم الجزئي» · «سجل العمليات»', tabNames.join(' | '));
+  is(tabNames.length === 6 && tabNames[0].includes('مرتجعات + لواغي') && tabNames[1].includes('أوردرات معدّلة') && tabNames[2].includes('تحويل بوسطة')
+     && tabNames[3].includes('منتجات التسليم الجزئي') && tabNames[4].includes('سجل العمليات') && tabNames[5].includes('فحص التاج'),
+     '🔴 التابات: «مرتجعات + لواغي» · «أوردرات معدّلة» · «تحويل بوسطة» · «منتجات التسليم الجزئي» · «سجل العمليات» · «فحص التاج»', tabNames.join(' | '));
   is(!tabNames.some(t => t.includes('السكانر')), 'اسم تاب «السكانر» القديم اتشال', tabNames.join(' | '));
   is(await page.locator('#rqBox').isVisible() && await page.locator('#scanInput').isVisible() && !(await page.locator('#riBox').isVisible()),
      '🔴 تاب «الأوردرات» فيه السكانر وطابور الأوردرات **بس** — قايمة القطع مش فيه');
@@ -1023,7 +1049,7 @@ console.log('⑤ السجل والفحص الذاتي');
   // الفحص الذاتي — بيسمّي الـ Worker وبيعرض `hint` تحت الفاشل بس
   await page.click('.hbtn:has-text("الإعدادات")');
   await page.waitForTimeout(300);
-  await page.click('button:has-text("فحص")');
+  await page.click('#diagBtn');   // v1.88.0: زرار الفحص الذاتي بالـ id — تاب «فحص التاج» الجديد كان بيتلخبط مع `has-text("فحص")`
   await page.waitForTimeout(900);
   const diagTxt = await page.locator('.settings-overlay').textContent() || '';
   is(diagTxt.includes('مرتجعات + لواغي المكتب'), 'الفحص الذاتي بيسمّي الـ Worker');
@@ -1211,7 +1237,7 @@ console.log('⑧ أوردرات معدّلة + تحويل بوسطة');
   await page.waitForTimeout(1000);
 
   is(editedCalls.length === 0, '🔴 الجلب كسول — مفيش نداء `get_ready_edited` قبل فتح أي من التابين', String(editedCalls.length));
-  is(await page.evaluate(() => ECO_WORKERS.warehouse.min) === '1.10.0', '`warehouse.min` = 1.10.0');
+  is(await page.evaluate(() => ECO_WORKERS.warehouse.min) === '1.13.0', '`warehouse.min` = 1.13.0 (الطابور بالتاج)');
 
   // ── البوابة نفسها (وحدات) — مصدر الأهلية الوحيد في shared/gates.js
   const gate = await page.evaluate((raw) => ({
@@ -1245,7 +1271,7 @@ console.log('⑧ أوردرات معدّلة + تحويل بوسطة');
   is(await page.locator('#edCount').textContent() === '3' && await page.locator('#edResults').textContent() === '3', 'العدّاد == صفوف الجدول (٣)');
   const types = await page.$$eval('#edTableBody tr.rq-row td:nth-child(3)', t => t.map(x => x.textContent.trim()));
   is(types.join(',') === 'استبدال,عادي,عادي', 'نوع الأوردر: عادي / استبدال', types.join(','));
-  is((await page.locator('#edSub').textContent()).includes('أوردرات من'), 'أرضية التاريخ من الرد (`ordersSince`)');
+  is(!(await page.locator('#edSub').textContent()).includes('أوردرات من'), '🔴 النافذة اتشالت — مفيش «أوردرات من …» (`ordersSince` = null)');
 
   // ── التاب التاني من نفس الرد — صفر نداء زيادة
   await page.click('#tabBosta');
@@ -1397,6 +1423,123 @@ console.log('§CACHE-TTL — كاش الطابور عند الفتح');
   const before = n;
   await page.click('#rqFresh .eco-qref, #rqFresh button'); await page.waitForTimeout(900);
   is(n === before + 1, 'زرار «تحديث» بيجيب طازة دايمًا', String(n - before));
+  await ctx.close();
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// ⑩ الطابور بتاج المكتب (v1.88.0) — بانر `mismatches` + تاب «فحص التاج»
+// ══════════════════════════════════════════════════════════════
+console.log('⑩ تاج المكتب — mismatches + فحص التطابق');
+{
+  const { page, ctx, errors } = await newPage();
+  MISMATCH_ON = true; CHECK_MODE = 'ok'; checkCalls.length = 0; editedCalls.length = 0;
+  await page.goto(`${BASE}/Package-Transfer-To-Warehouse.html`);
+  await page.waitForTimeout(1100);
+
+  // ── بانر mismatches في تاب المرتجعات
+  const mm = page.locator('#rqMismatch');
+  is(await mm.isVisible(), '🔴 بانر «عليه تاج المكتب والعهدة مش Office» ظاهر لما الـ Worker يرجّع `mismatches`');
+  const mmTxt = (await mm.textContent()) || '';
+  is(mmTxt.includes('2') && mmTxt.includes('#70001') && mmTxt.includes('#70002'), 'البانر بيسمّي الأوردرات بالاسم والعدد', mmTxt.slice(0, 160));
+  is(mmTxt.includes('Warehouse') && mmTxt.includes('مش مسجّلة'), 'والعهدة الحالية (Warehouse / مش مسجّلة)');
+  is(await page.locator('#rqMismatch .mm-chip').first().getAttribute('title') !== '', 'كل اسم عليه سبب (title)');
+  // ⛔ المتشال مش داخل الجدول (الـ Worker استبعده) — وصف البانر مش بيدخّله
+  const rqNames = await page.$$eval('#rqTableBody tr.rq-row td:first-child', t => t.map(x => x.textContent.trim()));
+  is(!rqNames.includes('#70001') && !rqNames.includes('#70002'), 'الأوردرات المختلفة مش في جدول الطابور');
+
+  // ── بانر التابين المعدّلين
+  await page.click('#tabEdited'); await page.waitForTimeout(900);
+  is(await page.locator('#edMismatch').isVisible() && ((await page.locator('#edMismatch').textContent()) || '').includes('#70001'), 'البانر ظاهر في «أوردرات معدّلة»');
+  await page.click('#tabBosta'); await page.waitForTimeout(300);
+  is(await page.locator('#ebMismatch').isVisible(), 'والبانر ظاهر في «تحويل بوسطة» (نفس الرد)');
+
+  // ── التاب الجديد
+  const tab = page.locator('#tabTags');
+  is(await tab.count() === 1 && (await tab.textContent()).includes('فحص التاج'), '🏷️ تاب «فحص التاج» موجود في الشريط');
+  const redOf = async (sel) => page.$eval(sel, el => getComputedStyle(el).color);
+  const tabClr = await redOf('#tabTags'), othClr = await redOf('#tabLog');
+  const rgb = c => c.match(/\d+/g).map(Number);
+  const [r1, g1, b1] = rgb(tabClr);
+  is(r1 > g1 + 60 && r1 > b1 + 60, '🔴 التاب بثيم أحمر (لون النص)', tabClr);
+  is(tabClr !== othClr, 'ومختلف عن باقي التابات', `${tabClr} vs ${othClr}`);
+
+  checkCalls.length = 0;
+  await page.click('#tabTags'); await page.waitForTimeout(500);
+  is(checkCalls.length === 0, '🔴 فتح التاب مابينادش الفحص (تقيل — ضغطة يدوية بس)', String(checkCalls.length));
+  is(await page.locator('#panelTags').isVisible() && await page.locator('#tgResult').isHidden(), 'التاب ظاهر ومفيش نتيجة قبل الضغط');
+  is(await page.locator('#tabTags').evaluate(el => el.classList.contains('active')), 'التاب active');
+  const bg = await page.$eval('#tabTags', el => getComputedStyle(el).backgroundColor);
+  const [r2, g2, b2] = rgb(bg);
+  is(r2 > g2 + 60 && r2 > b2 + 60, 'خلفية التاب النشط حمرا', bg);
+  const runBtnCls = await page.locator('#tgRunBtn').getAttribute('class');
+  is(runBtnCls.includes('btn-red'), 'زرار «شغّل الفحص» أحمر');
+  const chipItems = await page.$$eval('#tabChipMenu .tab-chip-item', els => els.length);
+  is(chipItems === 6, 'قايمة التابات المصغّرة (chip) فيها التاب الجديد (٦)', String(chipItems));
+
+  // ── التشغيل: زرار بيتعطّل أثناء المسح، ونداء واحد، والنتيجة
+  const scan0 = scanCalls.length, recv0 = receiveCalls.length;
+  await page.click('#tgRunBtn');
+  await page.waitForTimeout(120);
+  is(await page.locator('#tgRunBtn').isDisabled() && await page.locator('#tgBusy').isVisible(), 'أثناء المسح: الزرار متعطّل وحالة «جاري المسح» ظاهرة (#43)');
+  await page.click('#tgRunBtn', { force: true }).catch(() => {});
+  await page.waitForTimeout(900);
+  is(checkCalls.length === 1, 'ضغطة واحدة = نداء واحد (ضغطة تانية أثناء المسح اتتجاهلت)', String(checkCalls.length));
+  is(await page.locator('#tgResult').isVisible() && await page.locator('#tgBusy').isHidden() && await page.locator('#tgRunBtn').isEnabled(), 'النتيجة ظاهرة والزرار رجع');
+  const sum = (await page.locator('#tgSum').textContent()) || '';
+  is(sum.includes('تاج ناقص: 2') && sum.includes('تاج زيادة: 1') && sum.includes('S1 50') && sum.includes('18500'), 'ملخّص الأعداد', sum);
+  is(sum.includes('03/12/2026'), 'ملخّص فيه وقت الفحص بتوقيت القاهرة', sum);
+  const missRows = await page.$$eval('#tgMissBox tbody tr', tr => tr.map(r => r.textContent.replace(/\s+/g, ' ').trim()));
+  is(missRows.length === 2 && missRows[0].includes('#80001') && missRows[0].includes('in_OFFICE_S1') && missRows[0].includes('Office') && missRows[1].includes('#80002'),
+     '🔴 جدول «عهدة Office والتاج ناقص» (٢ صف بالاسم والتاج والعهدة)', missRows.join(' | ').slice(0, 200));
+  const staleRows = await page.$$eval('#tgStaleBox tbody tr', tr => tr.map(r => r.textContent.replace(/\s+/g, ' ').trim()));
+  is(staleRows.length === 1 && staleRows[0].includes('#80003') && staleRows[0].includes('Warehouse'), '🟡 جدول «تاج زيادة» (صف واحد)', staleRows.join(' | '));
+  is(await page.locator('#tgMissCnt').textContent() === '(2)' && await page.locator('#tgStaleCnt').textContent() === '(1)', 'عدّادات العناوين');
+  is(await page.locator('#tgMissBox a.order-link').count() === 2, 'رقم الأوردر لينك لشوبيفاي');
+
+  // نسخ الأرقام
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await page.locator('#panelTags button', { hasText: 'نسخ الأرقام' }).first().click();
+  await page.waitForTimeout(300);
+  const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => null));
+  is(clip === null || clip === '#80001\n#80002', 'نسخ أرقام «التاج الناقص»', String(clip));
+
+  // ⛔ الفحص قراءة بحتة — صفر نداء كتابة (scan/receive) من تاب الفحص
+  is(scanCalls.length === scan0 && receiveCalls.length === recv0, '🔴 الفحص قراءة بحتة — صفر `scan`/`receive_order`', `${scanCalls.length - scan0}/${receiveCalls.length - recv0}`);
+
+  // ── لما مفيش اختلاف
+  CHECK_MODE = 'ok';
+  const empty = JSON.parse(JSON.stringify(CHECK_REPLY));
+  await page.route('**/*action=check_office_tags*', r => r.fulfill({ status:200, contentType:'application/json', body: JSON.stringify({ ...empty, summary:{ ...empty.summary, missingTag:0, staleTag:0 }, missingTag:[], staleTag:[] }) }));
+  await page.click('#tgRunBtn'); await page.waitForTimeout(700);
+  is(await page.locator('#tgMissBox .tg-empty').count() === 1 && await page.locator('#tgStaleBox .tg-empty').count() === 1, '✅ «مفيش اختلاف» لما القوايم فاضية');
+  is(errors.length === 0, 'صفر أخطاء في الكونسول', errors.join(' | '));
+  await ctx.close();
+}
+{
+  // ── Worker قديم: رسالة بتسمّي النسخة، مش «حصل خطأ»
+  const { page, ctx } = await newPage();
+  CHECK_MODE = 'old'; checkCalls.length = 0;
+  await page.goto(`${BASE}/Package-Transfer-To-Warehouse.html`); await page.waitForTimeout(900);
+  await page.click('#tabTags'); await page.click('#tgRunBtn'); await page.waitForTimeout(700);
+  const ft = (await page.locator('#tgFail').textContent()) || '';
+  is(await page.locator('#tgFail').isVisible() && ft.includes('1.13.0'), '🔴 Worker قديم → رسالة بتسمّي «1.13.0» والـ Promote', ft);
+  is(await page.locator('#tgResult').isHidden() && await page.locator('#tgRunBtn').isEnabled(), 'مفيش نتيجة كاذبة والزرار رجع');
+  CHECK_MODE = 'fail';
+  await page.click('#tgRunBtn'); await page.waitForTimeout(700);
+  const ft2 = (await page.locator('#tgFail').textContent()) || '';
+  is(ft2.includes('THROTTLED') && ft2.includes('أعد المحاولة'), 'فشل الفحص (THROTTLED) → رسالة بسبب الفشل ومحاولة تانية', ft2);
+  await ctx.close();
+}
+{
+  // ── مفيش mismatches = مفيش بانر
+  const { page, ctx } = await newPage();
+  MISMATCH_ON = false; CHECK_MODE = 'ok';
+  await page.goto(`${BASE}/Package-Transfer-To-Warehouse.html`); await page.waitForTimeout(1100);
+  is(await page.locator('#rqMismatch').isHidden(), 'مفيش `mismatches` → البانر مخفي (اليوم العادي مايتغيّرش فيه حاجة)');
+  await page.click('#tabEdited'); await page.waitForTimeout(800);
+  is(await page.locator('#edMismatch').isHidden(), 'والتاب التاني برضه');
+  MISMATCH_ON = true;
   await ctx.close();
 }
 
