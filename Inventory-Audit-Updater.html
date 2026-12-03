@@ -124,6 +124,21 @@ a.priority-sku{text-decoration:none;}a.priority-sku:hover{text-decoration:underl
 .prio-copy{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-secondary);cursor:pointer;flex-shrink:0;}
 .prio-copy:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-light);}
 .prio-copy.is-ok{color:var(--green);border-color:var(--green-border);background:var(--green-light);}
+.sku-wrap{display:inline-flex;align-items:center;gap:6px;max-width:100%;}
+.sku-wrap .prio-copy{width:24px;height:24px;}
+.cf-prod-link{color:inherit;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px;}
+.cf-prod-link:hover{color:var(--accent);text-decoration-color:var(--accent);}
+.cf-audit-lg .cf-img{width:160px;height:160px;}
+.cf-audit-lg .cf-sku{font-size:19px;}
+.cf-tbl{width:100%;border-collapse:collapse;font-size:14px;}
+.cf-tbl th{font-size:12px;font-weight:700;color:var(--text-secondary);padding:6px 8px;border-bottom:2px solid var(--border);text-align:center;}
+.cf-tbl td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:center;font-variant-numeric:tabular-nums;font-weight:700;}
+.cf-tbl .cf-size{font-size:14px;padding:1px 10px;}
+.cf-adj.pos{color:var(--green);font-weight:800;direction:ltr;}
+.cf-adj.neg{color:var(--red);font-weight:800;direction:ltr;}
+.cf-adj.ok{color:var(--green-dark);font-weight:800;}
+.cf-tbl tr.is-diff td{background:var(--red-light);}
+.cf-question{width:100%;text-align:center;font-size:20px;font-weight:800;line-height:1.5;color:var(--red);padding:6px 4px;}
 .priority-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid;}
 .priority-badge-p0{background:var(--red-lighter);color:var(--red-darker);border-color:var(--red-border);}
 .priority-badge-p1{background:var(--red-light);color:var(--red);border-color:var(--red-border);}
@@ -217,12 +232,6 @@ td.centered{text-align:center;}
 .refresh-btn:hover{background:var(--orange);border-color:var(--orange);color:var(--on-accent);}
 .flash-ok{animation:flashOk 1.4s ease-out;}
 @keyframes flashOk{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6);}100%{box-shadow:0 0 0 16px rgba(22,163,74,0);}}
-.sizes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;}
-.size-opt{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:var(--radius-sm);border:1.5px solid var(--accent-border);background:var(--accent-light);color:var(--accent);font-family:var(--font-body);cursor:pointer;}
-.size-opt:hover:not(:disabled){background:var(--accent);color:var(--on-accent);}
-.size-opt:disabled{cursor:default;background:var(--green-light);border-color:var(--green-border);color:var(--green-dark);}
-.so-size{font-size:20px;font-weight:800;direction:ltr;}
-.so-qty{font-size:11px;font-weight:700;}
 #imageLightboxOverlay{background:rgba(0,0,0,.85);cursor:zoom-out;}
 #imageLightboxOverlay img{max-width:92vw;max-height:92vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:default;}
 .eq-row{display:flex;align-items:stretch;gap:0;margin-bottom:10px;}
@@ -855,15 +864,16 @@ col.hl{background:var(--accent-light);}
     <div class="product-topbar" id="productTopbar">
       <div class="product-main">
         <div class="product-img-wrap" id="productImgWrap" onclick="openImageLightbox()" title="اضغط لتكبير الصورة">📦</div>
-        <div class="product-size-box" id="productSizeBox" title="المقاس"><span class="psb-lbl">مقاس</span><span class="psb-val" id="productSizeVal">—</span></div>
-        <div class="status-box" id="productStatusBox" title="حالة المنتج"><span class="sb-lbl">الحالة</span><span class="sb-val" id="productStatus">—</span></div>
-        <div class="brand-box" id="productBrandBox" title="البراند"><span class="sb-lbl">البراند</span><span class="sb-val" id="productBrand">—</span></div>
+        <div class="product-size-box" id="productSizeBox" title="المقاس"><span class="psb-val" id="productSizeVal">—</span></div>
+        <div class="status-box" id="productStatusBox" title="حالة المنتج"><span class="sb-val" id="productStatus">—</span></div>
+        <div class="brand-box" id="productBrandBox" title="البراند"><span class="sb-val" id="productBrand">—</span></div>
         <div class="product-side">
           <span class="product-color-line" id="productColorVal" style="display:none;"></span>
-          <button type="button" class="sizes-btn" id="sizesBtn" onclick="openSizesPopup()">👟 باقي مقاسات المنتج</button>
+          <button type="button" class="sizes-btn" id="sizesBtn" onclick="openColorFromCurrent()">🎨 جرد اللون بالكامل</button>
         </div>
         <div class="product-sku-row">
           <a class="product-sku-link" id="productSkuLink" href="#" target="_blank" rel="noopener" title="فتح صفحة الـ SKU على شوبيفاي"><span id="productSkuDisplay">—</span><span aria-hidden="true">↗</span></a>
+          <span id="productSkuCopy"></span>
         </div>
       </div>
       <div class="product-nav-col">
@@ -980,7 +990,7 @@ col.hl{background:var(--accent-light);}
       <div class="color-head" id="colorHead"></div>
       <div class="color-bar" id="colorBar">
         <div class="color-exp" id="colorExpBox" title="مجموع «المتوقع على الرف» لكل مقاسات اللون"><i>إجمالي المتوقع على الرف</i><b id="colorExpTotal">—</b><small id="colorExpSub"></small></div>
-        <div class="color-confirm-wrap"><button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ الجرد مظبوط لكل المقاسات</button><div class="color-confirm-eff" id="colorConfirmEff"></div></div>
+        <div class="color-confirm-wrap"><button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ تسجيل الجرد مظبوط لكل المقاسات</button><div class="color-confirm-eff" id="colorConfirmEff"></div></div>
         <div class="bulk-card-spacer"></div>
         <div id="colorFreshMount"></div>
       </div>
@@ -992,7 +1002,7 @@ col.hl{background:var(--accent-light);}
       <div class="tbl-scroll">
         <table class="data-table auto" id="colorTbl" data-eco-notable>
           <thead><tr>
-            <th></th><th>المقاس</th><th>SKU</th><th class="th-q q-av">Available<small>متاح للبيع</small></th><th class="th-q q-co">Committed<small>تحت التجهيز</small></th><th class="th-q q-pk">Packed<small>مغلَّف</small></th><th class="th-q q-oh">On Hand<small>إجمالي المخزن</small></th><th class="th-q q-ex">المتوقع على الرف</th><th>المعدود</th><th>الفرق</th><th>الحالة</th><th>آخر جرد</th><th>النتيجة</th>
+            <th></th><th>المقاس</th><th>SKU</th><th class="th-q q-av">Available<small>متاح للبيع</small></th><th class="th-q q-co">Committed<small>تحت التجهيز</small></th><th class="th-q q-pk">Packed<small>مغلَّف</small></th><th class="th-q q-oh">On Hand<small>إجمالي المخزن</small></th><th class="th-q q-ex">المتوقع على الرف</th><th>الجرد الفعلي</th><th>الفرق</th><th>الحالة</th><th>آخر جرد</th><th>النتيجة</th>
           </tr></thead>
           <tbody id="colorBody"></tbody>
         </table>
@@ -1265,7 +1275,21 @@ col.hl{background:var(--accent-light);}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.91.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.92.0</span>
+          <span class="cl-ver-date">03-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>📋 <b>زرار نسخ الـ SKU</b> جنب أي SKU في الأداة (بطاقة الجرد الفردي · الجرد الجماعي · لون كامل · السجل · نوافذ التأكيد · الباركودات المتكررة) — نفس أيقونة تاب الأولويات.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎨 <b>جرد لون كامل:</b> كود المنتج (<code>NF1 / Black</code>) رابط لصفحة المنتج على شوبيفاي · عمود «المعدود» بقى <b>«الجرد الفعلي»</b> في كل الأداة · زرار «✅ تسجيل الجرد مظبوط لكل المقاسات» · «تحديث» بيحدّث بيانات المنتج كمان (الحالة والصورة وتواريخ الجرد).</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🧾 <b>نافذة تأكيد تعديل الأرصدة:</b> المقاسات بقت جدول (المقاس · على الرف · الجرد الفعلي · التعديل بالأخضر/الأحمر أو «مظبوط») بصورة أكبر وكود منتج رابط، واتشالت المربعات وجملة «مظبوط بيسجّل…».</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🗄️ <b>الأرشفة:</b> بتسجّل «الجرد مظبوط لكل المقاسات» الأول ثم بترشف (لو الجرد ما اتسجّلش نظيف الأرشفة بتتلغي) · نافذة التأكيد بصورة كبيرة وسؤال أحمر واحد · 🐛 <b>إصلاح:</b> زرار الأرشفة بقى بيتقفل لما تزوّد الجرد الفعلي لأي مقاس (كان بيبص على Available بس).</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎛️ اتشالت كلمات «مقاس · الحالة · البراند» من مربعات كارت المنتج · وفي الجرد الفردي «👟 باقي مقاسات المنتج» بقى <b>«🎨 جرد اللون بالكامل»</b> وبيفتح تاب لون كامل على المنتج مباشرة (النافذة القديمة اتشالت).</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.91.0</span>
           <span class="cl-ver-date">03-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -1566,7 +1590,7 @@ col.hl{background:var(--accent-light);}
             <li><code>§AUTH-JS</code> / <code>§IDLE-JS</code> — <b>اتشالوا</b>: الدخول في <code>index.html</code> بس، ومفيش خروج تلقائي بالوقت في الهب</li>
             <li><code>§SCAN</code> — <code>handleScanCountInput</code> · <code>§SCAN::plausibility</code> (مسح باركود المنتج اتنقل لـ<code>§ENTRY</code>)</li>
             <li><code>§ENTRY</code> — مربع الإدخال الموحّد (<code>AUDIT_ENTRY</code> · <code>entryClassify</code> · <code>submitEntry</code> · <code>submitSku</code> · <code>lookupByBarcode</code>) — Enter بس، صندوق الفشل <code>#entryFails</code></li>
-            <li><code>§TOOL-JS</code> — الأولويات · بطاقة المنتج · لوحة التعديل · العد بالسكانر · كارت الأوردرات غير المشحونة (<b>عرض فقط</b> — مفيش أي فعل عليها من الأداة دي) · <code>§TOOL-JS::siblingSizes</code> (<code>openSizesPopup</code> — باقي مقاسات المنتج) · <code>§TOOL-JS::ordersTable</code> (<code>orderStatusBadge</code> · <code>whereaboutsCell</code>) · <code>presentWriteResult</code> (توست + صوت + <code>flashAuditOk</code>)</li>
+            <li><code>§TOOL-JS</code> — الأولويات · بطاقة المنتج · لوحة التعديل · العد بالسكانر · كارت الأوردرات غير المشحونة (<b>عرض فقط</b> — مفيش أي فعل عليها من الأداة دي) · <code>§TOOL-JS::openColorFromCurrent</code> (زرار «🎨 جرد اللون بالكامل» — بيفتح تاب جرد لون كامل) · <code>§TOOL-JS::ordersTable</code> (<code>orderStatusBadge</code> · <code>whereaboutsCell</code>) · <code>presentWriteResult</code> (توست + صوت + <code>flashAuditOk</code>)</li>
             <li><code>§BULK-JS</code> — <code>loadBulkIndex</code> · <code>processBulkScanCode</code> · <code>computeBulkRows</code> · <code>runBulkCompare</code> · <code>executeBulk</code> · <code>bms*</code> (فلاتر التاب) · <code>exportBulkXLSX</code></li>
             <li><code>§PRIORITY-JS</code> — إعداد جدول الأولويات (<code>PRIO_T</code>) · <code>applyPriorityFilters</code> · <code>sortPriorityRows</code></li>
             <li><code>§TBL-JS</code> — محرّك الجدول الموحّد: <code>tblReg</code> · <code>tblOpenPop</code> · <code>tblRefresh</code> · <code>tblEnsureW</code> (فلاتر رأس العمود + عرض الأعمدة)</li>
@@ -1593,7 +1617,7 @@ col.hl{background:var(--accent-light);}
           <h4>NOTES / QUIRKS</h4>
           <ul>
             <li><b>جدول الأوردرات غير المشحونة:</b> حالة S1/S2 والمندوب ومكان الشحنة بتيجي <b>خام</b> من <code>get_details</code> (Worker v6.2.6). القيمة الغريبة بتتعلّم ⚠ ومابتتحرّكش. مفيش أي منطق مبني على <code>zone</code>/<code>Other_Regions</code>، والفاضي في مكان الشحنة «غير مسجّل» مش «في المخزن». الحالات العابرة (New Order · WhatsApp-* · Pending Edit) معاها ⏳ وعمر الأوردر (وقت دخول الحالة نفسها مش متسجّل في شوبيفاي).</li>
-            <li><b>جرد لون كامل:</b> البحث بالكود بس (<code>get_color_variants</code> — بادئة <code>sku:CODE*</code>؛ البحث بالعبارة <code>sku:"CO1 / Beige"</code> بيرجّع صفر) والتجميع بالـ SKU (<code>CODE / COLOR / SIZE</code> بعد تطبيع المسافات والحروف). المعدود معبّى = المتوقع، «مظبوط» = <code>bulk_adjust</code> بـ<code>delta 0</code> (تاريخ جرد بس)، والمقاس المعدّل بقيمة مطلقة + CAS. صفر سكانر وصفر فهرس كامل.</li>
+            <li><b>جرد لون كامل:</b> البحث بالكود بس (<code>get_color_variants</code> — بادئة <code>sku:CODE*</code>؛ البحث بالعبارة <code>sku:"CO1 / Beige"</code> بيرجّع صفر) والتجميع بالـ SKU (<code>CODE / COLOR / SIZE</code> بعد تطبيع المسافات والحروف). الجرد الفعلي معبّى = المتوقع، «مظبوط» = <code>bulk_adjust</code> بـ<code>delta 0</code> (تاريخ جرد بس)، والمقاس المعدّل بقيمة مطلقة + CAS. صفر سكانر وصفر فهرس كامل.</li>
             <li><b>باقي مقاسات المنتج:</b> بيدوّر بـ model code (أول جزء من الـ SKU) عن طريق <code>list_skus</code> وبيفلتر بـ <code>productId</code> — في المتجر ده كل لون منتج مستقل والمتغيّرات هي المقاسات. لو النتيجة وصلت ١٠٠ بيظهر تنبيه إن القايمة ممكن تكون ناقصة.</li>
             <li><b>الفلاتر في رأس العمود:</b> محرّك <code>§TBL-JS</code> واحد للجدولين. القايمة عائمة على <code>body</code> (<code>position:fixed</code>) وبتفضل مفتوحة بعد الاختيار (حارس <code>document.contains</code>). السجل بيبعت الفلاتر والترتيب للسيرفر، والجماعي بيفلتر في المتصفح.</li>
             <li><b>عرض الأعمدة:</b> بيتقاس أول مرة على صفوف حقيقية وبيتجمّد، وآخر عمود بيمتص الفراغ عشان الجدول يملا الكارت. التاب المخفي مابيتقاسش لحد ما يظهر.</li>
@@ -1636,13 +1660,6 @@ col.hl{background:var(--accent-light);}
 </div>
 
 
-<!-- باقي مقاسات المنتج -->
-<div class="modal-overlay" id="sizesOverlay" onclick="if(event.target===this)closeSizesPopup()">
-  <div class="modal" style="max-width:520px;">
-    <div class="modal-header"><span id="sizesTitle">👟 باقي مقاسات المنتج</span><button class="modal-close-x" onclick="closeSizesPopup()">✕</button></div>
-    <div class="modal-body" style="gap:10px;"><div id="sizesList"></div></div>
-  </div>
-</div>
 
 <div id="sharedMount"></div>
 
@@ -2092,16 +2109,26 @@ document.getElementById('priorityBody').addEventListener('click',e=>{
 });
 const PRIO_COPY_ICO='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>',PRIO_OK_ICO='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // نسخ الـ SKU — clipboard API ثم احتياطي execCommand (صفحة http/iframe أو متصفح قديم)
-async function copyPrioSku(i,btn){
-  const v=priorityShown[i];if(!v)return;
+async function copyText(text,btn){
   let ok=false;
-  try{await navigator.clipboard.writeText(v.sku);ok=true;}catch{
-    try{const t=document.createElement('textarea');t.value=v.sku;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch{}
+  try{await navigator.clipboard.writeText(text);ok=true;}catch{
+    try{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch{}
   }
   if(!ok){showToast('\u062a\u0639\u0630\u0651\u0631 \u0627\u0644\u0646\u0633\u062e','error');return;}
   btn.innerHTML=PRIO_OK_ICO;btn.classList.add('is-ok');
   setTimeout(()=>{btn.innerHTML=PRIO_COPY_ICO;btn.classList.remove('is-ok');},1200);
 }
+function copyPrioSku(i,btn){const v=priorityShown[i];if(v)copyText(v.sku,btn);}
+// زرار نسخ الـ SKU الموحّد — أي مكان فيه SKU في الأداة (event delegation واحد على الصفحة، من غير onclick inline)
+function skuCopyBtn(sku){
+  if(!sku)return '';
+  return '<button type="button" class="prio-copy sku-copy" data-copy="'+esc(sku)+'" title="\u0646\u0633\u062e \u0627\u0644\u0640 SKU" aria-label="\u0646\u0633\u062e \u0627\u0644\u0640 SKU">'+PRIO_COPY_ICO+'</button>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.sku-copy[data-copy]');if(!b)return;
+  e.preventDefault();e.stopPropagation();copyText(b.dataset.copy,b);
+},true);
+function shopifyProductUrl(productId){const id=String(productId||'').split('/').pop();return id?'https://admin.shopify.com/store/'+SHOP_HANDLE+'/products/'+id:null;}
 function openColorFromPriorityIdx(i){
   const v=priorityShown[i];if(!v)return;
   const p=parseSku(v.sku);
@@ -2295,6 +2322,7 @@ function renderProductCard(variant){
   document.getElementById('productSkuDisplay').textContent=variant.sku||'—';
   const vid=(variant.id||'').split('/').pop(),pid=(variant.product?.id||'').split('/').pop();
   document.getElementById('productSkuLink').href=pid&&vid?shopifyVariantUrl(pid,vid):'#';
+  document.getElementById('productSkuCopy').innerHTML=skuCopyBtn(variant.sku);
   const iid=(variant.inventoryItem?.id||'').split('/').pop();if(iid)document.getElementById('historyLink').href='https://admin.shopify.com/store/'+SHOP_HANDLE+'/products/inventory/'+iid+'/inventory_history?location_id=98849620290';
   const imgWrap=document.getElementById('productImgWrap'),imgUrl=variant.product?.featuredImage?.url;
   currentImgUrl=imgUrl||null;
@@ -2533,7 +2561,7 @@ function cfProductHTML(){
   const img=currentVariant.product?.featuredImage?.url||currentImgUrl,opts=currentVariant.selectedOptions||[];
   const size=skuSizeOf(currentVariant.sku,opts.length?opts[opts.length-1].value:'');
   return '<div class="cf-prod">'+(img?'<img class="cf-img" src="'+esc(img)+'" alt="" />':'<div class="cf-img cf-img-ph">📦</div>')
-    +'<div class="cf-sku">'+esc(currentVariant.sku||'—')+'</div>'+(size?'<span class="cf-size">'+esc(size)+'</span>':'')+'</div>';
+    +'<div class="cf-sku sku-wrap">'+esc(currentVariant.sku||'—')+skuCopyBtn(currentVariant.sku)+'</div>'+(size?'<span class="cf-size">'+esc(size)+'</span>':'')+'</div>';
 }
 function confirmAdjust(){
   const delta=parseInt(document.getElementById('deltaInput').value)||0,notes=document.getElementById('adjustNotes').value.trim();
@@ -2576,32 +2604,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementB
 
 
 
-// ─── §TOOL-JS::siblingSizes — «باقي مقاسات المنتج» ───
-// المنتج على المتجر ده = لون واحد، والمتغيّرات = المقاسات (productId هو اللون). بنجيب بالـ model code وبنفلتر بـ productId.
-let sizesSeq=0,sizesData=[];
-function closeSizesPopup(){document.getElementById('sizesOverlay').classList.remove('open');sizesSeq++;}
-async function openSizesPopup(){
+// ─── §TOOL-JS::openColorFromCurrent — «🎨 جرد اللون بالكامل» (v1.92.0): يفتح تاب جرد لون كامل على لون المنتج الحالي مباشرة ───
+// (بدّل نافذة «باقي مقاسات المنتج»). المنتج على المتجر ده = لون واحد، فتاب اللون هو اللي بيعرض كل مقاساته بأرقام حيّة.
+function openColorFromCurrent(){
   if(!currentVariant)return;
-  const ov=document.getElementById('sizesOverlay'),list=document.getElementById('sizesList'),seq=++sizesSeq;
-  const pid=currentVariant.product?.id,cur=currentVariant.id,model=String(currentVariant.sku||'').split('/')[0].trim();
-  document.getElementById('sizesTitle').textContent='👟 باقي مقاسات المنتج — '+(currentVariant.sku||'').split('/').slice(0,2).join('/').trim();
-  list.innerHTML='<div class="dropdown-loading"><div class="loading-spinner"></div></div>';ov.classList.add('open');
-  try{
-    const data=await apiGet('list_skus',{search:model});if(seq!==sizesSeq)return;
-    const all=data.variants||[];
-    sizesData=all.filter(v=>v.product?.id===pid).sort((a,b)=>skuSizeOf(a.sku,'').localeCompare(skuSizeOf(b.sku,''),undefined,{numeric:true}));
-    if(!sizesData.length||(sizesData.length===1&&sizesData[0].id===cur)){list.innerHTML='<div class="state-box"><div class="state-icon">👟</div><p>مفيش مقاسات تانية لهذا المنتج</p></div>';return;}
-    const qty=v=>{const q=(v.inventoryItem?.inventoryLevels?.nodes?.[0]?.quantities||[]).find(x=>x.name==='available')?.quantity;return q!=null?q.toLocaleString('en-US'):'—';};
-    list.innerHTML='<div class="sizes-grid">'+sizesData.map((v,i)=>{const isCur=v.id===cur;return '<button type="button" class="size-opt" data-i="'+i+'"'+(isCur?' disabled':'')+'><span class="so-size">'+esc(skuSizeOf(v.sku,''))+'</span><span class="so-qty">'+(isCur?'الحالي':'متاح '+qty(v))+'</span></button>';}).join('')+'</div>'
-      +(all.length>=100?'<div class="orders-meta-note" style="margin-top:10px;">⚠️ نتيجة البحث وصلت للسقف (100) — ممكن تكون القايمة ناقصة</div>':'');
-  }catch(e){if(seq!==sizesSeq)return;list.innerHTML='<div class="dropdown-empty">⚠️ '+esc(e.message)+'</div>';}
+  const p=parseSku(currentVariant.sku);
+  if(!p.ok){showToast('الـ SKU مش قياسي — مش هينفع يتفتح كلون','warning');return;}
+  switchMainTab('color');
+  colorInputEl.value=p.code+' '+p.color;
+  colorGuardPending(()=>colorLoadCode(p.code,p.color,colorKeyOf(p.color)));
 }
-document.getElementById('sizesList').addEventListener('click',e=>{
-  const b=e.target.closest('.size-opt');if(!b||b.disabled)return;
-  const v=sizesData[+b.dataset.i];if(!v)return;
-  closeSizesPopup();priorityMode={active:false,currentProductId:null};selectVariant(v,true);   // يفتح المقاس ده في الجرد الفردي
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSizesPopup();});
 
 let ordersCollapsed=false;
 function setOrdersCollapsed(c){ordersCollapsed=c;document.getElementById('ordersBodyWrap').classList.toggle('collapsed',c);document.getElementById('collapseIcon').classList.toggle('open',!c);}
@@ -3212,7 +3224,7 @@ function renderLogTable(entries){
       <td>${esc(formatDate(e.timestamp))}</td>
       <td>${esc(formatTimeOnly(e.timestamp))}</td>
       <td>${esc((e.employee || '—').replace(/_/g, ' '))}</td>
-      <td>${e.sku ? `<span class="log-sku-badge">${esc(e.sku)}</span>` : '—'}</td>
+      <td>${e.sku ? `<span class="sku-wrap"><span class="log-sku-badge">${esc(e.sku)}</span>${skuCopyBtn(e.sku)}</span>` : '—'}</td>
       <td>${typeCell(e)}</td>
       <td class="col-num">${e.value_before ?? '—'}</td>
       <td class="col-num">${e.value_after ?? '—'}</td>
@@ -3390,7 +3402,7 @@ const BULK_COLS = [
   { k:'sku',          l:'SKU',     flt:'search' },
   { k:'size',         l:'المقاس' },
   { k:'vendor',       l:'البراند', flt:'vendor' },
-  { k:'counted',      l:'المعدود' },
+  { k:'counted',      l:'الجرد الفعلي' },
   { k:'expected',     l:'المتوقع' },
   { k:'diff',         l:'الفرق' },
   { k:'state',        l:'الحالة',  flt:'state' },
@@ -3656,10 +3668,10 @@ function setBulkLiveScan(v, count, manual){
   const size = String(v.variantTitle || '').split('/').pop().trim() || '—';
   el.className = 'bulk-live ok scan';
   el.innerHTML =
-      `<span class="bulk-live-sku">${esc(v.sku)}</span>`
+      `<span class="bulk-live-sku">${esc(v.sku)}</span>${skuCopyBtn(v.sku)}`
     + `<span class="bulk-live-size">${esc(skuSizeOf(v.sku, size))}</span>`
     + (manual ? `<span class="bulk-live-tag">(إضافة يدوية)</span>` : '')
-    + `<span class="bulk-live-num">إجمالي المعدود <b>${Number(count).toLocaleString('en-US')}</b></span>`;
+    + `<span class="bulk-live-num">إجمالي الجرد الفعلي <b>${Number(count).toLocaleString('en-US')}</b></span>`;
 }
 
 // قسم النتائج مخفي طول ما المسح شغّال — بيظهر بعد الإيقاف لو في عدّ أو نتايج
@@ -3995,6 +4007,7 @@ function renderBulkTable(){
     const skuLink = (_pid && _vid)
       ? `<a class="bulk-sku-link" href="${esc(shopifyVariantUrl(_pid, _vid))}" target="_blank" rel="noopener">${esc(r.sku)}</a>`
       : `<span class="bulk-sku-link">${esc(r.sku)}</span>`;
+    const skuCell = `<span class="sku-wrap">${skuLink}${skuCopyBtn(r.sku)}</span>`;
     // مقاس ما اتعدّش (معدود = 0) وفيه فرق (عجز/زيادة) → تنبيه أحمر
     const uncounted = (r.compared && r.counted === 0 && r.diff !== 0 && (r.state === 'short' || r.state === 'over'))
       ? '<span class="bulk-uncounted">⚠️ لم يتم عد هذا المقاس</span>' : '';
@@ -4005,7 +4018,7 @@ function renderBulkTable(){
     return `<tr class="${done ? 'is-done' : ''}${!BULK_STATES[r.state]?.sel ? ' is-blocked' : ''}${bulkScans.has(r.variantId) ? '' : ' is-zero'}">
       <td><input type="checkbox" ${sel ? 'checked' : ''} ${selectable ? '' : 'disabled'}
            onchange="toggleBulkRowIdx(${i})"></td>
-      <td>${skuLink}</td>
+      <td>${skuCell}</td>
       <td class="bulk-size-cell">${esc(r.size)}</td>
       <td>${esc(r.vendor)}</td>
       <td class="col-num">${r.counted.toLocaleString('en-US')}</td>
@@ -4096,9 +4109,10 @@ function showBulkDupDetails(){
       const v   = bulkIndex.byId.get(c.variantId) || {};
       const pid = gidTail(v.productId), vid = gidTail(c.variantId);
       if (!c.sku) return '<span class="dup-sku">—</span>';
-      return pid && vid
+      const lnk = pid && vid
         ? `<a class="dup-sku" href="https://admin.shopify.com/store/${SHOP_HANDLE}/products/${esc(pid)}/variants/${esc(vid)}" target="_blank" rel="noopener">${skuHtml(c.sku)}</a>`
         : `<span class="dup-sku">${skuHtml(c.sku)}</span>`;
+      return `<span class="sku-wrap">${lnk}${skuCopyBtn(c.sku)}</span>`;
     }).join('');
     return `<tr><td class="dup-bc"><span class="log-sku-badge">${esc(bc)}</span></td><td><div class="dup-skus">${items}</div></td></tr>`;
   }).join('');
@@ -4227,7 +4241,7 @@ async function runBulkCompare(){
 
 // ─── §BULK-JS::execute — التنفيذ الجماعي ───
 function bulkNoteFor(r){
-  let s = `جرد جماعي — معدود ${r.counted} مقابل المتوقع ${r.expected}`;
+  let s = `جرد جماعي — الجرد الفعلي ${r.counted} مقابل المتوقع ${r.expected}`;
   s += ` (سكانر ${r.scanned}${r.manual ? ` + يدوي ${r.manual}` : ''})`;
   if (r.packed)             s += ` · مغلَّف ${r.packed}`;
   if (r.untouched)          s += ' · ما اتمسحش (باقي مقاسات المنتج)';
@@ -4421,7 +4435,7 @@ async function exportBulkXLSX(){
       'الباركود':       r.barcode || null,
       'سكانر':          r.scanned,
       'يدوي':           r.manual,
-      'المعدود':        r.counted,
+      'الجرد الفعلي':  r.counted,
       'المتوقع':        r.expected,
       'الفرق':          r.diff,
       'available':      r.available,
@@ -4777,7 +4791,24 @@ async function colorLoadOrders(){
     : (failed.length ? '' : '<div class="state-box"><div class="state-icon">✅</div><p>لا توجد أوردرات Unfulfilled لهذا اللون</p></div>'));
   colorSetOrdersCollapsed(!total);   // فيه أوردرات = مفتوح تلقائيًا
 }
-async function colorRefresh(){ await colorCompare(); colorLoadOrders(); }
+// «تحديث» = الأرقام الحيّة + بيانات المنتج نفسها (الحالة · الصورة · تواريخ الجرد) — الحالة ممكن تتغيّر من الأدمن
+async function colorRefresh(){
+  if (colorBusy || !colorSel) return;
+  const code = colorData.code, key = colorSel;
+  const metaP = apiGet('get_color_variants', { code }).catch(() => null);
+  await colorCompare();
+  const data = await metaP;
+  if (data && colorSel === key){
+    colorSetData(code, data);
+    if (!colorData.groups.has(key)){
+      colorSel = null; colorResetSession(); renderColorPicker();
+      showToast('اللون ده ماعادش موجود في الكود — اتحدّثت قايمة الألوان', 'warning', 7000);
+      return;
+    }
+    renderColorHead(); renderColorOdd(); renderColorTable();
+  } else if (!data) showToast('تعذّر تحديث بيانات المنتج (الحالة) — الأرقام اتحدّثت', 'warning', 6000);
+  colorLoadOrders();
+}
 function colorBack(){
   if (colorBusy) return;
   colorGuardPending(() => { colorSel = null; colorFilter = ''; colorResetSession(); renderColorPicker(); });
@@ -4795,6 +4826,12 @@ function colorToneOf(g){
   if (st.some(x => x !== 'ACTIVE' && x !== 'DRAFT')) return 'other';
   return st.includes('DRAFT') ? 'draft' : 'active';
 }
+// كود المنتج (NF1 / Black) = رابط لصفحة المنتج على شوبيفاي (أول productId في اللون)
+function colorProductLink(g){
+  const label = `${colorData.label} / ${g.name}`;
+  const url = shopifyProductUrl([...g.productIds][0]);
+  return url ? `<a class="cf-prod-link" href="${esc(url)}" target="_blank" rel="noopener" title="فتح صفحة المنتج على شوبيفاي">${esc(label)}</a>` : esc(label);
+}
 function renderColorHead(){
   const g = colorData.groups.get(colorSel);
   const img = g.image ? `<img class="item-thumb" src="${esc(g.image)}" alt="">` : `<span class="item-thumb item-thumb-ph"></span>`;
@@ -4804,10 +4841,10 @@ function renderColorHead(){
   document.getElementById('colorBar').className = 'color-bar' + (tone ? ' tone-' + tone : '');
   document.getElementById('colorHead').className = 'color-head' + (tone ? ' tone-' + tone : '');
   document.getElementById('colorHead').innerHTML = `${img}
-    <div class="status-box ${st === 'ACTIVE' ? 'sb-ACTIVE' : st === 'DRAFT' ? 'sb-DRAFT' : 'sb-OTHER'}" title="حالة المنتج"><span class="sb-lbl">الحالة</span><span class="sb-val">${esc(COLOR_STATUS_LABEL[st] || st || '—')}</span></div>
-    <div class="brand-box" title="البراند"><span class="sb-lbl">البراند</span><span class="sb-val">${esc(brand)}</span></div>
+    <div class="status-box ${st === 'ACTIVE' ? 'sb-ACTIVE' : st === 'DRAFT' ? 'sb-DRAFT' : 'sb-OTHER'}" title="حالة المنتج"><span class="sb-val">${esc(COLOR_STATUS_LABEL[st] || st || '—')}</span></div>
+    <div class="brand-box" title="البراند"><span class="sb-val">${esc(brand)}</span></div>
     <div class="color-head-main">
-      <div class="color-head-title">${esc(colorData.label)} / ${esc(g.name)}</div>
+      <div class="color-head-title sku-wrap">${colorProductLink(g)}${skuCopyBtn(colorData.label + ' / ' + g.name)}</div>
       <div class="color-head-sub">${colorGroupFlags(g)}</div></div>
     <div class="color-head-side"><button type="button" class="sizes-btn" id="colorBackBtn" onclick="colorBack()">🎨 باقي ألوان الكود</button>
       <button type="button" class="sizes-btn" id="colorArchiveBtn" onclick="colorArchive()">🗄️ أرشفة المنتج</button>
@@ -4899,13 +4936,13 @@ function colorRowHTML(r){
   return `<tr data-vid="${esc(r.variantId)}" class="${r.done ? 'is-done' : ''}${!r.selectable && !r.done ? ' is-blocked' : ''}">
     <td class="c-sel"><input type="checkbox" data-selvid="${esc(r.variantId)}" ${r.selected ? 'checked' : ''} ${r.selectable ? '' : 'disabled'}></td>
     <td class="bulk-size-cell"><span class="size-badge">${esc(r.size)}</span></td>
-    <td>${skuLink}</td>
+    <td><span class="sku-wrap">${skuLink}${skuCopyBtn(r.sku)}</span></td>
     <td class="col-num q-av val-available">${r.compared ? r.available.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
     <td class="col-num q-co val-committed">${r.compared ? r.committed.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
     <td class="col-num q-pk val-packed">${r.compared ? r.packed.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
     <td class="col-num q-oh val-onhand${r.compared && r.state === 'other_states' ? ' is-odd' : ''}">${r.onHand == null ? '—' : Number(r.onHand).toLocaleString('en-US')}</td>
     <td class="col-num c-exp q-ex" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${r.compared ? r.expected.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
-    <td class="c-cnt"><div class="color-stepper"><button type="button" class="color-step minus" data-stepvid="${esc(r.variantId)}" data-d="-1" ${canType ? '' : 'disabled'} aria-label="نقّص">−</button><input type="text" inputmode="numeric" class="color-count${r.edited ? ' is-edited' : ''}" data-cntvid="${esc(r.variantId)}" value="${r.compared ? esc(String(r.counted)) : ''}" ${canType ? '' : 'disabled'} aria-label="المعدود للمقاس ${esc(r.size)}"><button type="button" class="color-step" data-stepvid="${esc(r.variantId)}" data-d="1" ${canType ? '' : 'disabled'} aria-label="زوّد">+</button></div></td>
+    <td class="c-cnt"><div class="color-stepper"><button type="button" class="color-step minus" data-stepvid="${esc(r.variantId)}" data-d="-1" ${canType ? '' : 'disabled'} aria-label="نقّص">−</button><input type="text" inputmode="numeric" class="color-count${r.edited ? ' is-edited' : ''}" data-cntvid="${esc(r.variantId)}" value="${r.compared ? esc(String(r.counted)) : ''}" ${canType ? '' : 'disabled'} aria-label="الجرد الفعلي للمقاس ${esc(r.size)}"><button type="button" class="color-step" data-stepvid="${esc(r.variantId)}" data-d="1" ${canType ? '' : 'disabled'} aria-label="زوّد">+</button></div></td>
     <td class="col-num c-diff"><span class="bulk-diff ${diffCls}">${esc(colorDiffTxt(r))}</span></td>
     <td class="c-state">${colorStateCell(r)}</td>
     <td>${colorAuditCell(r.v)}</td>
@@ -5004,16 +5041,16 @@ function updateColorButtons(rows){
   btn.disabled = colorBusy || nSel === 0 || rows.some(r => !r.compared && !r.failed);
   const fm = n => n.toLocaleString('en-US');
   const sm = colorSelSummary(rows.filter(r => r.selected && r.compared));
-  let label = '✅ الجرد مظبوط لكل المقاسات', eff = '', cls = '';
+  let label = '✅ تسجيل الجرد مظبوط لكل المقاسات', eff = '', cls = '';
   if (nSel && sm.n === nSel){
-    if (sm.mode === 'ok') label = `✅ الجرد مظبوط لكل المقاسات (${fm(sm.n)})`;
+    if (sm.mode === 'ok') label = `✅ تسجيل الجرد مظبوط لكل المقاسات (${fm(sm.n)})`;
     else if (sm.mode === 'adjust'){ label = `🔧 تعديل ${fm(sm.nAdj)} مقاس`; cls = 'is-adjust'; }
     else { label = `🔧 تسجيل الجرد وتعديل ${fm(sm.nAdj)} مقاس (+${fm(sm.nOk)} مظبوط)`; cls = 'is-adjust'; }
     if (sm.nAdj){
       eff = `هيتعدّل رصيد ${fm(sm.nAdj)} مقاس: ` + [sm.plus ? `+${fm(sm.plus)}` : '', sm.minus ? `−${fm(sm.minus)}` : ''].filter(Boolean).join(' / ');
       if (sm.short) cls = 'is-short';
     } else eff = 'بتسجيل تاريخ الجرد بس — من غير أي تعديل على المخزون';
-  } else if (nSel) label = `✅ الجرد مظبوط لكل المقاسات (${fm(nSel)})`;
+  } else if (nSel) label = `✅ تسجيل الجرد مظبوط لكل المقاسات (${fm(nSel)})`;
   btn.textContent = label;
   btn.classList.toggle('is-adjust', cls === 'is-adjust');
   btn.classList.toggle('is-short', cls === 'is-short');
@@ -5036,9 +5073,10 @@ function colorArchiveState(){
   const rows = g.variants.map(colorBuildRow);
   if (rows.some(r => !r.compared && !r.failed)) return { ok: false, why: 'اضغط «تحديث» لمقارنة الأرصدة الحيّة الأول' };
   if (rows.some(r => r.failed)) return { ok: false, why: 'فيه مقاس فشلت مقارنته — حدّث الأرقام' };
-  const nz = rows.filter(r => r.available !== 0);
-  if (nz.length) return { ok: false, why: `فيه ${nz.length.toLocaleString('en-US')} مقاس Available مش صفر` };
-  return { ok: true, why: 'كل الـ Available = 0' };
+  // 🔴 الجرد الفعلي بيدخل في الشرط: مقاس زوّدته يدويًا (جرد فعلي > 0) بيقفل الزرار حتى لو Available لسه صفر
+  const nz = rows.filter(r => r.available !== 0 || r.counted !== 0);
+  if (nz.length) return { ok: false, why: `فيه ${nz.length.toLocaleString('en-US')} مقاس Available أو الجرد الفعلي فيه مش صفر` };
+  return { ok: true, why: 'كل الـ Available والجرد الفعلي = 0' };
 }
 function updateColorArchiveBtn(){
   const b = document.getElementById('colorArchiveBtn'); if (!b) return;
@@ -5047,43 +5085,59 @@ function updateColorArchiveBtn(){
   b.title = st.why;
   const h = document.getElementById('colorArchiveHint'); if (h) h.textContent = st.ok ? '' : st.why;
 }
-function colorArchive(){
+async function colorArchive(){
+  if (!colorArchiveState().ok || !colorSel) return;
+  // قرار الأرشفة بيتاخد على أرقام حيّة: مقارنة جديدة قبل النافذة
+  const ok = await colorCompare();
+  if (!ok) return;
   const st = colorArchiveState();
-  if (!st.ok || !colorSel) return;
+  if (!st.ok){ showToast(st.why, 'warning', 7000); return; }
   const g = colorData.groups.get(colorSel);
   const label = `${colorData.label} / ${g.name}`;
-  const body = `<div class="confirm-note" style="font-weight:800;">🗄️ <b>${esc(label)}</b></div>`
-    + `<div class="confirm-note">المنتج هيتشال من قنوات البيع ومن قايمة المنتجات في شوبيفاي (الحالة <b>Archived</b>). ممكن ترجّعه من الأدمن (تغيير الحالة).</div>`
-    + `<div class="confirm-note">الـ Worker هيراجع الأرصدة حيًّا قبل الأرشفة — لو أي مقاس Available مش صفر <b>مش هيتأرشف</b>.</div>`
-    + (g.productIds.size > 1 ? `<div class="confirm-note">⚠️ اللون ده على <b>${g.productIds.size.toLocaleString('en-US')}</b> منتجات — هتتأرشف كلها.</div>` : '');
-  openConfirm('🗄️ تأكيد أرشفة المنتج', body, 'أرشفة', 'btn-red', () => colorArchiveRun(label), 'cancel-red');
+  const img = g.image ? `<img class="cf-img" src="${esc(g.image)}" alt="">` : '<div class="cf-img cf-img-ph">📦</div>';
+  const body = '<div class="cf-audit cf-audit-lg">'
+    + `<div class="cf-prod">${img}<div class="cf-sku sku-wrap">${colorProductLink(g)}${skuCopyBtn(label)}</div></div>`
+    + (g.productIds.size > 1 ? `<div class="confirm-note">⚠️ اللون ده على <b>${g.productIds.size.toLocaleString('en-US')}</b> منتجات — هتتأرشف كلها.</div>` : '')
+    + '<div class="cf-question">هل انت متأكد انك تريد أرشفة هذا المنتج؟</div></div>';
+  openConfirm('🗄️ تأكيد أرشفة المنتج', body, 'نعم متأكد أرشف المنتج', 'btn-red', () => colorArchiveRun(label), 'cancel-red');
 }
+// الأرشفة = «✅ تسجيل الجرد مظبوط لكل المقاسات» بالكامل (نفس colorExecute) ثم الأرشفة — لو الجرد ماتسجّلش نظيف الأرشفة مابتحصلش
 async function colorArchiveRun(label){
   if (colorBusy || !colorSel) return;
   const g = colorData.groups.get(colorSel);
   const ids = [...g.productIds];
+  const audit = await colorExecute({ silent: true });
+  if (!audit) return;
+  if (!audit.clean){
+    playBeep('error');
+    showColorSummary(audit.counts, audit.total, audit.doneCount, audit.netErr, audit.sumInfo);
+    showToast('⚠️ الجرد ماتسجّلش بالكامل — الأرشفة اتلغت (المنتج ما اتأرشفش)', 'warning', 9000);
+    return;
+  }
+  const auditNote = audit.empty ? '' : ` · اتسجّل الجرد مظبوط لـ ${audit.total.toLocaleString('en-US')} مقاس`;
   colorSetBusy(true);
   let data = null, err = null;
   try {
     data = await apiPost('archive_product', { employee: currentEmployee?.username || '', label, productIds: ids });
   } catch (e){
-    // الـ Worker بيرجّع ok:false مع results لو فيه رفض — نحاول نفرد النتيجة
     err = e.message;
   } finally { colorSetBusy(false); }
+  const prefix = audit.empty ? '' : '<div class="confirm-note">✅ الجرد اتسجّل مظبوط قبل الأرشفة.</div>';
   if (err){
     playBeep('error');
-    openConfirm('❌ فشلت الأرشفة', `<div class="confirm-note">${esc(err)}</div>`
+    openConfirm('❌ فشلت الأرشفة', prefix + `<div class="confirm-note">${esc(err)}</div>`
       + (/Unknown action/i.test(err) ? '<div class="confirm-note">الـ Worker محتاج نسخة <b>6.5.0</b> (Promote).</div>' : ''), 'تمام', 'btn-red', () => {});
     return;
   }
   const bad = (data.results || []).filter(r => r.status === 'error');
   if (bad.length){
     playBeep('error');
-    openConfirm('❌ الأرشفة ما تمّتش', bad.map(r => `<div class="confirm-note">${esc(r.error || 'خطأ')}</div>`).join(''), 'تمام', 'btn-red', () => {});
+    openConfirm('❌ الأرشفة ما تمّتش', prefix + bad.map(r => `<div class="confirm-note">${esc(r.error || 'خطأ')}</div>`).join(''), 'تمام', 'btn-red', () => {});
     return;
   }
-  showToast(`✓ اتأرشف: ${label}`, 'success', 5000);
+  showToast(`✓ اتأرشف: ${label}${auditNote}`, 'success', 6000);
   playBeep('success');
+  colorDoneKeys.add(colorData.code.toLowerCase() + '|' + colorSel);
   const code = colorData.code, filter = colorFilter;
   colorSel = null; colorResetSession();
   try { colorSetData(code, await apiGet('get_color_variants', { code })); } catch {}
@@ -5146,55 +5200,49 @@ async function colorConfirmAll(){
   if (!exec.length){ showToast('مفيش مقاسات محدّدة للتسجيل', 'warning'); return; }
   const g = colorData.groups.get(colorSel);
 
-  const nAdjust = exec.filter(r => r.diff !== 0).length;
-  const nOk     = exec.length - nAdjust;
-  const plus  = exec.reduce((s, r) => s + (r.diff > 0 ?  r.diff : 0), 0);
-  const minus = exec.reduce((s, r) => s + (r.diff < 0 ? -r.diff : 0), 0);
   const nNeg  = exec.filter(r => r.available + r.diff < 0).length;
   const changed = rows.filter(r => !r.edited && before.has(r.variantId) && before.get(r.variantId) !== r.expected).length;
   const skipped = rows.filter(r => !r.selected && !r.done).length;
 
   const fmt = n => n.toLocaleString('en-US');
   const img = g.image ? `<img class="cf-img" src="${esc(g.image)}" alt="">` : '<div class="cf-img cf-img-ph">📦</div>';
-  const cell = (lbl, num, cls, extra) => `<div class="cf-cell${extra ? ' ' + extra : ''}"><span class="cf-cell-lbl">${lbl}</span><span class="cf-cell-num${cls ? ' ' + cls : ''}">${num}</span></div>`;
   const notes = [];
   if (changed) notes.push(`🔄 <b>${fmt(changed)}</b> مقاس رصيده اتغيّر على شوبيفاي من وقت ما فتحت الشاشة — الأرقام فوق هي الحالية.`);
   if (skipped) notes.push(`ℹ️ <b>${fmt(skipped)}</b> مقاس مش محدّد ومش هيتسجّل.`);
   if (nNeg)    notes.push(`⚠️ <b>${fmt(nNeg)}</b> مقاس رصيده المتاح هيبقى بالسالب بعد التعديل — شوبيفاي ممكن ترفضه.`);
-  notes.push('«مظبوط» بيسجّل تاريخ الجرد بس <b>من غير أي تعديل على المخزون</b>. التعديل (لو فيه) بيتبعت كقيمة مطلقة مع تحقق من الرصيد الحالي — لو اتغيّر بيترفض من غير أي أثر.');
-  const body = '<div class="cf-audit">'
-    + `<div class="cf-prod">${img}<div class="cf-sku">${esc(colorData.label)} / ${esc(g.name)}</div></div>`
-    + '<div class="cf-section"><div class="cf-trio">'
-    + cell('هتتسجّل «مظبوط»', fmt(nOk), 'green', nOk ? 'cf-cell-new green' : '')
-    + cell('هيتعدّل رصيدها', fmt(nAdjust), nAdjust ? 'red' : '', nAdjust ? 'cf-cell-new red' : '')
-    + (nAdjust ? cell('إجمالي القطع', `+${fmt(plus)} / −${fmt(minus)}`, '') : '')
-    + '</div></div>'
-    + `<div class="cf-sizes-wrap"><div class="cf-sz-lbl">المقاسات (${fmt(exec.length)})</div><div class="cf-sizes">`
-    + exec.map(r => `<div class="cf-sz${r.diff ? ' is-diff' : ''}"><span class="cf-size">${esc(r.size)}</span>`
-        + `<span class="cf-sz-txt">${r.diff ? `على الرف ${fmt(r.expected)}<br>← معدود ${fmt(r.counted)}` : `على الرف ${fmt(r.expected)} ✓`}</span></div>`).join('')
-    + '</div></div>'
+  const adjTxt = d => d === 0 ? '<span class="cf-adj ok">مظبوط</span>'
+    : `<span class="cf-adj ${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : '-'}${fmt(Math.abs(d))}</span>`;
+  const tbl = `<div class="cf-sizes-wrap"><table class="cf-tbl"><thead><tr><th>المقاس</th><th>على الرف</th><th>الجرد الفعلي</th><th>التعديل</th></tr></thead><tbody>`
+    + exec.map(r => `<tr${r.diff ? ' class="is-diff"' : ''}><td><span class="cf-size">${esc(r.size)}</span></td><td>${fmt(r.expected)}</td><td>${fmt(r.counted)}</td><td>${adjTxt(r.diff)}</td></tr>`).join('')
+    + `</tbody></table></div>`;
+  const body = '<div class="cf-audit cf-audit-lg">'
+    + `<div class="cf-prod">${img}<div class="cf-sku sku-wrap">${colorProductLink(g)}${skuCopyBtn(colorData.label + ' / ' + g.name)}</div></div>`
+    + tbl
     + `<div class="cf-emp">👤 ${esc(currentEmployee?.displayName || '—')}</div>`
-    + '<div class="cf-note-row">' + notes.map(t => `<div class="confirm-note">${t}</div>`).join('') + '</div></div>';
+    + (notes.length ? '<div class="cf-note-row">' + notes.map(t => `<div class="confirm-note">${t}</div>`).join('') + '</div>' : '')
+    + '</div>';
   const sm = colorSelSummary(exec);
   const ttl = sm.mode === 'ok' ? '✅ تأكيد الجرد مظبوط' : sm.mode === 'adjust' ? '🔧 تأكيد تعديل الأرصدة' : '🔧 تأكيد الجرد وتعديل الأرصدة';
   const okLbl = sm.mode === 'ok' ? `تأكيد — مظبوط ${fmt(sm.n)} مقاس`
     : sm.mode === 'adjust' ? `تأكيد التعديل — ${fmt(sm.nAdj)} مقاس`
     : `تأكيد — تعديل ${fmt(sm.nAdj)} + مظبوط ${fmt(sm.nOk)}`;
   openConfirm(`${ttl} — ${esc(colorData.label)} / ${esc(g.name)}`, body, okLbl,
-    sm.short ? 'btn-red' : 'green-btn', colorExecute, 'cancel-red');
+    sm.short ? 'btn-red' : 'green-btn', () => colorExecute(), 'cancel-red');
 }
 function colorNoteFor(r, g){
   let s = `جرد لون كامل — ${colorData.label} / ${g.name}`;
-  s += r.diff === 0 ? ' — مظبوط' : ` — معدود ${r.counted} مقابل المتوقع ${r.expected}`;
+  s += r.diff === 0 ? ' — مظبوط' : ` — الجرد الفعلي ${r.counted} مقابل المتوقع ${r.expected}`;
   if (r.packed) s += ` · مغلَّف ${r.packed}`;
   if (r.odd)    s += ' · SKU غير قياسي';
   return s;
 }
-async function colorExecute(){
-  if (colorBusy || !colorSel) return;
+// opts.silent = بيتنادى من الأرشفة: بيسجّل الجرد بنفس المسار بالظبط من غير نافذة النتيجة ولا الرجوع للقايمة، وبيرجّع النتيجة للمستدعي
+async function colorExecute(opts){
+  opts = opts || {};
+  if (colorBusy || !colorSel) return null;
   const g = colorData.groups.get(colorSel);
   const batch = colorRows().filter(r => r.selected && r.compared);
-  if (!batch.length) return;
+  if (!batch.length) return opts.silent ? { clean: true, empty: true, counts: {}, total: 0, doneCount: 0, netErr: null, sumInfo: null } : undefined;
   const batchId = 'bulk-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
   const sumInfo = colorSelSummary(batch);
   const counts = { success: 0, warning: 0, error: 0, stale: 0, mismatched: 0 };
@@ -5235,8 +5283,9 @@ async function colorExecute(){
     }
   } catch (e){ netErr = e.message; }
   finally { colorSetBusy(false); }
-  showColorSummary(counts, batch.length, doneCount, netErr, sumInfo);
   const clean = !(counts.error || counts.warning || counts.mismatched || counts.stale || netErr);
+  if (opts.silent) return { clean, counts, total: batch.length, doneCount, netErr, sumInfo };
+  showColorSummary(counts, batch.length, doneCount, netErr, sumInfo);
   if (clean){
     colorDoneKeys.add(colorData.code.toLowerCase() + '|' + colorSel);
     const code = colorData.code, filter = colorFilter;
@@ -5260,7 +5309,7 @@ function showColorSummary(counts, total, doneCount, netErr, info){
     + `<div class="res-stats">` + box('نجاح', counts.success || 0, 'success') + box('تحذير', counts.warning || 0, 'warn')
     + box('فشل', (counts.error || 0) + (counts.mismatched || 0), 'error') + box('الإجمالي', total, 'total') + `</div>`;
   if (counts.stale)
-    body += `<div class="confirm-note">🔄 <b>${counts.stale.toLocaleString('en-US')}</b> مقاس رصيده اتغيّر على شوبيفاي بعد المقارنة — <b>مفيش أي تعديل اتعمل عليهم</b>. اضغط «الجرد مظبوط» تاني (الأرقام بتتحدّث تلقائيًا).</div>`;
+    body += `<div class="confirm-note">🔄 <b>${counts.stale.toLocaleString('en-US')}</b> مقاس رصيده اتغيّر على شوبيفاي بعد المقارنة — <b>مفيش أي تعديل اتعمل عليهم</b>. اضغط «تسجيل الجرد مظبوط» تاني (الأرقام بتتحدّث تلقائيًا).</div>`;
   if (counts.mismatched)
     body += `<div class="confirm-note">🔴 <b>${counts.mismatched.toLocaleString('en-US')}</b> مقاس رد الـ Worker عليه مش مطابق لترتيب الطلب — <b>راجع تاب السجل</b> قبل أي إعادة محاولة.</div>`;
   if (netErr)
