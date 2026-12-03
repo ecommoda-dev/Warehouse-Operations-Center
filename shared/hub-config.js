@@ -190,7 +190,11 @@ const ECO_WORKERS = {
   //    على Worker `1.5.x` عمود العنوان بيقول `—` على **كل** صف، والاسترجاع الخالص لسه بيترفض — **بلا أي خطأ** — فالحارس بيسمّي النسخة.
   // 🔴 `min: '1.10.0'` (v1.62.0) — تابا «أوردرات معدّلة» و«تحويل بوسطة» بينادوا `get_ready_edited` ويبعتوا `mode` في `scan`.
   //    على Worker أقدم: الطابور `Unknown action` (404) والسكان بيتعامل كأنه تاب المرتجعات (mode بيتتجاهل) — يرفض أوردر معدّل بكود `status`.
-  warehouse:{ url: 'https://package-transfer-to-warehouse-worker.ecommoda-dev.workers.dev', min: '1.10.0', label: 'مرتجعات + لواغي المكتب' },
+  // 🔴 `min: '1.13.0'` (v1.88.0) — الطابور بقى **بتاج المكتب** (`in_OFFICE_S1`/`in_OFFICE_S2`): `get_ready_to_warehouse` و
+  //    `get_ready_edited` بيدوّروا بالتاج، والرد فيه `mismatches`، وتاب «🏷️ فحص التاج» بينادي `check_office_tags`.
+  //    ⛔ على Worker أقدم الطابور بيمسح بالحالة زي الأول (شغّال بس بطيء) والتاب الجديد `Unknown action` — **بس** الرجوع
+  //    ده معناه إن الـ Worker لسه ما اتعملش له Promote؛ وفلتر الأمان/شيل التاج مش موجودين. فالحارس بيسمّي النسخة.
+  warehouse:{ url: 'https://package-transfer-to-warehouse-worker.ecommoda-dev.workers.dev', min: '1.13.0', label: 'مرتجعات + لواغي المكتب' },
   // 🔴 جرد المخزون — انضم للهب في v1.39.0 (الأداة المستقلة `Inventory-Audit-Updater`).
   // `6.2.1` = نفس `MIN_WORKER_VERSION` اللي كانت في الأداة المستقلة بالحرف — الصفحة
   // **معتمدة عليه فعلاً** (Standards #29): تاب الجرد الجماعي بيقرا `bulk_compare`
@@ -219,7 +223,7 @@ const ECO_WORKERS = {
   defects: { url: 'https://defect-products-worker.ecommoda-dev.workers.dev', min: '1.0.0', label: 'ديفوهات' },
 };
 
-const TOOL_VERSION = 'v1.87.0';                     // الهب كله — مصدر واحد (#24)
+const TOOL_VERSION = 'v1.88.0';                     // الهب كله — مصدر واحد (#24)
 const LS_SECRET    = 'warehouse_ops_worker_secret';  // مفتاح مجموعة warehouse_ops (#39)
 const SHOP_HANDLE  = '6c7e1a-53';
 
