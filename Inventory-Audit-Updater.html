@@ -1074,12 +1074,7 @@ img.cf-img{cursor:zoom-in;}
       <div class="tbl-bar-right">
         <span class="tbl-toggle open" id="prodTog">▲</span>
         <div class="results-wrap"><span class="results-label">النتائج:</span><span class="results-count" id="prodResultsCount">—</span></div>
-        <button class="priority-refresh-btn" id="prodRefreshBtn" onclick="event.stopPropagation();loadPriorityData()">↺ تحديث القائمة</button>
-        <div class="priority-ts-badge" id="prodTimestamp" onclick="event.stopPropagation()">
-          <span class="priority-ts-part">📅 <span id="prodptDate">—</span></span>
-          <span class="priority-ts-part">🕐 <span id="prodptTime">—</span></span>
-          <span class="priority-ts-relative" id="prodptRelative"></span>
-        </div>
+        <span id="prodFreshMount" onclick="event.stopPropagation()"></span>
         <div class="priority-threshold-wrap" onclick="event.stopPropagation()">
           <span class="priority-threshold-label">⏱ عتبة الجرد:</span>
           <select class="priority-threshold-sel" id="prodThreshold" onchange="applyProdFilters()" aria-label="عتبة الجرد">
@@ -1126,12 +1121,7 @@ img.cf-img{cursor:zoom-in;}
       <div class="tbl-bar-right">
         <span class="tbl-toggle open" id="prioTog">▲</span>
         <div class="results-wrap"><span class="results-label">النتائج:</span><span class="results-count" id="priorityResultsCount">—</span></div>
-        <button class="priority-refresh-btn" id="priorityRefreshBtn" onclick="event.stopPropagation();loadPriorityData()">↺ تحديث القائمة</button>
-        <div class="priority-ts-badge" id="priorityTimestamp" onclick="event.stopPropagation()">
-          <span class="priority-ts-part">📅 <span id="ptDate">—</span></span>
-          <span class="priority-ts-part">🕐 <span id="ptTime">—</span></span>
-          <span class="priority-ts-relative" id="ptRelative"></span>
-        </div>
+        <span id="priorityFreshMount" onclick="event.stopPropagation()"></span>
         <div class="priority-threshold-wrap" onclick="event.stopPropagation()">
           <span class="priority-threshold-label">⏱ عتبة الجرد:</span>
           <select class="priority-threshold-sel" id="priorityThreshold" onchange="applyPriorityFilters()" aria-label="عتبة الجرد">
@@ -1370,7 +1360,18 @@ img.cf-img{cursor:zoom-in;}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.96.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.97.0</span>
+          <span class="cl-ver-date">05-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>⚡ <b>أولويات المقاسات والمنتجات من كاش الـ Worker:</b> فتح التاب بياخد آخر تحميل لو أحدث من ٥ دقايق (Worker v6.7.0)، وزرار «تحديث» بيجيب من شوبيفاي فعلًا. وقت «آخر تحديث منذ» = وقت الجلب الحقيقي.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔄 <b>زرار «تحديث» بنفس وحدة باقي أدوات الهب</b> («آخر تحديث منذ» + شريط العمر + ↻) في التابين بدل الزرار والبادج القديمين.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🚀 <b>فحص التغليف بيبدأ بالتوازي</b> مع تحميل الأولويات بدل ما يستنى لحد ما تخلص (النتيجة بتتجاهل لو مفيش P1/P2 أو التحميل اتلغى).</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.96.0</span>
           <span class="cl-ver-date">03-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -2025,48 +2026,39 @@ function effPriority(v){
 function getDaysSince(d){if(!d)return Infinity;return Math.floor((Date.now()-new Date(d).getTime())/86400000);}
 function needsAudit(d,t){return getDaysSince(d)>t;}
 
-// Update timestamp badge in toolbar
+// «آخر تحديث منذ» + زرار «تحديث» — الوحدة الموحّدة من core.js (نفس باقي أدوات الهب). الوقت = وقت جلب الـ Worker الفعلي
+// من شوبيفاي (`cachedAt`)، مش وقت وصول الرد — لو الرد من كاش الـ Worker الوقت بيبقى أقدم وده الصادق.
 function updatePriorityTimestamp(){
-  if(!lastPriorityRefreshTime)return;
-  const el=document.getElementById('priorityTimestamp');if(!el)return;
-  const d=lastPriorityRefreshTime;
-  // توقيت القاهرة المحسوب — مش getHours() المحلي بتاع جهاز الموظف
-  const pt=cairoParts(d);let h=+pt.hour;const ampm=h>=12?'مساءً':'صباحاً';h=h%12||12;
-  document.getElementById('ptDate').textContent=`${pt.day} / ${pt.month} / ${pt.year}`;
-  document.getElementById('ptTime').textContent=`${String(h).padStart(2,'0')}:${pt.minute} ${ampm}`;
-  const diffSec=Math.floor((Date.now()-d.getTime())/1000);
-  let rel;
-  if(diffSec<60)rel='(\u0627\u0644\u0622\u0646)';
-  else if(diffSec<3600){const n=Math.floor(diffSec/60);rel='(\u0645\u0646\u0630 '+n+(n===1?' \u062f\u0642\u064a\u0642\u0629':' \u062f\u0642\u0627\u0626\u0642')+')';}
-  else if(diffSec<86400){const n=Math.floor(diffSec/3600);rel='(\u0645\u0646\u0630 '+n+(n===1?' \u0633\u0627\u0639\u0629':' \u0633\u0627\u0639\u0627\u062a')+')';}
-  else{const n=Math.floor(diffSec/86400);rel='(\u0645\u0646\u0630 '+n+(n===1?' \u064a\u0648\u0645':' \u0623\u064a\u0627\u0645')+')';}
-  document.getElementById('ptRelative').textContent=rel;
-  el.style.display='flex';
-  ['ptDate','ptTime','ptRelative'].forEach(id=>{const a=document.getElementById(id),b=document.getElementById('prod'+id);if(a&&b)b.textContent=a.textContent;});
-  const pe=document.getElementById('prodTimestamp');if(pe)pe.style.display='flex';
+  ['priorityFresh','prodFresh'].forEach(id=>ecoFreshUnitSet(id,lastPriorityRefreshTime));
 }
-setInterval(()=>{if(lastPriorityRefreshTime)updatePriorityTimestamp();},60000);
+document.getElementById('priorityFreshMount').innerHTML=ecoFreshUnitHTML({id:'priorityFresh',onclick:'loadPriorityData(true)',btnId:'priorityRefreshBtn'});
+document.getElementById('prodFreshMount').innerHTML=ecoFreshUnitHTML({id:'prodFresh',onclick:'loadPriorityData(true)',btnId:'prodRefreshBtn'});
+setInterval(()=>updatePriorityTimestamp(),30000);   // نبضة عرض — صفر شبكة
 
-async function loadPriorityData(){
+// force=true (زرار «تحديث»): الـ Worker يتخطّى الكاش ويجيب من شوبيفاي. فتح التاب من غير force بيقبل كاش الـ Worker (٥ دقايق).
+async function loadPriorityData(force){
   if(prioLoadAbort||bulkLoadAbort)return;
-  const body=document.getElementById('priorityBody'),statsBar=document.getElementById('priorityStatsBar'),refreshBtn=document.getElementById('priorityRefreshBtn');
-  priorityShown=[];shelfMap=null;shelfSeq++;renderShelfNote(null);
+  const body=document.getElementById('priorityBody'),statsBar=document.getElementById('priorityStatsBar');
+  priorityShown=[];shelfMap=null;const seq=++shelfSeq;renderShelfNote(null);
+  ['priorityFresh','prodFresh'].forEach(id=>ecoFreshUnitLoading(id,true));
+  // فحص التغليف بيبدأ **بالتوازي** مع تحميل الأولويات (بدل بعدها) — لو مفيش P1/P2 النتيجة بتتجاهل
+  const shelfP=apiGet('get_audit_shelf').then(d=>({d}),e=>({e}));
   body.innerHTML='<tr><td colspan="6"><div class="state-box"><div class="state-icon">🎯</div><p>جاري تحميل أولويات المقاسات والمنتجات...</p></div></td></tr>';
-  statsBar.style.display='none';if(refreshBtn)refreshBtn.disabled=true;
+  statsBar.style.display='none';
   renderPriorityTruncWarn(null);
   prodSetMsg('🧭','جاري تحميل أولويات المنتجات...');
   openLoadOverlay('⏳ انتظر ثواني لتحميل الأولويات من شوبيفاي...','الوقت المتوقع 15 - 30 ثانية (نصف دقيقة).');
   prioLoadAbort=new AbortController();
   let ok=false;
   try{
-    const data=await apiGet('get_audit_priorities',{},prioLoadAbort.signal);
+    const data=await apiGet('get_audit_priorities',force===true?{refresh:'1'}:{},prioLoadAbort.signal);
     priorityData=data.variants||[];
     renderPriorityTruncWarn(data);
-    lastPriorityRefreshTime=new Date();
+    lastPriorityRefreshTime=data.cachedAt?new Date(data.cachedAt):new Date();
     updatePriorityTimestamp();
     applyPriorityFilters();
     applyProdFilters();
-    showToast('تم تحميل '+priorityData.length.toLocaleString('en-US')+' variant ✓','success');
+    showToast('تم تحميل '+priorityData.length.toLocaleString('en-US')+' variant ✓'+(data.cached?' (من الكاش)':''),'success');
     ok=true;
   }
   catch(e){
@@ -2082,27 +2074,21 @@ async function loadPriorityData(){
       showToast('خطأ: '+e.message,'error');
     }
   }
-  finally{prioLoadAbort=null;closeLoadOverlay();if(refreshBtn)refreshBtn.disabled=false;}
-  if(ok)loadPriorityShelf();   // بعد رسم القايمة ومن غير ما نوقف حد — فشله مايمسّش القايمة
+  finally{prioLoadAbort=null;closeLoadOverlay();['priorityFresh','prodFresh'].forEach(id=>ecoFreshUnitLoading(id,false));}
+  if(ok)applyPriorityShelf(shelfP,seq);   // الرد اتبدأ بدري بالتوازي — فشله مايمسّش القايمة
 }
 
 // فحص التغليف للأصناف المحجوزة (P1/P2) — مسح واحد للأوردرات المفتوحة في الـ Worker (get_audit_shelf).
 // بيتنادى بس لو فيه صنف محجوز في الأولويات. الفشل = القايمة زي ما هي + تنبيه (مفيش تنزيل من غير دليل).
-async function loadPriorityShelf(){
+async function applyPriorityShelf(shelfP,seq){
   if(!priorityData||!priorityData.some(v=>{const p=getPriority(v.available,v.committed);return p===1||p===2;}))return;
-  const seq=++shelfSeq;
   renderShelfNote({state:'loading'});
-  try{
-    const data=await apiGet('get_audit_shelf');
-    if(seq!==shelfSeq)return;                      // اتعمل تحديث تاني في النص — الرد ده قديم
-    shelfMap=data.shelf||{};
-    renderShelfNote(data.truncated===true?{state:'truncated',cap:data.cap}:null);
-    applyPriorityFilters();
-  }catch(e){
-    if(seq!==shelfSeq)return;
-    shelfMap=null;
-    renderShelfNote({state:'failed',msg:e.message});
-  }
+  const r=await shelfP;
+  if(seq!==shelfSeq)return;                      // اتعمل تحديث تاني في النص — الرد ده قديم
+  if(r.e){shelfMap=null;renderShelfNote({state:'failed',msg:r.e.message});return;}
+  shelfMap=r.d.shelf||{};
+  renderShelfNote(r.d.truncated===true?{state:'truncated',cap:r.d.cap}:null);
+  applyPriorityFilters();
 }
 function renderShelfNote(n){
   const box=document.getElementById('priorityShelfNote');if(!box)return;
