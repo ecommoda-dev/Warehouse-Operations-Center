@@ -31,6 +31,7 @@ const BASE = `http://127.0.0.1:${server.address().port}`;
 const PAGE = 'Inventory-Audit-Updater.html';
 const SECRET = 'test-secret-warehouse-ops';
 const WORKER = 'https://inventory-audit-updater-worker.ecommoda-dev.workers.dev';
+const WAREHOUSE = 'https://package-transfer-to-warehouse-worker.ecommoda-dev.workers.dev';   // §OFFICE-JS — get_office_pieces (v1.98.0)
 
 let pass = 0, fail = 0;
 const ok  = (m) => { pass++; console.log('  ✅', m); };
@@ -70,7 +71,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -81,6 +82,22 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
   // الخطوط وexceljs من CDN خارجي — محجوبين في بيئة الفحص، والفشل ده مش من الصفحة.
   await page.route(url => /fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/.test(url.hostname), r =>
     r.fulfill({ status: 200, headers: { 'Content-Type': r.request().resourceType() === 'script' ? 'text/javascript' : 'text/css' }, body: '' }));
+  // Worker المرتجعات (§OFFICE-JS): بيرد بقطع المكتب لكل variant — office = { [variantId]: info } · officeMode: ok | old | fail
+  await page.route(url => url.href.startsWith(WAREHOUSE), async route => {
+    const req = route.request();
+    const u = new URL(req.url());
+    const action = u.searchParams.get('action');
+    calls.push({ action, method: req.method(), auth: req.headers()['authorization'] || '', params: Object.fromEntries(u.searchParams), body: null, aborted: false, worker: 'warehouse' });
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors() });
+    const reply = (obj, status = 200) => route.fulfill({ status, headers: { ...cors(), 'Content-Type': 'application/json' }, body: JSON.stringify(obj) });
+    if (action === 'get_office_pieces') {
+      if (officeMode === 'old')  return reply({ error: 'Unknown action: get_office_pieces' }, 404);
+      if (officeMode === 'fail') return reply({ ok: false, error: 'boom' }, 500);
+      return reply({ ok: true, at: new Date().toISOString(), byVariant: office || {}, unmatched: [], counts: {}, partial: officePartial,
+                     failedOrders: officePartial ? ['#9999'] : [], truncated: false, warnings: [], cached: false });
+    }
+    return reply({ ok: false, error: 'unmocked ' + action }, 404);
+  });
   await page.route(url => url.href.startsWith(WORKER), async route => {
     const req = route.request();
     const u = new URL(req.url());
@@ -1456,6 +1473,162 @@ console.log('\n㉕ كاش الأولويات + زرار «تحديث» المو�
   is(pr2.length === 2 && pr2[1].params.refresh === '1', 'زرار «تحديث» بيبعت refresh=1', JSON.stringify(pr2.map(c => c.params)));
   is(errors.length === 0, 'صفر أخطاء في الكونسول', errors.join(' | '));
   await ctx.close();
+}
+
+// ═══════════════════════════════════════════════════
+console.log('\n㉖ قطع في المكتب — تنبيه + «المتوقع بعد استبعاد المكتب» (v1.98.0)');
+{
+  const LINE = (o = {}) => ({ kind: 'cancelled', orderId: '68399', orderName: '#68399', machine: 'S1', qty: 1, delta: -1, since: '2026-12-04T16:43:22Z', unknown: false, note: null, ...o });
+  const INFO = (o = {}) => ({ sku: VARIANT.sku, delta: -1, inOffice: 1, addBack: 0, missing: 0, unknownQty: 0, lines: [LINE()], ...o });
+  const OFF = { [VARIANT.id]: INFO() };
+  const scan = async (page) => {
+    await page.goto(`${BASE}/${PAGE}`);
+    await page.waitForSelector('#entryInput');
+    await page.fill('#entryInput', '12345678');
+    await page.press('#entryInput', 'Enter');
+    await page.waitForSelector('#results.visible', { timeout: 5000 });
+    await page.waitForFunction(() => document.getElementById('qtyShelf').textContent.trim() !== '—', null, { timeout: 5000 });
+  };
+  // ── فيه قطع في المكتب
+  {
+    const { ctx, page, calls, errors } = await makePage({ office: OFF });
+    await scan(page);
+    await page.waitForSelector('#qtyShelfAdj', { state: 'visible', timeout: 5000 });
+    is((await page.locator('#qtyShelf').innerText()).trim() === '5', 'الرقم الرسمي ما اتغيّرش (٥)');
+    is((await page.locator('#qtyShelfAdj').innerText()).includes('4'), 'سطر «بعد استبعاد المكتب» = ٤ (٥ − ١)', await page.locator('#qtyShelfAdj').innerText());
+    const box = await page.locator('#officeBox').innerText();
+    is(/قطعة في المكتب|قطع في المكتب/.test(box) && box.includes('#68399') && /ملغي/.test(box), 'صندوق التنبيه بالأوردر ونوعه', box);
+    is(await page.locator('#officeBox a[href*="68399"]').count() === 1, 'رقم الأوردر لينك لشوبيفاي');
+    const oc = calls.filter(c => c.action === 'get_office_pieces');
+    is(oc.length === 1 && oc[0].worker === 'warehouse' && oc[0].auth === `Bearer ${SECRET}` && oc[0].params.refresh === undefined, 'نداء واحد لـ Worker المرتجعات بسر الهب ومن غير refresh', JSON.stringify(oc));
+    // نافذة «الجرد مظبوط»
+    await page.click('#btnAuditOk');
+    await page.waitForSelector('#confirmOverlay.open', { timeout: 3000 });
+    const cb = await page.locator('#confirmBody').innerText();
+    is(cb.includes('في المكتب') && cb.includes('4'), 'نافذة «الجرد مظبوط» فيها تنبيه المكتب والرقم ٤', cb);
+    await page.click('#confirmCancelBtn');
+    // تعديل −١ = قطع المكتب بالظبط
+    await page.click('#btnWantAdjust');
+    await page.fill('#deltaInput', '-1');
+    await page.dispatchEvent('#deltaInput', 'input');
+    await page.click('#btnApplyAdjust');
+    await page.waitForSelector('#confirmOverlay.open', { timeout: 3000 });
+    const ab = await page.locator('#confirmBody').innerText();
+    is(/هو قطع المكتب بالظبط/.test(ab), 'تعديل −١ = قطع المكتب → «مش عجز حقيقي، متعدّلش»', ab);
+    await page.click('#confirmOkBtn');
+    await wait(500);
+    const adj = calls.find(c => c.action === 'adjust_inventory');
+    is(!!adj && /\[قطع في المكتب 1\]/.test(adj.body?.notes || ''), 'سبب التعديل في السجل فيه [قطع في المكتب 1]', JSON.stringify(adj?.body?.notes));
+    is(errors.length === 0, 'صفر أخطاء في الكونسول', errors.join(' | '));
+    await ctx.close();
+  }
+  // ── مفيش قطع
+  {
+    const { ctx, page, errors } = await makePage({ office: {} });
+    await scan(page);
+    await page.waitForFunction(() => /مفيش قطع في المكتب/.test(document.getElementById('officeBox').textContent), null, { timeout: 5000 });
+    is(await page.locator('#qtyShelfAdj').isHidden(), 'مفيش سطر استبعاد لما مفيش قطع');
+    is(errors.length === 0, 'صفر أخطاء', errors.join(' | '));
+    await ctx.close();
+  }
+  // ── Worker قديم / فاشل: تنبيه صريح مش صفر، والجرد مكمّل
+  for (const mode of ['old', 'fail']) {
+    const { ctx, page } = await makePage({ officeMode: mode });
+    await scan(page);
+    await page.waitForFunction(() => document.getElementById('officeBox').classList.contains('is-err'), null, { timeout: 5000 });
+    const t = await page.locator('#officeBox').innerText();
+    is(mode === 'old' ? t.includes('1.15.0') : t.includes('تعذّر'), `Worker ${mode}: رسالة صريحة`, t);
+    is(!/مفيش قطع في المكتب/.test(t) && await page.locator('#qtyShelfAdj').isHidden(), `Worker ${mode}: مش بيتقري «مفيش قطع»`);
+    is(await page.locator('#btnAuditOk').isEnabled(), `Worker ${mode}: الجرد مش متحجوب`);
+    await page.click('#btnAuditOk');
+    await page.waitForSelector('#confirmOverlay.open', { timeout: 3000 });
+    is((await page.locator('#confirmBody').innerText()).includes('قطع المكتب'), `Worker ${mode}: نافذة التأكيد فيها تنبيه الفحص`);
+    await ctx.close();
+  }
+  // ── أوردر معدّل بقطعة اتضافت (delta موجب) + بيانات ناقصة
+  {
+    const add = { [VARIANT.id]: INFO({ delta: 1, inOffice: 0, addBack: 1, lines: [LINE({ kind: 'edited_added', delta: 1 })] }) };
+    const { ctx, page } = await makePage({ office: add, officePartial: true });
+    await scan(page);
+    await page.waitForSelector('#qtyShelfAdj', { state: 'visible', timeout: 5000 });
+    is((await page.locator('#qtyShelfAdj').innerText()).includes('6'), 'قطعة اتضافت بعد التغليف: المتوقع بعد التصحيح ٦');
+    const t = await page.locator('#officeBox').innerText();
+    is(t.includes('محسوبة «مغلّفة»') && t.includes('الفحص ناقص') && t.includes('#9999'), 'تنبيه الإضافة + «الفحص ناقص» بالأوردر اللي فشل', t);
+    await ctx.close();
+  }
+  // ── زرار «تحديث» بيبعت refresh=1
+  {
+    const { ctx, page, calls } = await makePage({ office: OFF });
+    await scan(page);
+    await page.waitForSelector('#qtyShelfAdj', { state: 'visible', timeout: 5000 });
+    await page.click('#refreshBtn');
+    await wait(800);
+    const oc = calls.filter(c => c.action === 'get_office_pieces');
+    is(oc.length === 2 && oc[1].params.refresh === '1', '«تحديث» بيتخطّى كاش قطع المكتب (refresh=1)', JSON.stringify(oc.map(c => c.params)));
+    await ctx.close();
+  }
+  // ── جرد لون كامل
+  {
+    const V = (sku, pid, o = {}) => ({ variantId: 'gid://shopify/ProductVariant/' + sku.replace(/\W+/g, ''), productId: 'gid://shopify/Product/' + pid,
+      inventoryItemId: 'gid://shopify/InventoryItem/' + sku.replace(/\W+/g, ''), sku, barcode: '1' + Math.abs(sku.length * 7919),
+      variantTitle: sku.split('/').pop().trim(), productTitle: 'CO1', productStatus: 'ACTIVE', vendor: 'Columbia', image: null,
+      available: 0, committed: 0, onHand: 0, lastAuditDate: null, lastAuditEmployee: null, ...o });
+    const COLOR = [
+      V('CO1 / Beige / 42', 11, { available: 3, onHand: 3 }),
+      V('CO1 / Beige / 43', 11, { available: 2, onHand: 2 }),
+      V('CO1 / Beige / 44', 11, { available: 4, onHand: 4 }),
+    ];
+    const vid = n => 'gid://shopify/ProductVariant/CO1Beige' + n;
+    const colorOff = {
+      [vid(42)]: INFO({ sku: 'CO1 / Beige / 42', delta: -1, inOffice: 1, lines: [LINE({ sku: 'CO1 / Beige / 42' })] }),
+      [vid(43)]: INFO({ sku: 'CO1 / Beige / 43', delta: 0, inOffice: 0, unknownQty: 1, lines: [LINE({ kind: 'edited', delta: 0, unknown: true, qty: 1, note: 'مفيش لقطة تغليف' })] }),
+    };
+    const open = async (opts) => {
+      const r = await makePage({ color: COLOR, ...opts });
+      await r.page.goto(`${BASE}/${PAGE}`);
+      await r.page.waitForSelector('#mainTabColor');
+      await r.page.click('#mainTabColor');
+      await r.page.fill('#colorInput', 'co1 beig'); await r.page.press('#colorInput', 'Enter');
+      await r.page.waitForSelector('#colorBody tr[data-vid]', { timeout: 5000 });
+      await r.page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 5000 });
+      return r;
+    };
+    {
+      const { ctx, page, calls, errors } = await open({ office: colorOff });
+      await page.waitForFunction(() => document.querySelector('#colorBody .office-chip'), null, { timeout: 5000 });
+      const r42 = await page.locator('#colorBody tr[data-vid]').nth(0).locator('.c-exp').innerText();
+      is(r42.includes('3') && r42.includes('مكتب') && r42.includes('2'), 'المقاس ٤٢: المتوقع ٣ + شارة «−١ مكتب → ٢»', r42);
+      const r43 = await page.locator('#colorBody tr[data-vid]').nth(1).locator('.c-exp').innerText();
+      is(r43.includes('مكتب ؟'), 'المقاس ٤٣ (بيانات ناقصة): شارة «مكتب ؟» بلا رقم', r43);
+      is((await page.locator('#colorBody tr[data-vid]').nth(2).locator('.c-exp').innerText()).trim() === '4', 'مقاس بلا قطع مكتب = رقمه بس');
+      is((await page.locator('#colorExpTotal').innerText()).trim() === '9' && (await page.locator('#colorExpOffice').innerText()).includes('8'), 'إجمالي المتوقع الرسمي ٩ وتحته «بعد استبعاد المكتب: ٨»', await page.locator('#colorExpOffice').innerText());
+      const nt = await page.locator('#colorNotices').innerText();
+      is(nt.includes('42') && nt.includes('قطع في المكتب') && nt.includes('مش مؤكد'), 'تنبيهات اللون: المقاس ٤٢ بقطعه والمقاس ٤٣ «مش مؤكد»', nt);
+      is(calls.filter(c => c.action === 'get_office_pieces').length === 1, 'نداء واحد لقطع المكتب للون كله');
+      // تأكيد: المقاس ٤٢ معدّل −١ = قطع المكتب
+      await page.click('#colorSelAllBtn');
+      await page.fill('#colorBody tr[data-vid]:nth-child(1) .color-count', '2');
+      await page.press('#colorBody tr[data-vid]:nth-child(1) .color-count', 'Enter');
+      await page.click('#colorConfirmBtn');
+      await page.waitForSelector('#confirmOverlay.open', { timeout: 5000 });
+      const cb = await page.locator('#confirmBody').innerText();
+      is(/هو قطع المكتب بالظبط/.test(cb) && cb.includes('42'), 'نافذة التأكيد: الفرق −١ في ٤٢ = قطع المكتب «متعدّلش»', cb);
+      await page.click('#confirmOkBtn');
+      await wait(900);
+      const ba = calls.find(c => c.action === 'bulk_adjust');
+      const it42 = (ba?.body?.items || []).find(i => /42/.test(i.sku));
+      is(/\[قطع في المكتب 1\]/.test(it42?.notes || ''), 'ملاحظة السجل للمقاس ٤٢ فيها [قطع في المكتب 1]', JSON.stringify(it42?.notes));
+      is(errors.length === 0, 'صفر أخطاء', errors.join(' | '));
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open({ officeMode: 'old' });
+      await page.waitForFunction(() => /1\.15\.0/.test(document.getElementById('colorNotices').textContent), null, { timeout: 5000 });
+      is((await page.locator('#colorExpOffice').innerText()).trim() === '', 'Worker قديم: مفيش رقم «بعد استبعاد» كاذب');
+      is(await page.locator('#colorBody .office-chip').count() === 0, 'Worker قديم: مفيش شارات');
+      await ctx.close();
+    }
+  }
 }
 
 server.close();

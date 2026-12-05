@@ -244,6 +244,27 @@ td.centered{text-align:center;}
 .eq-op{align-self:center;font-size:22px;font-weight:300;color:var(--text-muted);padding:0 6px;}
 .eq-op.red{color:var(--red);}.eq-op.sep{font-weight:200;color:var(--border-strong);padding:0 8px;}
 @media(max-width:640px){.eq-op{padding:0 1px;font-size:15px;}.eq-row .stat-card{padding:8px 3px;}.eq-row .stat-value{font-size:19px;}.eq-row .val-shelf{font-size:22px!important;}.eq-row .stat-label,.eq-row .stat-desc{font-size:9px;}}
+
+/* §OFFICE — قطع في المكتب (v1.98.0) */
+.stat-adj{margin-top:4px;font-size:11px;font-weight:800;color:var(--red-dark);}
+.stat-adj b{font-family:var(--font-mono);direction:ltr;unicode-bidi:isolate;}
+.office-box{margin:10px 0 0;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--amber-border);background:var(--yellow-light);color:var(--amber-dark);font-size:13px;line-height:1.9;}
+.office-box.is-ok{background:var(--surface-2);border-color:var(--border);color:var(--text-muted);}
+.office-box.is-err{background:var(--red-light);border-color:var(--red-border);color:var(--red-dark);}
+.office-box b{font-family:var(--font-mono);direction:ltr;unicode-bidi:isolate;}
+.office-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-weight:700;}
+.office-sub{margin-top:6px;font-size:12px;font-weight:600;}
+.office-at{font-size:11px;font-weight:600;opacity:.8;}
+.office-adjchip{padding:2px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--amber-border);font-size:12px;font-weight:800;color:var(--red-dark);}
+.office-retry{padding:1px 9px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-secondary);font-size:12px;font-weight:700;cursor:pointer;}
+.office-tbl{width:100%;margin-top:8px;border-collapse:collapse;font-size:12px;background:var(--surface);color:var(--text-primary);}
+.office-tbl th,.office-tbl td{padding:5px 8px;border:1px solid var(--border);text-align:center;}
+.office-tbl th{background:var(--surface-2);font-weight:800;}
+.office-q{font-weight:800;white-space:nowrap;}.office-q.neg{color:var(--red-dark);}.office-q.pos{color:var(--green-dark);}.office-q.unk{color:var(--orange-dark);}
+.office-chip{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:999px;border:1px solid var(--amber-border);background:var(--amber-light);color:var(--amber-dark);font-size:10.5px;font-weight:800;white-space:nowrap;}
+.office-chip.unk{border-color:var(--orange-border);background:var(--orange-light);color:var(--orange-dark);}
+.office-note{border-color:var(--amber-border);background:var(--yellow-light);color:var(--amber-dark);}
+.office-strong{color:var(--red-dark);}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 8px;text-align:center;box-shadow:var(--shadow);}
 .stat-label{font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
 .stat-value{font-size:24px;font-weight:700;line-height:1.1;margin:4px 0;font-variant-numeric:tabular-nums;}
@@ -926,7 +947,7 @@ img.cf-img{cursor:zoom-in;}
       </div>
     </div>
     <div class="eq-row">
-      <div class="stat-card hl"><div class="stat-label">عدد القطع على الرف</div><div class="stat-value val-shelf" id="qtyShelf">—</div><div class="stat-desc">المتوقع عند الجرد</div></div>
+      <div class="stat-card hl"><div class="stat-label">عدد القطع على الرف</div><div class="stat-value val-shelf" id="qtyShelf">—</div><div class="stat-desc">المتوقع عند الجرد</div><div class="stat-adj" id="qtyShelfAdj" style="display:none"></div></div>
       <div class="eq-op">=</div>
       <div class="stat-card"><div class="stat-label">Available</div><div class="stat-value val-available" id="qtyAvailable">—</div><div class="stat-desc">متاح للبيع</div></div>
       <div class="eq-op">+</div>
@@ -936,6 +957,7 @@ img.cf-img{cursor:zoom-in;}
       <div class="eq-op sep">|</div>
       <div class="stat-card"><div class="stat-label">On Hand</div><div class="stat-value val-onhand" id="qtyOnHand">—</div><div class="stat-desc">إجمالي المخزن</div></div>
     </div>
+    <div class="office-box is-ok" id="officeBox" style="display:none" aria-live="polite"></div>
     <div class="audit-card">
       <div class="audit-phase1">
         <div class="audit-q-btns">
@@ -1031,7 +1053,7 @@ img.cf-img{cursor:zoom-in;}
     <div class="bulk-card" id="colorDetail" style="display:none;">
       <div class="color-head" id="colorHead"></div>
       <div class="color-bar" id="colorBar">
-        <div class="color-exp" id="colorExpBox" title="مجموع «المتوقع على الرف» لكل مقاسات اللون"><i>إجمالي المتوقع على الرف</i><b id="colorExpTotal">—</b><small id="colorExpSub"></small></div>
+        <div class="color-exp" id="colorExpBox" title="مجموع «المتوقع على الرف» لكل مقاسات اللون"><i>إجمالي المتوقع على الرف</i><b id="colorExpTotal">—</b><small id="colorExpSub"></small><small id="colorExpOffice" class="office-at"></small></div>
         <button type="button" class="sizes-btn color-selall" id="colorSelAllBtn" onclick="colorToggleAll()">☑️ تحديد كل المقاسات</button>
         <div class="color-confirm-wrap"><button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ تسجيل الجرد مظبوط لكل المقاسات</button><div class="color-confirm-eff" id="colorConfirmEff"></div></div>
         <div class="bulk-card-spacer"></div>
@@ -1360,7 +1382,19 @@ img.cf-img{cursor:zoom-in;}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.97.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.98.0</span>
+          <span class="cl-ver-date">05-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>📦 <b>«قطع في المكتب» في الجرد الفردي وجرد لون كامل:</b> القطعة من أوردر ملغي/مرتجع/تسليم جزئي شوبيفاي بترجّعها لـ Available فورًا وهي لسه في المكتب، فـ«المتوقع على الرف» بيطلع أعلى من الرف الفعلي والموظف يشوف عجز وهمي. دلوقتي تنبيه تحت الأرقام بالأوردرات والكميات، ورقم تاني <b>«المتوقع بعد استبعاد المكتب»</b>. <b>الرقم الرسمي ما اتغيّرش.</b></span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>✏️ <b>الأوردر المعدّل بعد التغليف:</b> التصحيح = (الحالي − اللي في الصندوق) من لقطة التغليف في السجل — قطعة اتشالت بخدمة العملاء بتتخصم، وقطعة اتضافت بتتضاف (هي على الرف)، واللي اتشالت بأداة الحذف (بدون استرجاع) مابتتصحّحش. من غير لقطة صندوق = تنبيه بس.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🛡️ نافذة «الجرد مظبوط» و«تعديل الكمية» وتأكيد لون كامل فيها تنبيه بقطع المكتب، ولو التعديل = قطع المكتب بالظبط بتقولك «مش عجز — متعدّلش». وملاحظة التعديل في السجل بتتسجّل معاها «[قطع في المكتب N]». فشل الفحص = تنبيه صريح مش صفر، والجرد بيكمّل.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>📍 <b>محتاج Worker «مرتجعات + لواغي المكتب» v1.15.0</b> (<code>get_office_pieces</code> — قراءة بحتة) — <b>Promote من ريبو <code>Package-Transfer-To-Warehouse</code></b>. على Worker أقدم الصفحة بتشتغل والتنبيه بيقول إن الفحص محتاج النسخة. <code>warehouse.min</code> ما اترفعش.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.97.0</span>
           <span class="cl-ver-date">05-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -1685,6 +1719,7 @@ img.cf-img{cursor:zoom-in;}
             <tr><td>adjust_inventory <b>(POST)</b></td><td>تصحيح الرصيد + تسجيل تاريخ الجرد</td></tr>
             <tr><td>set_audit_date <b>(POST)</b></td><td>تأكيد إن الجرد مظبوط من غير تعديل</td></tr>
             <tr><td>get_bulk_index</td><td>باركودات الجرد الجماعي + أرصدة <b>مبدئية</b> + <code>dupBarcodes</code> + <code>truncated</code> + السقوف</td></tr>
+            <tr><td>get_office_pieces <b>(Worker المرتجعات v1.15.0)</b></td><td>قطع في المكتب لكل variant (ملغي/مرتجع/تسليم جزئي/معدّل) + <code>delta</code> لتصحيح «المتوقع» — قراءة بحتة · كاش ٦٠ ث · <code>refresh=1</code> يتخطّاه</td></tr>
             <tr><td>bulk_compare <b>(POST)</b></td><td>الأرصدة الحيّة + المغلَّف في <b>نداء واحد ولحظة واحدة</b> (<code>at</code>) — استعلام الأوردرات الغالي للأصناف اللي عليها حجز بس</td></tr>
             <tr><td>bulk_adjust <b>(POST)</b></td><td>الكتابة الجماعية بقيمة مطلقة + تحقق من الرصيد الحالي (CAS) + صف D1 لكل عنصر</td></tr>
             <tr><td>get_logs / get_logs_count / get_logs_export</td><td>السجل: صفحة · عدّ · تصدير بـ cap/total/truncated</td></tr>
@@ -2618,6 +2653,7 @@ function renderProductCard(variant){
   document.getElementById('qtyShelf').textContent='—';document.getElementById('qtyPacked').textContent='—';
   currentShelfQty=null;currentUnpacked=null;hideAdjustPanel();document.getElementById('auditInfoBox').style.display='none';
   document.getElementById('results').classList.add('visible');document.getElementById('ordersCard').style.display='none';
+  officeOnVariant(variant,_officeForceNext);_officeForceNext=false;   // §OFFICE-JS
 }
 
 // ─── §TOOL-JS::scanCount — لوحة واحدة: العد + المقارنة + الملاحظات + التنفيذ ───
@@ -2678,7 +2714,7 @@ function updateCountCompare(){
   btn.disabled=false;
   const diff=total-exp;
   if(diff===0){chip.className='diff-chip ok';chip.textContent='مطابق للمتوقع';btn.className='btn-finish-count';btn.textContent='✅ سجّل الجرد مظبوط';}
-  else{const sg=(diff>0?'+':'−')+Math.abs(diff).toLocaleString('en-US');chip.className='diff-chip no';chip.textContent='الفرق '+sg+' · الرصيد الجديد '+total.toLocaleString('en-US');btn.className='btn-finish-count adjust';btn.textContent='✔ تعديل الكمية بـ '+sg;}
+  else{const sg=(diff>0?'+':'−')+Math.abs(diff).toLocaleString('en-US');const od=currentVariant?officeDeltaOf(currentVariant.id):0;chip.className='diff-chip no';chip.textContent='الفرق '+sg+' · الرصيد الجديد '+total.toLocaleString('en-US')+(od!==0&&diff===od?' · = قطع المكتب (مش عجز)':'');btn.className='btn-finish-count adjust';btn.textContent='✔ تعديل الكمية بـ '+sg;}
 }
 function animateScanCountPulse(){
   const el=document.getElementById('scanCountNumber');
@@ -2730,6 +2766,7 @@ function confirmAuditOk(){
   const shelf=currentShelfQty!=null?currentShelfQty.toLocaleString('en-US'):'—',empName=esc(currentEmployee?.displayName||'—');
   const body='<div class="cf-audit">'+cfProductHTML()
     +'<div class="cf-section"><div class="cf-shelf"><span class="cf-shelf-lbl">عدد القطع على الرف</span><span class="cf-shelf-num">'+shelf+'</span></div></div>'
+    +officeConfirmNote(currentVariant.id,currentShelfQty,null)
     +'<div class="cf-emp">👤 '+empName+'</div></div>';
   openConfirm('✅ تأكيد: الجرد مظبوط',body,'تأكيد','green-btn',doAuditOk,'cancel-red');
 }
@@ -2811,7 +2848,7 @@ async function doApplyAdjust(){
     const data = await apiPost('adjust_inventory', {
       inventoryItemId, variantId, delta,
       employee:     currentEmployee?.username || '',
-      notes,
+      notes:        (notes + officeNoteText(variantId)).replace(/^ · /, ''),   // §OFFICE-JS
       sku:          currentVariant.sku || '',
       productTitle: currentVariant.product?.title || '',
       shelfBefore:  currentShelfQty || 0,
@@ -2848,6 +2885,7 @@ function confirmAdjust(){
     +'<div class="cf-cell"><span class="cf-cell-lbl">التعديل</span><span class="cf-cell-num '+cls+'">'+deltaStr+'</span></div>'
     +'<div class="cf-cell cf-cell-new '+cls+'"><span class="cf-cell-lbl">الكمية الجديدة</span><span class="cf-cell-num">'+fmt(newVal)+'</span></div>'
     +'</div></div>'
+    +officeConfirmNote(currentVariant.id,currentShelfQty,delta)
     +'<div class="cf-emp">👤 '+esc(currentEmployee?.displayName||'—')+'</div>'
     +(notes?'<div class="cf-notes">'+esc(notes)+'</div>':'')+'</div>';
   gateUnpacked(()=>openConfirm('🔧 تأكيد تعديل الكمية',body,'تطبيق التعديل','btn-red',doApplyAdjust,'cancel-red'));
@@ -2890,8 +2928,8 @@ function openColorFromCurrent(){
 let ordersCollapsed=false;
 function setOrdersCollapsed(c){ordersCollapsed=c;document.getElementById('ordersBodyWrap').classList.toggle('collapsed',c);document.getElementById('collapseIcon').classList.toggle('open',!c);}
 function toggleOrders(){setOrdersCollapsed(!ordersCollapsed);}
-async function refreshCurrent(){if(!currentSku)return;try{const data=await apiGet('list_skus',{search:currentSku});const variant=(data.variants||[]).find(v=>v.sku===currentSku);if(variant){currentVariant=variant;renderProductCard(variant);loadOrders(variant);}else showToast('لم يتم العثور على الـ SKU','warning');}catch(e){showToast('خطأ: '+e.message,'error');}}
-async function loadOrders(variant){document.getElementById('ordersLoading').style.display='block';document.getElementById('ordersCard').style.display='none';setOrdersCollapsed(true);try{const[ordersData]=await Promise.all([apiGet('get_details',{variantId:variant.id,productId:variant.product?.id}),loadAuditDate()]);renderOrders(ordersData.orders||[]);}catch(e){document.getElementById('ordersLoading').style.display='none';showToast('خطأ: '+e.message,'error');}}
+async function refreshCurrent(){if(!currentSku)return;_officeForceNext=true;try{const data=await apiGet('list_skus',{search:currentSku});const variant=(data.variants||[]).find(v=>v.sku===currentSku);if(variant){currentVariant=variant;renderProductCard(variant);loadOrders(variant);}else showToast('لم يتم العثور على الـ SKU','warning');}catch(e){showToast('خطأ: '+e.message,'error');}}
+async function loadOrders(variant){document.getElementById('ordersLoading').style.display='block';document.getElementById('ordersCard').style.display='none';setOrdersCollapsed(true);try{const[ordersData]=await Promise.all([apiGet('get_details',{variantId:variant.id,productId:variant.product?.id}),loadAuditDate()]);renderOrders(ordersData.orders||[]);officeRefreshUI();}catch(e){document.getElementById('ordersLoading').style.display='none';showToast('خطأ: '+e.message,'error');}}
 async function loadAuditDate(){if(!currentVariant)return;try{const data=await apiGet('get_audit_date',{variantId:currentVariant.id});if(data.auditDate)updateAuditInfo(data.auditDate,data.auditEmployee||'',data.auditNotes||'');else{document.getElementById('auditLastVal').textContent='لا يوجد تاريخ مسجّل';document.getElementById('auditInfoBox').style.display='flex';document.getElementById('auditEmpRow').style.display='none';document.getElementById('auditNotesRow').style.display='none';}}catch{document.getElementById('auditLastVal').textContent='—';document.getElementById('auditInfoBox').style.display='flex';}}
 // ─── §TOOL-JS::ordersTable — حالة S1/S2 ومكان الشحنة (ecommoda-order-lifecycle) ───
 // ألوان الحالات = Step 7 في html-builder. القيمة الغريبة بتتعرض خام + ⚠ (Rule 13: flag, don't move).
@@ -2956,6 +2994,179 @@ function renderOrders(orders){
     +(noMeta?'<div class="orders-meta-note">⚠️ حالة S1/S2 ومكان الشحنة محتاجين Worker v6.2.6 — Promote من ريبو Inventory-Audit-Updater</div>':'');
   const avail=num('qtyAvailable');currentShelfQty=avail+unpackedCommitted;document.getElementById('qtyShelf').textContent=currentShelfQty.toLocaleString('en-US');document.getElementById('qtyPacked').textContent=packedQty.toLocaleString('en-US');currentUnpacked={qty:unpackedCommitted,committed:num('qtyCommitted'),packed:packedQty,orders:unpackedNames};
   setOrdersCollapsed(false);   // فيه أوردرات فعلية = مفتوح تلقائيًا
+}
+
+// ══════════════════════════════════════════════════════
+// §OFFICE-JS — «قطع في المكتب» (v1.98.0 · قرار أحمد 05-12-2026)
+// ══════════════════════════════════════════════════════
+// 🔴 المعادلة الرسمية (`available + committed − packed`) بتفترض إن أي قطعة رجعت لـ Available على الرف. القطعة من أوردر
+//    ملغي/مرتجع/تسليم جزئي شوبيفاي رجّعتها وهي لسه في المكتب — فالموظف يشوف «عجز» وهمي ويعدّل المخزون غلط.
+//    المصدر: `get_office_pieces` من Worker «مرتجعات + لواغي المكتب» (v1.15.0) — وقائع خام + `delta` لكل variant.
+// ⛔ **الرقم الرسمي ما بيتغيّرش أبدًا** — بيتعرض جنبه «المتوقع بعد استبعاد المكتب» (`expected + delta`) + تنبيه.
+//    وقاعدة الحساب كلها في الـ Worker (مصدر واحد) — الصفحة بتعرض وبتجمع بس.
+// 🔴 **الفشل ≠ صفر:** Worker قديم/واقع = تنبيه صريح «تعذّر فحص قطع المكتب»، والجرد نفسه بيكمّل (مايتحجبش).
+const _wocWh = ecoApi(ECO_WORKERS.warehouse);
+const OFFICE_TTL_MS = 60 * 1000;
+const OFFICE_KIND = {
+  cancelled: 'ملغي', returned: 'مرتجع (استرجاع/استبدال)', partial: 'تسليم جزئي',
+  edited_removed: 'معدّل — قطعة اتشالت', edited_added: 'معدّل — قطعة اتضافت (على الرف)',
+  edited: 'معدّل ومغلّف في المكتب', missing: 'قطعة ناقصة',
+};
+let officeState = { status: 'idle', data: null, at: 0, error: null };   // idle | loading | ok | old | error
+let officeInflight = null;
+let _officeForceNext = false;       // «تحديث» في الجرد الفردي
+let colorOfficeForce = false;       // «تحديث» في جرد لون كامل
+const officeFmt = n => Number(n).toLocaleString('en-US');
+
+function officeEnsure(force) {
+  if (!force && officeState.status === 'ok' && Date.now() - officeState.at < OFFICE_TTL_MS) return Promise.resolve(officeState);
+  if (officeInflight && !force) return officeInflight;
+  officeState = { status: 'loading', data: null, at: 0, error: null };
+  const run = (async () => {
+    try {
+      const d = await _wocWh.apiGet('get_office_pieces', force ? { refresh: '1' } : {});
+      if (!d || d.ok === false) throw new Error((d && d.error) || 'رد غير متوقع من الـ Worker');
+      officeState = { status: 'ok', data: d, at: Date.now(), error: null };
+    } catch (e) {
+      const old = e && (e.status === 404 || /Unknown action/i.test(e.message || ''));
+      officeState = { status: old ? 'old' : 'error', data: null, at: 0, error: (e && e.message) || 'خطأ' };
+    }
+    if (officeInflight === run) officeInflight = null;
+    return officeState;
+  })();
+  officeInflight = run;
+  return run;
+}
+// بيرجّع null لو الفحص مش جاهز (loading/error/old) — «مش معروف» مش «مفيش».
+function officeInfo(variantId) {
+  if (officeState.status !== 'ok') return null;
+  return officeState.data?.byVariant?.[variantId]
+    || { sku: null, delta: 0, inOffice: 0, addBack: 0, missing: 0, unknownQty: 0, lines: [] };
+}
+function officeDeltaOf(variantId) { const i = officeInfo(variantId); return i ? i.delta : 0; }
+
+function officeLinesHTML(lines) {
+  if (!lines || !lines.length) return '';
+  const rows = lines.map(l => {
+    const oid = String(l.orderId || '').replace(/\D/g, '');
+    const link = oid ? `<a class="order-name-link" href="${esc(shopifyOrderUrl(oid))}" target="_blank" rel="noopener">${esc(l.orderName || '—')}</a>` : esc(l.orderName || '—');
+    let q;
+    if (l.unknown) q = `<span class="office-q unk">${officeFmt(l.qty)} ؟</span>`;
+    else if (l.kind === 'missing') q = `<span class="office-q unk">${officeFmt(l.qty)} ناقصة</span>`;
+    else if (l.delta < 0) q = `<span class="office-q neg">−${officeFmt(-l.delta)} في المكتب</span>`;
+    else if (l.delta > 0) q = `<span class="office-q pos">+${officeFmt(l.delta)} على الرف</span>`;
+    else q = `<span class="office-q zero">${officeFmt(l.qty)}</span>`;
+    const since = l.since ? esc(formatDate(l.since)) : '—';
+    return `<tr><td>${link}</td><td>${esc(OFFICE_KIND[l.kind] || l.kind)}${l.machine ? ` <small>(${esc(l.machine)})</small>` : ''}</td><td>${q}</td><td>${since}</td><td>${esc(l.note || '')}</td></tr>`;
+  }).join('');
+  return `<table class="office-tbl" data-eco-notable><thead><tr><th>الأوردر</th><th>النوع</th><th>القطع</th><th>من</th><th>ملاحظة</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function officeStateMsg() {   // رسالة الفشل/القديم — بتتكرر في الكارت والنوافذ
+  if (officeState.status === 'old') return 'فحص قطع المكتب محتاج Worker «مرتجعات + لواغي المكتب» نسخة 1.15.0 (Promote) — لحد كده الرقم الرسمي ممكن يكون أعلى من الرف لو فيه طرود راجعة في المكتب.';
+  return `تعذّر فحص قطع المكتب (${officeState.error || 'خطأ'}) — لو فيه طرود راجعة في المكتب الرقم الرسمي ممكن يكون أعلى من الرف.`;
+}
+function officeSummaryParts(info, shelf) {
+  const parts = [];
+  if (info.inOffice > 0) parts.push(`⚠️ <b>${officeFmt(info.inOffice)}</b> ${info.inOffice === 1 ? 'قطعة' : 'قطع'} في المكتب (مش على الرف)`);
+  if (info.addBack > 0) parts.push(`ℹ️ <b>${officeFmt(info.addBack)}</b> ${info.addBack === 1 ? 'قطعة' : 'قطع'} على الرف لكن محسوبة «مغلّفة» (أوردر اتعدّل بعد التغليف)`);
+  if (info.unknownQty > 0) parts.push(`⚠️ فيه أوردر معدّل/مرتجع في المكتب مفيش بيانات كفاية تحسب قطعه — الرقم مش مؤكد`);
+  if (info.missing > 0) parts.push(`❗ <b>${officeFmt(info.missing)}</b> قطعة ناقصة مسجّلة — عجز حقيقي لحد المراجعة (مش بتتخصم)`);
+  return parts;
+}
+// ─── الجرد الفردي: صندوق التنبيه تحت الأرقام + سطر «بعد استبعاد المكتب» جوّه كارت الرف ───
+function officeRefreshUI() {
+  const box = document.getElementById('officeBox'), adj = document.getElementById('qtyShelfAdj');
+  if (!box) return;
+  if (!currentVariant) { box.style.display = 'none'; if (adj) adj.style.display = 'none'; return; }
+  const st = officeState.status;
+  let cls = 'office-box', html = '';
+  if (adj) { adj.style.display = 'none'; adj.textContent = ''; }
+  if (st === 'loading' || st === 'idle') { cls += ' is-ok'; html = '⏳ بيفحص قطع المكتب…'; }
+  else if (st !== 'ok') {
+    cls += ' is-err';
+    html = `<div class="office-head">⚠️ ${esc(officeStateMsg())} <button type="button" class="office-retry" onclick="officeRetry()">↻ إعادة الفحص</button></div>`;
+  } else {
+    const info = officeInfo(currentVariant.id), d = officeState.data || {};
+    const parts = officeSummaryParts(info, currentShelfQty);
+    const partial = d.partial ? `<div class="office-sub">⚠️ الفحص ناقص${(d.failedOrders || []).length ? ` — أوردرات فشل جلبها: ${esc(d.failedOrders.join('، '))}` : ''}${d.truncated ? ' — النتيجة مقصوصة' : ''}${(d.warnings || []).length ? ' — ' + esc(d.warnings.join(' · ')) : ''}</div>` : '';
+    const atTxt = d.at ? ` · آخر فحص ${esc(formatTimeOnly(d.at))}` : '';
+    if (!parts.length) {
+      cls += ' is-ok';
+      html = `<div class="office-head">✓ مفيش قطع في المكتب للصنف ده${atTxt} <button type="button" class="office-retry" onclick="officeRetry()">↻</button></div>${partial}`;
+      if (partial) cls = 'office-box';
+    } else {
+      let adjTxt = '';
+      if (info.delta !== 0 && currentShelfQty != null) {
+        const x = currentShelfQty + info.delta;
+        adjTxt = `<span class="office-adjchip">المتوقع بعد استبعاد المكتب: <b>${officeFmt(x)}</b></span>`;
+        if (adj) { adj.style.display = 'block'; adj.innerHTML = 'بعد استبعاد المكتب: <b>' + officeFmt(x) + '</b>'; }
+      }
+      html = `<div class="office-head">${parts.join(' · ')} ${adjTxt}<span class="office-at">${atTxt}</span> <button type="button" class="office-retry" onclick="officeRetry()">↻</button></div>${partial}${officeLinesHTML(info.lines)}`;
+    }
+  }
+  box.className = cls; box.innerHTML = html; box.style.display = 'block';
+}
+function officeRetry() { officeEnsure(true).then(() => { officeRefreshUI(); if (typeof officeColorRepaint === 'function') officeColorRepaint(); }); officeRefreshUI(); }
+function officeOnVariant(variant, force) {
+  officeRefreshUI();   // loading فورًا
+  const vid = variant && variant.id;
+  officeEnsure(force).then(() => { if (currentVariant && currentVariant.id === vid) officeRefreshUI(); });
+}
+// ─── نوافذ التأكيد ───
+// delta (اختياري) = التعديل اللي الموظف هيطبّقه، عشان نقول «ده نفس قطع المكتب — متعدّلش».
+function officeConfirmNote(variantId, shelf, adjustDelta) {
+  if (officeState.status === 'loading' || officeState.status === 'idle') return '';
+  if (officeState.status !== 'ok') return `<div class="cf-note-row"><div class="confirm-note office-note">⚠️ ${esc(officeStateMsg())}</div></div>`;
+  const info = officeInfo(variantId);
+  const parts = officeSummaryParts(info, shelf);
+  if (!parts.length) return '';
+  let h = parts.join('<br>');
+  if (info.delta !== 0 && shelf != null) {
+    const x = shelf + info.delta;
+    h += `<br>العدد الفعلي على الرف المفروض يكون <b>${officeFmt(x)}</b> (مش <b>${officeFmt(shelf)}</b>).`;
+    if (adjustDelta != null && adjustDelta !== 0 && shelf + adjustDelta === x)
+      h += `<br><b class="office-strong">🔴 التعديل ده هو قطع المكتب بالظبط — مش عجز حقيقي. متعدّلش المخزون، واضغط «الجرد مظبوط» بدل التعديل.</b>`;
+  }
+  return `<div class="cf-note-row"><div class="confirm-note office-note">${h}</div></div>`;
+}
+// ملاحظة بتتضاف لسبب التعديل في السجل (D1) — بتفضل الأثر الوحيد في السجل لحد ما الـ Worker يسجّل extra
+function officeNoteText(variantId) {
+  const i = officeInfo(variantId);
+  if (!i || (!i.inOffice && !i.addBack)) return '';
+  return ` · [قطع في المكتب ${i.inOffice || 0}${i.addBack ? ` · قطع على الرف محسوبة مغلّفة ${i.addBack}` : ''}]`;
+}
+// ─── جرد لون كامل ───
+function officeColorRepaint() {
+  if (typeof colorRows !== 'function' || !colorSel) return;
+  const rows = colorRows();
+  for (const r of rows) {
+    const tr = [...document.querySelectorAll('#colorBody tr[data-vid]')].find(t => t.dataset.vid === r.variantId);
+    const td = tr && tr.querySelector('.c-exp');
+    if (td) td.innerHTML = colorExpCellHTML(r);
+  }
+  updateColorButtons(rows); renderColorNotices(rows);
+}
+function colorExpCellHTML(r) {
+  if (!r.compared) return '<span class="bulk-prov">…</span>';
+  let h = r.expected.toLocaleString('en-US');
+  const i = r.office;
+  if (i && i.delta !== 0) h += `<br><span class="office-chip" title="المتوقع بعد استبعاد المكتب: ${esc(String(r.expected + i.delta))}">${i.delta < 0 ? '⚠️ −' + officeFmt(-i.delta) + ' مكتب' : 'ℹ️ +' + officeFmt(i.delta) + ' معدّل'} → ${officeFmt(r.expected + i.delta)}</span>`;
+  else if (i && (i.unknownQty > 0 || i.missing > 0)) h += `<br><span class="office-chip unk" title="${i.unknownQty ? 'أوردر في المكتب بياناته ناقصة' : 'قطعة ناقصة مسجّلة'}">${i.unknownQty ? '⚠️ مكتب ؟' : '❗ ناقصة ' + officeFmt(i.missing)}</span>`;
+  return h;
+}
+function officeColorNotes(rows) {   // لـ renderColorNotices
+  const out = [];
+  if (officeState.status === 'old' || officeState.status === 'error') { out.push('⚠️ ' + esc(officeStateMsg())); return out; }
+  if (officeState.status !== 'ok') return out;
+  const withOff = rows.filter(r => r.office && r.office.inOffice > 0);
+  if (withOff.length) out.push(`⚠️ <b>${officeFmt(withOff.length)}</b> مقاس فيه قطع في المكتب (مش على الرف): ${withOff.map(r => `${esc(r.size)} (${officeFmt(r.office.inOffice)})`).join(' · ')} — العدد الفعلي على الرف المفروض أقل من «المتوقع» بمقدارها. ماتعدّلش الرصيد على الفرق ده.`);
+  const withAdd = rows.filter(r => r.office && r.office.addBack > 0);
+  if (withAdd.length) out.push(`ℹ️ <b>${officeFmt(withAdd.length)}</b> مقاس فيه قطع على الرف لكن محسوبة «مغلّفة» (أوردر اتعدّل بعد التغليف): ${withAdd.map(r => `${esc(r.size)} (${officeFmt(r.office.addBack)})`).join(' · ')}.`);
+  const unk = rows.filter(r => r.office && r.office.unknownQty > 0);
+  if (unk.length) out.push(`⚠️ <b>${officeFmt(unk.length)}</b> مقاس عليه أوردر معدّل/مرتجع في المكتب مفيش بيانات كفاية تحسب قطعه (${unk.map(r => esc(r.size)).join(' · ')}) — الرقم مش مؤكد.`);
+  const d = officeState.data || {};
+  if (d.partial && (withOff.length || withAdd.length || unk.length)) out.push('⚠️ فحص قطع المكتب ناقص (أوردرات فشل جلبها أو مقصوصة) — راجع الجرد الفردي للصنف.');
+  return out;
 }
 // ══════════════════════════════════════════════════════
 // §LOG-JS — Log Filter Model v2 (كل الفلترة والعدّ والترتيب server-side)
@@ -5102,6 +5313,7 @@ async function colorRefresh(){
   if (colorBusy || !colorSel) return;
   const code = colorData.code, key = colorSel;
   const metaP = apiGet('get_color_variants', { code }).catch(() => null);
+  colorOfficeForce = true;   // §OFFICE-JS — «تحديث» بيتخطّى كاش قطع المكتب
   await colorCompare();
   const data = await metaP;
   if (data && colorSel === key){
@@ -5203,7 +5415,8 @@ function colorBuildRow(v){
     inventoryItemId: (compared && live.inventoryItemId) || v.inventoryItemId,
     productTitle: v.productTitle, available, committed, onHand, packed, expected, counted, diff, edited,
     state, compared, failed, done, selectable, selected: sel, odd: !p.ok, extra: p.ok && p.extra,
-    compareError: failed ? live.error : null, result: colorResults.get(v.variantId) || null };
+    compareError: failed ? live.error : null, result: colorResults.get(v.variantId) || null,
+    office: officeInfo(v.variantId) };
 }
 function colorRows(){ return colorGroupVariants().map(colorBuildRow); }
 
@@ -5249,7 +5462,7 @@ function colorRowHTML(r){
     <td class="col-num q-co val-committed">${r.compared ? r.committed.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
     <td class="col-num q-pk val-packed">${r.compared ? r.packed.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
     <td class="col-num q-oh val-onhand${r.compared && r.state === 'other_states' ? ' is-odd' : ''}">${r.onHand == null ? '—' : Number(r.onHand).toLocaleString('en-US')}</td>
-    <td class="col-num c-exp q-ex" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${r.compared ? r.expected.toLocaleString('en-US') : '<span class="bulk-prov">…</span>'}</td>
+    <td class="col-num c-exp q-ex" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : ''}">${colorExpCellHTML(r)}</td>
     <td class="c-cnt"><div class="color-stepper"><button type="button" class="color-step minus" data-stepvid="${esc(r.variantId)}" data-d="-1" ${canType ? '' : 'disabled'} aria-label="نقّص">−</button><input type="text" inputmode="numeric" class="color-count${r.edited ? ' is-edited' : ''}" data-cntvid="${esc(r.variantId)}" value="${r.compared ? esc(String(r.counted)) : ''}" ${canType ? '' : 'disabled'} aria-label="الجرد الفعلي للمقاس ${esc(r.size)}"><button type="button" class="color-step" data-stepvid="${esc(r.variantId)}" data-d="1" ${canType ? '' : 'disabled'} aria-label="زوّد">+</button></div></td>
     <td class="col-num c-diff"><span class="bulk-diff ${diffCls}">${esc(colorDiffTxt(r))}</span></td>
     <td class="c-state">${colorStateCell(r)}</td>
@@ -5332,6 +5545,7 @@ function renderColorNotices(rows){
   if (failed) n.push(`❌ <b>${failed.toLocaleString('en-US')}</b> مقاس تعذّرت مقارنته — مش هيتنفّذ لحد ما تضغط «تحديث».`);
   const old = colorComparedAt && (Date.now() - colorComparedAt.getTime()) > 15 * 60000;
   if (old) n.push('🕐 الأرقام أقدم من 15 دقيقة — هتتحدّث تلقائيًا قبل التأكيد.');
+  n.push(...officeColorNotes(rows));   // §OFFICE-JS
   el.innerHTML = n.map(t => `<div class="bulk-note warn" style="margin-bottom:8px;">${t}</div>`).join('');
   el.style.display = n.length ? 'block' : 'none';
 }
@@ -5391,6 +5605,14 @@ function updateColorButtons(rows){
   const expTot = rows.reduce((a, r) => a + (r.compared ? r.expected : 0), 0);
   document.getElementById('colorExpTotal').textContent = allCmp ? expTot.toLocaleString('en-US') : '—';
   document.getElementById('colorExpSub').textContent = rows.length ? (allCmp ? `${rows.length.toLocaleString('en-US')} مقاس` : 'مستني المقارنة') : '';
+  {
+    const offEl = document.getElementById('colorExpOffice');
+    if (offEl){
+      const dsum = rows.reduce((a, r) => a + (r.office ? r.office.delta : 0), 0);
+      const nOff = rows.filter(r => r.office && r.office.delta !== 0).length;
+      offEl.textContent = (allCmp && nOff) ? `بعد استبعاد المكتب: ${expTot + dsum >= 0 ? (expTot + dsum).toLocaleString('en-US') : '—'}` : '';
+    }
+  }
   document.getElementById('colorCmpBtn').disabled  = colorBusy;
   document.getElementById('colorBackBtn').disabled = colorBusy;
   document.getElementById('colorGoBtn').disabled   = colorBusy;
@@ -5497,6 +5719,7 @@ async function colorCompare(){
   if (!vs.length) return false;
   ecoFreshUnitLoading('colorFresh', true);
   colorSetBusy(true);
+  const officeP = officeEnsure(colorOfficeForce); colorOfficeForce = false;   // §OFFICE-JS — بالتوازي مع المقارنة
   let ok = true, failed = 0, mismatched = 0, lastAt = null, netErr = null;
   try {
     for (let i = 0; i < vs.length; i += bulkCaps.compareChunk){
@@ -5519,6 +5742,7 @@ async function colorCompare(){
   if (netErr) showToast('خطأ في المقارنة: ' + netErr, 'error', 9000);
   else if (mismatched) { ok = false; showToast(`⚠️ ${mismatched} مقاس رد الـ Worker عليه مش مطابق — راجع تاب الجرد الفردي`, 'error', 9000); }
   else if (failed) { ok = false; showToast(`⚠️ ${failed} مقاس تعذّرت مقارنته — مش هيتنفّذ`, 'warning', 8000); }
+  await officeP; officeColorRepaint();   // §OFFICE-JS — الفشل مابيوقّفش الجرد (تنبيه بس)
   return ok;
 }
 
@@ -5542,6 +5766,10 @@ async function colorConfirmAll(){
   const notes = [];
   if (changed) notes.push(`🔄 <b>${fmt(changed)}</b> مقاس رصيده اتغيّر على شوبيفاي من وقت ما فتحت الشاشة — الأرقام فوق هي الحالية.`);
   if (nNeg)    notes.push(`⚠️ <b>${fmt(nNeg)}</b> مقاس رصيده المتاح هيبقى بالسالب بعد التعديل — شوبيفاي ممكن ترفضه.`);
+  // §OFFICE-JS — قطع في المكتب: تنبيه لكل مقاس + «الفرق ده هو قطع المكتب» لو التعديل = تصحيح المكتب بالظبط
+  notes.push(...officeColorNotes(exec).filter(t => !t.startsWith('🕐')));
+  exec.filter(r => r.office && r.office.delta !== 0 && r.diff === r.office.delta)
+      .forEach(r => notes.push(`🔴 المقاس <b>${esc(r.size)}</b>: الفرق (${esc(colorDiffTxt(r))}) هو قطع المكتب بالظبط — مش عجز حقيقي، متعدّلش الرصيد.`));
   // نفس شكل جدول التاب: عمود «الفرق» + عمود «الحالة» (بادج BULK_STATES) — من غير تلوين خلفية الصف
   const cols = '<colgroup><col class="cf-col-size"><col><col><col><col></colgroup>';
   const diffCls = d => d > 0 ? 'pos' : d < 0 ? 'neg' : 'zero';
@@ -5569,6 +5797,7 @@ function colorNoteFor(r, g){
   s += r.diff === 0 ? ' — مظبوط' : ` — الجرد الفعلي ${r.counted} مقابل المتوقع ${r.expected}`;
   if (r.packed) s += ` · مغلَّف ${r.packed}`;
   if (r.odd)    s += ' · SKU غير قياسي';
+  s += officeNoteText(r.variantId);   // §OFFICE-JS
   return s;
 }
 // opts.silent = بيتنادى من الأرشفة: بيسجّل الجرد بنفس المسار بالظبط من غير نافذة النتيجة ولا الرجوع للقايمة، وبيرجّع النتيجة للمستدعي
