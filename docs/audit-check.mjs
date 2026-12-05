@@ -1419,8 +1419,12 @@ console.log('\n㉔ أولويات المنتجات — تجميع باللون �
   const ths = (await page.locator('#prodHeadRow th').allInnerTexts()).map(t => t.trim());
   is(ths[0].includes('الصورة') && ths[1].includes('اللون') && ths[2].includes('حالة') && ths[3].includes('Available') && ths[4].includes('Committed') && ths[5].includes('المقاسات وآخر جرد') && ths[6].includes('إجراءات'), 'ترتيب أعمدة أولويات المنتجات الجديد', ths.join(' | '));
   is(await page.locator('#prodBody tr.priority-row').first().locator('.prod-img').count() === 1, 'عمود الصورة موجود (placeholder لو مفيش صورة)');
-  is(await page.locator('.tbl-bar-left #prodFreshMount').count() === 1 && await page.locator('.tbl-bar-right #prodThreshold').count() === 1, 'التحديث شمال والعتبة يمين (المنتجات)');
-  is(await page.locator('.tbl-bar-left #priorityFreshMount').count() === 1 && await page.locator('.tbl-bar-right #priorityThreshold').count() === 1, 'التحديث شمال والعتبة يمين (المقاسات)');
+  is(await page.locator('.ctl-bar .ctl-left #prodFreshMount').count() === 1 && await page.locator('.ctl-bar .ctl-right #prodThreshold').count() === 1, 'شريط تحكّم منفصل: التحديث شمال والعتبة يمين (المنتجات)');
+  is(await page.locator('.ctl-bar .ctl-left #priorityFreshMount').count() === 1 && await page.locator('.ctl-bar .ctl-right #priorityThreshold').count() === 1, 'شريط تحكّم منفصل: التحديث شمال والعتبة يمين (المقاسات)');
+  is(await page.locator('.tbl-bar #prodThreshold, .tbl-bar #priorityThreshold, .tbl-bar #prodFreshMount, .tbl-bar #priorityFreshMount').count() === 0, 'العتبة والتحديث مش جوّه شريط النتائج');
+  is(await page.locator('#prodHeadRow th[data-fk="available"], #prodHeadRow th[data-fk="committed"]').count() === 2, 'فلتر رأس العمود على Available وCommitted (المنتجات)');
+  is(await page.locator('#prodBody .prod-sub').count() === 0 && !(await page.locator('#prodBody').innerText()).includes('محتاج جرد'), 'جملة «N من M مقاس محتاج جرد» اتشالت');
+  is(await page.evaluate(() => { const sc = document.querySelector('#prodTbl').closest('.tbl-scroll'); return sc.scrollWidth <= sc.clientWidth + 1; }), 'جدول المنتجات داخل حاوية بلا سكرول أفقي (العمود الأخير ما بيخرجش)');
   // الحالة: Worker بيرجّع حالة → بادج، وغير كده «غير معروف»
   const st = await page.locator('#prodBody tr.priority-row .prod-st').allInnerTexts();
   is(st.join('|') === 'Active|Archived|غير معروف|غير معروف', 'حالة المنتج معروضة (والناقصة «غير معروف»)', st.join('|'));
