@@ -101,6 +101,9 @@
 .priority-ts-relative{font-size:11px;font-weight:600;color:var(--accent);}
 .priority-threshold-wrap{display:flex;align-items:center;gap:6px;}
 .priority-threshold-label{font-size:11px;font-weight:700;color:var(--text-secondary);}
+.tbl-bar .priority-threshold-wrap{gap:8px;padding:6px 12px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);}
+.tbl-bar .priority-threshold-label{font-size:14.5px;font-weight:800;color:var(--text-primary);}
+.tbl-bar .priority-threshold-sel{font-size:14.5px;font-weight:800;padding:6px 10px;}
 .priority-threshold-sel{border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:5px 8px;font-family:var(--font-body);font-size:12px;font-weight:600;color:var(--text-primary);background:var(--surface);cursor:pointer;outline:none;}
 .priority-stats-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;background:var(--surface);}
 .priority-stat-chip{font-family:var(--font-body);font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;border:1.5px solid;cursor:pointer;}
@@ -246,24 +249,28 @@ td.centered{text-align:center;}
 @media(max-width:640px){.eq-op{padding:0 1px;font-size:15px;}.eq-row .stat-card{padding:8px 3px;}.eq-row .stat-value{font-size:19px;}.eq-row .val-shelf{font-size:22px!important;}.eq-row .stat-label,.eq-row .stat-desc{font-size:9px;}}
 
 /* §OFFICE — قطع في المكتب (v1.98.0) */
-.stat-adj{margin-top:4px;font-size:11px;font-weight:800;color:var(--red-dark);}
+.stat-adj{margin-top:6px;display:inline-block;padding:3px 10px;border-radius:999px;border:1.5px solid var(--red-border);background:var(--red-light);font-size:11.5px;font-weight:800;color:var(--red-dark);line-height:1.5;}
 .stat-adj b{font-family:var(--font-mono);direction:ltr;unicode-bidi:isolate;}
-.office-box{margin:10px 0 0;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--amber-border);background:var(--yellow-light);color:var(--amber-dark);font-size:13px;line-height:1.9;}
+.office-box{margin:10px 0 0;padding:10px 14px;border-radius:var(--radius-sm);border:2px solid var(--red-border);background:var(--red-light);color:var(--red-dark);font-size:13px;line-height:1.9;}
 .office-box.is-ok{background:var(--surface-2);border-color:var(--border);color:var(--text-muted);}
 .office-box.is-err{background:var(--red-light);border-color:var(--red-border);color:var(--red-dark);}
 .office-box b{font-family:var(--font-mono);direction:ltr;unicode-bidi:isolate;}
 .office-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-weight:700;}
 .office-sub{margin-top:6px;font-size:12px;font-weight:600;}
 .office-at{font-size:11px;font-weight:600;opacity:.8;}
-.office-adjchip{padding:2px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--amber-border);font-size:12px;font-weight:800;color:var(--red-dark);}
+.office-adjchip{padding:2px 10px;border-radius:999px;background:var(--surface);border:1.5px solid var(--red-border);font-size:12px;font-weight:800;color:var(--red-dark);}
 .office-retry{padding:1px 9px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--surface);color:var(--text-secondary);font-size:12px;font-weight:700;cursor:pointer;}
 .office-tbl{width:100%;margin-top:8px;border-collapse:collapse;font-size:12px;background:var(--surface);color:var(--text-primary);}
 .office-tbl th,.office-tbl td{padding:5px 8px;border:1px solid var(--border);text-align:center;}
 .office-tbl th{background:var(--surface-2);font-weight:800;}
 .office-q{font-weight:800;white-space:nowrap;}.office-q.neg{color:var(--red-dark);}.office-q.pos{color:var(--green-dark);}.office-q.unk{color:var(--orange-dark);}
-.office-chip{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:999px;border:1px solid var(--amber-border);background:var(--amber-light);color:var(--amber-dark);font-size:10.5px;font-weight:800;white-space:nowrap;}
+.office-chip{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:12px;border:1.5px solid var(--red-border);background:var(--red-light);color:var(--red-dark);font-size:11px;font-weight:800;white-space:normal;line-height:1.5;max-width:200px;}
+.office-chip b{font-family:var(--font-mono);direction:ltr;unicode-bidi:isolate;}
+.bulk-note.office-red{background:var(--red-light);border:2px solid var(--red-border);color:var(--red-dark);font-weight:700;line-height:1.9;}
+.bulk-note.office-red b{font-family:var(--font-mono);direction:ltr;unicode-bidi:isolate;}
+.office-badge{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;border:1.5px solid var(--red-border);background:var(--red-light);color:var(--red-dark);font-size:11px;font-weight:800;opacity:1;}
 .office-chip.unk{border-color:var(--orange-border);background:var(--orange-light);color:var(--orange-dark);}
-.office-note{border-color:var(--amber-border);background:var(--yellow-light);color:var(--amber-dark);}
+.office-note{border-color:var(--red-border);background:var(--red-light);color:var(--red-dark);}
 .office-strong{color:var(--red-dark);}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 8px;text-align:center;box-shadow:var(--shadow);}
 .stat-label{font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
@@ -814,6 +821,9 @@ img.cf-img{cursor:zoom-in;}
 #prodTbl thead th{font-size:15px;}
 #prodTbl tbody td{font-size:16px;font-weight:700;padding:12px 8px;text-align:center;}
 #prodTbl .prio-act{font-size:14px;padding:8px 13px;}
+.prod-img{width:56px;height:56px;border-radius:var(--radius-sm);object-fit:cover;border:1px solid var(--border);background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;font-size:22px;cursor:zoom-in;vertical-align:middle;}
+.prod-img.ph{cursor:default;color:var(--text-muted);}
+#prodTbl .color-audit{font-size:12.5px;font-weight:700;}
 .prod-lvl{font-size:24px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums;display:inline-block;}
 .prod-lvl.z{color:var(--red);}
 .prod-lvl.neg{color:var(--red-darker);}
@@ -1053,7 +1063,7 @@ img.cf-img{cursor:zoom-in;}
     <div class="bulk-card" id="colorDetail" style="display:none;">
       <div class="color-head" id="colorHead"></div>
       <div class="color-bar" id="colorBar">
-        <div class="color-exp" id="colorExpBox" title="مجموع «المتوقع على الرف» لكل مقاسات اللون"><i>إجمالي المتوقع على الرف</i><b id="colorExpTotal">—</b><small id="colorExpSub"></small><small id="colorExpOffice" class="office-at"></small></div>
+        <div class="color-exp" id="colorExpBox" title="مجموع «المتوقع على الرف» لكل مقاسات اللون"><i>إجمالي المتوقع على الرف</i><b id="colorExpTotal">—</b><small id="colorExpSub"></small><small id="colorExpOffice"></small></div>
         <button type="button" class="sizes-btn color-selall" id="colorSelAllBtn" onclick="colorToggleAll()">☑️ تحديد كل المقاسات</button>
         <div class="color-confirm-wrap"><button class="bulk-btn go color-confirm" id="colorConfirmBtn" onclick="colorConfirmAll()" disabled>✅ تسجيل الجرد مظبوط لكل المقاسات</button><div class="color-confirm-eff" id="colorConfirmEff"></div></div>
         <div class="bulk-card-spacer"></div>
@@ -1096,7 +1106,6 @@ img.cf-img{cursor:zoom-in;}
       <div class="tbl-bar-right">
         <span class="tbl-toggle open" id="prodTog">▲</span>
         <div class="results-wrap"><span class="results-label">النتائج:</span><span class="results-count" id="prodResultsCount">—</span></div>
-        <span id="prodFreshMount" onclick="event.stopPropagation()"></span>
         <div class="priority-threshold-wrap" onclick="event.stopPropagation()">
           <span class="priority-threshold-label">⏱ عتبة الجرد:</span>
           <select class="priority-threshold-sel" id="prodThreshold" onchange="applyProdFilters()" aria-label="عتبة الجرد">
@@ -1117,6 +1126,7 @@ img.cf-img{cursor:zoom-in;}
         </div>
       </div>
       <div class="tbl-bar-left">
+        <span id="prodFreshMount" onclick="event.stopPropagation()"></span>
         <button class="clear-btn inactive" type="button" data-clearall="prod">✕ مسح كل الفلاتر</button>
       </div>
     </div>
@@ -1143,7 +1153,6 @@ img.cf-img{cursor:zoom-in;}
       <div class="tbl-bar-right">
         <span class="tbl-toggle open" id="prioTog">▲</span>
         <div class="results-wrap"><span class="results-label">النتائج:</span><span class="results-count" id="priorityResultsCount">—</span></div>
-        <span id="priorityFreshMount" onclick="event.stopPropagation()"></span>
         <div class="priority-threshold-wrap" onclick="event.stopPropagation()">
           <span class="priority-threshold-label">⏱ عتبة الجرد:</span>
           <select class="priority-threshold-sel" id="priorityThreshold" onchange="applyPriorityFilters()" aria-label="عتبة الجرد">
@@ -1155,6 +1164,7 @@ img.cf-img{cursor:zoom-in;}
         </div>
       </div>
       <div class="tbl-bar-left">
+        <span id="priorityFreshMount" onclick="event.stopPropagation()"></span>
         <button class="clear-btn inactive" type="button" data-clearall="prio">✕ مسح كل الفلاتر</button>
       </div>
     </div>
@@ -1382,7 +1392,18 @@ img.cf-img{cursor:zoom-in;}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.98.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.99.0</span>
+          <span class="cl-ver-date">05-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🚨 <b>تنبيهات «قطع في المكتب» بقت بثيم أحمر</b> (الجرد الفردي ولون كامل): نص «يوجد قطع مرتجعات موجودة في المكتب (مش على الرف)» بالمقاسات والأعداد، وبادج أحمر «العدد X بعد استبعاد قطع المرتجعات في المكتب» تحت الإجمالي وجوّه خلية «المتوقع». رسالة «تعذّر تحميل أوردرات المقاسات» بقت حمرا بصياغة جديدة.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🖼️ <b>«أولويات المنتجات»:</b> عمود صورة (تحميل كسول + مصغّرة، الضغط يفتح الصورة الكاملة) · الأعمدة بالترتيب الجديد · «المقاسات وآخر جرد» عمود واحد بتصميم لون كامل · شرائح المستوى مدموجة (4–7 · 8–10 · 11–20 · 21–50 · 51+).</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎛️ شريط التحكم في التابين: عتبة الجرد (و«لحد Available») يمين بخط أكبر، و«آخر تحديث + تحديث» شمال. 📍 الصور محتاجة <b>Worker v6.8.0</b> (<code>productImages</code>) — Promote من ريبو <code>Inventory-Audit-Updater</code>؛ على Worker أقدم بتظهر مربعات فاضية و<code>audit.min</code> ما اترفعش.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.98.0</span>
           <span class="cl-ver-date">05-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -2029,7 +2050,7 @@ function handleScanCountInput(){
 // §TOOL-JS
 // ══════════════════════════════════════════════════════
 let currentSku=null,currentVariant=null,currentShelfQty=null,_searchDebounce=null,currentImgUrl=null;
-let priorityData=null,priorityFiltered=[],priorityMode={active:false,currentProductId:null};
+let priorityImages={};let priorityData=null,priorityFiltered=[],priorityMode={active:false,currentProductId:null};
 let lastPriorityRefreshTime=null,priorityShown=[],prioSort={key:null,dir:null};   // priorityShown = اللي معروض فعلًا (بعد ترتيب المستخدم) · priorityFiltered = الترتيب الافتراضي (للتالي)
 let scanCountState={active:false,scannerCount:0,targetBarcode:null};
 
@@ -2087,7 +2108,7 @@ async function loadPriorityData(force){
   let ok=false;
   try{
     const data=await apiGet('get_audit_priorities',force===true?{refresh:'1'}:{},prioLoadAbort.signal);
-    priorityData=data.variants||[];
+    priorityData=data.variants||[];priorityImages=data.productImages||{};
     renderPriorityTruncWarn(data);
     lastPriorityRefreshTime=data.cachedAt?new Date(data.cachedAt):new Date();
     updatePriorityTimestamp();
@@ -2218,7 +2239,9 @@ let prodShown=[],prodAll=[],prodSort={key:null,dir:null},prodTh=30,prodMode={act
 const PROD_PAGE=100;let prodLimit=PROD_PAGE;
 const PROD_ST={ACTIVE:{t:'Active',c:'active'},DRAFT:{t:'Draft',c:'draft'},ARCHIVED:{t:'Archived',c:'archived'}};
 function prodStKey(g){return g.status&&PROD_ST[g.status]?g.status:'—';}
-function prodLvl(g){return g.avail<0?'neg':String(g.avail);}
+// شرائح المستوى: 0..3 منفصلة، وبعدها نطاقات مدموجة (4–7 · 8–10 · 11–20 · 21–50 · 51+)
+const PROD_LV=[['neg','⚠️ Available بالسالب','p0'],['0','Available = 0','p1'],['1','Available = 1','p2'],['2','Available = 2','p2'],['3','Available = 3','p3'],['r4_7','من 4 إلى 7 قطع','p4'],['r8_10','من 8 إلى 10 قطع','p5'],['r11_20','من 11 إلى 20 قطعة','p5'],['r21_50','من 21 إلى 50 قطعة','p5'],['r51p','أكثر من 50 قطعة','p5']];
+function prodLvl(g){const a=g.avail;return a<0?'neg':a<=3?String(a):a<=7?'r4_7':a<=10?'r8_10':a<=20?'r11_20':a<=50?'r21_50':'r51p';}
 function prodSetMsg(icon,msg){const b=document.getElementById('prodBody');if(b)b.innerHTML='<tr><td colspan="7"><div class="state-box"><div class="state-icon">'+icon+'</div><p>'+esc(msg)+'</p></div></td></tr>';}
 function prodBuildGroups(th){
   const m=new Map();
@@ -2278,12 +2301,9 @@ function toggleProdSort(key){
 }
 function renderProdStats(counts){
   const bar=document.getElementById('prodStatsBar'),lm=PROD_T.ms.level;
-  const keys=Object.keys(counts);
-  [...lm].forEach(k=>{if(!keys.includes(k))keys.push(k);});
-  keys.sort((a,b)=>a==='neg'?-1:b==='neg'?1:(+a)-(+b));
-  const chips=keys.map(k=>{
-    const cls=k==='neg'?'p0':k==='0'?'p1':(+k<=3?'p3':'p5'),on=lm.has(k);
-    return '<button type="button" class="priority-stat-chip p-chip-'+cls+(on?' on':'')+'" aria-pressed="'+on+'" onclick="toggleProdChip(\''+k+'\')">'+(k==='neg'?'⚠️ Available بالسالب':'Available = '+k)+' <strong>'+(counts[k]||0).toLocaleString('en-US')+'</strong></button>';
+  const chips=PROD_LV.filter(([k])=>counts[k]||lm.has(k)).map(([k,t,cls])=>{
+    const on=lm.has(k);
+    return '<button type="button" class="priority-stat-chip p-chip-'+cls+(on?' on':'')+'" aria-pressed="'+on+'" onclick="toggleProdChip(\''+k+'\')">'+t+' <strong>'+(counts[k]||0).toLocaleString('en-US')+'</strong></button>';
   });
   document.getElementById('prodStatsContent').innerHTML=chips.join('');
   bar.style.display=chips.length?'flex':'none';
@@ -2292,24 +2312,21 @@ function toggleProdChip(k){const lm=PROD_T.ms.level;if(lm.has(k))lm.delete(k);el
 function prodRowHtml(g,i){
   const url=shopifyProductUrl(g.productId),neg=g.avail<0;
   const nameHtml='<span class="prod-name">'+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener" title="فتح صفحة المنتج على شوبيفاي">'+esc(g.name)+'</a>':'<span>'+esc(g.name)+'</span>')+skuCopyBtn(g.name)+'</span>';
-  const sizes=[...g.vs].sort((a,b)=>colorSizeCmp(colorSizeOf(a),colorSizeOf(b))).map(v=>{
-    const a=v.available??0,old=needsAudit(v.lastAuditDate,prodTh),d=getDaysSince(v.lastAuditDate);
-    const tip='Available '+a+' · Committed '+(v.committed??0)+' · '+(d===Infinity?'لم يُجرد قط':'آخر جرد منذ '+d+' يوم')+(old?'':' (اتجرد خلال العتبة)');
-    return '<span class="prod-sz'+(a<0?' neg':a===0?' z':'')+(old?'':' fresh')+'" title="'+esc(tip)+'">'+esc(colorSizeOf(v))+'<b>'+a.toLocaleString('en-US')+'</b></span>';
-  }).join('');
+  const vsSorted=[...g.vs].sort((a,b)=>colorSizeCmp(colorSizeOf(a),colorSizeOf(b)));
   const st=PROD_ST[g.status];
   const stHtml=st?'<span class="prod-st '+st.c+'">'+st.t+'</span>':'<span class="prod-st unk" title="الـ Worker أقدم من 6.6.0 أو الحالة مش راجعة">غير معروف</span>';
-  let auditText,auditCls;
-  if(g.days===Infinity){auditText='لم يُجرد قط';auditCls='audit-age-never';}
-  else{auditText='منذ '+g.days+' يوم';auditCls=g.days>60?'audit-age-old':g.days>30?'audit-age-medium':'audit-age-recent';}
-  return '<tr class="priority-row"><td><span class="prod-lvl'+(neg?' neg':g.avail===0?' z':'')+'">'+g.avail.toLocaleString('en-US')+'</span></td>'
-    +'<td>'+g.comm.toLocaleString('en-US')+'</td>'
+  const img=priorityImages[g.productId];
+  const imgHtml=img?'<img class="prod-img" loading="lazy" decoding="async" width="56" height="56" alt="" src="'+esc(imgThumb(img,112))+'" data-full="'+esc(img)+'" title="اضغط لتكبير الصورة">':'<span class="prod-img ph" title="مفيش صورة">📦</span>';
+  return '<tr class="priority-row"><td class="prod-img-cell">'+imgHtml+'</td>'
     +'<td>'+nameHtml+'</td>'
-    +'<td><div class="prod-szs">'+sizes+'</div></td>'
     +'<td>'+stHtml+'</td>'
-    +'<td><span class="'+auditCls+'">'+auditText+'</span><div class="prod-sub">'+g.stale+' من '+g.vs.length+' مقاس محتاج جرد</div></td>'
+    +'<td><span class="prod-lvl'+(neg?' neg':g.avail===0?' z':'')+'">'+g.avail.toLocaleString('en-US')+'</span></td>'
+    +'<td>'+g.comm.toLocaleString('en-US')+'</td>'
+    +'<td>'+colorSizesAuditHTML(vsSorted)+'<div class="prod-sub">'+g.stale+' من '+g.vs.length+' مقاس محتاج جرد</div></td>'
     +'<td><div class="prio-acts"><button type="button" class="prio-act" data-prod="color" data-i="'+i+'">🎨 جرد لون كامل</button></div></td></tr>';
 }
+// صورة مصغّرة من CDN شوبيفاي (الأصلية في اللايت بوكس بس)
+function imgThumb(u,w){try{const x=new URL(u);x.searchParams.set('width',String(w));return x.toString();}catch(e){return u;}}
 function prodMoreRow(rest){return '<tr class="prio-more-row"><td colspan="7"><button type="button" class="prio-act" data-prod="more">عرض المزيد ('+rest.toLocaleString('en-US')+' متبقّي)</button></td></tr>';}
 function renderProdTable(rows){
   const body=document.getElementById('prodBody');
@@ -2615,6 +2632,8 @@ function openImageLightbox(){if(!currentImgUrl)return;document.getElementById('l
 function openImageLightboxUrl(u){if(!u)return;document.getElementById('lightboxImg').src=u;document.getElementById('imageLightboxOverlay').classList.add('open');}
 // 🖼️ تاب «جرد لون كامل»: الضغط على أي صورة منتج يفتح الصورة full screen بس (من غير فتح اللون)
 document.addEventListener('click', e => {
+  const pim = e.target.closest && e.target.closest('#prodTbl img.prod-img');
+  if (pim) { e.preventDefault(); e.stopPropagation(); openImageLightboxUrl(pim.dataset.full || pim.src); return; }
   const im = e.target.closest && e.target.closest('img.item-thumb, img.cf-img');
   if (!im || !im.src) return;
   if (!im.closest('#colorTabContent') && !im.closest('#colorDropList') && !im.closest('#confirmOverlay')) return;
@@ -3067,7 +3086,7 @@ function officeStateMsg() {   // رسالة الفشل/القديم — بتتك
 }
 function officeSummaryParts(info, shelf) {
   const parts = [];
-  if (info.inOffice > 0) parts.push(`⚠️ <b>${officeFmt(info.inOffice)}</b> ${info.inOffice === 1 ? 'قطعة' : 'قطع'} في المكتب (مش على الرف)`);
+  if (info.inOffice > 0) parts.push(`🚨⚠️ <b>يوجد قطع مرتجعات موجودة في المكتب (مش على الرف):</b> عدد (<b>${officeFmt(info.inOffice)}</b>) — ماتعدّلش الرصيد على الفرق ده.`);
   if (info.addBack > 0) parts.push(`ℹ️ <b>${officeFmt(info.addBack)}</b> ${info.addBack === 1 ? 'قطعة' : 'قطع'} على الرف لكن محسوبة «مغلّفة» (أوردر اتعدّل بعد التغليف)`);
   if (info.unknownQty > 0) parts.push(`⚠️ فيه أوردر معدّل/مرتجع في المكتب مفيش بيانات كفاية تحسب قطعه — الرقم مش مؤكد`);
   if (info.missing > 0) parts.push(`❗ <b>${officeFmt(info.missing)}</b> قطعة ناقصة مسجّلة — عجز حقيقي لحد المراجعة (مش بتتخصم)`);
@@ -3098,10 +3117,11 @@ function officeRefreshUI() {
       let adjTxt = '';
       if (info.delta !== 0 && currentShelfQty != null) {
         const x = currentShelfQty + info.delta;
-        adjTxt = `<span class="office-adjchip">المتوقع بعد استبعاد المكتب: <b>${officeFmt(x)}</b></span>`;
-        if (adj) { adj.style.display = 'block'; adj.innerHTML = 'بعد استبعاد المكتب: <b>' + officeFmt(x) + '</b>'; }
+        const adjLbl = info.delta < 0 ? 'بعد استبعاد قطع المرتجعات في المكتب' : 'بعد احتساب قطع المعدّل في المكتب';
+        adjTxt = `<span class="office-adjchip">العدد <b>${officeFmt(x)}</b> ${adjLbl}</span>`;
+        if (adj) { adj.style.display = 'inline-block'; adj.innerHTML = 'العدد <b>' + officeFmt(x) + '</b> ' + adjLbl; }
       }
-      html = `<div class="office-head">${parts.join(' · ')} ${adjTxt}<span class="office-at">${atTxt}</span> <button type="button" class="office-retry" onclick="officeRetry()">↻</button></div>${partial}${officeLinesHTML(info.lines)}`;
+      html = `<div class="office-head">${parts.join('<br>')} ${adjTxt}<span class="office-at">${atTxt}</span> <button type="button" class="office-retry" onclick="officeRetry()">↻</button></div>${partial}${officeLinesHTML(info.lines)}`;
     }
   }
   box.className = cls; box.innerHTML = html; box.style.display = 'block';
@@ -3150,22 +3170,23 @@ function colorExpCellHTML(r) {
   if (!r.compared) return '<span class="bulk-prov">…</span>';
   let h = r.expected.toLocaleString('en-US');
   const i = r.office;
-  if (i && i.delta !== 0) h += `<br><span class="office-chip" title="المتوقع بعد استبعاد المكتب: ${esc(String(r.expected + i.delta))}">${i.delta < 0 ? '⚠️ −' + officeFmt(-i.delta) + ' مكتب' : 'ℹ️ +' + officeFmt(i.delta) + ' معدّل'} → ${officeFmt(r.expected + i.delta)}</span>`;
+  if (i && i.delta !== 0) h += `<br><span class="office-chip" title="المتوقع بعد استبعاد المكتب: ${esc(String(r.expected + i.delta))}">${i.delta < 0 ? '🚨 العدد <b>' + officeFmt(r.expected + i.delta) + '</b> بعد استبعاد قطع المرتجعات في المكتب' : 'ℹ️ العدد <b>' + officeFmt(r.expected + i.delta) + '</b> بعد احتساب قطع المعدّل في المكتب'}</span>`;
   else if (i && (i.unknownQty > 0 || i.missing > 0)) h += `<br><span class="office-chip unk" title="${i.unknownQty ? 'أوردر في المكتب بياناته ناقصة' : 'قطعة ناقصة مسجّلة'}">${i.unknownQty ? '⚠️ مكتب ؟' : '❗ ناقصة ' + officeFmt(i.missing)}</span>`;
   return h;
 }
-function officeColorNotes(rows) {   // لـ renderColorNotices
+function officeColorNotes(rows) {   // لـ renderColorNotices — الدخول اللي بيبدأ بـ RED بيتعرض بثيم أحمر
+  const RED = '\u0001';
   const out = [];
-  if (officeState.status === 'old' || officeState.status === 'error') { out.push('⚠️ ' + esc(officeStateMsg())); return out; }
+  if (officeState.status === 'old' || officeState.status === 'error') { out.push(RED + '🚨⚠️ ' + esc(officeStateMsg())); return out; }
   if (officeState.status !== 'ok') return out;
   const withOff = rows.filter(r => r.office && r.office.inOffice > 0);
-  if (withOff.length) out.push(`⚠️ <b>${officeFmt(withOff.length)}</b> مقاس فيه قطع في المكتب (مش على الرف): ${withOff.map(r => `${esc(r.size)} (${officeFmt(r.office.inOffice)})`).join(' · ')} — العدد الفعلي على الرف المفروض أقل من «المتوقع» بمقدارها. ماتعدّلش الرصيد على الفرق ده.`);
+  if (withOff.length) out.push(RED + `🚨⚠️ <b>يوجد قطع مرتجعات موجودة في المكتب (مش على الرف):</b><br>${withOff.map(r => `مقاس ${esc(r.size)}: عدد (<b>${officeFmt(r.office.inOffice)}</b>)`).join('<br>')}<br>ماتعدّلش الرصيد على الفرق ده.`);
   const withAdd = rows.filter(r => r.office && r.office.addBack > 0);
   if (withAdd.length) out.push(`ℹ️ <b>${officeFmt(withAdd.length)}</b> مقاس فيه قطع على الرف لكن محسوبة «مغلّفة» (أوردر اتعدّل بعد التغليف): ${withAdd.map(r => `${esc(r.size)} (${officeFmt(r.office.addBack)})`).join(' · ')}.`);
   const unk = rows.filter(r => r.office && r.office.unknownQty > 0);
-  if (unk.length) out.push(`⚠️ <b>${officeFmt(unk.length)}</b> مقاس عليه أوردر معدّل/مرتجع في المكتب مفيش بيانات كفاية تحسب قطعه (${unk.map(r => esc(r.size)).join(' · ')}) — الرقم مش مؤكد.`);
+  if (unk.length) out.push(RED + `🚨⚠️ <b>${officeFmt(unk.length)}</b> مقاس عليه أوردر معدّل/مرتجع في المكتب مفيش بيانات كفاية تحسب قطعه (${unk.map(r => esc(r.size)).join(' · ')}) — الرقم مش مؤكد.`);
   const d = officeState.data || {};
-  if (d.partial && (withOff.length || withAdd.length || unk.length)) out.push('⚠️ فحص قطع المكتب ناقص (أوردرات فشل جلبها أو مقصوصة) — راجع الجرد الفردي للصنف.');
+  if (d.partial && (withOff.length || withAdd.length || unk.length)) out.push(RED + '🚨⚠️ فحص قطع المكتب ناقص (أوردرات فشل جلبها أو مقصوصة) — راجع الجرد الفردي للصنف.');
   return out;
 }
 // ══════════════════════════════════════════════════════
@@ -3561,14 +3582,14 @@ tblReg(PRIO_T);
 // ─── §PROD-JS::config — جدول «أولويات المنتجات» (نفس المحرّك) ───
 const PROD_T = {
   id:'prod', tblId:'prodTbl', cgId:'prodCg', headId:'prodHeadRow', chipsId:'prodChipsZone', zoneId:'prodTableZone', togId:'prodTog',
-  lsKey:'stockaudit_col_widths_prod_v1',     // ⚠️ ارفع _v1 → _v2 لو الأعمدة اتغيّرت
+  lsKey:'stockaudit_col_widths_prod_v2',     // ⚠️ ارفع _v2 → _v3 لو الأعمدة اتغيّرت
   cols:[
+    { k:'img',       l:'الصورة',           sort:false },
+    { k:'name',      l:'اللون',            flt:'search' },
+    { k:'status',    l:'حالة المنتج',      flt:'status' },
     { k:'avail',     l:'Available' },   // مجموع مقاسات اللون — الفلتر = شرائح المستوى فوق الجدول
     { k:'comm',      l:'Committed' },
-    { k:'name',      l:'اللون',            flt:'search' },
-    { k:'sizes',     l:'المقاسات (Available لكل مقاس)', sort:false },
-    { k:'status',    l:'حالة المنتج',      flt:'status' },
-    { k:'lastAudit', l:'آخر جرد',          flt:'audit' },
+    { k:'lastAudit', l:'المقاسات وآخر جرد', flt:'audit' },
     { k:'actions',   l:'إجراءات',          sort:false },
   ],
   FL:{ level:'Available', status:'حالة المنتج', audit:'آخر جرد', search:'بحث باللون / SKU' },
@@ -3578,7 +3599,7 @@ const PROD_T = {
   date:null,
   debounce:300,
   items:(k)=>{
-    if(k==='level')return [...new Set(prodAll.map(prodLvl))].map(x=>({ v:x, t:x==='neg'?'بالسالب':x }));
+    if(k==='level')return PROD_LV.map(([v,t])=>({ v, t }));
     if(k==='status'){
       const cnt={};prodAll.forEach(g=>{const x=prodStKey(g);cnt[x]=(cnt[x]||0)+1;});
       return ['ACTIVE','DRAFT','ARCHIVED','—'].map(x=>({ v:x, t:x==='—'?'غير معروف':PROD_ST[x].t, c:cnt[x]||0 }));
@@ -5301,7 +5322,7 @@ async function colorLoadOrders(){
     rows.push(ordersRowHTML(o, `<td class="bulk-size-cell"><span class="size-badge sm">${esc(colorSizeOf(v))}</span></td>`));
   }));
   badge.textContent = total.toLocaleString('en-US');
-  const warn = failed.length ? `<div class="bulk-note warn" style="margin:10px 14px;">⚠️ تعذّر تحميل أوردرات المقاس: <b>${failed.map(esc).join('، ')}</b> — القايمة ممكن تكون ناقصة. اضغط «تحديث».</div>` : '';
+  const warn = failed.length ? `<div class="bulk-note office-red" style="margin:10px 14px;">🚨⚠️ <b>تعذّر تحميل أوردرات المقاسات التالية: ${failed.map(esc).join(' + ')}</b><br>القايمة ممكن تكون ناقصة. اضغط «تحديث» لإعادة تحميل جميع الأوردرات.</div>` : '';
   body.innerHTML = warn + (rows.length
     ? `<div class="orders-scroll"><table class="orders-table"><thead><tr><th>المقاس</th><th>رقم الأوردر</th><th>تاريخ الأوردر</th><th>تاريخ التغليف</th><th>وقت التغليف</th><th style="text-align:center;">القطع غير مشحونة</th><th>نوع الأوردر</th><th>حالة التغليف</th><th>حالة S1</th><th>حالة S2</th><th>المندوب</th><th>مكان شحنة S1</th><th>مكان شحنة S2</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
       + (noMeta ? '<div class="orders-meta-note">⚠️ حالة S1/S2 ومكان الشحنة محتاجين Worker v6.2.6</div>' : '')
@@ -5546,7 +5567,7 @@ function renderColorNotices(rows){
   const old = colorComparedAt && (Date.now() - colorComparedAt.getTime()) > 15 * 60000;
   if (old) n.push('🕐 الأرقام أقدم من 15 دقيقة — هتتحدّث تلقائيًا قبل التأكيد.');
   n.push(...officeColorNotes(rows));   // §OFFICE-JS
-  el.innerHTML = n.map(t => `<div class="bulk-note warn" style="margin-bottom:8px;">${t}</div>`).join('');
+  el.innerHTML = n.map(t => t.charAt(0) === '\u0001' ? `<div class="bulk-note office-red" style="margin-bottom:8px;">${t.slice(1)}</div>` : `<div class="bulk-note warn" style="margin-bottom:8px;">${t}</div>`).join('');
   el.style.display = n.length ? 'block' : 'none';
 }
 // وصف اللي هيتسجّل فعلاً (مظبوط / تعديل) — مصدر واحد للزرار والنافذتين والتوست
@@ -5610,7 +5631,7 @@ function updateColorButtons(rows){
     if (offEl){
       const dsum = rows.reduce((a, r) => a + (r.office ? r.office.delta : 0), 0);
       const nOff = rows.filter(r => r.office && r.office.delta !== 0).length;
-      offEl.textContent = (allCmp && nOff) ? `بعد استبعاد المكتب: ${expTot + dsum >= 0 ? (expTot + dsum).toLocaleString('en-US') : '—'}` : '';
+      offEl.innerHTML = (allCmp && nOff) ? `<span class="office-badge">🚨 العدد: <b>${expTot + dsum >= 0 ? (expTot + dsum).toLocaleString('en-US') : '—'}</b> بعد استبعاد قطع المرتجعات في المكتب</span>` : '';
     }
   }
   document.getElementById('colorCmpBtn').disabled  = colorBusy;
