@@ -70,7 +70,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, color = null, colorTrunc = false, adjustStale = [], skus = null } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -98,7 +98,7 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
       case 'get_employees':         return reply({ ok: true, employees: EMPLOYEES });
       case 'get_audit_priorities': {
         if (prioDelayMs) await new Promise(r => setTimeout(r, prioDelayMs));
-        return reply({ ok: true, variants: [...PRIORITIES, ...prioExtra], truncated: prioTruncated, cap: 10000 });
+        return reply({ ok: true, variants: [...PRIORITIES, ...prioExtra], truncated: prioTruncated, cap: 10000, cached: prioCachedAgo > 0, cachedAt: new Date(Date.now() - prioCachedAgo * 60000).toISOString() });
       }
       case 'get_audit_shelf':       return shelfFail ? reply({ ok: false, error: 'boom' }, 500)
                                       : reply({ ok: true, shelf: shelf || {}, truncated: shelfTrunc, cap: 2000, pages: 1, scannedOrders: 3 });
@@ -841,7 +841,7 @@ console.log('\n⑰ أولويات المقاسات — «محجوز ومغلَّ
     ok('النافذة اتقفلت بعد «إلغاء»');
     const toast = await page.locator('#toastContainer').innerText();
     is(toast.includes('اتلغى تحميل الأولويات'), 'توست «اتلغى»', toast);
-    is(!calls.some(c => c.action === 'get_audit_shelf'), 'مفيش مسح تغليف بعد الإلغاء');
+    is(await page.evaluate(() => shelfMap === null), 'نتيجة مسح التغليف اتتجاهلت بعد الإلغاء (المسح بيبدأ بالتوازي)');
     is((await page.locator('#priorityBody').innerText()).includes('اتلغى'), 'الجدول بيقول إن التحميل اتلغى');
     // نافذة الجماعي لسه بنصها
     await page.click('#mainTabBulk');
@@ -1430,6 +1430,30 @@ console.log('\n㉔ أولويات المنتجات — تجميع باللون �
   await page.click('#mainTabPriority');
   await page.waitForSelector('#priorityBody .priority-row');
   is(await page.locator('#priorityBody .priority-row').count() > 0, 'تاب أولويات المقاسات شغّال');
+  is(errors.length === 0, 'صفر أخطاء في الكونسول', errors.join(' | '));
+  await ctx.close();
+}
+
+
+// ══════════════════════════════════════════════════════════════
+console.log('\n㉕ كاش الأولويات + زرار «تحديث» الموحّد + فحص التغليف بالتوازي (v1.97.0)');
+{
+  const { ctx, page, calls, errors } = await makePage({ prioCachedAgo: 4, prioDelayMs: 600, shelf: {} });
+  await page.goto(`${BASE}/${PAGE}`);
+  await page.waitForSelector('#mainTabPriority');
+  await page.click('#mainTabPriority');
+  await page.waitForSelector('#priorityBody .priority-row', { timeout: 8000 });
+  const pr = calls.filter(c => c.action === 'get_audit_priorities'), sh = calls.filter(c => c.action === 'get_audit_shelf');
+  is(pr.length === 1 && pr[0].params.refresh === undefined, 'فتح التاب بيطلب من غير refresh (كاش الـ Worker مقبول)');
+  is(sh.length === 1, 'مسح التغليف اتنادى (بالتوازي)');
+  is(await page.locator('#priorityFresh .eco-qref').count() === 1 && await page.locator('#prodFresh .eco-qref').count() === 1, 'وحدة «آخر تحديث منذ» + زرار «تحديث» في التابين (نفس باقي الأدوات)');
+  is(await page.locator('#priorityRefreshBtn.priority-refresh-btn, #prodRefreshBtn.priority-refresh-btn, #priorityTimestamp, #prodTimestamp').count() === 0, 'الزرار والبادج القديمين اتشالوا');
+  const txt = await page.locator('#priorityFreshAgo').innerText();
+  is(/4|٤/.test(txt), 'العمر بيتحسب من cachedAt بتاع الـ Worker (٤ دقايق)', txt);
+  await page.click('#priorityFresh .eco-qref');
+  await page.waitForTimeout(1500);
+  const pr2 = calls.filter(c => c.action === 'get_audit_priorities');
+  is(pr2.length === 2 && pr2[1].params.refresh === '1', 'زرار «تحديث» بيبعت refresh=1', JSON.stringify(pr2.map(c => c.params)));
   is(errors.length === 0, 'صفر أخطاء في الكونسول', errors.join(' | '));
   await ctx.close();
 }
