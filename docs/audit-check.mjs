@@ -192,7 +192,7 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   is((await page.locator('#clLatestVerBadge').innerText()) === tv, 'بادج الـ changelog مطابق لنسخة الهب');
   is(await page.locator('#settingsOverlay').count() === 1 && !(await page.locator('#settingsOverlay').evaluate(e => e.classList.contains('open'))), 'مودال الإعدادات من الـ shell ومش مفتوح لوحده');
   is(await page.locator('#toastContainer').count() === 1, 'حاوية التوست من الـ shell');
-  is(await page.locator('.main-tabs-bar .main-tab-btn').count() === 5, '٥ تابات: جرد فردي · جرد لون كامل · جرد جماعي · أولويات الجرد · سجل العمليات');
+  is(await page.locator('.main-tabs-bar .main-tab-btn').count() === 6, '٦ تابات: جرد فردي · جرد لون كامل · جرد جماعي · أولويات المنتجات · أولويات المقاسات · سجل العمليات');
   is((await page.locator('.main-tabs-bar .main-tab-btn').nth(1).getAttribute('id')) === 'mainTabColor', '«جرد لون كامل» التاب التاني (بعد الفردي)');
   is(await page.locator('.inv-hub-card, .inv-back-btn').count() === 0, 'مفيش شاشة اختيار ولا أزرار رجوع (التابات هي التنقل)');
   is(await page.locator('#mainTabAudit.active').count() === 1 && await page.locator('#auditTabContent').isVisible(), 'الجرد الفردي هو التاب الافتراضي');
@@ -278,7 +278,7 @@ console.log('\n④ حارس نسخة الـ Worker (الاتجاهين) وغيا
 }
 
 // ══════════════════════════════════════════════════════════════
-console.log('\n⑤ أولويات الجرد — الجدول بيتملّى وبيحمّل الصنف');
+console.log('\n⑤ أولويات المقاسات — الجدول بيتملّى وبيحمّل الصنف');
 {
   const { ctx, page, calls, errors } = await makePage();
   await page.goto(`${BASE}/${PAGE}`);
@@ -757,7 +757,7 @@ const ORDER_ODD  = { ...ORDER_UNPACKED, name: '#9003', orderId: 9003, s1Status: 
 }
 
 // ══════════════════════════════════════════════════════════════
-console.log('\n⑰ أولويات الجرد — «محجوز ومغلَّف بالكامل» + نافذة الانتظار الموحّدة (v1.83.0)');
+console.log('\n⑰ أولويات المقاسات — «محجوز ومغلَّف بالكامل» + نافذة الانتظار الموحّدة (v1.83.0)');
 {
   const mk = (n, a, c) => ({ variantId: 'gid://shopify/ProductVariant/90' + n, productId: 'gid://shopify/Product/99' + n, sku: 'ZZ' + n + ' / Black / 4' + n, productTitle: 'ZZ' + n, available: a, committed: c, lastAuditDate: null });
   const EX = [mk(1, 0, 1), mk(2, 0, 1), mk(3, 2, 1), mk(4, 0, 2), mk(5, 0, 1)];
@@ -832,15 +832,15 @@ console.log('\n⑰ أولويات الجرد — «محجوز ومغلَّف ب�
     const { ctx, page, calls, errors } = await open({ prioDelayMs: 4000 });
     await page.click('#mainTabPriority');
     await page.waitForSelector('#bulkLoadOverlay.open', { timeout: 3000 });
-    ok('نافذة الانتظار فتحت في أولويات الجرد (نفس نافذة الجماعي)');
+    ok('نافذة الانتظار فتحت في أولويات المقاسات (نفس نافذة الجماعي)');
     const t = await page.locator('#loadOvTitle').innerText();
-    is(t.includes('أولويات الجرد'), 'عنوان النافذة خاص بالأولويات', t);
+    is(t.includes('الأولويات'), 'عنوان النافذة خاص بالأولويات', t);
     is(await page.locator('#bulkLoadCancelBtn').count() === 1, 'زرار «إلغاء» موجود');
     await page.click('#bulkLoadCancelBtn');
     await page.waitForFunction(() => !document.getElementById('bulkLoadOverlay').classList.contains('open'), null, { timeout: 3000 });
     ok('النافذة اتقفلت بعد «إلغاء»');
     const toast = await page.locator('#toastContainer').innerText();
-    is(toast.includes('اتلغى تحميل أولويات الجرد'), 'توست «اتلغى»', toast);
+    is(toast.includes('اتلغى تحميل الأولويات'), 'توست «اتلغى»', toast);
     is(!calls.some(c => c.action === 'get_audit_shelf'), 'مفيش مسح تغليف بعد الإلغاء');
     is((await page.locator('#priorityBody').innerText()).includes('اتلغى'), 'الجدول بيقول إن التحميل اتلغى');
     // نافذة الجماعي لسه بنصها
@@ -989,7 +989,7 @@ console.log('\n⑱ جرد لون كامل (v1.85.0)');
     // تأكيد
     await page.click('#colorConfirmBtn'); await confirmOpen(page);
     const mt = await page.locator('#confirmBody').innerText();
-    is(/\+1/.test(mt) && await page.locator('#confirmBody .cf-adj.pos').count() === 1, 'النافذة بتعرض التعديل (+1) بالأخضر', mt);
+    is(/\+1/.test(mt) && await page.locator('#confirmBody .bulk-diff.pos').count() === 1, 'النافذة بتعرض الفرق (+1) بالأخضر', mt);
     await page.click('#confirmOkBtn');
     await page.waitForFunction(() => !colorBusy && colorRows().filter(r => r.done).length === 4, null, { timeout: 8000 });
     const b = calls.filter(c => c.action === 'bulk_adjust').pop().body;
@@ -1257,7 +1257,7 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await r.page.click('#colorConfirmBtn');
     await r.page.waitForSelector('#confirmOverlay.open .cf-tbl');
     is(await r.page.locator('#confirmBody .cf-tbl tbody tr').count() === 2, 'جدول مقاسات: صف لكل مقاس');
-    is((await r.page.locator('#confirmBody .cf-tbl thead th').allInnerTexts()).join('|') === 'المقاس|على الرف|الجرد الفعلي|التعديل', 'أعمدة الجدول: المقاس · على الرف · الجرد الفعلي · التعديل');
+    is((await r.page.locator('#confirmBody .cf-tbl thead th').allInnerTexts()).join('|') === 'المقاس|على الرف|الجرد الفعلي|الفرق|الحالة', 'أعمدة الجدول: المقاس · على الرف · الجرد الفعلي · الفرق · الحالة');
     is(await r.page.locator('#confirmBody .cf-trio, #confirmBody .cf-cell').count() === 0, 'اتشالت مربعات الملخّص');
     is(!(await r.page.locator('#confirmBody').innerText()).includes('بيسجّل تاريخ الجرد بس'), 'اتشالت جملة «مظبوط بيسجّل…»');
     is(await r.page.locator('#confirmBody .cf-prod-link').count() === 1 && await r.page.locator('#confirmBody .sku-copy').count() === 1, 'كود المنتج رابط + زرار نسخ');
@@ -1365,10 +1365,73 @@ console.log('\n㉑ جرد لون كامل — أرشفة المنتج · قاي�
     await p.waitForSelector('#confirmOverlay.open');
     const hdr = await p.locator('#confirmHeader').innerText();
     const ok = (await p.locator('#confirmOkBtn').innerText()).trim();
-    is(hdr.includes('تأكيد تعديل الأرصدة') && ok.startsWith('تأكيد التعديل'), 'نافذة التأكيد بصياغة التعديل', hdr + ' | ' + ok);
+    is(hdr.includes('تأكيد تعديل الأرصدة') && ok.startsWith('تنفيذ الجرد والتسجيل'), 'نافذة التأكيد بصياغة التعديل', hdr + ' | ' + ok);
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/color-confirm-adjust.png' });
     await r.ctx.close();
   }
+}
+
+// ══════════════════════════════════════════════════════════════
+console.log('\n㉔ أولويات المنتجات — تجميع باللون بمجموع Available (v1.96.0)');
+{
+  const NOW = new Date().toISOString();
+  const row = (pid, sku, a, c, last, st) => ({ variantId: 'gid://shopify/ProductVariant/' + sku.replace(/\W+/g, ''), productId: 'gid://shopify/Product/' + pid, sku, productTitle: sku.split(' / ').slice(0, 2).join(' / '), available: a, committed: c, lastAuditDate: last, inventoryItemId: 'gid://shopify/InventoryItem/' + pid, ...(st ? { productStatus: st } : {}) });
+  const EX = [
+    row(3001, 'ZZ1 / Green / 42', 0, 0, null, 'ACTIVE'), row(3001, 'ZZ1 / Green / 43', 0, 0, null, 'ACTIVE'),
+    row(3002, 'ZZ2 / Red / 42', 1, 0, null, 'ARCHIVED'), row(3002, 'ZZ2 / Red / 43', 0, 0, NOW, 'ARCHIVED'),
+    row(3003, 'ZZ3 / Blue / 42', 15, 0, null, 'DRAFT'),
+    row(3004, 'ZZ4 / Pink / 42', 0, 0, NOW, 'ACTIVE'),
+  ];
+  const { ctx, page, calls, errors } = await makePage({ prioExtra: EX });
+  await page.goto(`${BASE}/${PAGE}`);
+  await page.waitForSelector('#mainTabProd');
+  const names = async () => (await page.locator('#prodBody tr.priority-row .prod-name').allInnerTexts()).map(t => t.trim());
+  is((await page.locator('#mainTabProd').innerText()).includes('أولويات المنتجات') && (await page.locator('#mainTabPriority').innerText()).includes('أولويات المقاسات'), 'أسماء التابين');
+  await page.click('#mainTabProd');
+  await page.waitForSelector('#prodBody tr.priority-row', { timeout: 5000 });
+  is(calls.filter(c => c.action === 'get_audit_priorities').length === 1, 'نداء واحد لـ get_audit_priorities (بيانات مشتركة)');
+  const n1 = await names();
+  is(JSON.stringify(n1.map(t => t.split(' / ')[0])) === JSON.stringify(['ZZ1', 'ZZ2', 'AA1', 'BB2']), 'الترتيب: مجموع Available تصاعدي (٠ ١ ٤ ٩)', JSON.stringify(n1));
+  is(!n1.some(t => t.startsWith('ZZ3')) && !n1.some(t => t.startsWith('ZZ4')), 'ZZ3 (15 > الحد 10) وZZ4 (اتجرد حديثًا) مش ظاهرين');
+  is(await page.locator('#prodResultsCount').innerText() === '4', 'عدّاد النتائج = ٤');
+  const lv = await page.locator('#prodBody tr.priority-row .prod-lvl').allInnerTexts();
+  is(lv.join(',') === '0,1,4,9', 'عمود Available = مجموع المقاسات', lv.join(','));
+  is(await page.locator('#prodBody tr.priority-row').first().locator('.prod-sz').count() === 2, 'مقاسات اللون كلها معروضة (chips)');
+  is(await page.locator('#prodStatsContent .priority-stat-chip').count() === 4, 'شرائح المستوى: ٤ (٠ ١ ٤ ٩)');
+  // الحالة: Worker بيرجّع حالة → بادج، وغير كده «غير معروف»
+  const st = await page.locator('#prodBody tr.priority-row .prod-st').allInnerTexts();
+  is(st.join('|') === 'Active|Archived|غير معروف|غير معروف', 'حالة المنتج معروضة (والناقصة «غير معروف»)', st.join('|'));
+  // المؤرشف ظاهر (مفيش استبعاد) + فلتر الحالة
+  is(n1.some(t => t.startsWith('ZZ2')), 'المؤرشف ظاهر افتراضيًا');
+  await page.evaluate(() => { PROD_T.ms.status.add('ARCHIVED'); tblChanged(PROD_T); });
+  is(JSON.stringify((await names()).map(t => t.split(' / ')[0])) === JSON.stringify(['ZZ2']), 'فلتر الحالة Archived → ZZ2 بس');
+  await page.evaluate(() => { PROD_T.ms.status.clear(); tblChanged(PROD_T); });
+  // لحد Available = الكل
+  await page.selectOption('#prodCap', 'all');
+  is((await names()).some(t => t.startsWith('ZZ3')), '«الكل» → ZZ3 (15) بيظهر');
+  await page.selectOption('#prodCap', '10');
+  // شريحة مستوى
+  await page.evaluate(() => toggleProdChip('1'));
+  is(JSON.stringify((await names()).map(t => t.split(' / ')[0])) === JSON.stringify(['ZZ2']), 'شريحة Available = 1 → ZZ2 بس');
+  await page.evaluate(() => toggleProdChip('1'));
+  // زرار «جرد لون كامل» موجود في كل صف
+  is(await page.locator('#prodBody [data-prod="color"]').count() === 4, 'زرار «جرد لون كامل» في كل صف');
+  // التزامن بعد تسجيل لون كامل: ZZ1 يختفي + نافذة «التالي»
+  await page.evaluate(() => {
+    prodMode = { active: true, productId: 'gid://shopify/Product/3001' };
+    priorityData.filter(v => v.productId === 'gid://shopify/Product/3001').forEach(v => prodSyncAudit(v.variantId, new Date().toISOString()));
+    prodAfterColor(['gid://shopify/Product/3001']);
+  });
+  is(!(await names()).some(t => t.startsWith('ZZ1')), 'اللون اللي اتجرد اختفى من الطابور محليًا');
+  is(await page.locator('#postAuditOverlay.open').count() === 1 && (await page.locator('#btnNextPriorityText').innerText()).includes('ZZ2'), 'نافذة «التالي في الطابور» بتشاور على ZZ2', await page.locator('#btnNextPriorityText').innerText());
+  is(await page.locator('#btnSameProduct').isHidden(), 'زرار «باقي المقاسات» مخفي');
+  // تاب المقاسات لسه شغّال بنفس البيانات
+  await page.evaluate(() => closePostAuditPopup());
+  await page.click('#mainTabPriority');
+  await page.waitForSelector('#priorityBody .priority-row');
+  is(await page.locator('#priorityBody .priority-row').count() > 0, 'تاب أولويات المقاسات شغّال');
+  is(errors.length === 0, 'صفر أخطاء في الكونسول', errors.join(' | '));
+  await ctx.close();
 }
 
 server.close();
