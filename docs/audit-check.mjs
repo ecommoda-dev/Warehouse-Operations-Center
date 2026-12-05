@@ -1413,8 +1413,14 @@ console.log('\n㉔ أولويات المنتجات — تجميع باللون �
   is(await page.locator('#prodResultsCount').innerText() === '4', 'عدّاد النتائج = ٤');
   const lv = await page.locator('#prodBody tr.priority-row .prod-lvl').allInnerTexts();
   is(lv.join(',') === '0,1,4,9', 'عمود Available = مجموع المقاسات', lv.join(','));
-  is(await page.locator('#prodBody tr.priority-row').first().locator('.prod-sz').count() === 2, 'مقاسات اللون كلها معروضة (chips)');
+  is(await page.locator('#prodBody tr.priority-row').first().locator('.color-sz-chip').count() === 2, 'مقاسات اللون كلها معروضة (chips) — عمود «المقاسات وآخر جرد» المدمج');
   is(await page.locator('#prodStatsContent .priority-stat-chip').count() === 4, 'شرائح المستوى: ٤ (٠ ١ ٤ ٩)');
+  // v1.99.0 — ترتيب الأعمدة · عمود الصورة · شريط التحكم
+  const ths = (await page.locator('#prodHeadRow th').allInnerTexts()).map(t => t.trim());
+  is(ths[0].includes('الصورة') && ths[1].includes('اللون') && ths[2].includes('حالة') && ths[3].includes('Available') && ths[4].includes('Committed') && ths[5].includes('المقاسات وآخر جرد') && ths[6].includes('إجراءات'), 'ترتيب أعمدة أولويات المنتجات الجديد', ths.join(' | '));
+  is(await page.locator('#prodBody tr.priority-row').first().locator('.prod-img').count() === 1, 'عمود الصورة موجود (placeholder لو مفيش صورة)');
+  is(await page.locator('.tbl-bar-left #prodFreshMount').count() === 1 && await page.locator('.tbl-bar-right #prodThreshold').count() === 1, 'التحديث شمال والعتبة يمين (المنتجات)');
+  is(await page.locator('.tbl-bar-left #priorityFreshMount').count() === 1 && await page.locator('.tbl-bar-right #priorityThreshold').count() === 1, 'التحديث شمال والعتبة يمين (المقاسات)');
   // الحالة: Worker بيرجّع حالة → بادج، وغير كده «غير معروف»
   const st = await page.locator('#prodBody tr.priority-row .prod-st').allInnerTexts();
   is(st.join('|') === 'Active|Archived|غير معروف|غير معروف', 'حالة المنتج معروضة (والناقصة «غير معروف»)', st.join('|'));
@@ -1497,7 +1503,7 @@ console.log('\n㉖ قطع في المكتب — تنبيه + «المتوقع ب
     is((await page.locator('#qtyShelf').innerText()).trim() === '5', 'الرقم الرسمي ما اتغيّرش (٥)');
     is((await page.locator('#qtyShelfAdj').innerText()).includes('4'), 'سطر «بعد استبعاد المكتب» = ٤ (٥ − ١)', await page.locator('#qtyShelfAdj').innerText());
     const box = await page.locator('#officeBox').innerText();
-    is(/قطعة في المكتب|قطع في المكتب/.test(box) && box.includes('#68399') && /ملغي/.test(box), 'صندوق التنبيه بالأوردر ونوعه', box);
+    is(/قطع مرتجعات موجودة في المكتب/.test(box) && box.includes('#68399') && /ملغي/.test(box), 'صندوق التنبيه بالأوردر ونوعه', box);
     is(await page.locator('#officeBox a[href*="68399"]').count() === 1, 'رقم الأوردر لينك لشوبيفاي');
     const oc = calls.filter(c => c.action === 'get_office_pieces');
     is(oc.length === 1 && oc[0].worker === 'warehouse' && oc[0].auth === `Bearer ${SECRET}` && oc[0].params.refresh === undefined, 'نداء واحد لـ Worker المرتجعات بسر الهب ومن غير refresh', JSON.stringify(oc));
@@ -1603,7 +1609,7 @@ console.log('\n㉖ قطع في المكتب — تنبيه + «المتوقع ب
       is((await page.locator('#colorBody tr[data-vid]').nth(2).locator('.c-exp').innerText()).trim() === '4', 'مقاس بلا قطع مكتب = رقمه بس');
       is((await page.locator('#colorExpTotal').innerText()).trim() === '9' && (await page.locator('#colorExpOffice').innerText()).includes('8'), 'إجمالي المتوقع الرسمي ٩ وتحته «بعد استبعاد المكتب: ٨»', await page.locator('#colorExpOffice').innerText());
       const nt = await page.locator('#colorNotices').innerText();
-      is(nt.includes('42') && nt.includes('قطع في المكتب') && nt.includes('مش مؤكد'), 'تنبيهات اللون: المقاس ٤٢ بقطعه والمقاس ٤٣ «مش مؤكد»', nt);
+      is(nt.includes('42') && nt.includes('قطع مرتجعات موجودة في المكتب') && nt.includes('مش مؤكد'), 'تنبيهات اللون: المقاس ٤٢ بقطعه والمقاس ٤٣ «مش مؤكد»', nt);
       is(calls.filter(c => c.action === 'get_office_pieces').length === 1, 'نداء واحد لقطع المكتب للون كله');
       // تأكيد: المقاس ٤٢ معدّل −١ = قطع المكتب
       await page.click('#colorSelAllBtn');
