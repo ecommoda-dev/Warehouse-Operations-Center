@@ -144,7 +144,8 @@ function homeSectionHTML(s) {
   const body = s.queues
     ? `<div class="eco-rows">${s.queues.map(k => homeQueueRowHTML(k, s.id)).join('')}\n    </div>`
     : `<div class="eco-tools-grid">${(s.tools || []).map(t => homeToolHTML(t, s.id)).join('')}\n    </div>`;
-  const col = !!foldRead()[s.id];   // 🔴 §FOLD — الحالة المحفوظة (sessionStorage) — بتتقري وقت البناء، فمفيش وميض
+  const _fold = foldRead();
+  const col = _fold === null ? true : !!_fold[s.id];   // 🔴 §FOLD — الحالة المحفوظة (sessionStorage) · أول فتح بلا حالة محفوظة = كله مطوي (طلب أحمد 06-12-2026) · بتتقري وقت البناء فمفيش وميض
   return `
   <section class="eco-home-sec ${esc(s.cls)}${col ? ' is-collapsed' : ''}" id="sec${s.id}" data-sid="${esc(s.id)}">
     <div class="eco-home-sec-hd" role="button" tabindex="0" aria-expanded="${col ? 'false' : 'true'}" aria-controls="secBody${s.id}" data-sec-toggle>
@@ -698,11 +699,17 @@ document.addEventListener('dragend', () => { homeDrag = homeDrop = null; homeCle
 // 🔴 **الحالة بتتحفظ في `sessionStorage`** (قرار أحمد 25-10-2026 — كانت «كله مفتوح عند الفتح ومابتتخزّنش»):
 //    مفتاح لكل هب (`ECO_FOLD_KEY`)، والمخزّن `{ <secId>: true }` للأقسام **المطوية بس** — القسم المفتوح مالوش مدخل.
 //    لكل تاب لوحده وبيتمسح بقفل التاب (زي الجلسة). كل قراءة/كتابة جوّه `try/catch` (الوضع الخاص بيرمي)،
-//    والفشل = كله مفتوح زي الأول. والصفوف المخفية `visibility:hidden` بعد الحركة (CSS)، فمابتاخدش تاب
+//    🔴 **الافتراضي كله مطوي** (طلب أحمد 06-12-2026): مفيش مفتاح مخزّن = أول فتح = كل الأقسام مطوية. أول ضغطة فتح/طي بتحفظ الحالة
+//    (`{}` = كله مفتوح). والفشل/القيمة الباظة = الافتراضي (مطوي). والصفوف المخفية `visibility:hidden` بعد الحركة (CSS)، فمابتاخدش تاب
 //    ولا قارئ شاشة وهي مطوية.
 function foldRead() {
-  try { const o = JSON.parse(sessionStorage.getItem(ECO_FOLD_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; }
-  catch { return {}; }
+  // 🔴 `null` = مفيش حالة محفوظة (أول فتح في التاب) ← الأقسام كلها مطوية. `{}` = اتحفظ «كله مفتوح» (الموظف فتحهم بنفسه).
+  try {
+    const raw = sessionStorage.getItem(ECO_FOLD_KEY);
+    if (raw === null) return null;
+    const o = JSON.parse(raw);
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : null;   // قيمة باظت = رجوع للافتراضي (مطوي)
+  } catch { return null; }
 }
 function foldWrite(o) { try { sessionStorage.setItem(ECO_FOLD_KEY, JSON.stringify(o)); } catch { /* الحفظ تحسين مش شرط */ } }
 function setSecCollapsed(sec, c) {

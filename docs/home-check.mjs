@@ -189,6 +189,8 @@ async function openHome(mode) {
     try {
       localStorage.setItem('warehouse_ops_worker_secret', 'test-secret-0123456789');
       sessionStorage.setItem('woc_session', JSON.stringify({ v: 1, username: 'tester', displayName: 'الموظف التجريبي', loginAt: new Date().toISOString() }));
+      // الافتراضي الجديد (06-12-2026) = كله مطوي؛ الفحوصات القديمة بتشتغل على «كله مفتوح» — بند ⑩ بيمسح الحالة ويختبر الافتراضي
+      if (!sessionStorage.getItem('__foldSeeded')) { sessionStorage.setItem('__foldSeeded', '1'); sessionStorage.setItem('woc_home_fold', '{}'); }
     } catch {}
   });
   // لتسجيل كل `setInterval`/`setTimeout` بمدة ≥ ١٠ دقايق (بند ⑥ — مفيش تحديث تلقائي)
@@ -492,7 +494,11 @@ console.log('⑩ §FOLD — حفظ حالة الطي (sessionStorage) + «افت
   const st = () => page.evaluate(() => [...document.querySelectorAll('.eco-home-sec')].map(s => ({ id: s.id, c: s.classList.contains('is-collapsed'), e: s.querySelector('[data-sec-toggle]').getAttribute('aria-expanded') })));
   const stored = () => page.evaluate(() => sessionStorage.getItem('woc_home_fold'));
   const reload = async () => { await page.reload(); await page.waitForTimeout(1300); };
-  is((await st()).every(x => !x.c && x.e === 'true') && (await st()).length === 5, 'أول فتح (بلا حالة محفوظة): الخمس أقسام مفتوحة');
+  await page.evaluate(() => sessionStorage.removeItem('woc_home_fold')); await reload();
+  is((await st()).length === 5 && (await st()).every(x => x.c && x.e === 'false') && (await stored()) === null, '🔴 أول فتح (بلا حالة محفوظة): الخمس أقسام **مطوية** (الافتراضي الجديد)');
+  is(await page.$$eval('#homeRoot .eco-sm', a => a.length) > 0, 'والملخّص المطوي (بلاطات) ظاهر في أول فتح');
+  await page.click('[data-fold-all="open"]'); await page.waitForTimeout(300);
+  is((await st()).every(x => !x.c) && (await stored()) === '{}', '«افتح الكل» بعد الافتراضي المطوي بيحفظ «كله مفتوح» (`{}`)');
   is(await page.$$eval('.eco-fold-bar .eco-fold-btn', b => b.map(x => x.textContent.trim()).join('|')) === 'افتح الكل|اقفل الكل|ترتيب', 'زرار «افتح الكل» و«اقفل الكل» و«✎ ترتيب» فوق الأقسام (ومفيش «رجّع الترتيب الأصلي»)');
   await page.locator('#secPrep [data-sec-toggle] .eco-sec-chev').click(); await page.waitForTimeout(300);
   is(JSON.parse(await stored()).Prep === true, 'طي قسم = بيتحفظ في `sessionStorage` (المطوي بس)', await stored());
@@ -511,7 +517,7 @@ console.log('⑩ §FOLD — حفظ حالة الطي (sessionStorage) + «افت
   is((await st()).every(x => !x.c), '…وبعد الريفريش كله مفتوح');
   await page.evaluate(() => sessionStorage.setItem('woc_home_fold', '{bad json'));
   await reload();
-  is((await st()).every(x => !x.c) && errors.length === 0, '🔴 قيمة مخزّنة باظت: كله مفتوح وصفر خطأ في الكونسول', errors.join(' | '));
+  is((await st()).every(x => x.c) && errors.length === 0, '🔴 قيمة مخزّنة باظت: الافتراضي (كله مطوي) وصفر خطأ في الكونسول', errors.join(' | '));
   await ctx.close();
 }
 
