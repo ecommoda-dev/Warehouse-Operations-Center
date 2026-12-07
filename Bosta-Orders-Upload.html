@@ -99,8 +99,24 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .alias-seg button{min-height:44px;padding:0 24px;border:2px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);
   color:var(--text-mid);font-family:var(--font-body);font-size:16px;font-weight:700;cursor:pointer;}
 .alias-seg button.active{border-color:var(--accent);background:var(--accent);color:var(--on-accent);}
-.alias-bar select.scan-input{cursor:pointer;min-width:200px;}
-.alias-bar select.scan-input:disabled{opacity:.55;cursor:not-allowed;}
+.zr-dd{position:relative;flex:1;min-width:200px;}
+.zr-dd-btn{width:100%;min-height:52px;padding:0 14px;display:flex;align-items:center;gap:8px;border:2px solid var(--accent);
+  border-radius:var(--radius-sm);background:var(--surface);color:var(--text-primary);font-family:var(--font-body);font-size:17px;font-weight:600;cursor:pointer;}
+.zr-dd-btn:focus-visible,.zr-dd.open .zr-dd-btn{box-shadow:0 0 0 3px var(--focus-ring);outline:none;}
+.zr-dd-btn[disabled]{opacity:.55;cursor:not-allowed;}
+.zr-dd-cur{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;}
+.zr-dd-panel{display:none;position:absolute;z-index:60;inset-inline:0;top:calc(100% + 4px);background:var(--surface);
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:var(--shadow-lg, 0 8px 24px rgba(0,0,0,.18));overflow:hidden;}
+.zr-dd.open .zr-dd-panel{display:block;}
+.zr-dd-search{width:100%;height:44px;border:none;border-bottom:1px solid var(--border);padding:0 14px;font-family:var(--font-body);
+  font-size:16px;font-weight:600;background:var(--surface-2);color:var(--text-primary);outline:none;}
+.zr-dd-search:focus{background:var(--surface);}
+.zr-dd-list{max-height:300px;overflow-y:auto;}
+.zr-dd-opt{padding:10px 14px;font-size:16px;font-weight:600;cursor:pointer;border-top:1px solid var(--border);}
+.zr-dd-opt:first-child{border-top:none;}
+.zr-dd-opt:hover{background:var(--accent-light);}
+.zr-dd-opt.cur{background:var(--green-light);color:var(--green-dark);}
+.zr-dd-empty{padding:14px;font-size:15px;font-weight:700;color:var(--text-muted);text-align:center;}
 .zr-stale{display:inline-block;margin-inline-start:8px;padding:2px 10px;border-radius:999px;background:var(--red-light);border:1px solid var(--red-border);color:var(--red-dark);font-size:13px;font-weight:700;}
 .alias-err{margin-bottom:12px;padding:10px 14px;border-radius:var(--radius-sm);background:var(--red-light);border:1px solid var(--red-border);color:var(--red-dark);font-size:14px;font-weight:700;}
 .alias-res{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;}
@@ -2207,8 +2223,8 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
     <div class="alias-bar">
       <input type="text" class="scan-input" id="zrTerm" aria-label="الكلمة" maxlength="60" autocomplete="off">
       <span class="alias-eq">=</span>
-      <select class="scan-input" id="zrCity" aria-label="المحافظة" onchange="zrCityChanged()"></select>
-      <select class="scan-input" id="zrZone" aria-label="المدينة" disabled></select>
+      <div class="zr-dd" id="zrDD-city"></div>
+      <div class="zr-dd" id="zrDD-zone"></div>
       <button class="alias-add" id="zrAddBtn" onclick="addZoneRule()">إضافة</button>
     </div>
     <div class="alias-err" id="zrErr" hidden></div>
@@ -2822,7 +2838,56 @@ async function deleteAlias(id) {
 // ═══ §ZONE-RULES — «كلمة ← مدينة بوسطة» (طلب أحمد · Worker v2.29.0) ═══
 // «المحافظة» = `city` عند بوسطة · «المدينة» = `zone` (قاموس العرض). القاعدة بتتخزّن بالـ id (cityId · zoneId)
 // وبتشتغل بس لما مفيش مطابقة تلقائية — الـ Worker هو المرجع، والواجهة بتعرض وبتضيف وبتحذف بس.
-let zrList = [], zrSort = { key: null, dir: 0 }, zrCities = [], zrZonesLoadedFor = null;
+let zrList = [], zrSort = { key: null, dir: 0 }, zrCities = [];
+// قايمة منسدلة ببحث (نفس فكرة قوايم نافذة اختيار المنطقة): الأزرار + مربع البحث أول اللوحة.
+const zrSel = { city: { label: 'المحافظة', opts: [], val: '', disabled: false },
+                zone: { label: 'المدينة',   opts: [], val: '', disabled: true } };
+function zrDDBuild() {
+  for (const key of ['city', 'zone']) {
+    document.getElementById(`zrDD-${key}`).innerHTML =
+      `<button type="button" class="zr-dd-btn" id="zrDDb-${key}" aria-label="${zrSel[key].label}" onclick="zrDDToggle('${key}')"><span class="zr-dd-cur"></span><span>▾</span></button>` +
+      `<div class="zr-dd-panel"><input type="text" class="zr-dd-search" id="zrDDs-${key}" aria-label="بحث" autocomplete="off" oninput="zrDDList('${key}')" onkeydown="zrDDKey(event,'${key}')"><div class="zr-dd-list" id="zrDDl-${key}"></div></div>`;
+    zrDDRender(key);
+  }
+}
+function zrDDRender(key) {
+  const st = zrSel[key], cur = st.opts.find(o => o.id === st.val);
+  const btn = document.getElementById(`zrDDb-${key}`);
+  btn.querySelector('.zr-dd-cur').textContent = cur ? cur.label : '';
+  btn.disabled = st.disabled;
+}
+function zrDDFiltered(key) {
+  const q = normSearch(document.getElementById(`zrDDs-${key}`).value || '');
+  return zrSel[key].opts.filter(o => !q || normSearch(o.label + ' ' + (o.alt || '')).includes(q));
+}
+function zrDDList(key) {
+  const rows = zrDDFiltered(key), cur = zrSel[key].val;
+  document.getElementById(`zrDDl-${key}`).innerHTML = rows.length
+    ? rows.map(o => `<div class="zr-dd-opt${o.id === cur ? ' cur' : ''}" onclick="zrDDPick('${key}', ${o.i})">${esc(o.label)}</div>`).join('')
+    : '<div class="zr-dd-empty">لا يوجد نتائج</div>';
+}
+function zrDDClose() { document.querySelectorAll('.zr-dd.open').forEach(el => el.classList.remove('open')); }
+function zrDDToggle(key) {
+  const box = document.getElementById(`zrDD-${key}`), was = box.classList.contains('open');
+  zrDDClose();
+  if (was || zrSel[key].disabled) return;
+  box.classList.add('open');
+  const inp = document.getElementById(`zrDDs-${key}`); inp.value = ''; zrDDList(key); inp.focus();
+}
+function zrDDKey(e, key) {
+  if (e.key === 'Escape') { zrDDClose(); document.getElementById(`zrDDb-${key}`).focus(); }
+  else if (e.key === 'Enter') { e.preventDefault(); const f = zrDDFiltered(key)[0]; if (f) zrDDPick(key, f.i); }
+}
+function zrDDSet(key, opts, disabled) {
+  zrSel[key].opts = opts.map((o, i) => ({ ...o, i })); zrSel[key].val = ''; zrSel[key].disabled = !!disabled;
+  zrDDRender(key);
+}
+function zrDDPick(key, i) {
+  const o = zrSel[key].opts[i]; if (!o) return;
+  zrSel[key].val = o.id; zrDDClose(); zrDDRender(key);
+  if (key === 'city') zrCityChanged();
+}
+document.addEventListener('click', e => { if (!e.target.closest('.zr-dd')) zrDDClose(); });
 function aliasSwitch(sec) {
   document.getElementById('aliasSecAlias').hidden = sec !== 'alias';
   document.getElementById('aliasSecZone').hidden = sec !== 'zone';
@@ -2842,24 +2907,22 @@ async function loadZoneRules() {
     renderZoneRules();
     if (!zrCities.length) {
       zrCities = (await apiGet('get_districts')).cities || [];
-      const sel = document.getElementById('zrCity');
-      sel.innerHTML = '<option value=""></option>' + zrCities.map(c =>
-        `<option value="${esc(c.cityId)}">${esc(displayName(c.cityName, c.cityAr))}</option>`).join('');
+      zrDDBuild();
+      zrDDSet('city', zrCities.map(c => ({ id: c.cityId, label: displayName(c.cityName, c.cityAr), alt: bilingualName(c.cityName, c.cityAr) })), false);
     }
   } catch (e) { zrShowErr(`تعذّر تحميل القواعد: ${e.message}`); }
 }
 async function zrCityChanged() {
-  const cityId = document.getElementById('zrCity').value, zsel = document.getElementById('zrZone');
-  zsel.innerHTML = ''; zsel.disabled = true; zrZonesLoadedFor = null;
+  const cityId = zrSel.city.val;
+  zrDDSet('zone', [], true);
   if (!cityId) return;
   try {
     const d = await apiGet('get_districts', { cityId });
-    if (document.getElementById('zrCity').value !== cityId) return;   // الموظف غيّر المحافظة قبل الرد
+    if (zrSel.city.val !== cityId) return;   // الموظف غيّر المحافظة قبل الرد
     const zones = new Map();
-    for (const x of d.districts || []) if (x.zoneId && !zones.has(x.zoneId)) zones.set(x.zoneId, displayName(x.zone, x.zoneAr));
-    zsel.innerHTML = '<option value=""></option>' + [...zones].sort((a, b) => a[1].localeCompare(b[1], 'ar'))
-      .map(([id, nm]) => `<option value="${esc(id)}">${esc(nm)}</option>`).join('');
-    zsel.disabled = false; zrZonesLoadedFor = cityId;
+    for (const x of d.districts || []) if (x.zoneId && !zones.has(x.zoneId))
+      zones.set(x.zoneId, { id: x.zoneId, label: displayName(x.zone, x.zoneAr), alt: bilingualName(x.zone, x.zoneAr) });
+    zrDDSet('zone', [...zones.values()].sort((a, b) => a.label.localeCompare(b.label, 'ar')), false);
   } catch (e) { zrShowErr(`تعذّر تحميل المدن: ${e.message}`); }
 }
 function sortZoneRules(key) {
@@ -2887,13 +2950,13 @@ function renderZoneRules() {
     </tr>`).join('') : `<tr><td colspan="6" class="alias-empty">لا يوجد نتائج</td></tr>`;
 }
 async function addZoneRule() {
-  const t = document.getElementById('zrTerm'), c = document.getElementById('zrCity'), z = document.getElementById('zrZone');
-  if (!t.value.trim() || !c.value || !z.value) { showToast('اكتب الكلمة واختار المحافظة والمدينة', 'warning'); return; }
+  const t = document.getElementById('zrTerm'), c = zrSel.city, z = zrSel.zone;
+  if (!t.value.trim() || !c.val || !z.val) { showToast('اكتب الكلمة واختار المحافظة والمدينة', 'warning'); return; }
   const btn = document.getElementById('zrAddBtn'); btn.disabled = true;
   try {
-    const d = await apiPost('add_zone_rule', { term: t.value, cityId: c.value, zoneId: z.value, employee: currentEmployee?.username || null });
+    const d = await apiPost('add_zone_rule', { term: t.value, cityId: c.val, zoneId: z.val, employee: currentEmployee?.username || null });
     zrList = d.rules || []; renderZoneRules();
-    t.value = ''; z.value = ''; t.focus();
+    t.value = ''; zrSel.zone.val = ''; zrDDRender('zone'); t.focus();
     showToast('تمت الإضافة', 'success', 3000);
   } catch (e) { showToast(e.message, 'error', 6000); }
   finally { btn.disabled = false; }
