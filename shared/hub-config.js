@@ -215,7 +215,7 @@ const ECO_WORKERS = {
   // على نسخة أقدم كل نداء من هنا بيرجّع `401` (السر ده مش معروف عندها) — فالحارس هنا مش بيمسك تدهور آمن، هو بيسمّي الأداة.
   // ⚠️ الـ Worker ده **عضو في مجموعتين**: `delivery_cod_ops` (`WORKER_SECRET`) و`warehouse_ops` (`WORKER_SECRET_WAREHOUSE`) —
   //    تدوير أي من المجموعتين لازم يشمله. الخطوة اليدوية: `WORKER_SECRET_WAREHOUSE` = قيمة `warehouse_ops` → Promote.
-  bostaUpload: { url: 'https://bosta-orders-upload-worker.ecommoda-dev.workers.dev', min: '2.28.0', label: 'رفع بوسطة' },
+  bostaUpload: { url: 'https://bosta-orders-upload-worker.ecommoda-dev.workers.dev', min: '2.29.0', label: 'رفع بوسطة' },
   // 🧵 ديفوهات — صفحة `Defect-Products.html` (v1.70.0). `1.0.0` = أول نسخة؛ مفيش نسخة أقدم منشورة، فالحارس بيمسك حالة واحدة:
   // الـ Worker ما اتنشرش أو الـ Promote ناقص. الواجهة معتمدة عليه بالكامل (`register_defect` · `set_status` · `get_defects*` · `get_image`…)،
   // وعلى `core.js` (`apiUpload`/`apiGetBlob`) لرفع وعرض الصور.

@@ -95,6 +95,13 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
   background:var(--accent);color:var(--on-accent);font-family:var(--font-body);font-size:16px;font-weight:800;cursor:pointer;transition:background .15s;}
 .alias-add:hover:not(:disabled){background:var(--accent-dark);}
 .alias-add:disabled{opacity:.55;cursor:not-allowed;}
+.alias-seg{display:flex;gap:8px;justify-content:center;margin-bottom:14px;}
+.alias-seg button{min-height:44px;padding:0 24px;border:2px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);
+  color:var(--text-mid);font-family:var(--font-body);font-size:16px;font-weight:700;cursor:pointer;}
+.alias-seg button.active{border-color:var(--accent);background:var(--accent);color:var(--on-accent);}
+.alias-bar select.scan-input{cursor:pointer;min-width:200px;}
+.alias-bar select.scan-input:disabled{opacity:.55;cursor:not-allowed;}
+.zr-stale{display:inline-block;margin-inline-start:8px;padding:2px 10px;border-radius:999px;background:var(--red-light);border:1px solid var(--red-border);color:var(--red-dark);font-size:13px;font-weight:700;}
 .alias-err{margin-bottom:12px;padding:10px 14px;border-radius:var(--radius-sm);background:var(--red-light);border:1px solid var(--red-border);color:var(--red-dark);font-size:14px;font-weight:700;}
 .alias-res{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;}
 .alias-res .search-wrap{max-width:360px;}
@@ -2164,6 +2171,11 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
      §ALIASES — تاب قاموس العناوين (v2.28.0 في الـ Worker)
      ══════════════════════════════════════════════════════════════ -->
 <div class="tab-panel" id="panelAliases">
+  <div class="alias-seg">
+    <button id="aliasSegAlias" class="active" onclick="aliasSwitch('alias')">مرادفات</button>
+    <button id="aliasSegZone" onclick="aliasSwitch('zone')">ربط بمدينة</button>
+  </div>
+  <div id="aliasSecAlias">
   <div class="alias-bar">
     <input type="text" class="scan-input" id="aliasTerm" aria-label="الكلمة الأولى" maxlength="60" autocomplete="off" onkeydown="if(event.key==='Enter')document.getElementById('aliasAlias').focus()">
     <span class="alias-eq">=</span>
@@ -2188,6 +2200,37 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
         </tr></thead>
         <tbody id="aliasBody"></tbody>
       </table>
+    </div>
+  </div>
+  </div>
+  <div id="aliasSecZone" hidden>
+    <div class="alias-bar">
+      <input type="text" class="scan-input" id="zrTerm" aria-label="الكلمة" maxlength="60" autocomplete="off">
+      <span class="alias-eq">=</span>
+      <select class="scan-input" id="zrCity" aria-label="المحافظة" onchange="zrCityChanged()"></select>
+      <select class="scan-input" id="zrZone" aria-label="المدينة" disabled></select>
+      <button class="alias-add" id="zrAddBtn" onclick="addZoneRule()">إضافة</button>
+    </div>
+    <div class="alias-err" id="zrErr" hidden></div>
+    <div class="unified-section">
+      <div class="alias-res">
+        <span class="results-label">النتائج:</span>
+        <span class="results-count" id="zrCount">—</span>
+        <div class="search-wrap"><input type="text" class="search-input" id="zrSearch" aria-label="بحث" oninput="toggleSearchActiveState(this);renderZoneRules()"><span class="search-icon">🔍</span></div>
+      </div>
+      <div class="tbl-scroll alias-scroll">
+        <table class="data-table">
+          <thead><tr>
+            <th class="sortable-th" onclick="sortZoneRules('term')">الكلمة<span class="sort-icon" data-k="term"></span></th>
+            <th class="sortable-th" onclick="sortZoneRules('cityName')">المحافظة<span class="sort-icon" data-k="cityName"></span></th>
+            <th class="sortable-th" onclick="sortZoneRules('zoneName')">المدينة<span class="sort-icon" data-k="zoneName"></span></th>
+            <th class="sortable-th" onclick="sortZoneRules('createdBy')">أضافها<span class="sort-icon" data-k="createdBy"></span></th>
+            <th class="sortable-th" onclick="sortZoneRules('createdAt')">التاريخ<span class="sort-icon" data-k="createdAt"></span></th>
+            <th></th>
+          </tr></thead>
+          <tbody id="zrBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -2772,6 +2815,95 @@ async function deleteAlias(id) {
   try {
     const d = await apiPost('delete_alias', { id });
     aliasList = d.aliases || []; renderAliases();
+    showToast('اتحذفت القاعدة', 'success');
+  } catch (e) { showToast(e.message, 'error', 6000); }
+}
+
+// ═══ §ZONE-RULES — «كلمة ← مدينة بوسطة» (طلب أحمد · Worker v2.29.0) ═══
+// «المحافظة» = `city` عند بوسطة · «المدينة» = `zone` (قاموس العرض). القاعدة بتتخزّن بالـ id (cityId · zoneId)
+// وبتشتغل بس لما مفيش مطابقة تلقائية — الـ Worker هو المرجع، والواجهة بتعرض وبتضيف وبتحذف بس.
+let zrList = [], zrSort = { key: null, dir: 0 }, zrCities = [], zrZonesLoadedFor = null;
+function aliasSwitch(sec) {
+  document.getElementById('aliasSecAlias').hidden = sec !== 'alias';
+  document.getElementById('aliasSecZone').hidden = sec !== 'zone';
+  document.getElementById('aliasSegAlias').classList.toggle('active', sec === 'alias');
+  document.getElementById('aliasSegZone').classList.toggle('active', sec === 'zone');
+  if (sec === 'zone') loadZoneRules();
+}
+function zrShowErr(msg) {
+  const el = document.getElementById('zrErr');
+  el.hidden = !msg; el.textContent = msg || '';
+}
+async function loadZoneRules() {
+  zrShowErr('');
+  try {
+    const d = await apiGet('get_zone_rules');
+    zrList = d.rules || [];
+    renderZoneRules();
+    if (!zrCities.length) {
+      zrCities = (await apiGet('get_districts')).cities || [];
+      const sel = document.getElementById('zrCity');
+      sel.innerHTML = '<option value=""></option>' + zrCities.map(c =>
+        `<option value="${esc(c.cityId)}">${esc(displayName(c.cityName, c.cityAr))}</option>`).join('');
+    }
+  } catch (e) { zrShowErr(`تعذّر تحميل القواعد: ${e.message}`); }
+}
+async function zrCityChanged() {
+  const cityId = document.getElementById('zrCity').value, zsel = document.getElementById('zrZone');
+  zsel.innerHTML = ''; zsel.disabled = true; zrZonesLoadedFor = null;
+  if (!cityId) return;
+  try {
+    const d = await apiGet('get_districts', { cityId });
+    if (document.getElementById('zrCity').value !== cityId) return;   // الموظف غيّر المحافظة قبل الرد
+    const zones = new Map();
+    for (const x of d.districts || []) if (x.zoneId && !zones.has(x.zoneId)) zones.set(x.zoneId, displayName(x.zone, x.zoneAr));
+    zsel.innerHTML = '<option value=""></option>' + [...zones].sort((a, b) => a[1].localeCompare(b[1], 'ar'))
+      .map(([id, nm]) => `<option value="${esc(id)}">${esc(nm)}</option>`).join('');
+    zsel.disabled = false; zrZonesLoadedFor = cityId;
+  } catch (e) { zrShowErr(`تعذّر تحميل المدن: ${e.message}`); }
+}
+function sortZoneRules(key) {
+  zrSort = zrSort.key !== key ? { key, dir: 1 } : zrSort.dir === 1 ? { key, dir: -1 } : { key: null, dir: 0 };
+  renderZoneRules();
+}
+function renderZoneRules() {
+  const q = (document.getElementById('zrSearch').value || '').trim().toLowerCase();
+  let rows = zrList.filter(r => !q || (r.term + ' ' + r.cityName + ' ' + r.zoneName).toLowerCase().includes(q));
+  if (zrSort.dir) {
+    const k = zrSort.key;
+    rows = [...rows].sort((x, y) => String(x[k] || '').localeCompare(String(y[k] || ''), 'ar') * zrSort.dir);
+  }
+  document.querySelectorAll('#aliasSecZone .sort-icon').forEach(el => {
+    el.textContent = el.dataset.k === zrSort.key ? (zrSort.dir === 1 ? '▲' : '▼') : '';
+    el.classList.toggle('active', el.dataset.k === zrSort.key);
+  });
+  document.getElementById('zrCount').textContent = fmtNum(rows.length);
+  document.getElementById('zrBody').innerHTML = rows.length ? rows.map(r => `<tr>
+      <td>${esc(r.term)}</td><td>${esc(r.cityName)}</td>
+      <td>${esc(r.zoneName)}${r.stale ? '<span class="zr-stale">قديمة</span>' : ''}</td>
+      <td>${esc(r.createdBy || '—')}</td>
+      <td>${esc(r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-GB') : '—')}</td>
+      <td><button class="btn-red" style="padding:6px 14px;font-size:13px;" onclick="deleteZoneRule(${Number(r.id)})">حذف</button></td>
+    </tr>`).join('') : `<tr><td colspan="6" class="alias-empty">لا يوجد نتائج</td></tr>`;
+}
+async function addZoneRule() {
+  const t = document.getElementById('zrTerm'), c = document.getElementById('zrCity'), z = document.getElementById('zrZone');
+  if (!t.value.trim() || !c.value || !z.value) { showToast('اكتب الكلمة واختار المحافظة والمدينة', 'warning'); return; }
+  const btn = document.getElementById('zrAddBtn'); btn.disabled = true;
+  try {
+    const d = await apiPost('add_zone_rule', { term: t.value, cityId: c.value, zoneId: z.value, employee: currentEmployee?.username || null });
+    zrList = d.rules || []; renderZoneRules();
+    t.value = ''; z.value = ''; t.focus();
+    showToast('تمت الإضافة', 'success', 3000);
+  } catch (e) { showToast(e.message, 'error', 6000); }
+  finally { btn.disabled = false; }
+}
+async function deleteZoneRule(id) {
+  const r = zrList.find(x => Number(x.id) === id);
+  if (!r || !confirm(`حذف القاعدة «${r.term} = ${r.zoneName}»؟`)) return;
+  try {
+    const d = await apiPost('delete_zone_rule', { id });
+    zrList = d.rules || []; renderZoneRules();
     showToast('اتحذفت القاعدة', 'success');
   } catch (e) { showToast(e.message, 'error', 6000); }
 }
@@ -4079,7 +4211,9 @@ function addrModeCell(r) {
   const cls  = rowNeedsManualAddressConfirm(r) ? 'badge-warn'
              : (mode === 'district' || mode === 'zone' || mode === 'province') ? 'badge-success'
              : (mode === 'blocked' || mode === 'coverageBlocked') ? 'badge-danger' : 'badge-muted';
-  const badge = `<span class="badge ${cls}" title="${esc(addrModeInfo(r).hint)}">${esc(ADDR_MODE_LABEL[mode] || mode)}</span>`;
+  // 🧷 الزون جاي من قاعدة «كلمة ← مدينة» (Worker v2.29.0) — الموظف لازم يعرف إنه مش مطابقة تلقائية
+  const ruleChip = r.zoneRule ? ` <span class="badge badge-muted">🧷 ${esc(r.zoneRule.term)}</span>` : '';
+  const badge = `<span class="badge ${cls}" title="${esc(addrModeInfo(r).hint)}">${esc(ADDR_MODE_LABEL[mode] || mode)}</span>${ruleChip}`;
   // 🔴 تأكيد «المحافظة فقط» من الجدول نفسه (طلب أحمد 13-10-2026): نفس تأثير زرار
   //    «ارفع على المحافظة فقط» في النافذة بالظبط (`forceProvince`) — من غير tooltip.
   //    صفوف «خارج التغطية» مالهاش الزرار ده (mode بتاعها coverageBlocked مش province)،
