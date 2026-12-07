@@ -82,6 +82,12 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .main-tab-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent);
   box-shadow:0 2px 8px rgba(37,99,235,.25);}
 .tab-panel{display:none;}
+.alias-help{margin:0 0 12px;font-size:13px;line-height:1.8;color:var(--text-secondary);}
+.alias-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.alias-form .search-input{flex:1;min-width:160px;}
+.alias-eq{font-weight:800;font-size:18px;color:var(--text-secondary);}
+.alias-meta{margin-top:8px;font-size:12px;color:var(--text-secondary);}
+.alias-meta.err{color:var(--red);font-weight:700;}
 .tab-panel.active{display:block;}
 
 /* ── Active tab chip (visible only while sticky) ────────────── */
@@ -915,6 +921,9 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
          عند `UPLOAD_TABS`. -->
     <button class="main-tab-btn" id="tabReupload" onclick="switchMainTab('reupload')">🔁 إعادة رفع</button>
     <button class="main-tab-btn" id="tabLog" onclick="switchMainTab('log')">📜 سجل العمليات</button>
+    <!-- 📖 «قاموس العناوين» (طلب أحمد 07-12-2026) — مرادفات يدوية للمطابقة (فليمنج = فليمينج).
+         التخزين في الـ Worker (D1) فالقاموس **واحد** للهبّين. التفاصيل عند `§ALIASES`. -->
+    <button class="main-tab-btn" id="tabAliases" onclick="switchMainTab('aliases')">📖 قاموس العناوين</button>
   </div>
 
 </div>
@@ -2134,6 +2143,32 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
 <!-- ══════════════════════════════════════════════════════════════
      §LOG — تاب سجل العمليات (جدول، مش بطاقات)
      ══════════════════════════════════════════════════════════════ -->
+<!-- ══════════════════════════════════════════════════════════════
+     §ALIASES — تاب قاموس العناوين (v2.28.0 في الـ Worker)
+     ══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panelAliases">
+  <div class="unified-section" style="padding:16px;">
+    <p class="alias-help">
+      اكتب كلمتين بنفس المعنى (مثلاً <b>فليمنج</b> = <b>فليمينج</b>): لو أي واحدة منهم اتكتبت في عنوان الأوردر،
+      الأداة بتفهم التانية وتطابق المنطقة تلقائي. القاعدة بتشتغل <b>في الاتجاهين</b>، وبتأثر على <b>المطابقة فقط</b> —
+      مفيش أي حاجة بتتبعت أو بتتعدّل من هنا. القاموس واحد لمركز الشحن ومركز المخزن.
+      <br>بعد الإضافة اضغط «تحديث» على صفحة الرفع عشان الصفوف تتطابق من جديد.
+    </p>
+    <div class="alias-form">
+      <input type="text" class="search-input" id="aliasTerm"  placeholder="الكلمة الأولى (مثال: فليمنج)" maxlength="60" autocomplete="off" onkeydown="if(event.key==='Enter')document.getElementById('aliasAlias').focus()">
+      <span class="alias-eq">=</span>
+      <input type="text" class="search-input" id="aliasAlias" placeholder="الكلمة التانية (مثال: فليمينج)" maxlength="60" autocomplete="off" onkeydown="if(event.key==='Enter')addAlias()">
+      <button class="btn-modal-save" id="aliasAddBtn" onclick="addAlias()">➕ إضافة</button>
+    </div>
+    <div class="alias-meta" id="aliasMeta"></div>
+    <input type="text" class="search-input" id="aliasSearch" placeholder="🔍 بحث في القاموس..." oninput="renderAliases()" style="margin:8px 0;">
+    <table class="data-table">
+      <thead><tr><th>الكلمة الأولى</th><th></th><th>الكلمة التانية</th><th>أضافها</th><th>التاريخ</th><th></th></tr></thead>
+      <tbody id="aliasBody"><tr><td colspan="6">—</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
 <div class="tab-panel" id="panelLog">
   <div class="export-warn" id="logExportWarn" style="display:none;"></div>
 
@@ -2630,8 +2665,8 @@ async function refreshMain() {
 }
 
 // ── التابات + Freeze on Scroll ──
-const TAB_IDS = ['main', 'reupload', 'log'];
-const TAB_BTN_IDS = { main: 'tabMain', reupload: 'tabReupload', log: 'tabLog' };
+const TAB_IDS = ['main', 'reupload', 'log', 'aliases'];
+const TAB_BTN_IDS = { main: 'tabMain', reupload: 'tabReupload', log: 'tabLog', aliases: 'tabAliases' };
 let currentTab = 'main';
 // آخر تاب رفع اتفتح (main/reupload) — الجدول والعدّادات بيتقروا منه حتى
 // والموظف واقف على تاب السجل.
@@ -2655,18 +2690,71 @@ const UPLOAD_TABS = {
 };
 function tabRows() { return allRows.filter(UPLOAD_TABS[currentUploadTab]); }
 
+// ═══ §ALIASES — قاموس العناوين (طلب أحمد 07-12-2026) ═══
+// الـ Worker (`get_aliases` · `add_alias` · `delete_alias`) هو المصدر الوحيد — مفيش تخزين محلي، عشان
+// القاموس يبقى **واحد** للهبّين. 🔴 الأثر على المطابقة بس: الصفوف المحمّلة بتفضل على نتيجتها القديمة
+// لحد «تحديث» (الـ Worker بيقرا القاموس مع كل تحميل للأوردرات).
+let aliasList = [], aliasMax = 500;
+async function loadAliases() {
+  const meta = document.getElementById('aliasMeta');
+  meta.className = 'alias-meta'; meta.textContent = 'جاري التحميل...';
+  try {
+    const d = await apiGet('get_aliases');
+    aliasList = d.aliases || []; aliasMax = d.max || 500;
+    renderAliases();
+  } catch (e) {
+    meta.className = 'alias-meta err'; meta.textContent = `تعذّر تحميل القاموس: ${e.message}`;
+  }
+}
+function renderAliases() {
+  const q = (document.getElementById('aliasSearch').value || '').trim().toLowerCase();
+  const rows = aliasList.filter(a => !q || (a.term + ' ' + a.alias).toLowerCase().includes(q));
+  const meta = document.getElementById('aliasMeta');
+  meta.className = 'alias-meta';
+  meta.textContent = `${fmtNum(aliasList.length)} قاعدة (الحد الأقصى ${fmtNum(aliasMax)})`;
+  document.getElementById('aliasBody').innerHTML = rows.length ? rows.map(a => `<tr>
+      <td><b>${esc(a.term)}</b></td><td>=</td><td><b>${esc(a.alias)}</b></td>
+      <td>${esc(a.createdBy || '—')}</td>
+      <td>${esc(a.createdAt ? new Date(a.createdAt).toLocaleDateString('ar-EG') : '—')}</td>
+      <td><button class="btn-red" style="padding:4px 10px;font-size:12px;" onclick="deleteAlias(${Number(a.id)})">🗑 حذف</button></td>
+    </tr>`).join('') : `<tr><td colspan="6">${aliasList.length ? 'مفيش نتايج للبحث' : 'القاموس فاضي — أضف أول قاعدة من فوق'}</td></tr>`;
+}
+async function addAlias() {
+  const t = document.getElementById('aliasTerm'), a = document.getElementById('aliasAlias');
+  if (!t.value.trim() || !a.value.trim()) { showToast('اكتب الكلمتين', 'warning'); return; }
+  const btn = document.getElementById('aliasAddBtn'); btn.disabled = true;
+  try {
+    const d = await apiPost('add_alias', { term: t.value, alias: a.value, employee: currentEmployee?.username || null });
+    aliasList = d.aliases || []; renderAliases();
+    t.value = ''; a.value = ''; t.focus();
+    showToast('اتضافت القاعدة — اضغط «تحديث» في صفحة الرفع عشان تتطبّق', 'success', 5000);
+  } catch (e) { showToast(e.message, 'error', 6000); }
+  finally { btn.disabled = false; }
+}
+async function deleteAlias(id) {
+  const a = aliasList.find(x => Number(x.id) === id);
+  if (!a || !confirm(`حذف القاعدة «${a.term} = ${a.alias}»؟`)) return;
+  try {
+    const d = await apiPost('delete_alias', { id });
+    aliasList = d.aliases || []; renderAliases();
+    showToast('اتحذفت القاعدة', 'success');
+  } catch (e) { showToast(e.message, 'error', 6000); }
+}
+
 function switchMainTab(tab) {
   const prevUploadTab = currentUploadTab;
   currentTab = tab;
   if (UPLOAD_TABS[tab]) currentUploadTab = tab;
   TAB_IDS.forEach(id => document.getElementById(TAB_BTN_IDS[id]).classList.toggle('active', id === tab));
-  document.getElementById('panelMain').classList.toggle('active', tab !== 'log');
+  document.getElementById('panelMain').classList.toggle('active', tab === 'main' || tab === 'reupload');
   document.getElementById('panelLog') .classList.toggle('active', tab === 'log');
+  document.getElementById('panelAliases').classList.toggle('active', tab === 'aliases');
   hdrClose();   // قايمة فلتر مفتوحة ما تفضلش معلّقة فوق التاب التاني
   if (tab === 'log' && !logLoaded) { logLoaded = true; fetchLog(); }
+  if (tab === 'aliases') loadAliases();
   if (currentUploadTab !== prevUploadTab) onUploadTabChanged();
   // الجدول وهو مخفي عرضه صفر — الرجوع للتاب بيعيد حساب العروض (§COL-RZ)
-  (tab === 'log' ? colLog : colMain).maybeInit();
+  if (tab !== 'aliases') (tab === 'log' ? colLog : colMain).maybeInit();
   updateTabChip();
   closeTabChipMenu();
 }
