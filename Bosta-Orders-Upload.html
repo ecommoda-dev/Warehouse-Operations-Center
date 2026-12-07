@@ -123,6 +123,8 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .alias-res .search-wrap{max-width:360px;}
 .alias-res .search-input{height:40px;font-size:15px;}
 .alias-scroll{max-height:68vh;overflow:auto;}
+.df-chips{display:flex;flex-direction:column;gap:6px;padding:0 16px 10px;}
+.df-chips:empty{display:none;}
 #panelAliases .data-table thead th{position:sticky;top:0;z-index:5;font-size:14px;font-weight:700;color:var(--text-mid);
   text-transform:none;letter-spacing:0;padding:13px 10px;border-bottom:0;box-shadow:inset 0 -2px 0 var(--border-strong);}
 #panelAliases .data-table tbody td{font-size:16px;font-weight:600;color:var(--text-primary);padding:13px 10px;}
@@ -1011,6 +1013,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
         </div>
         <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>🗺️ <b>نافذة اختيار المنطقة — اختيار المدينة فقط من البحث:</b> اسم المدينة جوّه كل صف منطقة بقى قابل للضغط (بيقصّر القايمة على المدينة دي من غير ما يختار منطقة)، وزرار «ارفع على المدينة فقط» بقى بيتفعّل لما نتايج البحث كلها جوّه مدينة واحدة وبيكتب اسمها.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🧷 <b>قاموس العناوين: فلاتر في رأس كل عمود في الجدولين</b> (مرادفات · ربط بمدينة) — قمع ▽ بنفس شكل جدول الرفع (قايمة بقيم العمود + بحث + chips + «مسح كل الفلاتر»). وجدول «ربط بمدينة» بقى بيعرض المحافظة والمدينة <b>عربي + إنجليزي</b> (الـ Worker بيخزّن الاسم العربي مع القاعدة من v2.29.1).</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔴 <b>جدولا «الرفع» و«سجل العمليات»: الفلاتر بقت في رأس كل عمود</b> (معيار <code>ecommoda-html-builder</code> v8.3.1 · Standards #47) — قمع ▽ جنب اسم العمود بيفتح قايمة عائمة: <b>رقم الأوردر</b> (بحث) · <b>التاريخ</b> (فترات سريعة + شهر محدد + من/إلى) · <b>العنوان بالكامل</b> (المحافظة) · <b>حالة العنوان</b> · <b>حالة S1</b> — وفي السجل: التاريخ · الموظف · نوع العملية · رقم الأوردر. لوحة الفلاتر اللي فوق الجدول اتشالت، والـ chips بقت تحت صف «النتائج» و«مسح كل الفلاتر» في صف النتائج. اسم العمود = ترتيب، والقمع = فلتر، والقمع بيتلوّن وعليه عدّاد، وtooltip بالقيم المحددة. مربعات «حالة العنوان» فوق الجدول بتكتب في نفس الفلتر فمستحيل يفترقوا.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span><b>عناوين ثابتة</b> جوّه سكرول الجدول (بنط 12/700 للعناوين و12.5/600 للخلايا) · <b>عرض الأعمدة بالسحب</b> (دبل كليك = ضبط تلقائي، آخر عمود بيمتص الفراغ) محفوظ لكل وضع رفع وللسجل · والجدول بيفضل ظاهر لما الفلتر يطلّع صفر نتائج (الرسالة صف جواه).</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>فلتر «الحالة» في وضعَي الاسترجاع/الاستبدال بقى من غير قمع — مفيش عمود حالة هناك وكل الصفوف على قيمة واحدة بالتصميم. صفر تعديل في منطق الرفع ولا في الـ Worker.</span></li>
@@ -2204,14 +2207,16 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
       <span class="results-label">النتائج:</span>
       <span class="results-count" id="aliasCount">—</span>
       <div class="search-wrap"><input type="text" class="search-input" id="aliasSearch" aria-label="بحث" oninput="toggleSearchActiveState(this);renderAliases()"><span class="search-icon">🔍</span></div>
+      <button type="button" class="clear-btn inactive" id="aliasClearAll" onclick="dfClearAll('alias')">✕ مسح كل الفلاتر</button>
     </div>
+    <div class="df-chips" id="aliasChips"></div>
     <div class="tbl-scroll alias-scroll">
-      <table class="data-table">
+      <table class="data-table" id="aliasTbl">
         <thead><tr>
-          <th class="sortable-th" onclick="sortAliases('term')">الكلمة الأولى<span class="sort-icon" data-k="term"></span></th>
-          <th class="sortable-th" onclick="sortAliases('alias')">الكلمة التانية<span class="sort-icon" data-k="alias"></span></th>
-          <th class="sortable-th" onclick="sortAliases('createdBy')">أضافها<span class="sort-icon" data-k="createdBy"></span></th>
-          <th class="sortable-th" onclick="sortAliases('createdAt')">التاريخ<span class="sort-icon" data-k="createdAt"></span></th>
+          <th class="sortable-th" data-dcol="term" onclick="sortAliases('term')">الكلمة الأولى<span class="sort-icon" data-k="term"></span></th>
+          <th class="sortable-th" data-dcol="alias" onclick="sortAliases('alias')">الكلمة التانية<span class="sort-icon" data-k="alias"></span></th>
+          <th class="sortable-th" data-dcol="createdBy" onclick="sortAliases('createdBy')">أضافها<span class="sort-icon" data-k="createdBy"></span></th>
+          <th class="sortable-th" data-dcol="createdAt" onclick="sortAliases('createdAt')">التاريخ<span class="sort-icon" data-k="createdAt"></span></th>
           <th></th>
         </tr></thead>
         <tbody id="aliasBody"></tbody>
@@ -2233,15 +2238,17 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
         <span class="results-label">النتائج:</span>
         <span class="results-count" id="zrCount">—</span>
         <div class="search-wrap"><input type="text" class="search-input" id="zrSearch" aria-label="بحث" oninput="toggleSearchActiveState(this);renderZoneRules()"><span class="search-icon">🔍</span></div>
+      <button type="button" class="clear-btn inactive" id="zrClearAll" onclick="dfClearAll('zr')">✕ مسح كل الفلاتر</button>
       </div>
+      <div class="df-chips" id="zrChips"></div>
       <div class="tbl-scroll alias-scroll">
-        <table class="data-table">
+        <table class="data-table" id="zrTbl">
           <thead><tr>
-            <th class="sortable-th" onclick="sortZoneRules('term')">الكلمة<span class="sort-icon" data-k="term"></span></th>
-            <th class="sortable-th" onclick="sortZoneRules('cityName')">المحافظة<span class="sort-icon" data-k="cityName"></span></th>
-            <th class="sortable-th" onclick="sortZoneRules('zoneName')">المدينة<span class="sort-icon" data-k="zoneName"></span></th>
-            <th class="sortable-th" onclick="sortZoneRules('createdBy')">أضافها<span class="sort-icon" data-k="createdBy"></span></th>
-            <th class="sortable-th" onclick="sortZoneRules('createdAt')">التاريخ<span class="sort-icon" data-k="createdAt"></span></th>
+            <th class="sortable-th" data-dcol="term" onclick="sortZoneRules('term')">الكلمة<span class="sort-icon" data-k="term"></span></th>
+            <th class="sortable-th" data-dcol="cityName" onclick="sortZoneRules('cityName')">المحافظة<span class="sort-icon" data-k="cityName"></span></th>
+            <th class="sortable-th" data-dcol="zoneName" onclick="sortZoneRules('zoneName')">المدينة<span class="sort-icon" data-k="zoneName"></span></th>
+            <th class="sortable-th" data-dcol="createdBy" onclick="sortZoneRules('createdBy')">أضافها<span class="sort-icon" data-k="createdBy"></span></th>
+            <th class="sortable-th" data-dcol="createdAt" onclick="sortZoneRules('createdAt')">التاريخ<span class="sort-icon" data-k="createdAt"></span></th>
             <th></th>
           </tr></thead>
           <tbody id="zrBody"></tbody>
@@ -2796,7 +2803,7 @@ function sortAliases(key) {
 }
 function renderAliases() {
   const q = (document.getElementById('aliasSearch').value || '').trim().toLowerCase();
-  let rows = aliasList.filter(a => !q || (a.term + ' ' + a.alias).toLowerCase().includes(q));
+  let rows = dfApply('alias', aliasList.filter(a => !q || (a.term + ' ' + a.alias).toLowerCase().includes(q)));
   if (aliasSort.dir) {
     const k = aliasSort.key;
     rows = [...rows].sort((x, y) => String(x[k] || '').localeCompare(String(y[k] || ''), 'ar') * aliasSort.dir);
@@ -2805,6 +2812,7 @@ function renderAliases() {
     el.textContent = el.dataset.k === aliasSort.key ? (aliasSort.dir === 1 ? '▲' : '▼') : '';
     el.classList.toggle('active', el.dataset.k === aliasSort.key);
   });
+  dfBuild('alias');
   document.getElementById('aliasCount').textContent = fmtNum(rows.length);
   document.getElementById('aliasBody').innerHTML = rows.length ? rows.map(a => `<tr>
       <td>${esc(a.term)}</td><td>${esc(a.alias)}</td>
@@ -2834,6 +2842,105 @@ async function deleteAlias(id) {
     showToast('اتحذفت القاعدة', 'success');
   } catch (e) { showToast(e.message, 'error', 6000); }
 }
+
+// ═══ §DICT-FLT — فلاتر رأس العمود لجدولي قاموس العناوين (معيار data-table-standard · Standards #47) ═══
+// نفس شكل قمع جدول الرفع (`.th-flt` + `.hpop`)، بحالة مستقلة لكل جدول — multi-select بقيم العمود الفعلية.
+// القيمة المفلترة = **النص المعروض** في الخلية (عشان الموظف يختار اللي شايفه).
+const DF_SCOPES = {
+  alias: { tbl: 'aliasTbl', chips: 'aliasChips', clearBtn: 'aliasClearAll', render: () => renderAliases(),
+    list: () => aliasList, cols: { term: 'الكلمة الأولى', alias: 'الكلمة التانية', createdBy: 'أضافها', createdAt: 'التاريخ' } },
+  zr: { tbl: 'zrTbl', chips: 'zrChips', clearBtn: 'zrClearAll', render: () => renderZoneRules(),
+    list: () => zrList, cols: { term: 'الكلمة', cityName: 'المحافظة', zoneName: 'المدينة', createdBy: 'أضافها', createdAt: 'التاريخ' } },
+};
+const dfState = { alias: {}, zr: {} };           // scope → col → Set(قيم معروضة)
+let dfPop = null, dfScope = null, dfCol = null, dfAnchor = null, dfQ = '';
+function dfVal(scope, col, r) {
+  if (col === 'createdAt') return r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-GB') : '—';
+  if (col === 'createdBy') return r.createdBy || '—';
+  if (scope === 'zr' && col === 'cityName') return bilingualName(r.cityName, r.cityNameAr) || '—';
+  if (scope === 'zr' && col === 'zoneName') return bilingualName(r.zoneName, r.zoneNameAr) || '—';
+  return String(r[col] ?? '') || '—';
+}
+function dfApply(scope, rows) {
+  const st = dfState[scope];
+  return rows.filter(r => Object.keys(st).every(c => !st[c].size || st[c].has(dfVal(scope, c, r))));
+}
+function dfValues(scope, col) {
+  const set = new Set(DF_SCOPES[scope].list().map(r => dfVal(scope, col, r)));
+  return [...set].sort((a, b) => a.localeCompare(b, 'ar'));
+}
+// القمع بيتحط مرة واحدة على كل عمود (idempotent) — والحالة بتتحدّث مع كل رسم
+function dfBuild(scope) {
+  const cfg = DF_SCOPES[scope], t = document.getElementById(cfg.tbl); if (!t) return;
+  t.querySelectorAll('thead th[data-dcol]').forEach(th => {
+    if (!th.querySelector('.th-flt')) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'th-flt'; b.setAttribute('aria-label', 'فلتر ' + cfg.cols[th.dataset.dcol]);
+      b.innerHTML = FUNNEL_SVG + '<b class="th-cnt"></b>';
+      b.addEventListener('click', e => { e.stopPropagation(); dfOpen(scope, th.dataset.dcol, b); });
+      th.appendChild(b);
+    }
+    const n = (dfState[scope][th.dataset.dcol] || new Set()).size;
+    th.classList.toggle('flt-on', n > 0);
+    th.querySelector('.th-cnt').textContent = n > 1 ? n : (n ? '●' : '');
+  });
+  const any = Object.values(dfState[scope]).some(s => s.size);
+  const cb = document.getElementById(cfg.clearBtn); if (cb) cb.classList.toggle('inactive', !any);
+  // chips: سطر لكل فلتر — اسم العمود مرة واحدة في أول السطر
+  document.getElementById(cfg.chips).innerHTML = Object.keys(dfState[scope]).filter(c => dfState[scope][c].size).map(c =>
+    `<div class="ms-chips-row"><span class="chips-label">${esc(cfg.cols[c])}:</span>` +
+    [...dfState[scope][c]].map(v => `<span class="ms-chip">${esc(v)}<button type="button" aria-label="شيل ${esc(v)}" onclick="dfToggle('${scope}','${c}',this.dataset.v)" data-v="${esc(v)}">✕</button></span>`).join('') +
+    '</div>').join('');
+}
+function dfToggle(scope, col, v) {
+  const st = dfState[scope]; if (!st[col]) st[col] = new Set();
+  st[col].has(v) ? st[col].delete(v) : st[col].add(v);
+  DF_SCOPES[scope].render(); if (dfPop && dfScope === scope && dfCol === col) dfRenderList();
+}
+function dfClear(scope, col) { if (dfState[scope][col]) dfState[scope][col].clear(); DF_SCOPES[scope].render(); if (dfPop) dfRenderList(); }
+function dfClearAll(scope) { dfState[scope] = {}; dfClose(); DF_SCOPES[scope].render(); }
+function dfClose() { if (dfPop) dfPop.remove(); dfPop = null; dfScope = dfCol = dfAnchor = null; dfQ = ''; }
+function dfOpen(scope, col, anchor) {
+  if (dfPop && dfAnchor === anchor) { dfClose(); return; }
+  dfClose(); if (typeof hdrClose === 'function') hdrClose();
+  dfScope = scope; dfCol = col; dfAnchor = anchor; dfQ = '';
+  dfPop = document.createElement('div'); dfPop.className = 'hpop'; document.body.appendChild(dfPop);
+  const many = dfValues(scope, col).length > 8, name = DF_SCOPES[scope].cols[col];
+  dfPop.innerHTML = `<div class="hpop-hd">${esc(name)}</div>
+    <div class="hpop-top"><button type="button" class="clear-btn" data-dact="clear">✕ مسح الاختيار</button><button type="button" class="hpop-selall" data-dact="all">تحديد الكل</button></div>`
+    + (many ? `<div class="hpop-body" style="padding-bottom:0"><div class="hpop-sw"><input type="text" class="hpop-inp" data-dq autocomplete="off" aria-label="بحث في ${esc(name)}"><span class="si">🔍</span></div></div>` : '')
+    + '<div class="hpop-list" id="dfList"></div>';
+  dfRenderList();
+  const r = anchor.getBoundingClientRect(), w = dfPop.offsetWidth, h = dfPop.offsetHeight;
+  dfPop.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+  let top = r.bottom + 6; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 6);
+  dfPop.style.top = top + 'px';
+}
+function dfRenderList() {
+  const box = dfPop && dfPop.querySelector('#dfList'); if (!box) return;
+  const q = normSearch(dfQ), sel = dfState[dfScope][dfCol] || new Set();
+  const vis = dfValues(dfScope, dfCol).filter(v => !q || normSearch(v).includes(q));
+  box.innerHTML = vis.length ? vis.map(v => `<div class="hpop-item ${sel.has(v) ? 'on' : ''}" data-dv="${esc(v)}"><input type="checkbox" ${sel.has(v) ? 'checked' : ''} tabindex="-1"><span>${esc(v)}</span></div>`).join('')
+    : '<div class="hpop-empty">لا توجد نتائج</div>';
+}
+// ⚠️ listener واحد delegated والحارس الأول إلزامي (Standards #32): اختيار عنصر بيعيد رسم القايمة فالعنصر المضغوط
+//    بيتشال من الـ DOM قبل ما الحدث يوصل هنا، وبدونه القايمة بتتقفل بعد أول اختيار.
+document.addEventListener('click', e => {
+  if (!document.contains(e.target) || !dfPop) return;
+  if (e.target.closest && e.target.closest('.th-flt')) return;
+  if (dfPop.contains(e.target)) {
+    const it = e.target.closest('[data-dv]'); if (it) { dfToggle(dfScope, dfCol, it.dataset.dv); return; }
+    const a = e.target.closest('[data-dact]');
+    if (a && a.dataset.dact === 'clear') dfClear(dfScope, dfCol);
+    else if (a && a.dataset.dact === 'all') { const st = dfState[dfScope]; st[dfCol] = new Set(dfValues(dfScope, dfCol)); DF_SCOPES[dfScope].render(); dfRenderList(); }
+    return;
+  }
+  dfClose();
+});
+document.addEventListener('input', e => { if (dfPop && e.target.matches && e.target.matches('[data-dq]')) { dfQ = e.target.value; dfRenderList(); } });
+document.addEventListener('keydown', e => { if (dfPop && (e.key === 'Escape' || (e.key === 'Enter' && e.target.matches && e.target.matches('[data-dq]')))) dfClose(); });
+window.addEventListener('resize', dfClose);
+document.addEventListener('scroll', e => { if (dfPop && e.target.classList && e.target.classList.contains('alias-scroll')) dfClose(); }, true);
 
 // ═══ §ZONE-RULES — «كلمة ← مدينة بوسطة» (طلب أحمد · Worker v2.29.0) ═══
 // «المحافظة» = `city` عند بوسطة · «المدينة» = `zone` (قاموس العرض). القاعدة بتتخزّن بالـ id (cityId · zoneId)
@@ -2931,19 +3038,20 @@ function sortZoneRules(key) {
 }
 function renderZoneRules() {
   const q = (document.getElementById('zrSearch').value || '').trim().toLowerCase();
-  let rows = zrList.filter(r => !q || (r.term + ' ' + r.cityName + ' ' + r.zoneName).toLowerCase().includes(q));
+  let rows = dfApply('zr', zrList.filter(r => !q || [r.term, r.cityName, r.cityNameAr, r.zoneName, r.zoneNameAr].join(' ').toLowerCase().includes(q)));
   if (zrSort.dir) {
     const k = zrSort.key;
-    rows = [...rows].sort((x, y) => String(x[k] || '').localeCompare(String(y[k] || ''), 'ar') * zrSort.dir);
+    rows = [...rows].sort((x, y) => dfVal('zr', k, x).localeCompare(dfVal('zr', k, y), 'ar') * zrSort.dir);
   }
   document.querySelectorAll('#aliasSecZone .sort-icon').forEach(el => {
     el.textContent = el.dataset.k === zrSort.key ? (zrSort.dir === 1 ? '▲' : '▼') : '';
     el.classList.toggle('active', el.dataset.k === zrSort.key);
   });
+  dfBuild('zr');
   document.getElementById('zrCount').textContent = fmtNum(rows.length);
   document.getElementById('zrBody').innerHTML = rows.length ? rows.map(r => `<tr>
-      <td>${esc(r.term)}</td><td>${esc(r.cityName)}</td>
-      <td>${esc(r.zoneName)}${r.stale ? '<span class="zr-stale">قديمة</span>' : ''}</td>
+      <td>${esc(r.term)}</td><td>${esc(dfVal('zr', 'cityName', r))}</td>
+      <td>${esc(dfVal('zr', 'zoneName', r))}${r.stale ? '<span class="zr-stale">قديمة</span>' : ''}</td>
       <td>${esc(r.createdBy || '—')}</td>
       <td>${esc(r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-GB') : '—')}</td>
       <td><button class="btn-red" style="padding:6px 14px;font-size:13px;" onclick="deleteZoneRule(${Number(r.id)})">حذف</button></td>
@@ -2963,7 +3071,7 @@ async function addZoneRule() {
 }
 async function deleteZoneRule(id) {
   const r = zrList.find(x => Number(x.id) === id);
-  if (!r || !confirm(`حذف القاعدة «${r.term} = ${r.zoneName}»؟`)) return;
+  if (!r || !confirm(`حذف القاعدة «${r.term} = ${dfVal('zr', 'zoneName', r)}»؟`)) return;
   try {
     const d = await apiPost('delete_zone_rule', { id });
     zrList = d.rules || []; renderZoneRules();
