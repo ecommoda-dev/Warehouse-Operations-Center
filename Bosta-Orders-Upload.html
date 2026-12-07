@@ -2858,7 +2858,7 @@ function zrDDRender(key) {
 }
 function zrDDFiltered(key) {
   const q = normSearch(document.getElementById(`zrDDs-${key}`).value || '');
-  return zrSel[key].opts.filter(o => !q || normSearch(o.label + ' ' + (o.alt || '')).includes(q));
+  return zrSel[key].opts.filter(o => !q || normSearch(o.label).includes(q));
 }
 function zrDDList(key) {
   const rows = zrDDFiltered(key), cur = zrSel[key].val;
@@ -2908,7 +2908,7 @@ async function loadZoneRules() {
     if (!zrCities.length) {
       zrCities = (await apiGet('get_districts')).cities || [];
       zrDDBuild();
-      zrDDSet('city', zrCities.map(c => ({ id: c.cityId, label: displayName(c.cityName, c.cityAr), alt: bilingualName(c.cityName, c.cityAr) })), false);
+      zrDDSet('city', zrCities.map(c => ({ id: c.cityId, label: bilingualName(c.cityName, c.cityAr) })).sort((a, b) => a.label.localeCompare(b.label, 'en')), false);
     }
   } catch (e) { zrShowErr(`تعذّر تحميل القواعد: ${e.message}`); }
 }
@@ -2921,8 +2921,8 @@ async function zrCityChanged() {
     if (zrSel.city.val !== cityId) return;   // الموظف غيّر المحافظة قبل الرد
     const zones = new Map();
     for (const x of d.districts || []) if (x.zoneId && !zones.has(x.zoneId))
-      zones.set(x.zoneId, { id: x.zoneId, label: displayName(x.zone, x.zoneAr), alt: bilingualName(x.zone, x.zoneAr) });
-    zrDDSet('zone', [...zones.values()].sort((a, b) => a.label.localeCompare(b.label, 'ar')), false);
+      zones.set(x.zoneId, { id: x.zoneId, label: bilingualName(x.zone, x.zoneAr) });
+    zrDDSet('zone', [...zones.values()].sort((a, b) => a.label.localeCompare(b.label, 'en')), false);
   } catch (e) { zrShowErr(`تعذّر تحميل المدن: ${e.message}`); }
 }
 function sortZoneRules(key) {
