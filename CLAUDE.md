@@ -79,6 +79,14 @@
 > 🔄 **أسماء قديمة في الملف ده (تاريخية):** قبل المرحلة ٣/٤ (هب المخزن v1.45.0 · هب الشحن v1.49.0) كان فيه `shared/shell.js` و`shared/shell.css` والبادئات `woc*`/`dco*`. دلوقتي:
 > `shell.js` ← **`core.js`** (المشترك) + **`hub-config.js`** (`ECO_WORKERS` · `TOOL_VERSION` · مفاتيح الجلسة والسر) + **`gates.js`**، و`shell.css` ← **`core.css`** (المشترك) + **`hub.css`** (ألوان الهب)، والبادئات ← **`eco*`** / `eco-` (`wocApi`←`ecoApi` · `WOC_WORKERS`/`DCO_WORKERS`←`ECO_WORKERS` · `.woc-*`/`.dco-*`←`.eco-*`). **قيم مفاتيح التخزين ما اتغيّرتش** (`woc_session` · `dco_session` · `*_worker_secret`). أي نص تحت بيقول «في الـ shell» معناه الملف المناسب من دول.
 
+## 🛠️ ملاحظة 10-12-2026 — Build watch paths وبناء الفروع (بعد PR 144)
+
+- ✅ **المعلومة المؤكَّدة من أحمد:** `Build watch paths` على **كل** الـ Workers = `index.js` + `wrangler.toml` فقط (chips منفصلة). أي كلام في الملفات بيقول «لسه `*` الافتراضي» كان غلط واتصلّح (`Order-Item-Remover` · `Inventory-Audit-Updater`).
+- ✅ **السبب اتأكّد (10-12-2026 من لوج Build `bd36d2e2`):** الـ watch paths في تاب **Production** مظبوطة، لكن تاب **Previews Base** (Settings → Builds) عنده `Include paths = *` و«Builds for Preview branches» شغّال. فأي push على فرع غير `main` بيبني، وأمر الـ Preview `npx wrangler preview` بيفشل بـ: `Your Wrangler configuration is missing a previews block` لأن `wrangler.toml` فيه `[[d1_databases]] binding="DB"` من غير `[[previews.d1_databases]]`.
+- 🛠️ **الحل (من الداشبورد — مفيش تعديل كود):** تاب Previews Base ← إما ① تعطيل «Builds for Preview branches» (الأبسط، لو مفيش استخدام للـ Preview) أو ② ضبط `Include paths` على `index.js` + `wrangler.toml` كـ chips منفصلة. ⚠️ ② لوحده مايكفيش لو تعديل `index.js` اتعمل على فرع — هيبني ويفشل لحد ما يتضاف `[[previews.d1_databases]]` بـ`database_id` **مش الإنتاج**.
+- ⛔ **ما اتضافش `previews` في `wrangler.toml`** عن قصد: محتاج D1 مخصّصة للـ Preview وقرار من أحمد، وما نحطّش `database_id` الإنتاج هناك بالغلط (كتابة على سجلات الدخول الحقيقية).
+- 🟡 **ينطبق على كل الـ Workers اللي عندها D1** (`order-item-remover-worker` · `inventory-audit-updater-worker` …) — نفس إعداد Previews Base لازم يتراجع في كل واحد.
+
 ## ⛔ تمريرة v1.101.0 — حارس «قطع في المكتب» قبل حذف منتج من الأوردر (قرار أحمد 10-12-2026)
 
 > واجهة بحتة: صفر تعديل Worker · صفر `min` · صفر قيمة D1 جديدة. `Order-Item-Remover.html` + `TOOL_VERSION`.
@@ -89,7 +97,8 @@
 - ⛔ **حارس واجهة بس (الخيار أ — قرار أحمد، زي الجرد).** Worker الحذف ما اتلمسش، فالحارس مش مفروض سيرفر-سايد (tab مفتوح من ساعة أو عميل غير الواجهة يعدّيه). لو اتقرر إنفاذ: إعادة فحص في `handleRemoveItem` قبل §PREFLIGHT عبر Service Binding (نداء مباشر بين Workers على workers.dev = 1042).
 - `PAGE_WORKERS` بقت `['remover','warehouse']`؛ `warehouse.min` فضل `1.13.0` عن قصد (الفحص بيفشل مغلقًا ويسمّي السبب).
 - مفتاح `byVariant` = GID (`gid://shopify/ProductVariant/<id>`) والـ `variantId` في `lookup_order` رقمي — التحويل في `officeGuardVerdict`.
-- ⚠️ ما اتجرّبش على Worker حقيقي، و`docs/remover-*-check.mjs` ما اتشغّلوش (playwright مش متاح للـ ESM في الجلسة) ومفيش بند فحص جديد للحارس لسه.
+- ✅ **`docs/remover-office-guard-check.mjs` (٣٠ بند · 10-12-2026):** متصفح فعلي + Workerين وهمّيين — المنع (قطع في المكتب · نفس الأوردر · `unknownQty`) · نص النافذة (SKU بس · الجملة الحمرا · «إلغاء» · بلا «إعادة الفحص») · المسموح (`missing`/`addBack` · variant تاني) · «مش متأكد = متوقف» (`partial` · 404 · شبكة · بلا `variantId`) · إعادة الفحص · الضغط المزدوج (نداء واحد) · صفر `remove_item` وصفر أخطاء JS. اتجرّب إنه **بيفشل** لو شرط `inOffice` اتعطّل. اتشغّل بـ`node_modules` مؤقّت بيشاور على playwright المتنصّب في الجلسة (ESM مابيشوفوش من تلقاء نفسه).
+- 🟡 **ما اتجرّبش على Worker/شوبيفاي حقيقيين** — كل الفحص على ردود وهمية. قبل الاعتماد: جرّب يدويًا على أوردر فيه قطعة حقيقية في المكتب (ومنتج بلا قطع للتأكد إنه بيعدّي). `docs/remover-entry-check.mjs`/`remover-log-check.mjs` لسه ما اتشغّلوش في الجلسة دي.
 
 ## 📂 تعديل 06-12-2026 — الرئيسية تفتح «مطوية» افتراضيًا (طلب أحمد)
 
@@ -3918,7 +3927,7 @@ localStorage.setItem('warehouse_ops_worker_secret',
 ```
 ① Cloudflare → Workers → إنشاء Worker باسم warehouse-operations-center-worker بالحرف
 ② Workers Builds → ربط الريبو ده → main
-③ Build watch paths — إلزامية:
+③ Build watch paths — إلزامية (✅ مضبوطة فعلاً على **كل** الـ Workers بقرار أحمد 10-12-2026):
      Include paths : index.js        ← chip منفصل
                      wrangler.toml   ← chip منفصل
    ⛔ chip واحد باسم غلط (مسافة بين الاتنين في نفس السطر) = مفيش أي build
