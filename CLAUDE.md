@@ -79,6 +79,12 @@
 > 🔄 **أسماء قديمة في الملف ده (تاريخية):** قبل المرحلة ٣/٤ (هب المخزن v1.45.0 · هب الشحن v1.49.0) كان فيه `shared/shell.js` و`shared/shell.css` والبادئات `woc*`/`dco*`. دلوقتي:
 > `shell.js` ← **`core.js`** (المشترك) + **`hub-config.js`** (`ECO_WORKERS` · `TOOL_VERSION` · مفاتيح الجلسة والسر) + **`gates.js`**، و`shell.css` ← **`core.css`** (المشترك) + **`hub.css`** (ألوان الهب)، والبادئات ← **`eco*`** / `eco-` (`wocApi`←`ecoApi` · `WOC_WORKERS`/`DCO_WORKERS`←`ECO_WORKERS` · `.woc-*`/`.dco-*`←`.eco-*`). **قيم مفاتيح التخزين ما اتغيّرتش** (`woc_session` · `dco_session` · `*_worker_secret`). أي نص تحت بيقول «في الـ shell» معناه الملف المناسب من دول.
 
+## 🛠️ ملاحظة 10-12-2026 — Build watch paths وبناء الفروع (بعد PR 144)
+
+- ✅ **المعلومة المؤكَّدة من أحمد:** `Build watch paths` على **كل** الـ Workers = `index.js` + `wrangler.toml` فقط (chips منفصلة). أي كلام في الملفات بيقول «لسه `*` الافتراضي» كان غلط واتصلّح (`Order-Item-Remover` · `Inventory-Audit-Updater`).
+- 🔍 **اللي اتلاحظ:** commits الواجهة بس (`Order-Item-Remover.html` · `shared/hub-config.js` · `CLAUDE.md`) على فرع `claude/…` شغّلت بناء `warehouse-operations-center-worker` وفشل، بينما نفس النوع من التعديل على `main` (دمج PR 144) **ما شغّلش** أي بناء. يعني الـ paths شغّالة على فرع الإنتاج، **وبناء الفروع غير الإنتاج (Preview) على الأرجح مالوش paths أو بيتجاهلها**.
+- 🟡 **مفتوح (محتاج الداشبورد):** سبب فشل البناء (`8f7e6a83-5788-4ce3-841a-dfc1fe163aa4`) + إعدادات Settings → Builds → Branch control (Preview builds). حلول محتملة: تعطيل Preview builds للـ Workers دي، أو ضبط paths/أمر Preview. ⛔ مش عطل في الكود، والـ Worker على الإنتاج ما اتأثرش.
+
 ## ⛔ تمريرة v1.101.0 — حارس «قطع في المكتب» قبل حذف منتج من الأوردر (قرار أحمد 10-12-2026)
 
 > واجهة بحتة: صفر تعديل Worker · صفر `min` · صفر قيمة D1 جديدة. `Order-Item-Remover.html` + `TOOL_VERSION`.
@@ -3918,7 +3924,7 @@ localStorage.setItem('warehouse_ops_worker_secret',
 ```
 ① Cloudflare → Workers → إنشاء Worker باسم warehouse-operations-center-worker بالحرف
 ② Workers Builds → ربط الريبو ده → main
-③ Build watch paths — إلزامية:
+③ Build watch paths — إلزامية (✅ مضبوطة فعلاً على **كل** الـ Workers بقرار أحمد 10-12-2026):
      Include paths : index.js        ← chip منفصل
                      wrangler.toml   ← chip منفصل
    ⛔ chip واحد باسم غلط (مسافة بين الاتنين في نفس السطر) = مفيش أي build
