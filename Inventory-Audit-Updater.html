@@ -1406,7 +1406,16 @@ img.cf-img{cursor:zoom-in;}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.100.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.102.0</span>
+          <span class="cl-ver-date">10-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🚨 <b>فحص «قطع في المكتب» في الجرد الجماعي</b> (كان في الفردي ولون كامل بس): بيتشغّل مع «قارن بشوبيفاي» بالتوازي. شارة «العدد بعد استبعاد قطع المكتب» تحت «المتوقع» · تنبيه أحمر فوق الجدول بالـ SKU · سطر في نافذة التأكيد (وتحذير للصنف اللي تعديله = قطع المكتب بالظبط) · ملاحظة <code>[قطع في المكتب N]</code> في السجل. الرقم الرسمي والتنفيذ ما اتغيّروش، وفشل الفحص تنبيه صريح مش صفر. نفس Worker المرتجعات v1.15.0 — صفر تعديل Worker وصفر ترفيع <code>min</code>.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.100.0</span>
           <span class="cl-ver-date">05-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -3197,11 +3206,44 @@ function officeColorRepaint() {
 }
 function colorExpCellHTML(r) {
   if (!r.compared) return '<span class="bulk-prov">…</span>';
-  let h = r.expected.toLocaleString('en-US');
-  const i = r.office;
-  if (i && i.delta !== 0) h += `<br><span class="office-chip" title="المتوقع بعد استبعاد المكتب: ${esc(String(r.expected + i.delta))}">${i.delta < 0 ? '🚨 العدد <b>' + officeFmt(r.expected + i.delta) + '</b> بعد استبعاد قطع المرتجعات في المكتب' : 'ℹ️ العدد <b>' + officeFmt(r.expected + i.delta) + '</b> بعد احتساب قطع المعدّل في المكتب'}</span>`;
-  else if (i && (i.unknownQty > 0 || i.missing > 0)) h += `<br><span class="office-chip unk" title="${i.unknownQty ? 'أوردر في المكتب بياناته ناقصة' : 'قطعة ناقصة مسجّلة'}">${i.unknownQty ? '⚠️ مكتب ؟' : '❗ ناقصة ' + officeFmt(i.missing)}</span>`;
-  return h;
+  return r.expected.toLocaleString('en-US') + officeChipHTML(r.expected, r.office);
+}
+// شارة «بعد استبعاد المكتب» تحت خانة المتوقع — مشتركة بين «جرد لون كامل» و«الجرد الجماعي» (مصدر واحد)
+function officeChipHTML(expected, i) {
+  if (i && i.delta !== 0) return `<br><span class="office-chip" title="المتوقع بعد استبعاد المكتب: ${esc(String(expected + i.delta))}">${i.delta < 0 ? '🚨 العدد <b>' + officeFmt(expected + i.delta) + '</b> بعد استبعاد قطع المرتجعات في المكتب' : 'ℹ️ العدد <b>' + officeFmt(expected + i.delta) + '</b> بعد احتساب قطع المعدّل في المكتب'}</span>`;
+  if (i && (i.unknownQty > 0 || i.missing > 0)) return `<br><span class="office-chip unk" title="${i.unknownQty ? 'أوردر في المكتب بياناته ناقصة' : 'قطعة ناقصة مسجّلة'}">${i.unknownQty ? '⚠️ مكتب ؟' : '❗ ناقصة ' + officeFmt(i.missing)}</span>`;
+  return '';
+}
+// ─── الجرد الجماعي (v1.102.0) ───
+// الفحص بيتشغّل مع «قارن بشوبيفاي» (نفس لحظة المقارنة)، والأرقام الرسمية ما بتتغيّرش — شارة + تنبيه + سطر في نافذة التأكيد.
+// الفشل ≠ صفر: تنبيه صريح والجرد بيكمّل (مايتحجبش).
+function officeBulkNotes(rows) {   // الدخول اللي بيبدأ بـ \u0001 = ثيم أحمر
+  const RED = '\u0001';
+  if (!bulkComparedAt) return [];
+  if (officeState.status === 'old' || officeState.status === 'error') return [RED + '🚨⚠️ ' + esc(officeStateMsg())];
+  if (officeState.status !== 'ok') return [];
+  const out = [], list = (arr, f) => { const m = arr.slice(0, 15).map(f).join('<br>'); return m + (arr.length > 15 ? `<br>… و${officeFmt(arr.length - 15)} صنف تاني` : ''); };
+  const cmp = rows.filter(r => r.compared && r.office);
+  const withOff = cmp.filter(r => r.office.inOffice > 0);
+  if (withOff.length) out.push(RED + `🚨⚠️ <b>يوجد قطع مرتجعات موجودة في المكتب (مش على الرف):</b><br>${list(withOff, r => `${esc(r.sku)}: عدد (<b>${officeFmt(r.office.inOffice)}</b>)`)}<br>ماتعدّلش الرصيد على الفرق ده.`);
+  const withAdd = cmp.filter(r => r.office.addBack > 0);
+  if (withAdd.length) out.push(`ℹ️ <b>${officeFmt(withAdd.length)}</b> صنف فيه قطع على الرف لكن محسوبة «مغلّفة» (أوردر اتعدّل بعد التغليف): ${withAdd.slice(0, 15).map(r => `${esc(r.size)} (${officeFmt(r.office.addBack)})`).join(' · ')}${withAdd.length > 15 ? ' …' : ''}.`);
+  const unk = cmp.filter(r => r.office.unknownQty > 0);
+  if (unk.length) out.push(RED + `🚨⚠️ <b>${officeFmt(unk.length)}</b> صنف عليه أوردر معدّل/مرتجع في المكتب مفيش بيانات كفاية تحسب قطعه — الرقم مش مؤكد.`);
+  const d = officeState.data || {};
+  if (d.partial && (withOff.length || withAdd.length || unk.length)) out.push(RED + '🚨⚠️ فحص قطع المكتب ناقص (أوردرات فشل جلبها أو مقصوصة) — راجع الجرد الفردي للصنف.');
+  return out;
+}
+// سطر نافذة تأكيد التنفيذ الجماعي — rows = الأصناف اللي هتتنفّذ
+function officeBulkConfirmNote(rows) {
+  if (!bulkComparedAt || officeState.status === 'loading' || officeState.status === 'idle') return '';
+  if (officeState.status !== 'ok') return `<div class="confirm-note office-note">⚠️ ${esc(officeStateMsg())}</div>`;
+  const withOff = rows.filter(r => r.office && (r.office.inOffice > 0 || r.office.unknownQty > 0));
+  if (!withOff.length) return '';
+  const same = rows.filter(r => r.office && r.office.delta !== 0 && r.diff === r.office.delta);
+  let h = `🚨 <b>${officeFmt(withOff.length)}</b> صنف من المتحدّد فيه قطع في المكتب (مش على الرف) — «المتوقع» الرسمي ليهم أعلى من الرف الفعلي.`;
+  if (same.length) h += `<br><b class="office-strong">🔴 ${officeFmt(same.length)} صنف التعديل عليه هو قطع المكتب بالظبط (مش عجز حقيقي): ${same.slice(0, 10).map(r => esc(r.sku)).join(' · ')}${same.length > 10 ? ' …' : ''}. شيلهم من التحديد، أو سجّلهم «مظبوط» من الجرد الفردي.</b>`;
+  return `<div class="confirm-note office-note">${h}</div>`;
 }
 function officeColorNotes(rows) {   // لـ renderColorNotices — الدخول اللي بيبدأ بـ RED بيتعرض بثيم أحمر
   const RED = '\u0001';
@@ -4427,6 +4469,7 @@ function computeBulkRows(){
       compared, comparedAt: compared ? live.at : null,
       compareError: live && live.ok === false ? live.error : null,
       result: bulkResults.get(v.variantId) || null,
+      office: compared ? officeInfo(v.variantId) : null,   // §OFFICE-JS
     });
   };
 
@@ -4607,7 +4650,7 @@ function renderBulkTable(){
       <td>${esc(r.vendor)}</td>
       <td class="col-num">${r.counted.toLocaleString('en-US')}</td>
       <td class="col-num" title="${r.compared ? `available ${r.available} + committed ${r.committed} − مغلَّف ${r.packed}` : 'رقم مبدئي من وقت تحميل الباركودات — اضغط «قارن بشوبيفاي»'}">${
-        r.compared ? r.expected.toLocaleString('en-US')
+        r.compared ? r.expected.toLocaleString('en-US') + officeChipHTML(r.expected, r.office)
                    : `<span class="bulk-prov">${r.expected.toLocaleString('en-US')}؟</span>`}</td>
       <td class="col-num"><span class="bulk-diff ${diffCls}">${esc(diffTxt)}</span></td>
       <td><div class="bulk-state-cell"><span class="bulk-state st-${esc(r.state)}">${esc(BULK_STATES[r.state]?.label || r.state)}</span>${uncounted}</div></td>
@@ -4664,7 +4707,8 @@ function renderBulkNotices(){
   if (bulkOrphanScans)
     out.push(`⚠️ <b>${bulkOrphanScans.toLocaleString('en-US')}</b> قطعة اتمسحت على أصناف مش موجودة في الفهرس الحالي `
       + `(اتشالت من شوبيفاي أو بقت Suspended بعد آخر تحميل) — <b>مش ظاهرة في الجدول ومش هتتنفّذ</b>.`);
-  box.innerHTML = out.map(t => `<div class="export-warn">${t}</div>`).join('');
+  out.push(...officeBulkNotes(bulkRows));   // §OFFICE-JS
+  box.innerHTML = out.map(t => t.charAt(0) === '\u0001' ? `<div class="bulk-note office-red" style="margin-bottom:8px;">${t.slice(1)}</div>` : `<div class="export-warn">${t}</div>`).join('');
   box.style.display = out.length ? '' : 'none';
 }
 
@@ -4783,6 +4827,7 @@ async function runBulkCompare(){
   setBulkUpdateLock(true); showBulkProgress(true);
   setBulkProgress(0, batch.length, 'سحب الأرقام من شوبيفاي');
   let failed = 0, mismatched = 0, netErr = null, lastAt = null;
+  const officeP = officeEnsure(true);   // §OFFICE-JS — بالتوازي مع المقارنة (نفس اللحظة)
   try {
     for (let i = 0; i < batch.length; i += bulkCaps.compareChunk){
       const chunk = batch.slice(i, i + bulkCaps.compareChunk);
@@ -4814,6 +4859,7 @@ async function runBulkCompare(){
   } catch (e){
     netErr = e.message;
   } finally {
+    await officeP;   // الفشل مابيوقّفش الجرد — officeEnsure مابترميش
     setBulkUpdateLock(false); showBulkProgress(false);
     computeBulkRows(); applyBulkFilters();
   }
@@ -4829,6 +4875,7 @@ function bulkNoteFor(r){
   s += ` (سكانر ${r.scanned}${r.manual ? ` + يدوي ${r.manual}` : ''})`;
   if (r.packed)             s += ` · مغلَّف ${r.packed}`;
   if (r.untouched)          s += ' · ما اتمسحش (باقي مقاسات المنتج)';
+  s += officeNoteText(r.variantId);   // §OFFICE-JS
   return s;
 }
 
@@ -4869,6 +4916,7 @@ function confirmBulkExecute(){
   body += line('الأرقام اتسحبت من شوبيفاي',
                cmpAge === null ? '—' : cmpAge < 1 ? 'دلوقتي' : `من ${cmpAge.toLocaleString('en-US')} دقيقة`,
                cmpAge !== null && cmpAge > 15 ? 'amber' : 'green');
+  body += officeBulkConfirmNote(rows);   // §OFFICE-JS
   body += `<div class="confirm-note">التعديل بيتبعت كقيمة مطلقة مع تحقق من الرصيد الحالي — `
         + `أي صنف رصيده اتغيّر بعد ما عدّيته هيترفض <b>من غير أي تعديل عليه</b> بدل ما يتعدّل غلط.</div>`;
 
