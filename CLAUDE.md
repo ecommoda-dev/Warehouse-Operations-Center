@@ -82,8 +82,10 @@
 ## 🛠️ ملاحظة 10-12-2026 — Build watch paths وبناء الفروع (بعد PR 144)
 
 - ✅ **المعلومة المؤكَّدة من أحمد:** `Build watch paths` على **كل** الـ Workers = `index.js` + `wrangler.toml` فقط (chips منفصلة). أي كلام في الملفات بيقول «لسه `*` الافتراضي» كان غلط واتصلّح (`Order-Item-Remover` · `Inventory-Audit-Updater`).
-- 🔍 **اللي اتلاحظ:** commits الواجهة بس (`Order-Item-Remover.html` · `shared/hub-config.js` · `CLAUDE.md`) على فرع `claude/…` شغّلت بناء `warehouse-operations-center-worker` وفشل، بينما نفس النوع من التعديل على `main` (دمج PR 144) **ما شغّلش** أي بناء. يعني الـ paths شغّالة على فرع الإنتاج، **وبناء الفروع غير الإنتاج (Preview) على الأرجح مالوش paths أو بيتجاهلها**.
-- 🟡 **مفتوح (محتاج الداشبورد):** سبب فشل البناء (`8f7e6a83-5788-4ce3-841a-dfc1fe163aa4`) + إعدادات Settings → Builds → Branch control (Preview builds). حلول محتملة: تعطيل Preview builds للـ Workers دي، أو ضبط paths/أمر Preview. ⛔ مش عطل في الكود، والـ Worker على الإنتاج ما اتأثرش.
+- ✅ **السبب اتأكّد (10-12-2026 من لوج Build `bd36d2e2`):** الـ watch paths في تاب **Production** مظبوطة، لكن تاب **Previews Base** (Settings → Builds) عنده `Include paths = *` و«Builds for Preview branches» شغّال. فأي push على فرع غير `main` بيبني، وأمر الـ Preview `npx wrangler preview` بيفشل بـ: `Your Wrangler configuration is missing a previews block` لأن `wrangler.toml` فيه `[[d1_databases]] binding="DB"` من غير `[[previews.d1_databases]]`.
+- 🛠️ **الحل (من الداشبورد — مفيش تعديل كود):** تاب Previews Base ← إما ① تعطيل «Builds for Preview branches» (الأبسط، لو مفيش استخدام للـ Preview) أو ② ضبط `Include paths` على `index.js` + `wrangler.toml` كـ chips منفصلة. ⚠️ ② لوحده مايكفيش لو تعديل `index.js` اتعمل على فرع — هيبني ويفشل لحد ما يتضاف `[[previews.d1_databases]]` بـ`database_id` **مش الإنتاج**.
+- ⛔ **ما اتضافش `previews` في `wrangler.toml`** عن قصد: محتاج D1 مخصّصة للـ Preview وقرار من أحمد، وما نحطّش `database_id` الإنتاج هناك بالغلط (كتابة على سجلات الدخول الحقيقية).
+- 🟡 **ينطبق على كل الـ Workers اللي عندها D1** (`order-item-remover-worker` · `inventory-audit-updater-worker` …) — نفس إعداد Previews Base لازم يتراجع في كل واحد.
 
 ## ⛔ تمريرة v1.101.0 — حارس «قطع في المكتب» قبل حذف منتج من الأوردر (قرار أحمد 10-12-2026)
 
