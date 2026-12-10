@@ -71,7 +71,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false, bulkVariants = null } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -153,7 +153,7 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
           const done = new Promise(r => setTimeout(r, bulkDelayMs));
           await done;
         }
-        return reply({ ok: true, variants: [], dupBarcodes: {}, truncated: false });
+        return reply({ ok: true, variants: bulkVariants || [], dupBarcodes: {}, truncated: false });
       }
       default:                      return reply({ ok: false, error: 'Unknown action ' + action }, 404);
     }
@@ -1638,6 +1638,80 @@ console.log('\n㉖ قطع في المكتب — تنبيه + «المتوقع ب
       is(await page.locator('#colorBody .office-chip').count() === 0, 'Worker قديم: مفيش شارات');
       await ctx.close();
     }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+console.log('\n㉗ قطع في المكتب — الجرد الجماعي (v1.102.0)');
+{
+  const V = (n, o = {}) => ({ variantId: 'gid://shopify/ProductVariant/BK' + n, productId: 'gid://shopify/Product/77',
+    inventoryItemId: 'gid://shopify/InventoryItem/BK' + n, sku: 'BK1 / Black / ' + n, barcode: '5550000' + n, variantTitle: String(n),
+    productTitle: 'BK1', productStatus: 'ACTIVE', vendor: 'Columbia', image: null, available: 3, committed: 0, onHand: 3, lastAuditDate: null, ...o });
+  const BK = [V(42), V(43), V(44, { available: 4, onHand: 4 })];
+  const vid = n => 'gid://shopify/ProductVariant/BK' + n;
+  const LINE = { kind: 'cancelled', orderId: '68399', orderName: '#68399', machine: 'S1', qty: 1, delta: -1, since: '2026-12-04T16:43:22Z', unknown: false, note: null };
+  const OFF = { [vid(42)]: { sku: 'BK1 / Black / 42', delta: -1, inOffice: 1, addBack: 0, missing: 0, unknownQty: 0, lines: [LINE] } };
+  const run = async (opts) => {
+    const r = await makePage({ color: BK, bulkVariants: BK, ...opts });
+    await r.page.goto(`${BASE}/${PAGE}`);
+    await r.page.waitForSelector('#mainTabBulk');
+    await r.page.click('#mainTabBulk');
+    await r.page.waitForFunction(() => typeof bulkIndex !== 'undefined' && bulkIndex && !document.getElementById('bulkLoadOverlay').classList.contains('open'), null, { timeout: 8000 });
+    // مسح مقاس ٤٢ و٤٤ (٤٣ بيدخل كـ«باقي المقاسات» معدود صفر)
+    await r.page.evaluate(() => { for (const n of [42, 42, 42, 44, 44, 44, 44]) addBulkVariant(bulkIndex.byId.get('gid://shopify/ProductVariant/BK' + n)); });
+    return r;
+  };
+  const compare = async (page) => {
+    await page.click('#bulkCompareBtn');
+    await page.waitForFunction(() => bulkComparedAt && !isUpdatingBulk, null, { timeout: 8000 });
+  };
+  {
+    const { ctx, page, calls, errors } = await run({ office: OFF });
+    is(calls.filter(c => c.action === 'get_office_pieces').length === 0, 'قبل «قارن»: صفر نداء لقطع المكتب');
+    await compare(page);
+    const oc = calls.filter(c => c.action === 'get_office_pieces');
+    is(oc.length === 1 && oc[0].worker === 'warehouse' && oc[0].params.refresh === '1', 'المقارنة بتنادي قطع المكتب مرة واحدة (refresh=1)', JSON.stringify(oc));
+    const t = await page.locator('#bulkBody').innerText();
+    is(await page.locator('#bulkBody .office-chip').count() === 1 && t.includes('مكتب'), 'شارة «بعد استبعاد المكتب» على صنف ٤٢ بس', t);
+    is((await page.locator('#bulkBody tr', { hasText: '/ 42' }).locator('td').nth(5).innerText()).trim().startsWith('3'), 'المتوقع الرسمي ما اتغيّرش (٣)');
+    const nt = await page.locator('#bulkNotices').innerText();
+    is(nt.includes('قطع مرتجعات موجودة في المكتب') && nt.includes('BK1 / Black / 42'), 'تنبيه أحمر فوق الجدول بالـ SKU', nt);
+    is(await page.locator('#bulkNotices .office-red').count() >= 1, 'التنبيه بثيم أحمر');
+    // التنفيذ: ٤٢ معدود ٣ مقابل متوقع ٣ → خليه −١ بتعديل اليدوي = قطع المكتب
+    await page.evaluate(() => setBulkManual('gid://shopify/ProductVariant/BK42', 2));
+    await page.evaluate(() => { for (const r of bulkRows) bulkSelOverride.set(r.variantId, r.sku.endsWith('42') || r.sku.endsWith('44')); });
+    await page.click('#bulkExecBtn');
+    await page.waitForSelector('#confirmOverlay.open', { timeout: 5000 });
+    const cb = await page.locator('#confirmBody').innerText();
+    is(cb.includes('قطع في المكتب') && /هو قطع المكتب بالظبط/.test(cb) && cb.includes('BK1 / Black / 42'), 'نافذة التأكيد: ٤٢ تعديله = قطع المكتب بالظبط', cb);
+    await page.click('#confirmOkBtn');
+    await wait(900);
+    const ba = calls.find(c => c.action === 'bulk_adjust');
+    const it42 = (ba?.body?.items || []).find(i => /42/.test(i.sku)), it44 = (ba?.body?.items || []).find(i => /44/.test(i.sku));
+    is(/\[قطع في المكتب 1\]/.test(it42?.notes || ''), 'ملاحظة السجل لصنف ٤٢ فيها [قطع في المكتب 1]', JSON.stringify(it42?.notes));
+    is(!!it44 && !/قطع في المكتب/.test(it44.notes || ''), 'صنف ٤٤ بلا قطع مكتب: ملاحظته نضيفة');
+    is(errors.length === 0, 'صفر أخطاء', errors.join(' | '));
+    await ctx.close();
+  }
+  for (const mode of ['old', 'fail']) {
+    const { ctx, page, errors } = await run({ officeMode: mode });
+    await compare(page);
+    const nt = await page.locator('#bulkNotices').innerText();
+    is(mode === 'old' ? nt.includes('1.15.0') : nt.includes('تعذّر فحص قطع المكتب'), `Worker ${mode}: تنبيه صريح`, nt);
+    is(await page.locator('#bulkBody .office-chip').count() === 0, `Worker ${mode}: مفيش شارات كاذبة`);
+    is(await page.locator('#bulkExecBtn').isEnabled(), `Worker ${mode}: التنفيذ مش متحجوب`);
+    await page.click('#bulkExecBtn');
+    await page.waitForSelector('#confirmOverlay.open', { timeout: 5000 });
+    is((await page.locator('#confirmBody').innerText()).includes('قطع المكتب'), `Worker ${mode}: نافذة التأكيد فيها تنبيه الفحص`);
+    const jsErr = errors.filter(e => !/Failed to load resource/.test(e));   // 404/500 المقصودين من الـ Worker الوهمي
+    is(jsErr.length === 0, `Worker ${mode}: صفر أخطاء JS`, jsErr.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await run({ office: {} });
+    await compare(page);
+    is(await page.locator('#bulkBody .office-chip').count() === 0 && !/المكتب/.test(await page.locator('#bulkNotices').innerText()), 'مفيش قطع مكتب: صفر شارات وصفر تنبيه');
+    await ctx.close();
   }
 }
 
