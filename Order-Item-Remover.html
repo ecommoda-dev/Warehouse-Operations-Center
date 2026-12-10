@@ -166,6 +166,9 @@
 .oc-modal-hdr.is-blocked, .oc-modal-hdr.is-error { background:var(--red-light); color:var(--red); }
 .oc-modal-hdr.is-warning { background:var(--amber-light); color:var(--amber-dark); }
 .oc-line { font-size:13px; line-height:1.9; }
+.oc-sku { font-family:var(--font-mono); direction:ltr; unicode-bidi:isolate; }
+.oc-must { margin-top:12px; padding:10px 14px; border-radius:var(--radius-sm); background:var(--red-light); border:2px solid var(--red-border); color:var(--red); font-size:14px; font-weight:800; line-height:1.8; }
+.btn-modal-cancel.is-neutral-outline { border:2px solid var(--text-secondary); color:var(--text-primary); background:var(--surface); font-weight:700; }
 .oc-actions { margin-top:12px; font-size:12.5px; }
 .oc-actions ul { margin:6px 0 0; padding-inline-start:20px; }
 .oc-actions li { margin-bottom:4px; line-height:1.7; }
@@ -611,7 +614,7 @@
     <div class="eco-modal-body" id="rocBody"></div>
     <div class="settings-modal-ftr">
       <button class="btn-primary" id="rocRetryBtn" style="display:none" onclick="officeGuardRetry()">↻ إعادة الفحص</button>
-      <button class="btn-modal-cancel" onclick="closeRemoveOutcome()">تمام، فهمت</button>
+      <button class="btn-modal-cancel" id="rocCloseBtn" onclick="closeRemoveOutcome()">تمام، فهمت</button>
     </div>
   </div>
 </div>
@@ -1081,27 +1084,20 @@ function officeGuardVerdict(item, d) {
   return { block: false };
 }
 function showOfficeBlock(item, v) {
-  document.getElementById('rocTitle').textContent = '⛔ الحذف ممنوع — فيه قطع من المنتج ده في المكتب';
+  document.getElementById('rocTitle').textContent = '⛔ الحذف ممنوع';
   document.getElementById('rocHdr').className = 'eco-modal-hdr oc-modal-hdr is-blocked';
-  const name = esc(item.title + (item.variantTitle ? ' — ' + item.variantTitle : ''));
+  const sku = esc(item.sku || '—');
   let html = '';
   if (v.kind === 'office' || v.kind === 'unknownQty') {
-    const i = v.info;
-    html += `<div class="oc-line">🚨 المنتج <b>${name}</b> (SKU: <b>${esc(item.sku || '—')}</b>) فيه ${v.kind === 'office' ? `<b>${Number(i.inOffice).toLocaleString('en-US')}</b> قطعة` : 'قطع'} لسه <b>في المكتب</b> ${v.kind === 'unknownQty' ? '(أوردر في المكتب بياناته ناقصة — الرقم مش مؤكد)' : '(مش على الرف)'}.<br>مينفعش تحذف المنتج ده من الأوردر <b>${esc(currentOrder?.name || '')}</b> ولا تعطّل الأوردر قبل ما القطع ترجع للمخزن.</div>`;
-    const rows = (i.lines || []).filter(l => l.delta < 0 || l.unknown).map(l => {
-      const oid = String(l.orderId || '').replace(/\D/g, '');
-      const link = oid ? orderLink(l.orderName || '—', oid) : esc(l.orderName || '—');
-      return `<tr><td>${link}</td><td>${esc(OFFICE_KIND[l.kind] || l.kind)}</td><td>${l.unknown ? esc(String(l.qty)) + ' ؟' : esc(String(-l.delta))}</td></tr>`;
-    }).join('');
-    if (rows) html += `<table class="data-table" data-eco-notable style="margin-top:10px;width:100%"><thead><tr><th>الأوردر</th><th>النوع</th><th>القطع</th></tr></thead><tbody>${rows}</tbody></table>`;
-    html += `<div class="oc-todo">المطلوب: استلم القطع من المكتب في «مرتجعات + لواغي المكتب»، وبعدها اضغط «إعادة الفحص».</div>`;
+    html += `<div class="oc-line">يوجد قطع من هذا المنتج في مرتجعات ولواغي المكتب<br>المنتج (<b class="oc-sku">${sku}</b>)</div>`;
+    html += `<div class="oc-must">يجب استلام القطع من المكتب أولاً قبل تعطيل الأوردر</div>`;
   } else {
-    html += `<div class="oc-line">⚠️ تعذّر فحص قطع المكتب — ${esc(v.reason || '')}.<br>الحذف مالوش رجعة، فمتوقف لحد ما الفحص ينجح. اضغط «إعادة الفحص» أو حاول تاني بعد شوية.</div>`;
+    html += `<div class="oc-line">تعذّر فحص قطع المكتب للمنتج (<b class="oc-sku">${sku}</b>) — ${esc(v.reason || '')}.<br>الحذف مالوش رجعة، فمتوقف لحد ما الفحص ينجح.</div>`;
     if (v.kind === 'error' && /Unknown action|404/i.test(v.reason || '')) html += `<div class="banner banner-amber">يبدو إن Worker «مرتجعات + لواغي المكتب» أقدم من v1.15.0 — محتاج Promote.</div>`;
   }
-  html += `<div class="banner banner-green">✅ الأوردر <b>لم يُمس</b> — مفيش أي بند اتحذف.</div>`;
   document.getElementById('rocBody').innerHTML = html;
   document.getElementById('rocRetryBtn').style.display = '';
+  const cb = document.getElementById('rocCloseBtn'); cb.textContent = 'إلغاء'; cb.classList.add('is-neutral-outline');
   document.getElementById('removeOutcomeOverlay').classList.add('open');
   playBeep('error');
 }
@@ -1207,6 +1203,7 @@ function showRemoveOutcome(kind, res) {
   }[kind] || { title: '✗ فشل', cls: 'is-error' };
 
   document.getElementById('rocRetryBtn').style.display = 'none';
+  { const cb = document.getElementById('rocCloseBtn'); cb.textContent = 'تمام، فهمت'; cb.classList.remove('is-neutral-outline'); }
   document.getElementById('rocTitle').textContent = meta.title;
   const hdr = document.getElementById('rocHdr');
   hdr.className = 'eco-modal-hdr oc-modal-hdr ' + meta.cls;
