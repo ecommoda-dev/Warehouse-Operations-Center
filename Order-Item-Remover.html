@@ -273,10 +273,11 @@
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.84.0</span>
-          <span class="cl-ver-date">30-11-2026</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.101.0</span>
+          <span class="cl-ver-date">10-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>⛔ <b>حارس «قطع في المكتب» قبل الحذف:</b> لو أي قطعة من نفس المنتج لسه في المكتب (ملغي/مرتجع/تسليم جزئي/معدّل — حتى من نفس الأوردر) الحذف بيتمنع بنافذة تحذير بأرقام الأوردرات. <b>مش متأكد = متوقف:</b> فشل الفحص أو Worker قديم أو فحص ناقص = منع مع «إعادة الفحص». حارس واجهة بس، ومحتاج Worker «مرتجعات + لواغي المكتب» v1.15.0.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🎛️ <b>مربع إدخال موحّد في «البحث والحذف»</b> — نفس مربع «قسم التغليف»: chips مقسّمة (فاتورة شوبيفاي · بوليصة بوسطة · رقم الأوردر) + حقل واحد + «بحث». النوع بيتعرّف <b>بالطول</b> والـ chip بيتبعه، والإضافة بـ <b>Enter أو «بحث» بس</b> (مفيش مؤقّت).</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>🔎 البحث بقى بيقبل <b>باركود فاتورة شوبيفاي</b> (Order ID · ١٣–١٥ رقم) و<b>تراكينج بوسطة</b> (٩–١٠ أرقام) جنب رقم الأوردر. الرفض (طول مش معروف · باركود منتج · نص · أكتر من رقم) بيطلع في <b>صندوق أحمر بسطر قصير</b> من غير أي نداء للـ Worker.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🔴 محتاج <b>Worker حذف منتج v1.7.0</b> (<code>lookup_order</code> بقى بيقبل <code>id</code> و<code>tracking</code>) — ومن غيره الحارس بيقول «Worker حذف منتج نسخة قديمة». التراكينج محتاج <code>BOSTA_API_KEY</code> (موجود أصلًا من v1.6.0).</span></li>
@@ -609,6 +610,7 @@
     <div class="eco-modal-hdr" id="rocHdr"><span id="rocTitle">—</span><button class="modal-close-x" onclick="closeRemoveOutcome()">✕</button></div>
     <div class="eco-modal-body" id="rocBody"></div>
     <div class="settings-modal-ftr">
+      <button class="btn-primary" id="rocRetryBtn" style="display:none" onclick="officeGuardRetry()">↻ إعادة الفحص</button>
       <button class="btn-modal-cancel" onclick="closeRemoveOutcome()">تمام، فهمت</button>
     </div>
   </div>
@@ -729,7 +731,8 @@
 const session = requireSession();
 const currentEmployee = { username: session.username, displayName: session.displayName };
 const { apiGet, apiPost } = ecoApi(ECO_WORKERS.remover);
-const PAGE_WORKERS = ['remover'];
+const _wocWh = ecoApi(ECO_WORKERS.warehouse);   // §OFFICE-GUARD — get_office_pieces (قراءة بحتة)
+const PAGE_WORKERS = ['remover', 'warehouse'];   // warehouse = حارس قطع المكتب (§OFFICE-GUARD)
 
 // خاصة بالصفحة — كانت في §CONFIG المحذوف
 // ─── §SCAN::entryMode — مربع الإدخال الموحّد (v1.72.0) ───
@@ -1061,9 +1064,67 @@ function renderOrder(order) {
 
 // ─── §TOOL-JS::confirmRemove — eco-modal gate (2 mandatory checkboxes) ───
 let pendingRemoveLineItemId = null;
-function confirmRemove(lineItemId) {
+// ─── §OFFICE-GUARD — حارس «قطع في المكتب» (قرار أحمد 10-12-2026) ───
+// 🔴 قبل نافذة التأكيد: لو أي قطعة من نفس الـ variant لسه في المكتب (ملغي/مرتجع/تسليم جزئي/معدّل — حتى من نفس الأوردر)
+//    الحذف بيتمنع بنافذة تحذير. المصدر: `get_office_pieces` من Worker «مرتجعات + لواغي المكتب» (قراءة بحتة) — نفس مصدر الجرد.
+// 🔴 «مش متأكد = متوقف»: فشل الفحص / Worker قديم / فحص ناقص (`partial`) / بند بلا variant / `unknownQty > 0` = منع.
+//    `missing` (ناقصة) و`addBack` مابيمنعوش. ⛔ حارس واجهة بس (قرار أحمد — زي الجرد)؛ الـ Worker ما اتلمسش.
+const OFFICE_KIND = { cancelled: 'ملغي', returned: 'مرتجع (استرجاع/استبدال)', partial: 'تسليم جزئي', edited_removed: 'معدّل — قطعة اتشالت', edited_added: 'معدّل — قطعة اتضافت', edited: 'معدّل ومغلّف في المكتب', missing: 'قطعة ناقصة' };
+let officeGuardBusy = false, officeGuardPending = null;
+function officeGuardVerdict(item, d) {
+  if (!item.variantId) return { block: true, kind: 'unknown', reason: 'البند ده مالوش variant على شوبيفاي — مش قادرين نفحص قطعه في المكتب.' };
+  if (!d || d.ok === false) return { block: true, kind: 'error', reason: (d && d.error) || 'رد غير متوقع من الـ Worker' };
+  const info = d.byVariant?.[`gid://shopify/ProductVariant/${item.variantId}`];
+  if (info && info.inOffice > 0) return { block: true, kind: 'office', info };
+  if (info && info.unknownQty > 0) return { block: true, kind: 'unknownQty', info };
+  if (d.partial) return { block: true, kind: 'partial', reason: 'فحص قطع المكتب ناقص (أوردرات فشل جلبها أو النتيجة مقصوصة)' + ((d.failedOrders || []).length ? ': ' + d.failedOrders.join('، ') : '') };
+  return { block: false };
+}
+function showOfficeBlock(item, v) {
+  document.getElementById('rocTitle').textContent = '⛔ الحذف ممنوع — فيه قطع من المنتج ده في المكتب';
+  document.getElementById('rocHdr').className = 'eco-modal-hdr oc-modal-hdr is-blocked';
+  const name = esc(item.title + (item.variantTitle ? ' — ' + item.variantTitle : ''));
+  let html = '';
+  if (v.kind === 'office' || v.kind === 'unknownQty') {
+    const i = v.info;
+    html += `<div class="oc-line">🚨 المنتج <b>${name}</b> (SKU: <b>${esc(item.sku || '—')}</b>) فيه ${v.kind === 'office' ? `<b>${Number(i.inOffice).toLocaleString('en-US')}</b> قطعة` : 'قطع'} لسه <b>في المكتب</b> ${v.kind === 'unknownQty' ? '(أوردر في المكتب بياناته ناقصة — الرقم مش مؤكد)' : '(مش على الرف)'}.<br>مينفعش تحذف المنتج ده من الأوردر <b>${esc(currentOrder?.name || '')}</b> ولا تعطّل الأوردر قبل ما القطع ترجع للمخزن.</div>`;
+    const rows = (i.lines || []).filter(l => l.delta < 0 || l.unknown).map(l => {
+      const oid = String(l.orderId || '').replace(/\D/g, '');
+      const link = oid ? orderLink(l.orderName || '—', oid) : esc(l.orderName || '—');
+      return `<tr><td>${link}</td><td>${esc(OFFICE_KIND[l.kind] || l.kind)}</td><td>${l.unknown ? esc(String(l.qty)) + ' ؟' : esc(String(-l.delta))}</td></tr>`;
+    }).join('');
+    if (rows) html += `<table class="data-table" data-eco-notable style="margin-top:10px;width:100%"><thead><tr><th>الأوردر</th><th>النوع</th><th>القطع</th></tr></thead><tbody>${rows}</tbody></table>`;
+    html += `<div class="oc-todo">المطلوب: استلم القطع من المكتب في «مرتجعات + لواغي المكتب»، وبعدها اضغط «إعادة الفحص».</div>`;
+  } else {
+    html += `<div class="oc-line">⚠️ تعذّر فحص قطع المكتب — ${esc(v.reason || '')}.<br>الحذف مالوش رجعة، فمتوقف لحد ما الفحص ينجح. اضغط «إعادة الفحص» أو حاول تاني بعد شوية.</div>`;
+    if (v.kind === 'error' && /Unknown action|404/i.test(v.reason || '')) html += `<div class="banner banner-amber">يبدو إن Worker «مرتجعات + لواغي المكتب» أقدم من v1.15.0 — محتاج Promote.</div>`;
+  }
+  html += `<div class="banner banner-green">✅ الأوردر <b>لم يُمس</b> — مفيش أي بند اتحذف.</div>`;
+  document.getElementById('rocBody').innerHTML = html;
+  document.getElementById('rocRetryBtn').style.display = '';
+  document.getElementById('removeOutcomeOverlay').classList.add('open');
+  playBeep('error');
+}
+async function officeGuardRetry() {
+  const id = officeGuardPending;
+  closeRemoveOutcome();
+  if (id) confirmRemove(id);
+}
+async function confirmRemove(lineItemId) {
   const item = currentOrder?.unfulfilledItems.find(li => li.lineItemId === lineItemId);
-  if (!item || !currentOrder) return;
+  if (!item || !currentOrder || officeGuardBusy) return;
+  officeGuardBusy = true;
+  const wasOff = new Set(); document.querySelectorAll('.btn-remove').forEach(b => { if (b.disabled) wasOff.add(b); b.disabled = true; });
+  showToast('جارٍ فحص قطع المكتب...', 'neutral', 4000);
+  let v;
+  try { v = officeGuardVerdict(item, await _wocWh.apiGet('get_office_pieces', { refresh: '1' })); }
+  catch (e) { v = { block: true, kind: 'error', reason: (e && e.message) || 'خطأ' }; }
+  officeGuardBusy = false;
+  document.querySelectorAll('.btn-remove').forEach(b => { b.disabled = wasOff.has(b); });
+  if (v.block) { officeGuardPending = lineItemId; showOfficeBlock(item, v); return; }
+  openConfirmRemove(lineItemId, item);
+}
+function openConfirmRemove(lineItemId, item) {
   pendingRemoveLineItemId = lineItemId;
   document.getElementById('crmProductName').textContent = item.title + (item.variantTitle ? ' — ' + item.variantTitle : '');
   document.getElementById('crmSku').textContent = item.sku || '—';
@@ -1145,6 +1206,7 @@ function showRemoveOutcome(kind, res) {
     error:   { title: '✗ فشل تنفيذ الحذف',                              cls: 'is-error'   },
   }[kind] || { title: '✗ فشل', cls: 'is-error' };
 
+  document.getElementById('rocRetryBtn').style.display = 'none';
   document.getElementById('rocTitle').textContent = meta.title;
   const hdr = document.getElementById('rocHdr');
   hdr.className = 'eco-modal-hdr oc-modal-hdr ' + meta.cls;
