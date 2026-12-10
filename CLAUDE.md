@@ -79,6 +79,12 @@
 > 🔄 **أسماء قديمة في الملف ده (تاريخية):** قبل المرحلة ٣/٤ (هب المخزن v1.45.0 · هب الشحن v1.49.0) كان فيه `shared/shell.js` و`shared/shell.css` والبادئات `woc*`/`dco*`. دلوقتي:
 > `shell.js` ← **`core.js`** (المشترك) + **`hub-config.js`** (`ECO_WORKERS` · `TOOL_VERSION` · مفاتيح الجلسة والسر) + **`gates.js`**، و`shell.css` ← **`core.css`** (المشترك) + **`hub.css`** (ألوان الهب)، والبادئات ← **`eco*`** / `eco-` (`wocApi`←`ecoApi` · `WOC_WORKERS`/`DCO_WORKERS`←`ECO_WORKERS` · `.woc-*`/`.dco-*`←`.eco-*`). **قيم مفاتيح التخزين ما اتغيّرتش** (`woc_session` · `dco_session` · `*_worker_secret`). أي نص تحت بيقول «في الـ shell» معناه الملف المناسب من دول.
 
+## 🟢 تعديل 10-12-2026 — حذف منتج: `Confirmed + Edit` مصدر مسموح لـ `Pending Edit` (بلاغ #69709 · قرار أحمد)
+
+- الأوردر `#69709` كان `Confirmed + Edit` لحظة الحذف، فالـ Worker خطّى كتابة الحالة وطلّع نافذة تحذير. دلوقتي الحالة بتتحدّث لـ `Pending Edit` عادي.
+- 🔴 **Worker `order-item-remover-worker` v1.7.1** (ريبو `Order-Item-Remover`) → **Promote حاجز للسلوك الجديد**. `remover.min` فضل `1.7.0` عن قصد: على Worker أقدم السلوك القديم (تحذير معلن) بدون فشل صامت.
+- ⚠️ **توسعة عن `ecommoda-order-lifecycle` §1.4** (اللي بيسمح بـ `Confirmed`/`Ready` بس) — المهارة بتتحدّث في جلسة منفصلة. الواجهة نصوص «عن الأداة» بس اتغيّرت (صفر تعديل سلوك).
+
 ## 🛠️ ملاحظة 10-12-2026 — Build watch paths وبناء الفروع (بعد PR 144)
 
 - ✅ **المعلومة المؤكَّدة من أحمد:** `Build watch paths` على **كل** الـ Workers = `index.js` + `wrangler.toml` فقط (chips منفصلة). أي كلام في الملفات بيقول «لسه `*` الافتراضي» كان غلط واتصلّح (`Order-Item-Remover` · `Inventory-Audit-Updater`).
