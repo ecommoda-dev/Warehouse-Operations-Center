@@ -534,7 +534,7 @@
             <tr><th>الإجراء</th><th>التفاصيل</th></tr>
             <tr><td>حذف البند</td><td>Order Editing API — <code>orderEditSetQuantity(quantity: 0)</code> ثم Commit</td></tr>
             <tr><td>استرجاع المخزون</td><td><strong>معطّل دائمًا</strong> — <code>restock: false</code> مفروضة من السيرفر بغض النظر عن أي مدخل</td></tr>
-            <tr><td>تحديث الحالة</td><td><code>custom.manual_status → Pending Edit</code> — بس لو الحالة الحالية <code>Confirmed</code> أو <code>Ready</code> (أو <code>Pending Edit</code> بالفعل)، وإلا يتم تخطيها مع تحذير</td></tr>
+            <tr><td>تحديث الحالة</td><td><code>custom.manual_status → Pending Edit</code> — بس لو الحالة الحالية <code>Confirmed</code> أو <code>Confirmed + Edit</code> أو <code>Ready</code> (أو <code>Pending Edit</code> بالفعل)، وإلا يتم تخطيها مع تحذير</td></tr>
             <tr><td>تحديث سبب الإلغاء</td><td><code>custom.cancel_manual_reason → المنتج غير متوفر</code> — دايمًا، بغض النظر عن حالة الأوردر. القيمة <b>لازم</b> تكون ضمن خيارات تعريف الميتافيلد، والحارس بيتأكد من ده <b>قبل</b> الحذف</td></tr>
           </table>
 
@@ -572,7 +572,7 @@
             <li>الحذف بيتم عبر <code>orderEditSetQuantity(quantity: 0)</code> — مفيش mutation مباشرة لحذف بند في Shopify.</li>
             <li>محتاج صلاحية <code>write_order_edits</code> + <code>read_order_edits</code> على تطبيق شوبيفاي — مختلفة عن <code>write_orders</code> العادية. استخدم زرار "فحص النظام" في الإعدادات للتأكد.</li>
             <li><code>restock</code> مفروضة <code>false</code> من الواجهة **و**من الـ Worker (دفاع مزدوج) — الشيك بوكس في الواجهة معطّل ومقفول دايمًا.</li>
-            <li>تحديث <code>custom.manual_status</code> بيتحقق من صحة الانتقال قبل الكتابة (<code>ecommoda-order-lifecycle</code> §1.4) — بيتخطى الكتابة بأمان لو الحالة الحالية مش <code>Confirmed</code>/<code>Ready</code>، بدل ما يكتب انتقال غير مسموح.</li>
+            <li>تحديث <code>custom.manual_status</code> بيتحقق من صحة الانتقال قبل الكتابة (<code>ecommoda-order-lifecycle</code> §1.4) — بيتخطى الكتابة بأمان لو الحالة الحالية مش <code>Confirmed</code>/<code>Confirmed + Edit</code>/<code>Ready</code>، بدل ما يكتب انتقال غير مسموح.</li>
             <li>الـ SKU في سجل العمليات لينك لصفحة الـ variant (<code>shopifyVariantUrl(productId, variantId)</code> من <code>extra</code>) — الصفوف القديمة بلا المعرّفين نص عادي. مفيش عمود منتج ولا اسم منتج في الملاحظات.</li>
             <li>نوع الميتافيلد (<code>type</code>) بيتقرا ديناميكيًا من تعريف الحقل في شوبيفاي وقت التنفيذ — مش hardcoded.</li>
           </ul>
