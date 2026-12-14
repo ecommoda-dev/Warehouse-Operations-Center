@@ -12,7 +12,7 @@ const HUB_CONFIG = {
   TOOL_NAME:      'warehouse_ops_center',      // قيمة `tool` في D1 — دخول/خروج بس
   SECRET_GROUP:   'warehouse_ops',     // مجموعة سر WORKER_SECRET
   PEERS_NOTE:     'باقي الثمانية Workers',     // نص بصمة السر في `diag`
-  WORKER_VERSION: '1.0.1',
+  WORKER_VERSION: '1.0.2',
 };
 // §HUB-CONFIG-END
 // ══════════════════════════════════════════════════════════════
@@ -408,7 +408,7 @@ export default {
         if (!username || !pin) return json({ ok: false, error: 'username و pin مطلوبان' }, 400, request);
 
         const displayName = await verifyEmployee(env.DB, username, pin);
-        if (!displayName) return json({ ok: false, error: 'PIN خطأ أو المستخدم غير موجود' }, 401, request);
+        if (!displayName) return json({ ok: false, error: 'الرقم السري غير صحيح أو المستخدم غير موجود' }, 401, request);
 
         // ⚠️ الدخول نفسه نجح فعلاً هنا. فشل D1 بعد كده بيترجع `logged:false`
         //    — **مش** بيسقّط الرد كله على 500 لدخول حصل فعلاً (Step 5A ⑦).
