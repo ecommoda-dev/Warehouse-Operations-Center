@@ -135,7 +135,7 @@
           <button class="pin-key" onclick="pressPinKey('0')">0</button>
           <button class="pin-key utility" onclick="pressPinKey('back')">←</button>
         </div>
-        <button class="login-primary" id="loginPrimaryBtn" onclick="handlePrimaryLoginAction()" disabled>دخول</button>
+        <button class="login-primary visible" id="loginPrimaryBtn" onclick="handlePrimaryLoginAction()" disabled>دخول</button>
         <button class="login-secondary" id="loginSecondaryBtn" onclick="restartNewPinFlow()">الرجوع لإدخال رقم سري جديد</button>
       </div>
     </div>
@@ -239,6 +239,7 @@
         </div>
         <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>اختيار سريع لآخر موظفين دخلوا بنجاح على الجهاز، مع تعليمات الرقم السري في سطر واحد.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>رسالة «الحساب موقوف» و«المستخدم غير موجود» كانت بتختفي في نفس اللحظة اللي بتظهر فيها — دلوقتي بتفضل ظاهرة. وشاشة الدخول بتتقفل أثناء التحقق من الحساب وتحميل القايمة.</span></li>
         </ul>
       </div>
       <div class="cl-version-block">
@@ -1164,7 +1165,7 @@ async function registerNewPinAndLogin() {
 function setLoginBusy(active, text = '') {
   isLoginBusy = active;
   const primary = document.getElementById('loginPrimaryBtn');
-  document.querySelectorAll('#pinKeypad .pin-key, #quickPickRow .qp-chip, #loginSecondaryBtn, #loginSettingsBtn').forEach(b => b.disabled = active);
+  document.querySelectorAll('#pinKeypad .pin-key, #quickPickRow .qp-chip').forEach(b => b.disabled = active);
   document.getElementById('loginSelect').disabled = active || !isConfigured() || !allEmployees.length;
   if (active && text) { primary.dataset.prevText = primary.textContent; primary.textContent = text || primary.textContent; primary.disabled = true; }
   else if (!active) { primary.textContent = primary.dataset.prevText || primary.textContent; delete primary.dataset.prevText; updatePrimaryLoginState(); }
@@ -1177,7 +1178,7 @@ async function presentLoginPinError(message) {
   await new Promise(r => setTimeout(r, 760));
   slots.classList.remove('shake'); pinDigits = []; renderPinSlots(); updatePrimaryLoginState();
 }
-function showLoginAlert(msg) { const a=document.getElementById('loginAlert'); a.textContent=String(msg).replace(/(?:الـ )?\bPIN\b/gi, 'الرقم السري'); a.classList.add('visible'); }
+function showLoginAlert(msg) { const a=document.getElementById('loginAlert'); a.textContent=msg; a.classList.add('visible'); }
 function clearLoginAlert()   { const a=document.getElementById('loginAlert'); a.textContent=''; a.classList.remove('visible'); }
 
 // حارس الكيبورد — بيقرا settingsOverlay (الاسم القديم مش موجود في الـ DOM أصلاً)
@@ -1188,7 +1189,7 @@ document.addEventListener('keydown', e => {
   if (/^\d$/.test(e.key))                      { e.preventDefault(); pressPinKey(e.key); return; }
   if (e.key === 'Backspace')                   { e.preventDefault(); pressPinKey('back'); return; }
   if (e.key === 'Delete' || e.key === 'Escape'){ e.preventDefault(); pressPinKey('clear'); return; }
-  if (e.key === 'Enter' && loginMode !== 'employee') { e.preventDefault(); handlePrimaryLoginAction(); }
+  if (e.key === 'Enter')                       { e.preventDefault(); handlePrimaryLoginAction(); }
 });
 
 // 🔴 `next` بيتفحص بـ regex **قبل** التحويل. من غير الفحص،
