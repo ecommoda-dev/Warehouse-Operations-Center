@@ -29,8 +29,22 @@
 .login-top{padding-top:12px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .login-icon{font-size:34px;line-height:1;margin-bottom:14px}
 .login-title{font-size:19px;line-height:1.35;font-weight:900;text-align:center;letter-spacing:-.1px}
-.login-desc{margin-top:6px;color:var(--text-secondary);font-size:12.5px;font-weight:700;text-align:center}
 .login-sub{min-height:22px;margin-top:7px;color:var(--text-secondary);font-size:13px;font-weight:600;text-align:center;line-height:1.7}
+.quick-pick       { display: flex; flex-direction: column; gap: 7px; }
+.quick-pick-label {
+  font-size: 12px; font-weight: 800; color: var(--text-secondary);
+  text-align: right;
+}
+.quick-pick-row   { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.qp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px;
+  background: var(--accent-light); border: 1.5px solid var(--accent-border);
+  color: var(--accent); font-family: var(--font-body); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: opacity .15s;
+}
+.qp-chip:hover     { opacity: .82; }
+.qp-chip:disabled  { opacity: .5; cursor: not-allowed; }
 .login-body{margin-top:22px;display:flex;flex-direction:column;gap:14px}
 .login-field{display:flex;flex-direction:column;gap:7px}
 .login-field select{width:100%;height:58px;border:1.5px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text-primary);font-family:var(--font-body);font-size:14px;font-weight:600;outline:none;padding:0 14px;transition:border-color .15s,box-shadow .15s}
@@ -43,7 +57,6 @@
 .pin-zone{display:none;flex-direction:column;gap:12px;animation:pinZoneIn .16s ease}
 .pin-zone.visible{display:flex}
 @keyframes pinZoneIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-.pin-label{font-size:12px;font-weight:800;color:var(--text-secondary);text-align:right;margin-top:2px}
 .pin-slots{display:flex;justify-content:center;gap:9px;direction:ltr}
 .pin-slot{width:48px;height:48px;border-radius:10px;border:1.5px solid var(--border-strong);background:var(--surface-2);display:grid;place-items:center;font-family:var(--font-mono);font-size:22px;line-height:1;font-weight:800;color:var(--accent);transition:all .15s;user-select:none}
 .pin-slot.empty::before{content:'_';transform:translateY(-2px);color:var(--accent);opacity:.75;font-size:18px}
@@ -85,12 +98,15 @@
     <div class="login-top">
       <div class="login-icon">🏭</div>
       <div class="login-title">مركز عمليات المخزن</div>
-      <div class="login-desc">طباعة · تغليف · حذف منتج · إحصائيات المخزن</div>
       <div class="login-sub" id="loginSub"></div>
     </div>
     <div class="login-body">
+      <div class="quick-pick" id="quickPick" style="display:none;">
+        <div class="quick-pick-label">اختيار سريع</div>
+        <div class="quick-pick-row" id="quickPickRow"></div>
+      </div>
       <div class="login-field">
-        <select id="loginSelect" onchange="handleEmployeeChange()" disabled>
+        <select aria-label="اختيار الموظف" id="loginSelect" onchange="handleEmployeeChange()" disabled>
           <option value="">اختر اسمك للمتابعة</option>
         </select>
         <div class="login-status warn" id="loginStatus">الإعدادات غير مكتملة — افتح الإعدادات أولًا.</div>
@@ -99,7 +115,6 @@
       <!-- ⚠️ loginAlert بره pin-zone — عشان أخطاء تحميل القائمة تبان في الخطوة الأولى -->
       <div class="login-alert" id="loginAlert"></div>
       <div class="pin-zone" id="pinZone">
-        <div class="pin-label" id="pinLabel">أدخل الـ PIN</div>
         <div class="pin-slots" id="pinSlots">
           <div class="pin-slot empty" id="pinSlot0"></div>
           <div class="pin-slot empty" id="pinSlot1"></div>
@@ -120,8 +135,8 @@
           <button class="pin-key" onclick="pressPinKey('0')">0</button>
           <button class="pin-key utility" onclick="pressPinKey('back')">←</button>
         </div>
-        <button class="login-primary visible" id="loginPrimaryBtn" onclick="handlePrimaryLoginAction()" disabled>دخول</button>
-        <button class="login-secondary" id="loginSecondaryBtn" onclick="restartNewPinFlow()">الرجوع لإدخال PIN جديد</button>
+        <button class="login-primary" id="loginPrimaryBtn" onclick="handlePrimaryLoginAction()" disabled>دخول</button>
+        <button class="login-secondary" id="loginSecondaryBtn" onclick="restartNewPinFlow()">الرجوع لإدخال رقم سري جديد</button>
       </div>
     </div>
   </div>
@@ -180,6 +195,7 @@
         <summary>الجلسة — إيه اللي اتغيّر عن الأدوات المستقلة</summary>
         <div class="about-sec-body">
           <ul>
+            <li>الاختيار السريع بيحفظ اسم المستخدم واسم العرض لآخر موظفين دخلوا بنجاح على الجهاز ده. كل مرة بتحتاج الرقم السري.</li>
             <li>الهوية في <code>sessionStorage</code> — بتعيش عبر التنقل بين الصفحات،
                 وبتموت مع <b>قفل التاب</b> ولكل تاب لوحده.</li>
             <li>يعني <b>الريفريش مابيطلّعكش</b> (فرق مقصود عن الأدوات القديمة)، وقفل
@@ -218,7 +234,16 @@
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.69.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge"></span>
+          <span class="cl-ver-date">14-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>اختيار سريع لآخر موظفين دخلوا بنجاح على الجهاز، مع تعليمات الرقم السري في سطر واحد.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.69.0</span>
           <span class="cl-ver-date">27-10-2026</span>
         </div>
         <ul class="cl-items">
@@ -951,18 +976,59 @@ let pendingNewPin = '';
 let isLoginBusy = false;
 let autoLoginTimer = null;
 
+const LS_RECENT_USERS = LS_SECRET.replace(/_worker_secret$/, '_recent_users');
+const MAX_RECENT_USERS = 2;
+
+function getRecentUsers() {
+  try {
+    const list = JSON.parse(localStorage.getItem(LS_RECENT_USERS) || '[]');
+    return list.filter(u => typeof u?.username === 'string' && u.username).slice(0, MAX_RECENT_USERS);
+  } catch { return []; }
+}
+function saveRecentUser(username, displayName) {
+  const list = getRecentUsers().filter(u => u.username !== username);
+  list.unshift({ username, displayName });
+  try { localStorage.setItem(LS_RECENT_USERS, JSON.stringify(list.slice(0, MAX_RECENT_USERS))); } catch {}
+}
+function renderQuickPick() {
+  const row = document.getElementById('quickPickRow');
+  row.replaceChildren();
+  if (loginMode === 'employee' && !selectedUsername) {
+    for (const user of getRecentUsers()) {
+      const employee = allEmployees.find(e => e.username === user.username);
+      if (!employee) continue;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'qp-chip';
+      chip.textContent = '👤 ' + employee.display_name;
+      chip.disabled = isLoginBusy;
+      chip.onclick = () => {
+        const sel = document.getElementById('loginSelect');
+        if (sel.disabled || isLoginBusy) return;
+        sel.value = employee.username;
+        handleEmployeeChange();
+      };
+      row.appendChild(chip);
+    }
+  }
+  document.getElementById('quickPick').style.display = row.childElementCount ? '' : 'none';
+}
+
 async function loadEmployeesList() {
   const sel = document.getElementById('loginSelect');
   const status = document.getElementById('loginStatus');
   clearLoginAlert();
   sel.innerHTML = '<option value="">اختر اسمك للمتابعة</option>';
   sel.disabled = true;
+  allEmployees = [];
+  selectedUsername = selectedDisplayName = pendingNewPin = '';
+  renderLoginMode('employee');
   if (!isConfigured()) {
     status.className = 'login-status warn';
     status.textContent = 'الإعدادات غير مكتملة — افتح الإعدادات أولًا.';
-    renderLoginMode('employee');
     return;
   }
+  setLoginBusy(true);
   status.className = 'login-status info';
   status.textContent = 'جارٍ تحميل قائمة الموظفين...';
   try {
@@ -974,14 +1040,14 @@ async function loadEmployeesList() {
       o.value = e.username; o.textContent = e.display_name;
       sel.appendChild(o);
     });
-    sel.disabled = false;
+    renderQuickPick();
     status.className = employees.length ? 'login-status info' : 'login-status warn';
     status.textContent = employees.length ? '' : 'لا يوجد موظفون نشطون.';
   } catch (err) {
     status.className = 'login-status error';
     status.textContent = 'تعذّر تحميل قائمة الموظفين.';
     showLoginAlert(err.message || 'تعذّر تحميل قائمة الموظفين.');
-  }
+  } finally { setLoginBusy(false); }
 }
 
 // بيتنادى من `saveSettings` في الـ shell — الـ shell مابيعرفش شغل الصفحة
@@ -1000,22 +1066,26 @@ async function handleEmployeeChange() {
   selectedDisplayName = sel.options[sel.selectedIndex]?.textContent || '';
   if (!selectedUsername) { renderLoginMode('employee'); return; }
   renderLoginMode('employee');
+  setLoginBusy(true);
   document.getElementById('loginSub').textContent = 'جارٍ التحقق من الحساب...';
   try {
     const data = await apiGet('check_employee', { username: selectedUsername });
-    if (!data.exists)   { showLoginAlert('المستخدم غير موجود'); selectedUsername=''; sel.value=''; renderLoginMode('employee'); playBeep('error'); return; }
-    if (!data.isActive) { showLoginAlert('الحساب موقوف — تواصل مع المسؤول'); selectedUsername=''; sel.value=''; renderLoginMode('employee'); playBeep('error'); return; }
+    if (!data.exists) throw new Error('المستخدم غير موجود');
+    if (!data.isActive) throw new Error('الحساب موقوف — تواصل مع المسؤول');
     renderLoginMode(data.hasPin ? 'existing' : 'new');
   } catch (err) {
+    selectedUsername = sel.value = '';
+    renderLoginMode('employee');
     showLoginAlert(err.message || 'تعذّر التحقق من الحساب');
-    selectedUsername=''; sel.value=''; renderLoginMode('employee'); playBeep('error');
-  }
+    playBeep('error');
+  } finally { setLoginBusy(false); }
 }
 
 function renderLoginMode(mode) {
   loginMode = mode;
+  delete document.getElementById('loginPrimaryBtn').dataset.prevText;
+  renderQuickPick();
   const pinZone = document.getElementById('pinZone');
-  const pinLabel = document.getElementById('pinLabel');
   const primary = document.getElementById('loginPrimaryBtn');
   const secondary = document.getElementById('loginSecondaryBtn');
   const sub = document.getElementById('loginSub');
@@ -1025,10 +1095,10 @@ function renderLoginMode(mode) {
   resetPinState(false);
   clearLoginAlert();
   // mode='employee' → الإرشاد جوّه placeholder القائمة، فالسطر ده بيفضل فاضي
-  if (mode === 'employee') { sub.textContent = ''; pinLabel.textContent = 'أدخل الـ PIN'; primary.textContent = 'دخول'; primary.disabled = true; return; }
-  if (mode === 'existing') { sub.textContent = 'أدخل الـ PIN'; pinLabel.textContent = 'أدخل الـ PIN'; primary.textContent = 'دخول'; primary.disabled = true; return; }
-  if (mode === 'new')      { sub.textContent = 'أول مرة؟ أنشئ PIN من 4 أرقام'; pinLabel.textContent = 'أنشئ PIN جديد'; primary.textContent = 'متابعة'; primary.disabled = true; return; }
-  if (mode === 'confirm')  { sub.textContent = 'أعد إدخال الـ PIN للتأكيد'; pinLabel.textContent = 'تأكيد الـ PIN'; primary.textContent = 'تأكيد وتسجيل الدخول'; primary.disabled = true; }
+  if (mode === 'employee') { sub.textContent = ''; primary.textContent = 'دخول'; primary.disabled = true; return; }
+  if (mode === 'existing') { sub.textContent = 'أدخل الرقم السري'; primary.textContent = 'دخول'; primary.disabled = true; return; }
+  if (mode === 'new')      { sub.textContent = 'أول مرة؟ أنشئ رقم سري من 4 أرقام'; primary.textContent = 'متابعة'; primary.disabled = true; return; }
+  if (mode === 'confirm')  { sub.textContent = 'أعد إدخال الرقم السري للتأكيد'; primary.textContent = 'تأكيد وتسجيل الدخول'; primary.disabled = true; }
 }
 function restartNewPinFlow() { pendingNewPin = ''; renderLoginMode('new'); }
 function pressPinKey(key) {
@@ -1068,31 +1138,36 @@ async function verifyExistingPin() {
     // ⚠️ بلا `appId` — Worker الدخول المستقل بيكتب `warehouse_ops_center`
     //    من كوده هو مباشرة (v1.32.0).
     const data = await apiPost('verify_employee', { username: selectedUsername, pin });
-    if (!data.ok) { await presentLoginPinError('PIN خطأ — حاول مرة أخرى'); return; }
+    if (!data.ok) { await presentLoginPinError('الرقم السري غير صحيح — حاول مرة أخرى'); return; }
     await finishLogin(selectedUsername, data.displayName || selectedDisplayName, data.logged);
-  } catch (err) { await presentLoginPinError(err.message || 'PIN خطأ'); }
+  } catch (err) { await presentLoginPinError(err.message || 'الرقم السري غير صحيح'); }
   finally { setLoginBusy(false); }
 }
 async function registerNewPinAndLogin() {
   const confirmPin = pinDigits.join('');
-  if (confirmPin !== pendingNewPin) { await presentLoginPinError('الـ PIN غير متطابق — حاول مرة أخرى'); pendingNewPin=''; renderLoginMode('new'); return; }
   setLoginBusy(true, '⏳ جاري التسجيل...');
   try {
+    if (confirmPin !== pendingNewPin) {
+      await presentLoginPinError('الرقم السري غير متطابق — حاول مرة أخرى');
+      pendingNewPin = '';
+      renderLoginMode('new');
+      return;
+    }
     const reg = await apiPost('register_pin', { username: selectedUsername, pin: pendingNewPin });
-    if (reg && reg.ok === false) { await presentLoginPinError(reg.error || 'تعذّر تسجيل الـ PIN'); return; }
+    if (reg && reg.ok === false) { await presentLoginPinError(reg.error || 'تعذّر تسجيل الرقم السري'); return; }
     const data = await apiPost('verify_employee', { username: selectedUsername, pin: pendingNewPin });
     if (!data.ok) { await presentLoginPinError(data.error || 'تعذّر تسجيل الدخول'); return; }
     await finishLogin(selectedUsername, data.displayName || selectedDisplayName, data.logged);
-  } catch (err) { await presentLoginPinError(err.message || 'تعذّر تسجيل الـ PIN'); }
+  } catch (err) { await presentLoginPinError(err.message || 'تعذّر تسجيل الرقم السري'); }
   finally { setLoginBusy(false); }
 }
 function setLoginBusy(active, text = '') {
   isLoginBusy = active;
   const primary = document.getElementById('loginPrimaryBtn');
-  document.querySelectorAll('#pinKeypad .pin-key').forEach(b => b.disabled = active);
-  document.getElementById('loginSelect').disabled = active || !isConfigured();
-  if (active) { primary.dataset.prevText = primary.textContent; primary.textContent = text || primary.textContent; primary.disabled = true; }
-  else { primary.textContent = primary.dataset.prevText || primary.textContent; delete primary.dataset.prevText; updatePrimaryLoginState(); }
+  document.querySelectorAll('#pinKeypad .pin-key, #quickPickRow .qp-chip, #loginSecondaryBtn, #loginSettingsBtn').forEach(b => b.disabled = active);
+  document.getElementById('loginSelect').disabled = active || !isConfigured() || !allEmployees.length;
+  if (active && text) { primary.dataset.prevText = primary.textContent; primary.textContent = text || primary.textContent; primary.disabled = true; }
+  else if (!active) { primary.textContent = primary.dataset.prevText || primary.textContent; delete primary.dataset.prevText; updatePrimaryLoginState(); }
 }
 async function presentLoginPinError(message) {
   playBeep('error'); showLoginAlert(message);
@@ -1102,7 +1177,7 @@ async function presentLoginPinError(message) {
   await new Promise(r => setTimeout(r, 760));
   slots.classList.remove('shake'); pinDigits = []; renderPinSlots(); updatePrimaryLoginState();
 }
-function showLoginAlert(msg) { const a=document.getElementById('loginAlert'); a.textContent=msg; a.classList.add('visible'); }
+function showLoginAlert(msg) { const a=document.getElementById('loginAlert'); a.textContent=String(msg).replace(/(?:الـ )?\bPIN\b/gi, 'الرقم السري'); a.classList.add('visible'); }
 function clearLoginAlert()   { const a=document.getElementById('loginAlert'); a.textContent=''; a.classList.remove('visible'); }
 
 // حارس الكيبورد — بيقرا settingsOverlay (الاسم القديم مش موجود في الـ DOM أصلاً)
@@ -1113,7 +1188,7 @@ document.addEventListener('keydown', e => {
   if (/^\d$/.test(e.key))                      { e.preventDefault(); pressPinKey(e.key); return; }
   if (e.key === 'Backspace')                   { e.preventDefault(); pressPinKey('back'); return; }
   if (e.key === 'Delete' || e.key === 'Escape'){ e.preventDefault(); pressPinKey('clear'); return; }
-  if (e.key === 'Enter')                       { e.preventDefault(); handlePrimaryLoginAction(); }
+  if (e.key === 'Enter' && loginMode !== 'employee') { e.preventDefault(); handlePrimaryLoginAction(); }
 });
 
 // 🔴 `next` بيتفحص بـ regex **قبل** التحويل. من غير الفحص،
@@ -1127,6 +1202,7 @@ const NEXT_RE = /^[A-Za-z0-9_-]+\.html(\?[^#]*)?$/;
 
 async function finishLogin(username, displayName, logged) {
   setSession(username, displayName);
+  saveRecentUser(username, displayName);
   if (logged === false) showToast('الدخول تم بس تسجيله في السجل فشل', 'warning', 5000);
   playBeep('success');
   const next = new URLSearchParams(location.search).get('next');
