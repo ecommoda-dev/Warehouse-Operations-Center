@@ -799,22 +799,30 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .job-bar-act{grid-column:3;display:flex;align-items:stretch;gap:9px;justify-content:flex-end;flex-wrap:wrap;}
 /* ── §REDO — تاب «إعادة رفع» ── */
 .redo-wrap{display:flex;flex-direction:column;gap:12px;}
-.redo-entry{--ev:var(--accent);background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--ev);
-  border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;}
-.redo-segs{display:inline-flex;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;
-  overflow:hidden;align-self:flex-start;}
-.redo-chip{border:0;background:var(--surface);color:var(--text-secondary);padding:7px 14px;font-family:inherit;
-  font-size:12.5px;font-weight:800;cursor:pointer;}
-.redo-chip.is-on{background:var(--ev);color:var(--on-accent);}
+.redo-entry{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--red);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 16px;display:flex;flex-direction:column;gap:10px;
+  transition:border-color .15s;}
+.redo-entry[data-mode=order]{border-top-color:var(--border-strong);}
+.redo-segs{display:inline-flex;flex-wrap:wrap;gap:1px;background:var(--border-strong);border:1.5px solid var(--border-strong);
+  border-radius:10px;overflow:hidden;align-self:flex-start;}
+.redo-chip{border:0;background:var(--surface);color:var(--text-secondary);padding:8px 16px;font-family:var(--font-body);
+  font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.redo-chip:hover{background:var(--surface-2);}
+.redo-chip[data-m=awb].is-on{background:var(--red);color:var(--on-accent);}
+.redo-chip[data-m=order].is-on{background:var(--text-secondary);color:var(--on-accent);}
 .redo-chip:disabled{cursor:not-allowed;opacity:.6;}
-.redo-row{display:flex;gap:10px;align-items:stretch;}
-.redo-input{flex:1;min-width:0;min-height:52px;border:2px solid var(--ev);border-radius:11px;background:var(--surface);
-  color:var(--text-primary);font-family:var(--font-mono);font-size:18px;font-weight:700;padding:0 16px;direction:ltr;text-align:left;}
-.redo-input:focus{outline:3px solid color-mix(in srgb, var(--ev) 25%, transparent);}
-.redo-input:disabled{opacity:.6;}
-.redo-btn{min-width:104px;border:0;border-radius:11px;background:var(--ev);color:var(--on-accent);font-family:inherit;
-  font-size:14px;font-weight:800;padding:0 18px;cursor:pointer;}
-.redo-btn:disabled{background:var(--border);color:var(--text-secondary);cursor:not-allowed;}
+.redo-row{display:flex;gap:8px;align-items:stretch;}
+.redo-input{flex:1;min-width:0;min-height:52px;border:2px solid var(--red);border-radius:var(--radius-sm);background:var(--surface);
+  color:var(--text-primary);font-family:var(--font-mono);font-size:18px;font-weight:700;padding:0 14px;direction:ltr;text-align:left;
+  outline:none;transition:box-shadow .15s,border-color .15s;}
+.redo-input:focus{box-shadow:0 0 0 3px var(--focus-ring-red);}
+.redo-entry[data-mode=order] .redo-input{border-color:var(--border-strong);}
+.redo-entry[data-mode=order] .redo-input:focus{box-shadow:0 0 0 3px var(--focus-ring-neutral);}
+.redo-input:disabled{background:var(--surface-2);color:var(--text-secondary);}
+.redo-btn{min-width:96px;border:0;border-radius:var(--radius-sm);background:var(--red);color:var(--on-accent);
+  font-family:var(--font-body);font-size:15px;font-weight:800;padding:0 18px;cursor:pointer;}
+.redo-entry[data-mode=order] .redo-btn{background:var(--text-secondary);}
+.redo-btn:disabled{opacity:.55;cursor:not-allowed;}
 .redo-fails{border:1.5px solid var(--red-border);background:var(--red-light);border-radius:11px;padding:8px 12px;
   display:flex;flex-direction:column;gap:6px;}
 .redo-fails[hidden]{display:none;}
@@ -828,12 +836,27 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .redo-sec{font-size:13px;font-weight:800;color:var(--text-mid);margin-top:4px;}
 .redo-tbl-scroll{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);}
 .redo-card .warn-banner,.redo-card .danger-banner{margin:0;}
-.redo-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px;}
-.redo-go{border:0;border-radius:var(--radius-sm);background:var(--red);color:var(--on-accent);font-family:inherit;
-  font-size:15px;font-weight:800;padding:12px 22px;cursor:pointer;}
-.redo-go.plain{background:var(--accent);}
+.redo-sec.is-old{color:var(--red);}
+.redo-tbl-scroll.is-old{border:1.5px solid var(--red-border);}
+.redo-tbl-scroll.is-old .data-table thead th{background:var(--red-light);color:var(--red-dark);border-bottom-color:var(--red-border);}
+.redo-tbl-scroll.is-old .data-table thead th,.redo-tbl-scroll.is-old .data-table tbody td{border-inline-start-color:var(--red-border);}
+.redo-tbl-scroll.is-old .data-table thead th:first-child,.redo-tbl-scroll.is-old .data-table tbody td:first-child{border-inline-start:none;}
+.redo-tbl-scroll .data-table tbody td.redo-items{white-space:normal;text-align:right;min-width:220px;line-height:1.7;}
+.redo-item{font-weight:700;}
+.redo-dir{font-size:11.5px;font-weight:800;color:var(--text-secondary);}
+.redo-muted{font-size:12.5px;font-weight:600;color:var(--text-secondary);}
+.redo-actions{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:6px;}
+.redo-actions .redo-go{grid-column:2;}
+.redo-actions .redo-clear{grid-column:3;justify-self:start;}
+.redo-actions .redo-clear.solo{grid-column:2;}
+.redo-go{border:0;border-radius:var(--radius-sm);background:var(--accent);color:var(--on-accent);font-family:inherit;
+  font-size:15px;font-weight:800;padding:12px 28px;cursor:pointer;}
 .redo-go:disabled{background:var(--border);color:var(--text-secondary);cursor:not-allowed;}
-.redo-why{font-size:13px;font-weight:700;color:var(--red);}
+.redo-clear{border:1.5px solid var(--red-border);border-radius:var(--radius-sm);background:var(--red-light);color:var(--red);
+  font-family:inherit;font-size:14px;font-weight:800;padding:10px 22px;cursor:pointer;}
+.redo-clear:hover{background:var(--red);color:var(--on-accent);}
+.redo-clear:disabled{opacity:.55;cursor:not-allowed;}
+.redo-why{grid-column:1 / -1;text-align:center;font-size:13px;font-weight:700;color:var(--red);}
 .redo-result{border:2px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-size:14px;font-weight:700;
   line-height:1.9;display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
 .redo-result ul{margin:0;padding-inline-start:18px;}
@@ -842,7 +865,9 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .redo-result.bad{border-color:var(--red);background:var(--red-light);color:var(--red);}
 .redo-big{font-size:17px;font-weight:900;}
 .redo-orphan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-@media (max-width:760px){.redo-row{flex-direction:column-reverse;}.redo-btn{min-height:46px;}}
+@media (max-width:760px){.redo-row{flex-direction:column;}.redo-btn{min-height:46px;}
+  .redo-actions{grid-template-columns:1fr;}
+  .redo-actions .redo-go,.redo-actions .redo-clear,.redo-actions .redo-clear.solo{grid-column:1;justify-self:center;}}
 .job-btn{padding:8px 14px;border:2px solid var(--border-strong);background:var(--surface);
   color:var(--text-secondary);border-radius:var(--radius-sm);font-family:var(--font-body);
   font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;white-space:nowrap;
@@ -1040,6 +1065,8 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
           <span class="cl-ver-date">23-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><b>«إعادة رفع»:</b> عمود <b>المنتجات</b> وعدد القطع للشحنة القديمة (اللي اترفعت فعلًا على بوسطة) وللجديدة. محتاج Worker v2.39.0.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>«إعادة رفع»:</b> مربع الإدخال بألوان باقي الأدوات · سطر الأوردر بالاسم والتليفون · الشحنة القديمة في جدول أحمر · زرار «رفع شحنة جديدة وحذف القديمة» في النص.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>♻️ <b>تاب «إعادة رفع»:</b> امسح البوليصة أو اكتب رقم الأوردر، وبضغطة واحدة تتلغي الشحنة القديمة وتترفع الجديدة ببيانات شوبيفاي الحالية. الإلغاء مسموح بس قبل ما المندوب يستلم. بعدها <b>اطبع البوليصة الجديدة وارمي القديمة</b>. محتاج Worker v2.38.0.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>أسماء تابين الرفع اتغيّرت:</b> «الرفع» بقى <b>«جاهز للرفع»</b>، و«إعادة رفع» بقى <b>«جاهز لإعادة الرفع»</b>.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>عمود «حالة الرفع» اتشال من «جاهز للرفع» لأن قيمته كانت ثابتة («لم يتم الرفع»). لسه ظاهر في «جاهز لإعادة الرفع» ومعاه رقم التتبع، ولسه في ملف التصدير.</span></li>
@@ -2267,14 +2294,14 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
 <div class="tab-panel" id="panelRedo">
   <div class="redo-wrap">
     <div id="redoOrphans"></div>
-    <div class="redo-entry">
+    <div class="redo-entry" id="redoEntry" data-mode="awb">
       <div class="redo-segs" role="group" aria-label="نوع الإدخال">
-        <button type="button" class="redo-chip is-on" id="redoChipAwb" onclick="setRedoMode('awb')">بوليصة بوسطة</button>
-        <button type="button" class="redo-chip" id="redoChipOrder" onclick="setRedoMode('order')">رقم الأوردر</button>
+        <button type="button" class="redo-chip is-on" data-m="awb" id="redoChipAwb" onclick="setRedoMode('awb')">🚚 بوليصة بوسطة</button>
+        <button type="button" class="redo-chip" data-m="order" id="redoChipOrder" onclick="setRedoMode('order')">⌨️ رقم الأوردر</button>
       </div>
       <div class="redo-row">
-        <button type="button" class="redo-btn" id="redoBtn" onclick="submitRedoEntry()" disabled>بحث</button>
         <input type="text" class="redo-input" id="redoInput" aria-label="رقم البوليصة أو رقم الأوردر" autocomplete="off" spellcheck="false" inputmode="numeric">
+        <button type="button" class="redo-btn" id="redoBtn" onclick="submitRedoEntry()" disabled>بحث</button>
       </div>
       <div class="redo-fails" id="redoFails" hidden></div>
     </div>
@@ -7431,6 +7458,7 @@ function syncRedoChips() {
   const mode = d ? redoDetect(d) : redo.mode;
   document.getElementById('redoChipAwb').classList.toggle('is-on', mode === 'awb');
   document.getElementById('redoChipOrder').classList.toggle('is-on', mode === 'order');
+  document.getElementById('redoEntry').dataset.mode = mode;
 }
 function setRedoMode(mode) { redo.mode = mode; syncRedoChips(); focusRedoInput(); }
 function focusRedoInput() {
@@ -7520,30 +7548,51 @@ function clearRedo() { clearRedoRow(); redo.result = null; renderRedo(); focusRe
 // ─── §REDO::render ───
 function renderRedo() { renderRedoOrphans(); renderRedoResult(); renderRedoCard(); }
 
+// وصف المنتجات زي ما هو على بوسطة (`SKU / مقاس x2 + …`) — سطر لكل قطعة
+const REDO_DIR = { out: 'الخارج', back: 'الراجع' };
+function redoContentsCells(contents, labelled, error) {
+  const c = contents || [];
+  if (!c.length) {
+    return ['—', error ? `<span class="redo-muted" title="${esc(error)}">تعذّر قراءة المنتجات من بوسطة</span>` : '—'];
+  }
+  const count = c.map(x => `${labelled ? `${REDO_DIR[x.dir]}: ` : ''}${x.count == null ? '—' : fmtNum(x.count)}`).join('<br>');
+  const items = c.map(x => (labelled ? `<div class="redo-dir">${REDO_DIR[x.dir]}</div>` : '')
+    + (x.description ? x.description.split(/\s+[+|]\s+/).map(t => `<div class="redo-item"><bdi>${esc(t)}</bdi></div>`).join('') : '—')).join('');
+  return [count, items];
+}
+
+// 🔴 الجدول الأحمر = الشحنات اللي **هتتلغي** بس (ولو الأوردر ممنوع: كل الشحنات عشان السبب يبان).
+//    الباقي (دورة قديمة · نوع تاني) في سطر تحته — عمره ما يتقرا إنه هيتحذف.
 function redoShipmentsHTML(L) {
-  const title = '<div class="redo-sec">الشحنات على بوسطة</div>';
-  if (!L.shipments.length) return `${title}<div>مفيش ولا شحنة للأوردر على بوسطة دلوقتي.</div>`;
-  return `${title}<div class="redo-tbl-scroll"><table class="data-table"><thead><tr>
-    <th>البوليصة</th><th>النوع</th><th>الحالة</th><th>التاريخ</th><th>المبلغ</th><th>اللي هيحصل</th></tr></thead><tbody>`
-    + L.shipments.map(s => {
-      const [txt, cls] = REDO_ROLE[s.role] || ['—', 'badge-muted'];
-      return `<tr><td>${trackingLink(s.trackingNumber)}${L.scanned === s.trackingNumber ? ' <span class="badge badge-muted">الممسوحة</span>' : ''}</td>
-        <td>${esc(REDO_JOB[s.jobType] || s.typeLabel || '—')}</td>
-        <td title="${esc(s.stateLabel || '')}">${esc(REDO_STATE_AR[s.stateCode] || s.stateLabel || '—')}</td>
-        <td class="col-num">${s.createdAt ? formatDate(s.createdAt) : '—'}</td>
+  const title = '<div class="redo-sec is-old">الشحنات على بوسطة</div>';
+  if (!L.shipments.length) return `${title}<div class="redo-muted">مفيش ولا شحنة للأوردر على بوسطة دلوقتي.</div>`;
+  const state = s => REDO_STATE_AR[s.stateCode] || s.stateLabel || '—';
+  const scanned = s => (L.scanned === s.trackingNumber ? ' <span class="badge badge-muted">الممسوحة</span>' : '');
+  const rows = L.blocked ? L.shipments.filter(s => s.role !== 'gone') : L.shipments.filter(s => s.role === 'cancel');
+  const rest = L.shipments.filter(s => !rows.includes(s));
+  const table = rows.length ? `<div class="redo-tbl-scroll is-old"><table class="data-table"><thead><tr>
+    <th>البوليصة</th><th>الحالة</th><th>المبلغ</th><th>عدد القطع</th><th>المنتجات</th></tr></thead><tbody>`
+    + rows.map(s => {
+      const [count, items] = redoContentsCells(s.contents, s.jobType === 'exchange', s.contentsError);
+      return `<tr><td>${trackingLink(s.trackingNumber)}${scanned(s)}</td>
+        <td title="${esc(s.stateLabel || '')}">${esc(state(s))}</td>
         <td class="col-num">${s.cod == null ? '—' : fmtNum(s.cod)}</td>
-        <td><span class="badge ${cls}">${esc(txt)}</span></td></tr>`;
+        <td>${count}</td><td class="redo-items">${items}</td></tr>`;
     }).join('')
-    + '</tbody></table></div>';
+    + '</tbody></table></div>' : '<div class="redo-muted">مفيش شحنة قديمة هتتلغي.</div>';
+  const others = rest.length ? `<div class="redo-muted">شحنات تانية للأوردر مش هتتلمس: `
+    + rest.map(s => `${trackingLink(s.trackingNumber)} (${esc(state(s))})${scanned(s)}`).join(' · ') + '</div>' : '';
+  return title + table + others;
 }
 
 // نفس خلايا الجدول بالحرف (ونفس نافذة المنطقة وأزرار الاقتراحات) على صف واحد
 function redoNewHTML(L, r) {
-  const re = L.jobType !== 's1';
-  const items = re
-    ? [r.returnDescription && `الراجع: ${r.returnDescription}`, r.outgoingDescription && `الخارج: ${r.outgoingDescription}`,
-       r.cycleName && `الدورة: ${r.cycleName}`].filter(Boolean)
-    : [`${fmtNum(r.itemsCount || 0)} قطعة`];
+  const back = { dir: 'back', count: r.returnCount, description: r.returnDescription };
+  const contents = L.jobType === 's1' ? [{ dir: 'out', count: r.itemsCount, description: r.itemsDescription }]
+    : L.jobType === 'exchange' ? [{ dir: 'out', count: r.outgoingCount, description: r.outgoingDescription }, back]
+    : [back];
+  const [count, items] = redoContentsCells(contents, L.jobType === 'exchange');
+  const cycle = L.jobType !== 's1' && r.cycleName ? `<div class="redo-muted">الدورة: <bdi>${esc(r.cycleName)}</bdi></div>` : '';
   const cols = [
     ['العنوان بالكامل (شوبيفاي)', 'cell-wrap cell-addr', shopifyAddressCell(r)],
     ['محافظة بوسطة', 'cell-wrap cell-bosta-col bosta-val', cityCell(r)],
@@ -7551,7 +7600,8 @@ function redoNewHTML(L, r) {
     ['منطقة بوسطة', 'cell-wrap cell-bosta-col bosta-val bosta-green', districtCell(r)],
     ['حالة العنوان', '', addrModeCell(r)],
     ['المبلغ', 'col-num', codCell(r)],
-    ['القطع', 'cell-wrap', items.map(esc).join('<br>') || '—'],
+    ['عدد القطع', '', count],
+    ['المنتجات', 'redo-items', items + cycle],
   ];
   return `<div class="redo-sec">الشحنة الجديدة (من بيانات شوبيفاي دلوقتي)</div>
     <div class="redo-tbl-scroll"><table class="data-table"><thead><tr>${cols.map(c => `<th>${esc(c[0])}</th>`).join('')}</tr></thead>
@@ -7565,14 +7615,15 @@ function redoWhyNot(r) {
   return (r.problems || []).join(' · ') || 'الصف موقوف';
 }
 function redoActionsHTML(L, r) {
-  const clear = `<button type="button" class="btn-ghost" onclick="clearRedo()" ${redo.running ? 'disabled' : ''}>مسح</button>`;
-  if (L.blocked || !r) return `<div class="redo-actions">${clear}</div>`;
+  const clear = solo => `<button type="button" class="redo-clear${solo ? ' solo' : ''}" onclick="clearRedo()" ${redo.running ? 'disabled' : ''}>مسح</button>`;
+  if (L.blocked || !r) return `<div class="redo-actions">${clear(true)}</div>`;
   const why = redoWhyNot(r);
+  // رقم البوليصة اللي هتتلغي مكتوب في الجدول الأحمر وفي نافذة التأكيد
   const label = redo.running ? '⏳ جاري التنفيذ… ما تقفلش الصفحة'
-    : L.cancel.length ? `♻️ إلغاء البوليصة ${L.cancel.join(' · ')} ورفع شحنة جديدة`
-    : '📤 رفع شحنة جديدة (مفيش شحنة تتلغي)';
-  return `<div class="redo-actions"><button type="button" class="redo-go ${L.cancel.length ? '' : 'plain'}" id="redoGoBtn"
-      ${why || redo.running ? 'disabled' : ''} onclick="submitRedo()">${esc(label)}</button>${clear}`
+    : L.cancel.length ? '♻️ رفع شحنة جديدة وحذف القديمة'
+    : '📤 رفع شحنة جديدة (مفيش شحنة قديمة)';
+  return `<div class="redo-actions"><button type="button" class="redo-go" id="redoGoBtn"
+      ${why || redo.running ? 'disabled' : ''} onclick="submitRedo()">${esc(label)}</button>${clear(false)}`
     + `${why ? `<span class="redo-why">${esc(why)}</span>` : ''}</div>`;
 }
 function renderRedoCard() {
@@ -7583,9 +7634,8 @@ function renderRedoCard() {
   if (!L) { box.innerHTML = ''; return; }
   const o = L.order, r = redo.row;
   const head = `<div class="redo-head">${orderLink(L.orderName, o.id)}
-      ${L.jobType ? `<span class="badge badge-info">${esc(REDO_JOB[L.jobType])}</span>` : ''}
-      <bdi dir="ltr">STATUS: ${esc(o.s1 || '—')}</bdi><bdi dir="ltr">[S-2]: ${esc(o.s2 || '—')}</bdi>
-      <span><bdi>${esc(o.customer || '')}</bdi> <bdi dir="ltr">${esc(o.phone || '')}</bdi></span></div>`;
+      <span><bdi>${esc(o.customer || '')}</bdi> <bdi dir="ltr">${esc(o.phone || '')}</bdi></span>
+      ${L.jobType ? `<span class="badge badge-info">${esc(REDO_JOB[L.jobType])}</span>` : ''}</div>`;
   const blocked = L.blocked ? `<div class="danger-banner">⛔ ${esc(L.blocked.message)}</div>` : '';
   const warns = (L.warnings || []).map(w => `<div class="warn-banner">⚠️ ${esc(w)}</div>`).join('');
   box.innerHTML = `<div class="redo-card">${head}${blocked}${warns}${redoShipmentsHTML(L)}`
