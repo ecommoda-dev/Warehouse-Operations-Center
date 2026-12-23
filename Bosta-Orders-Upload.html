@@ -987,7 +987,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
         </div>
         <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>✓ <b>تأكيد المحافظة من الجدول على صفوف «المحافظة خطأ غالباً»:</b> لو المحافظة الحالية صح، اضغط «✓ تأكيد (اسم المحافظة)» جنب البادج بدل فتح نافذة اختيار المنطقة. نفس أثر «ارفع على المحافظة فقط»، ومعاه «↩ تراجع». الصف بينتقل لفلتر «المحافظة فقط».</span></li>
-          <li class="cl-item"><span class="cl-tag new">جديد</span><span>❓ <b>الاحتمالات المتعددة بتتختار من الجدول:</b> في عمود «منطقة بوسطة» أول 3 احتمالات. اضغط على المنطقة، أو زرار المدينة في عمود «مدينة بوسطة»، أو «اختر منطقة أخرى» / «اختر مدينة أخرى». معاه «↩ تراجع». ⚠️ راجع العنوان — الاحتمال ممكن يكون جاي من اسم شارع. «المدينة فقط» محتاج Worker v2.35.0.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>❓ <b>الاحتمالات المتعددة بتتختار من الجدول:</b> في عمود «منطقة بوسطة» أول 3 احتمالات. اضغط على المنطقة، أو زرار المدينة في عمود «مدينة بوسطة»، أو «اختر منطقة أخرى» / «اختر مدينة أخرى». والمدينة المكتوبة في العنوان بتظهر كزرار (Worker v2.36.0). معاه «↩ تراجع». ⚠️ راجع العنوان — الاحتمال ممكن يكون جاي من اسم شارع. «المدينة فقط» محتاج Worker v2.35.0.</span></li>
         </ul>
       </div>
       <div class="cl-version-block">
@@ -4444,11 +4444,15 @@ function candidateStack(r) {
     + `<button class="mini-btn cand-more" ${click(`openDistrictPicker('${oid}','district')`)}>اختر منطقة أخرى${more > 0 ? ` (+${more})` : ''}</button></div>`;
 }
 // أزرار «المدينة فقط» بتاعة الاحتمالات — مكانها عمود «مدينة بوسطة» (طلب أحمد 23-12-2026)
+// مدن الأزرار = المكتوبة في العنوان (`addressZones` — Worker v2.36.0) + مدن أول 3 احتمالات
+function candidateZones(r) {
+  return [...new Map([...(r.addressZones || []), ...(r.candidates || []).slice(0, CAND_MAX)]
+    .filter(c => c.zoneId).map(c => [c.zoneId, c])).values()];
+}
 function candidateZoneStack(r) {
   if (rowAddrMode(r) !== 'ambiguous') return '';
   const oid = jsq(r.orderId);
-  const zones = [...new Map((r.candidates || []).slice(0, CAND_MAX).filter(c => c.zoneId)
-    .map(c => [c.zoneId, c])).values()];
+  const zones = candidateZones(r);
   return `<div class="cand-stack">${zones.map(c =>
     `<button class="mini-btn cand-zone" onclick="event.stopPropagation();pickCandidateZoneFromTable('${oid}','${jsq(c.zoneId)}')">`
     + `🗺️ ${esc(displayName(c.zone, c.zoneAr))} فقط</button>`).join('')}`
@@ -4470,7 +4474,7 @@ function pickCandidateFromTable(orderId, districtId) {
 }
 function pickCandidateZoneFromTable(orderId, zoneId) {
   const r = allRows.find(x => x.orderId === orderId);
-  const c = r?.candidates?.find(x => x.zoneId === zoneId);
+  const c = r && candidateZones(r).find(x => x.zoneId === zoneId);
   if (!c || rowAddrMode(r) !== 'ambiguous') return;
   if (coverageBlocksDegree(r)) return;
   districtOverride[orderId] = { forceZone: true, zoneId, zoneName: c.zone, zoneNameAr: c.zoneAr || '', fromTable: true };
