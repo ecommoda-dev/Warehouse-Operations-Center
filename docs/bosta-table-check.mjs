@@ -180,6 +180,23 @@ console.log('\n── تأكيد المحافظة فقط · autofocus ──');
   is(await page.evaluate(()=>rowAddrMode(allRows.find(r=>r.orderId==='1005')))==='province','بقى «المحافظة فقط»');
   await (await btn(59605)).click(); await page.waitForTimeout(150);
   is(await page.evaluate(()=>districtOverride['1005']===undefined&&rowAddrMode(allRows.find(r=>r.orderId==='1005'))==='cityDoubt'),'التراجع رجّعه «خطأ غالباً»');
+  // ── احتمالات متعددة من الجدول (59603) ──
+  await page.evaluate(()=>{ const r=allRows.find(r=>r.orderId==='1003');
+    r.candidates=[{id:'d1',name:'A',nameAr:'ا',zone:'Z1',zoneAr:'',zoneId:'z1',matchedText:'ا'},{id:'d2',name:'B',nameAr:'ب',zone:'Z2',zoneAr:'',zoneId:'z2',matchedText:'ب'},
+      {id:'d3',name:'C',nameAr:'ج',zone:'Z2',zoneAr:'',zoneId:'z2',matchedText:'ج'},{id:'d4',name:'D',nameAr:'د',zone:'Z3',zoneId:'z3',matchedText:'د'}]; applyFilters(); });
+  const n=sel=>page.$$eval(`${tr(59603)} ${sel}`,b=>b.length);
+  is(await n('.cand-btn:not(.cand-zone)')===3,'3 احتمالات بس');
+  is(await n('.cand-zone')===2,'زرار «المدينة فقط» لكل مدينة مرة واحدة');
+  is(await page.$eval(`${tr(59603)} .cand-more`,e=>e.textContent.includes('+1')),'«غير كده… (+1)»');
+  await page.click(`${tr(59603)} .cand-btn:not(.cand-zone)`); await page.waitForTimeout(120);
+  is(await page.evaluate(()=>districtOverride['1003']?.districtId==='d1'&&rowAddrMode(allRows.find(r=>r.orderId==='1003'))==='district'&&rowUploadable(allRows.find(r=>r.orderId==='1003'))),'اختيار منطقة من الجدول');
+  is(await page.$eval('#districtOverlay',e=>!e.classList.contains('open')),'من غير ما تتفتح النافذة');
+  await page.click(`${tr(59603)} .prov-confirm-btn`); await page.waitForTimeout(120);
+  is(await page.evaluate(()=>districtOverride['1003']===undefined),'تراجع المنطقة');
+  await page.click(`${tr(59603)} .cand-zone`); await page.waitForTimeout(120);
+  is(await page.evaluate(()=>districtOverride['1003']?.forceZone===true&&districtOverride['1003']?.zoneId==='z1'&&rowAddrMode(allRows.find(r=>r.orderId==='1003'))==='zone'),'اختيار المدينة فقط');
+  await page.click(`${tr(59603)} .prov-confirm-btn`); await page.waitForTimeout(120);
+  is(await page.evaluate(()=>districtOverride['1003']===undefined),'تراجع المدينة');
   // autofocus
   await page.evaluate(()=>openDistrictPicker('1002')); await page.waitForTimeout(250);
   is(await page.evaluate(()=>document.activeElement&&document.activeElement.id)==='dpSearch','أول ما النافذة تفتح الفوكس على مربع البحث');
