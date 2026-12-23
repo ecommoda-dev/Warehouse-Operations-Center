@@ -214,10 +214,10 @@ console.log('\n── تأكيد المحافظة فقط · autofocus ──');
 // resize drag
 const before=await page.$$eval('#tblMain colgroup col',c=>c.map(x=>parseInt(x.style.width)));
 const h=await page.$('#tblMain .col-rz[data-rz="customer"]'); const bb=await h.boundingBox();
-await page.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2); await page.mouse.down(); await page.mouse.move(bb.x+bb.width/2-80,bb.y+bb.height/2,{steps:6}); await page.mouse.up();
+await page.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2); await page.mouse.down(); await page.mouse.move(bb.x+bb.width/2-120,bb.y+bb.height/2,{steps:6}); await page.mouse.up();
 const after=await page.$$eval('#tblMain colgroup col',c=>c.map(x=>parseInt(x.style.width)));
 const ci=await page.$$eval('#tblMain thead th',t=>t.findIndex(x=>x.dataset.col==='customer'));
-is(after[ci]-before[ci]===80,'سحب 80px لليسار = +80 بالظبط ('+(after[ci]-before[ci])+')');
+is(after[ci]-before[ci]===120,'سحب 120px لليسار = +120 بالظبط ('+(after[ci]-before[ci])+')');
 is(await page.$('.hpop')===null&&await page.$eval('#tblMain th[data-col="customer"]',e=>!e.classList.contains('sorted')),'السحب ما فتحش قايمة ولا رتّب');
 const saved=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('dco_col_widths')));
 is(saved.length===1&&saved[0].endsWith('_main_s1'),'العرض اتحفظ بمفتاح وضع الشحن: '+saved);
