@@ -988,7 +988,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
         </div>
         <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>✓ <b>تأكيد المحافظة من الجدول على صفوف «المحافظة خطأ غالباً»:</b> لو المحافظة الحالية صح، اضغط «✓ تأكيد (اسم المحافظة)» جنب البادج بدل فتح نافذة اختيار المنطقة. نفس أثر «ارفع على المحافظة فقط»، ومعاه «↩ تراجع». الصف بينتقل لفلتر «المحافظة فقط».</span></li>
-          <li class="cl-item"><span class="cl-tag new">جديد</span><span>❓ <b>الاحتمالات المتعددة بتتختار من الجدول:</b> في عمود «منطقة بوسطة» أول 3 احتمالات، وتحت كل واحد الكلمة اللي طابقت. اضغط على المنطقة، أو «المدينة فقط»، أو «غير كده…» للنافذة. معاه «↩ تراجع». ⚠️ راجع الكلمة المطابقة — ممكن تكون اسم شارع. «المدينة فقط» محتاج Worker v2.35.0.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>❓ <b>الاحتمالات المتعددة بتتختار من الجدول:</b> في عمود «منطقة بوسطة» أول 3 احتمالات، وتحت كل واحد الكلمة اللي طابقت. اضغط على المنطقة، أو زرار المدينة في عمود «مدينة بوسطة»، أو «غير كده…» للنافذة. معاه «↩ تراجع». ⚠️ راجع الكلمة المطابقة — ممكن تكون اسم شارع. «المدينة فقط» محتاج Worker v2.35.0.</span></li>
         </ul>
       </div>
       <div class="cl-version-block">
@@ -4222,6 +4222,8 @@ function rowBostaZone(r) {
 function districtZoneCell(r) {
   const txt = displayName(rowBostaZone(r).en, rowBostaZone(r).ar);
   if (txt) return esc(txt);
+  const cand = candidateZoneStack(r);
+  if (cand) return cand;
   // فاضية = نفس شكل خانة المنطقة الفاضية (زرار متقطع بيفتح نافذة الاختيار)
   return `<button class="mini-btn zone-empty" title="المدينة لسه ما اتحدّدتش — اضغط لاختيارها"
                   onclick="openDistrictPicker('${jsq(r.orderId)}')">—</button>`;
@@ -4438,12 +4440,20 @@ function candidateStack(r) {
   const districts = shown.map(c => `<button class="mini-btn doubt cand-btn" ${click(`pickCandidateFromTable('${oid}','${jsq(c.id)}')`)}>`
     + `${esc(displayName(c.name, c.nameAr))}${c.zone ? ` · ${esc(displayName(c.zone, c.zoneAr))}` : ''}`
     + `<small>طابق «${esc(c.matchedText || '')}»</small></button>`);
-  const zones = [...new Map(shown.filter(c => c.zoneId).map(c => [c.zoneId, c])).values()]
-    .map(c => `<button class="mini-btn cand-btn cand-zone" ${click(`pickCandidateZoneFromTable('${oid}','${jsq(c.zoneId)}')`)}>`
-      + `🗺️ مدينة ${esc(displayName(c.zone, c.zoneAr))} فقط</button>`);
   const more = r.candidates.length - shown.length;
-  return `<div class="cand-stack">${districts.join('')}${zones.join('')}`
+  return `<div class="cand-stack">${districts.join('')}`
     + `<button class="mini-btn cand-more" ${click(`openDistrictPicker('${oid}')`)}>غير كده…${more > 0 ? ` (+${more})` : ''}</button></div>`;
+}
+// أزرار «المدينة فقط» بتاعة الاحتمالات — مكانها عمود «مدينة بوسطة» (طلب أحمد 23-12-2026)
+function candidateZoneStack(r) {
+  if (rowAddrMode(r) !== 'ambiguous') return '';
+  const oid = jsq(r.orderId);
+  const zones = [...new Map((r.candidates || []).slice(0, CAND_MAX).filter(c => c.zoneId)
+    .map(c => [c.zoneId, c])).values()];
+  if (!zones.length) return '';
+  return `<div class="cand-stack">${zones.map(c =>
+    `<button class="mini-btn cand-zone" onclick="event.stopPropagation();pickCandidateZoneFromTable('${oid}','${jsq(c.zoneId)}')">`
+    + `🗺️ ${esc(displayName(c.zone, c.zoneAr))} فقط</button>`).join('')}</div>`;
 }
 function candidateCity(r) {
   return { cityId: r.cityId, cityName: r.cityName, cityNameAr: r.cityNameAr || '' };
