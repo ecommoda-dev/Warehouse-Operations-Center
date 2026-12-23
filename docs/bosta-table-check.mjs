@@ -188,7 +188,8 @@ console.log('\n── تأكيد المحافظة فقط · autofocus ──');
   is((await x('.cross-gov')).join('|')==='🏙️ الجيزه فقط|🏙️ القاهره فقط','زرار لكل محافظة مقترحة: '+await x('.cross-gov'));
   is((await x('.cross-zone')).length===2&&(await x('.cross-district')).length===1,'زرار لكل مدينة ومنطقة مقترحة');
   is((await x('.cross-more')).join('|')==='اختر محافظة أخرى|اختر مدينة أخرى|اختر منطقة أخرى','«اختر … أخرى» في التلات أعمدة');
-  is(await page.$eval(`${tr(59605)} .cross-more`,e=>getComputedStyle(e).borderTopWidth==='2px'),'إطار أسود تقيل');
+  is(await page.$eval(`${tr(59605)} .cross-more`,e=>{const c=getComputedStyle(e);return c.borderTopWidth==='1px'&&c.fontWeight==='400'}),'زرار القرار أزرق من غير Bold');
+  is(await page.$$eval('#tblBody .cand-stack .mini-btn.doubt',b=>b.length)===0&&(await x('.cross-district'))[0].includes(' ◀ '),'مربعات الأسماء محايدة والفاصل ◀');
   for(const [cls,mode,want] of [['cross-gov','province','{"forceProvince":true,"cityId":"g1"'],['cross-zone','zone','{"forceZone":true,"zoneId":"gz1"'],['cross-district','district','{"districtId":"gd1"']]){
     await page.click(`${tr(59605)} .${cls}`); await page.waitForTimeout(120);
     const got=await page.evaluate(()=>[JSON.stringify(districtOverride['1005']),rowAddrMode(allRows.find(r=>r.orderId==='1005')),rowUploadable(allRows.find(r=>r.orderId==='1005'))]);
