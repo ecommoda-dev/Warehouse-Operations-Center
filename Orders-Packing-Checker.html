@@ -373,110 +373,110 @@
 
 
 /* ══ القسم الموحّد (فلاتر + جدول) — data-table-standard.md ══ */
-.unified-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px}
-.section-divider{border-top:1px solid var(--border)}
-.flt-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface-2);cursor:pointer;user-select:none;transition:background .12s;border-radius:var(--radius) var(--radius) 0 0}
-.flt-header:hover{background:var(--surface-hover)}
-.flt-header-right{display:flex;align-items:center;gap:10px}
-.flt-icon{width:34px;height:22.5px;color:var(--text-muted);transition:color .2s;flex-shrink:0}
-.flt-icon.active{color:var(--accent)}
-.flt-toggle{font-size:13px;color:var(--text-muted);transition:transform .25s}
-.flt-toggle.open{transform:rotate(180deg)}
-.flt-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-.flt-body.collapsed{display:none}
-.flt-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.flt-g{display:flex;flex-direction:column;gap:3px}
-.flt-label{font-size:10px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
-.clear-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:var(--radius-sm);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;height:34px;border:1px solid var(--red-border);color:var(--red);background:var(--red-light)}
-.clear-btn:hover{background:var(--red);color:var(--on-accent);border-color:var(--red)}
-.clear-btn.inactive{border-color:var(--border);color:var(--text-muted);background:var(--surface-2);cursor:not-allowed;opacity:.6}
-.clear-btn.inactive:hover{background:var(--surface-2);color:var(--text-muted);border-color:var(--border)}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* بحث */
-.search-wrap{position:relative;max-width:280px;flex:1;min-width:200px}
-.search-input{width:100%;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:8px 12px 8px 34px;font-family:inherit;font-size:13px;height:36px;box-sizing:border-box;outline:none;background:var(--surface);transition:border-color .15s,background .15s}
-.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,.08)}
-.search-input.has-value{border-color:var(--accent);background:var(--accent-light)}
-.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text-muted);pointer-events:none}
+
+
+
+
+
 
 /* التاريخ + الفترة السريعة */
-.date-wrap{position:relative;display:flex;align-items:center}
-.date-wrap input[type=date]{width:160px;height:34px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:6px 10px;font-family:inherit;font-size:12px;color:var(--text-primary);background:var(--surface);outline:none;box-sizing:border-box;cursor:pointer}
-.date-wrap input[type=date]:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,.08)}
-.date-wrap input[type=date].empty::-webkit-datetime-edit{color:var(--text-secondary)}
-.range-preset-wrap{position:relative;align-self:flex-end}
-.range-preset-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:inherit;font-size:12px;font-weight:600;color:var(--text-secondary);background:var(--surface);cursor:pointer;transition:all .15s;height:34px;white-space:nowrap}
-.range-preset-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
-.range-preset-btn.has-preset{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
-.range-preset-btn .pr-arrow{font-size:10px;transition:transform .2s}
-.range-preset-btn.open .pr-arrow{transform:rotate(180deg)}
-.range-preset-menu{position:absolute;top:calc(100% + 4px);right:0;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:0 4px 20px rgba(0,0,0,.12);z-index:200;min-width:190px;padding:4px;display:none}
-.range-preset-menu.open{display:block}
-.range-preset-item{padding:7px 12px;font-size:12px;font-weight:500;border-radius:6px;cursor:pointer;color:var(--text-primary);transition:background .1s;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.range-preset-item:hover{background:var(--surface-2)}
-.range-preset-item.active{background:var(--accent-light);color:var(--accent)}
-.range-preset-item .pr-check{font-size:11px;color:var(--accent);display:none}
-.range-preset-item.active .pr-check{display:block}
-.range-preset-clear{color:var(--red);font-weight:700}
-.range-preset-clear:hover{background:var(--red-light)}
-.range-preset-sep{height:1px;background:var(--border);margin:3px 4px}
-.range-preset-item.has-sub{position:relative}
-.range-preset-item.has-sub .pr-sub-arrow{font-size:11px;color:var(--text-muted);transition:color .15s}
-.range-preset-item.has-sub:hover .pr-sub-arrow,.range-preset-item.has-sub.open .pr-sub-arrow{color:var(--accent)}
-.month-submenu{position:absolute;top:-4px;right:calc(100% + 6px);width:220px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:0 8px 28px rgba(0,0,0,.14);display:none;padding:12px;z-index:210}
-.month-submenu.open{display:block}
-.month-select-row{display:flex;gap:8px}
-.month-select{flex:1;height:34px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:0 6px;font-family:inherit;font-size:12.5px;color:var(--text-primary);background:var(--surface);outline:none;cursor:pointer}
-.month-select.filled{border-color:var(--accent);background:var(--accent-light);color:var(--accent-dark)}
-.month-select-hint{font-size:10.5px;color:var(--text-muted);line-height:1.5;margin-top:8px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Multi-select — multi-select-filter.md */
-.ms-wrap{position:relative}
-.ms-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:190px;height:34px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);font-family:inherit;font-size:12px;font-weight:600;color:var(--text-primary);cursor:pointer;transition:all .15s;white-space:nowrap}
-.ms-btn:hover{border-color:var(--accent)}
-.ms-btn.has-selection{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-light)}
-.ms-btn.open{border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,.08)}
-.ms-btn .ms-count{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--on-accent);background:var(--accent);border-radius:20px;padding:1px 7px;min-width:18px;text-align:center}
-.ms-btn .ms-arrow{font-size:9px;color:var(--text-muted);transition:transform .2s;flex-shrink:0}
-.ms-btn.open .ms-arrow{transform:rotate(180deg)}
-.ms-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:200;width:260px;max-width:80vw;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm);box-shadow:0 8px 28px rgba(0,0,0,.14);display:none;flex-direction:column;overflow:hidden}
-.ms-menu.open{display:flex}
-.ms-ftr-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--border);background:var(--surface-2)}
-.ms-ftr-clear{font-size:11.5px;font-weight:700;color:var(--red);background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:5px}
-.ms-ftr-clear:hover{background:var(--red-light)}
-.ms-ftr-count{font-size:11px;color:var(--text-muted)}
-.ms-selectall-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);background:var(--surface-2);font-size:12px;font-weight:700;cursor:pointer;user-select:none}
-.ms-selectall-row:hover{background:var(--surface-hover)}
-.ms-list{max-height:220px;overflow-y:auto;padding:4px}
-.ms-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;font-size:12.5px;cursor:pointer;user-select:none;transition:background .1s}
-.ms-item:hover{background:var(--surface-2)}
-.ms-item.checked{background:var(--accent-light)}
-.ms-item input[type=checkbox],.ms-selectall-row input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--accent);flex-shrink:0}
-.ms-item .ms-item-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ms-empty{padding:18px;text-align:center;font-size:12px;color:var(--text-muted)}
-.ms-chips-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ms-chips-row:empty{display:none}
-.chips-label{font-size:11.5px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
-.ms-chip{display:flex;align-items:center;gap:5px;background:var(--accent-light);color:var(--accent-dark);border:1px solid var(--accent-border);border-radius:20px;padding:3px 6px 3px 10px;font-size:11.5px;font-weight:600}
-.ms-chip button{border:none;background:rgba(37,99,235,.15);color:var(--accent-dark);width:16px;height:16px;border-radius:50%;font-size:11px;cursor:pointer;line-height:1}
-.ms-chip button:hover{background:var(--accent);color:var(--on-accent)}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* صف الجدول */
-.tbl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--surface-2);cursor:pointer;user-select:none;transition:background .12s;flex-wrap:wrap}
-.tbl-bar:hover{background:var(--surface-hover)}
-.tbl-bar-right,.tbl-bar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tbl-toggle{font-size:13px;color:var(--text-muted);transition:transform .25s}
-.tbl-toggle.open{transform:rotate(180deg)}
-.results-wrap{display:flex;align-items:center;gap:8px}
-.results-label{font-size:14px;font-weight:800;color:var(--text-primary);white-space:nowrap}
-.results-count{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:34px;padding:0 10px;font-family:var(--font-mono);font-size:17px;font-weight:800;color:var(--purple);background:var(--purple-light);border:1.5px solid var(--purple-border);border-radius:var(--radius-sm)}
+
+
+
+
+
+
+
+
 .act-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-family:inherit;font-size:12px;font-weight:600;color:var(--text-secondary);background:var(--surface);cursor:pointer;transition:all .15s;white-space:nowrap;height:34px}
 .act-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
 .act-btn.export{border-color:var(--green-border);color:var(--green);background:var(--green-light)}
 .act-btn.export:hover{background:var(--green);color:var(--on-accent);border-color:var(--green)}
-.tbl-body-wrap{border-radius:0 0 var(--radius) var(--radius)}
-.tbl-body-wrap.collapsed{display:none}
-.tbl-scroll{overflow-x:auto;border-radius:0 0 var(--radius) var(--radius)}
+
+
+
 .data-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .data-table th{background:var(--surface-2);padding:9px 10px;text-align:center;font-weight:700;font-size:11px;color:var(--text-secondary);border-bottom:2px solid var(--border-strong);border-left:1px solid var(--border);white-space:nowrap}
 .data-table th:last-child{border-left:none}
@@ -484,11 +484,11 @@
 .data-table td:last-child{border-left:none}
 .data-table tbody tr:hover{background:var(--surface-2)}
 .data-table .td-start{text-align:right}
-.sortable-th{cursor:pointer;user-select:none;transition:background .12s,color .12s}
-.sortable-th:hover{background:var(--accent-light);color:var(--accent-dark)}
-.sortable-th.sorted{background:var(--accent-light);color:var(--accent-dark)}
-.sort-icon{display:inline-block;font-size:10px;color:var(--accent);font-weight:900}
-.sort-icon.active{margin-inline-start:4px}
+
+
+
+
+
 .order-link{font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none;direction:ltr;display:inline-block}
 .order-link:hover{text-decoration:underline;color:var(--accent-dark)}
 .order-num{font-family:var(--font-mono);font-size:12.5px;font-weight:700;direction:ltr;display:inline-block}
@@ -502,11 +502,11 @@
 .res-pill.error{background:var(--red-light);color:var(--red);border:1px solid var(--red-border)}
 .res-pill.unknown{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border)}
 .edit-reason-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--orange-light);color:var(--orange);border:1px solid var(--orange-border)}
-.pagination-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;flex-wrap:wrap}
-.page-info{font-size:13px;color:var(--text-secondary);font-family:var(--font-mono);padding:0 8px}
-.page-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);color:var(--text-primary);transition:background .15s,border-color .15s}
-.page-btn:hover:not(:disabled){background:var(--accent-light);border-color:var(--accent-border);color:var(--accent)}
-.page-btn:disabled{opacity:.4;cursor:not-allowed}
+
+
+
+
+
 
 /* ── نوافذ الأداة (تعديل مكتشف / تغليف سابق) ── */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -747,7 +747,7 @@
 /* أيقونة الطابعة — SVG بيرث لون الزرار. مقاس ثابت عشان مايتمططش مع النص. */
 .opt-ico{width:14px;height:14px;flex:none;display:block}
 .col-num{font-family:var(--font-mono);white-space:nowrap}
-.empty-row td{text-align:center;padding:22px 12px;color:var(--text-muted);font-size:12.5px;font-weight:600}
+
 
 /* زرار «🏷️ باركود المنتجات» — نفس مقاس `.po-btn-detail` بالظبط، واللون
    بيفرّق بينهم: ده بيطلّع **ورق** والتاني بيفتح نافذة قراءة. */
@@ -846,6 +846,8 @@
 }
 /* ══ §LABEL-END — آخر ماكينة الليبل ══ */
 </style>
+  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
+  <script src="shared/table.js?v=1.0.0"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -871,7 +873,18 @@
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.72.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.104.0</span>
+          <span class="cl-ver-date">23-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>طابور التغليف والسجل:</b> الفلاتر بقت في رأس كل عمود (أيقونة القمع) بدل قسم الفلاتر فوق الجدول، والعناوين ثابتة، وعرض العمود بيتغيّر بالسحب.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>فلتر بتاريخ ووقت الطباعة في الطابور، ولصق كذا رقم أوردر مع بعض.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>فلتر «الموظف» في السجل كان فاضي وبقى شغّال. والترتيب اتشال من أعمدة السجل لأنه كان بيرتّب الـ 100 صف المعروضين بس.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.72.0</span>
           <span class="cl-ver-date">05-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -1291,8 +1304,8 @@
             <li><code>curMode</code> · <code>entryStartMode</code> — الـ chip الحالي (بيتبع آخر نوع اتعرّف) وبداية الإدخال الحالي (لبادج «تلقائي»). في الذاكرة فقط.</li>
             <li><code>ENTRY_CFG</code> — أطوال الكشف (رقم أوردر ١–٧ · باركود منتج ٨ · تراكينج ٩–١٠ · Order ID ١٣–١٥) ومدد التوست. ⛔ بنود مفتوحة: تراكينج بطول تاني؟ أوردر أكتر من ٧ خانات؟</li>
             <li><code>pmState</code> · <code>PM_CHUNK</code> (٢٠) — حالة المانفست (توكن إلغاء + النموذج + صفحة التوزيع) وحجم الدفعة.</li>
-            <li><code>msState</code> — حالة فلاتر الاختيار المتعدد في <b>تاب السجل</b> (فلترة server-side)</li>
-            <li><code>rdyMsState</code> · <code>rdyAllOrders</code> · <code>rdySortState</code> — حالة فلاتر وترتيب <b>الطابور</b> (فلترة client-side). منفصلة عن اللي فوقها بالكامل — الاتنين شغّالين في نفس الصفحة.</li>
+            <li><code>logTable</code> — جدول <b>تاب السجل</b> على محرّك <code>EcoTable</code> (server-side)</li>
+            <li><code>rdyTable</code> · <code>rdyAllOrders</code> — جدول <b>الطابور</b> على محرّك <code>EcoTable</code> (client-side)، وصفوفه.</li>
             <li><code>rdyDirty</code> — «حصل تغليف والطابور بقى قديم». التحديث بيحصل عند <b>الرجوع</b> لشاشة الطابور، والفلاج مابيتصفّرش غير بعد جلب ناجح.</li>
             <li><code>rdyLastLoadedAt</code> — ختم آخر جلب ناجح؛ منه بيتحسب «منذ كام» ولون الزرار.</li>
             <li><code>TOOL_NAME = 'pack_checker'</code> — قيمة <code>tool</code> في جدول <code>logs</code></li>
@@ -1539,197 +1552,8 @@
       <div class="state-sub">كل الأوردرات Ready اتغلّفت أو لسه ما اتطبعتش</div>
     </div>
 
-    <div class="unified-section" id="rdyUnifiedSection" style="display:none">
-
-      <!-- ⚠️ قسم الفلاتر **مقفول افتراضيًا** (قرار أحمد 05-09-2026) —
-           الاستخدام الغالب للطابور هو القراءة من فوق لتحت، والفلاتر
-           مفتوحة كانت بتزقّ الجدول لتحت الشاشة. المربعات فوق بتغطّي
-           الفلترة الأكتر استخدامًا (المنطقة) من غير ما القسم يتفتح. -->
-      <div class="flt-header" onclick="rdyToggleFilters()">
-        <div class="flt-header-right">
-          <span class="flt-toggle" id="rdyFltToggleIcon">▲</span>
-          <svg class="flt-icon" id="rdyFltIcon" viewBox="0 0 36 24" fill="none"
-               stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="2 3 13 3 8.3 10.2 8.3 19 6.7 19 6.7 10.2 2 3"></polygon>
-            <line x1="18" y1="5"  x2="33" y2="5"></line>
-            <line x1="18" y1="11" x2="29" y2="11"></line>
-            <line x1="18" y1="17" x2="25" y2="17"></line>
-          </svg>
-        </div>
-        <button class="clear-btn inactive" id="rdyClearAllBtn"
-          onclick="event.stopPropagation(); rdyClearAllFilters();">✕ مسح كل الفلاتر</button>
-      </div>
-
-      <div class="flt-body collapsed" id="rdyFltBody">
-
-        <!-- صف 1 — فلاتر الاختيار المتعدد (بند ٢١: كلها multi-select)
-             ⚠️ **المندوب أول فلتر** (قرار أحمد 05-09-2026، v2.6.2) — مربعات
-             «بوسطة/مناديب» فوق بتكتب فيه، فمكانه هنا زي ما كان فلتر
-             المنطقة قبل ما يتشال. -->
-        <div class="flt-row">
-          <div class="flt-g">
-            <span class="flt-label">المندوب</span>
-            <div class="ms-wrap" id="rdyMsWrap-courier">
-              <button class="ms-btn" id="rdyMsBtn-courier" data-default-label="الكل" onclick="rdyMsToggle('courier')">
-                <span id="rdyMsBtnLabel-courier">الكل</span><span class="ms-arrow">▾</span>
-              </button>
-              <div class="ms-menu" id="rdyMsMenu-courier">
-                <div class="ms-ftr-top">
-                  <button class="ms-ftr-clear" onclick="rdyMsClear('courier')">مسح الاختيار</button>
-                  <span class="ms-ftr-count" id="rdyMsFtrCount-courier"></span>
-                </div>
-                <div class="ms-selectall-row" onclick="rdyMsToggleSelectAll('courier')">
-                  <input type="checkbox" id="rdyMsSelectAll-courier"
-                    onclick="event.stopPropagation()" onchange="rdyMsToggleSelectAll('courier', this.checked)">
-                  <span id="rdyMsSelectAllLabel-courier">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="rdyMsList-courier"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">النوع</span>
-            <div class="ms-wrap" id="rdyMsWrap-orderType">
-              <button class="ms-btn" id="rdyMsBtn-orderType" data-default-label="الكل" onclick="rdyMsToggle('orderType')">
-                <span id="rdyMsBtnLabel-orderType">الكل</span><span class="ms-arrow">▾</span>
-              </button>
-              <div class="ms-menu" id="rdyMsMenu-orderType">
-                <div class="ms-ftr-top">
-                  <button class="ms-ftr-clear" onclick="rdyMsClear('orderType')">مسح الاختيار</button>
-                  <span class="ms-ftr-count" id="rdyMsFtrCount-orderType"></span>
-                </div>
-                <div class="ms-selectall-row" onclick="rdyMsToggleSelectAll('orderType')">
-                  <input type="checkbox" id="rdyMsSelectAll-orderType"
-                    onclick="event.stopPropagation()" onchange="rdyMsToggleSelectAll('orderType', this.checked)">
-                  <span id="rdyMsSelectAllLabel-orderType">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="rdyMsList-orderType"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">المحاولة</span>
-            <div class="ms-wrap" id="rdyMsWrap-attempt">
-              <button class="ms-btn" id="rdyMsBtn-attempt" data-default-label="الكل" onclick="rdyMsToggle('attempt')">
-                <span id="rdyMsBtnLabel-attempt">الكل</span><span class="ms-arrow">▾</span>
-              </button>
-              <div class="ms-menu" id="rdyMsMenu-attempt">
-                <div class="ms-ftr-top">
-                  <button class="ms-ftr-clear" onclick="rdyMsClear('attempt')">مسح الاختيار</button>
-                  <span class="ms-ftr-count" id="rdyMsFtrCount-attempt"></span>
-                </div>
-                <div class="ms-selectall-row" onclick="rdyMsToggleSelectAll('attempt')">
-                  <input type="checkbox" id="rdyMsSelectAll-attempt"
-                    onclick="event.stopPropagation()" onchange="rdyMsToggleSelectAll('attempt', this.checked)">
-                  <span id="rdyMsSelectAllLabel-attempt">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="rdyMsList-attempt"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- صف 2 — بحث ← فترة سريعة ← من ← إلى (الترتيب إلزامي، بند ١٩) -->
-        <div class="flt-row">
-          <div class="flt-g" style="flex:1;min-width:200px">
-            <span class="flt-label">بحث برقم الأوردر</span>
-            <div class="search-wrap">
-              <input type="text" class="search-input" id="rdySearchInput" oninput="rdyOnSearchInput(this)" />
-              <span class="search-icon">🔍</span>
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">فترة سريعة (تاريخ الإنشاء)</span>
-            <div class="range-preset-wrap" id="rdyRangePresetWrap">
-              <button class="range-preset-btn" id="rdyRangePresetBtn" onclick="rdyTogglePresetMenu(event)">
-                <span id="rdyRangePresetLabel">⚡ اختار فترة</span><span class="pr-arrow">▾</span>
-              </button>
-              <div class="range-preset-menu" id="rdyRangePresetMenu">
-                <div class="range-preset-item range-preset-clear" onclick="rdyClearRangePreset()"><span>✕ مسح الاختيار</span></div>
-                <div class="range-preset-sep"></div>
-                <div class="range-preset-item" data-preset="today"     onclick="rdyApplyPreset('today')"><span>اليوم</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-item" data-preset="yesterday" onclick="rdyApplyPreset('yesterday')"><span>أمس</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-sep"></div>
-                <div class="range-preset-item" data-preset="last7"     onclick="rdyApplyPreset('last7')"><span>آخر 7 أيام</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-item" data-preset="last30"    onclick="rdyApplyPreset('last30')"><span>آخر 30 يوم</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-sep"></div>
-                <div class="range-preset-item" data-preset="thisMonth" onclick="rdyApplyPreset('thisMonth')"><span>الشهر الحالي</span><span class="pr-check">✓</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">من تاريخ</span>
-            <div class="date-wrap">
-              <input type="date" id="rdyRangeDateFrom" class="empty"
-                onchange="rdyOnDateInputChange(this)" onclick="this.showPicker&&this.showPicker();" />
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">إلى تاريخ</span>
-            <div class="date-wrap">
-              <input type="date" id="rdyRangeDateTo" class="empty"
-                onchange="rdyOnDateInputChange(this)" onclick="this.showPicker&&this.showPicker();" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Chips — سطر منفصل لكل فلتر (بند ٢٣) -->
-        <div class="ms-chips-row" id="rdyChipsRow-courier"></div>
-        <div class="ms-chips-row" id="rdyChipsRow-orderType"></div>
-        <div class="ms-chips-row" id="rdyChipsRow-attempt"></div>
-
-      </div>
-
-      <div class="section-divider"></div>
-
-      <div class="tbl-bar" onclick="rdyToggleTable()">
-        <div class="tbl-bar-right">
-          <span class="tbl-toggle open" id="rdyTblToggleIcon">▲</span>
-          <div class="results-wrap">
-            <span class="results-label">النتائج:</span>
-            <span class="results-count" id="rdyFilteredCount">—</span>
-          </div>
-        </div>
-        <div class="tbl-bar-left">
-          <!-- 🧾 مانفست التجهيز (v1.72.0) — بنود كل الأوردرات الظاهرة في الجدول بعد
-               الفلترة، مجمّعة بالـ SKU. الرقم = `rdyFilteredRows().length` بالحرف
-               (نفس قاعدة بادج «طباعة الكل»: رقم على زرار بيتقري كوعد بشغل).
-               `stopPropagation` لأن شريط النتائج كله onclick لطي الجدول. -->
-          <button class="act-btn manifest" id="pmBtn" type="button" disabled
-                  onclick="event.stopPropagation(); pmOpen();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 11h6M9 15h6"/></svg>
-            مانفست التجهيز <span class="pm-btn-n" id="pmBtnN">0</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="tbl-body-wrap" id="rdyTblBodyWrap">
-        <div class="tbl-scroll">
-          <table class="data-table" id="rdyTable">
-            <thead>
-              <tr>
-                <th>خيارات</th>
-                <th class="sortable-th" data-rdy-sort-key="orderNumber" onclick="rdyToggleSort('orderNumber')">رقم الأوردر<span class="sort-icon" data-rdy-sort-key="orderNumber"></span></th>
-                <th class="sortable-th" data-rdy-sort-key="courier"     onclick="rdyToggleSort('courier')">المندوب<span class="sort-icon" data-rdy-sort-key="courier"></span></th>
-                <th class="sortable-th" data-rdy-sort-key="printDate"   onclick="rdyToggleSort('printDate')">تاريخ الطباعة<span class="sort-icon" data-rdy-sort-key="printDate"></span></th>
-                <th class="sortable-th" data-rdy-sort-key="printTime"   onclick="rdyToggleSort('printTime')">وقت الطباعة<span class="sort-icon" data-rdy-sort-key="printTime"></span></th>
-                <th class="sortable-th" data-rdy-sort-key="sincePrint"  onclick="rdyToggleSort('sincePrint')">الوقت منذ الطباعة<span class="sort-icon" data-rdy-sort-key="sincePrint"></span></th>
-                <th class="sortable-th" data-rdy-sort-key="createdDate" onclick="rdyToggleSort('createdDate')">تاريخ الأوردر<span class="sort-icon" data-rdy-sort-key="createdDate"></span></th>
-                <th class="sortable-th" data-rdy-sort-key="orderType"   onclick="rdyToggleSort('orderType')">نوع الأوردر<span class="sort-icon" data-rdy-sort-key="orderType"></span></th>
-                <th class="sortable-th" data-rdy-sort-key="attempt"     onclick="rdyToggleSort('attempt')">المحاولة<span class="sort-icon" data-rdy-sort-key="attempt"></span></th>
-              </tr>
-            </thead>
-            <tbody id="rdyTblBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
+    <!-- الجدول (نتايج · فلاتر رأس العمود · chips) بيرسمه EcoTable — الإعدادات في §READY-JS::table -->
+    <div id="rdyUnifiedSection" style="display:none"></div>
   </div>
 
   </div>
@@ -1847,202 +1671,8 @@
      §LOG
      ══════════════════════════════════════════════════════════════ -->
 <div class="tab-panel" id="panel-log">
-  <div class="unified-section">
-
-    <!-- هيدر الفلاتر -->
-    <div class="flt-header" onclick="toggleFilters()">
-      <div class="flt-header-right">
-        <span class="flt-toggle open" id="fltToggleIcon">▲</span>
-        <svg class="flt-icon" id="fltIcon" viewBox="0 0 36 24" fill="none"
-             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="2 3 13 3 8.3 10.2 8.3 19 6.7 19 6.7 10.2 2 3"></polygon>
-          <line x1="18" y1="5"  x2="33" y2="5"></line>
-          <line x1="18" y1="11" x2="29" y2="11"></line>
-          <line x1="18" y1="17" x2="25" y2="17"></line>
-        </svg>
-      </div>
-      <button class="clear-btn inactive" id="clearAllBtn"
-        onclick="event.stopPropagation(); clearAllFilters();">✕ مسح كل الفلاتر</button>
-    </div>
-
-    <div class="flt-body" id="fltBody">
-
-      <!-- صف 1 — فلاتر الاختيار المتعدد -->
-      <div class="flt-row">
-        <div class="flt-g">
-          <span class="flt-label">الموظف</span>
-          <div class="ms-wrap" id="msWrap-emp">
-            <button class="ms-btn" id="msBtn-emp" data-default-label="كل الموظفين" onclick="msToggle('emp')">
-              <span id="msBtnLabel-emp">كل الموظفين</span>
-              <span class="ms-arrow">▾</span>
-            </button>
-            <div class="ms-menu" id="msMenu-emp">
-              <div class="ms-ftr-top">
-                <button class="ms-ftr-clear" onclick="msClear('emp')">مسح الاختيار</button>
-                <span class="ms-ftr-count" id="msFtrCount-emp"></span>
-              </div>
-              <div class="ms-selectall-row" onclick="msToggleSelectAll('emp')">
-                <input type="checkbox" id="msSelectAll-emp"
-                  onclick="event.stopPropagation()" onchange="msToggleSelectAll('emp', this.checked)">
-                <span id="msSelectAllLabel-emp">تحديد الكل</span>
-              </div>
-              <div class="ms-list" id="msList-emp"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flt-g">
-          <span class="flt-label">نوع العملية</span>
-          <div class="ms-wrap" id="msWrap-type">
-            <button class="ms-btn" id="msBtn-type" data-default-label="كل العمليات" onclick="msToggle('type')">
-              <span id="msBtnLabel-type">كل العمليات</span>
-              <span class="ms-arrow">▾</span>
-            </button>
-            <div class="ms-menu" id="msMenu-type">
-              <div class="ms-ftr-top">
-                <button class="ms-ftr-clear" onclick="msClear('type')">مسح الاختيار</button>
-                <span class="ms-ftr-count" id="msFtrCount-type"></span>
-              </div>
-              <div class="ms-selectall-row" onclick="msToggleSelectAll('type')">
-                <input type="checkbox" id="msSelectAll-type"
-                  onclick="event.stopPropagation()" onchange="msToggleSelectAll('type', this.checked)">
-                <span id="msSelectAllLabel-type">تحديد الكل</span>
-              </div>
-              <div class="ms-list" id="msList-type"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- صف 2 — بحث ← فترة سريعة ← من ← إلى -->
-      <div class="flt-row">
-        <div class="flt-g" style="flex:1;min-width:200px">
-          <span class="flt-label">بحث (رقم الأوردر / الملاحظات)</span>
-          <div class="search-wrap">
-            <input type="text" class="search-input" id="logSearch" oninput="onSearchInput(this)" />
-            <span class="search-icon">🔍</span>
-          </div>
-        </div>
-
-        <div class="flt-g">
-          <span class="flt-label">فترة سريعة</span>
-          <div class="range-preset-wrap" id="rangePresetWrap">
-            <button class="range-preset-btn" id="rangePresetBtn" onclick="togglePresetMenu(event)">
-              <span id="rangePresetLabel">⚡ اختار فترة</span><span class="pr-arrow">▾</span>
-            </button>
-            <div class="range-preset-menu" id="rangePresetMenu">
-              <div class="range-preset-item range-preset-clear" onclick="resetDateFilter(); onLogFilterChange();"><span>✕ مسح الاختيار</span></div>
-              <div class="range-preset-sep"></div>
-              <div class="range-preset-item" data-preset="today"     onclick="applyPreset('today')"><span>اليوم</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-item" data-preset="yesterday" onclick="applyPreset('yesterday')"><span>أمس</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-sep"></div>
-              <div class="range-preset-item" data-preset="last3"  onclick="applyPreset('last3')"><span>آخر 3 أيام</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-item" data-preset="last7"  onclick="applyPreset('last7')"><span>آخر 7 أيام</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-item" data-preset="last30" onclick="applyPreset('last30')"><span>آخر 30 يوم</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-item" data-preset="last90" onclick="applyPreset('last90')"><span>آخر 90 يوم</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-sep"></div>
-              <div class="range-preset-item has-sub" id="monthSpecificItem" onclick="toggleMonthSubmenu(event)">
-                <span>📅 شهر محدد</span><span class="pr-sub-arrow">‹</span>
-                <div class="month-submenu" id="monthSubmenu" onclick="event.stopPropagation();">
-                  <div class="month-select-row">
-                    <select class="month-select" id="monthSelectMonth" onchange="onMonthYearChange()">
-                      <option value="">الشهر</option>
-                      <option value="1">يناير</option><option value="2">فبراير</option><option value="3">مارس</option>
-                      <option value="4">أبريل</option><option value="5">مايو</option><option value="6">يونيو</option>
-                      <option value="7">يوليو</option><option value="8">أغسطس</option><option value="9">سبتمبر</option>
-                      <option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option>
-                    </select>
-                    <select class="month-select" id="monthSelectYear" onchange="onYearSelectChange()"></select>
-                  </div>
-                  <input type="number" class="month-select" id="monthSelectYearManual" style="display:none;margin-top:8px;"
-                    placeholder="مثال: 2019" oninput="onMonthYearManualInput()">
-                  <div class="month-select-hint">اختَر الشهر والسنة — يتطبّق الفلتر تلقائيًا بمجرد اختيار الاتنين. لسنة أقدم اختَر «سنة تانية...» واكتبها يدويًا.</div>
-                </div>
-              </div>
-              <div class="range-preset-item" data-preset="thisMonth"   onclick="applyPreset('thisMonth')"><span>الشهر الحالي</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-item" data-preset="lastMonth"   onclick="applyPreset('lastMonth')"><span>الشهر السابق</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-item" data-preset="thisQuarter" onclick="applyPreset('thisQuarter')"><span>الربع الحالي</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-sep"></div>
-              <div class="range-preset-item" data-preset="thisYear" onclick="applyPreset('thisYear')"><span>العام الحالي</span><span class="pr-check">✓</span></div>
-              <div class="range-preset-item" data-preset="lastYear" onclick="applyPreset('lastYear')"><span>العام السابق</span><span class="pr-check">✓</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flt-g">
-          <span class="flt-label">من تاريخ</span>
-          <div class="date-wrap">
-            <input type="date" id="rangeDateFrom" class="empty"
-              onchange="onDateInputChange(this)" onclick="this.showPicker&&this.showPicker();" />
-          </div>
-        </div>
-
-        <div class="flt-g">
-          <span class="flt-label">إلى تاريخ</span>
-          <div class="date-wrap">
-            <input type="date" id="rangeDateTo" class="empty"
-              onchange="onDateInputChange(this)" onclick="this.showPicker&&this.showPicker();" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Chips — سطر منفصل لكل فلتر -->
-      <div class="ms-chips-row" id="chipsRow-emp"></div>
-      <div class="ms-chips-row" id="chipsRow-type"></div>
-
-    </div>
-
-    <div class="section-divider"></div>
-
-    <!-- صف الجدول -->
-    <div class="tbl-bar" onclick="toggleTable()">
-      <div class="tbl-bar-right">
-        <span class="tbl-toggle open" id="tblToggleIcon">▲</span>
-        <div class="results-wrap">
-          <span class="results-label">النتائج:</span>
-          <span class="results-count" id="filteredCount">—</span>
-        </div>
-      </div>
-      <div class="tbl-bar-left">
-        <button class="act-btn" onclick="event.stopPropagation(); fetchLog();">↺ تحديث</button>
-        <button class="act-btn export" onclick="event.stopPropagation(); exportLogXLSX();">⬇ تصدير XLSX</button>
-      </div>
-    </div>
-
-    <div class="tbl-body-wrap" id="tblBodyWrap">
-      <div style="padding:0 16px">
-        <div id="logExportWarn" class="export-warn" style="display:none;margin-top:12px"></div>
-      </div>
-      <div id="logLoading" class="eco-loadbox is-sm" role="status" aria-live="polite" style="display:none"><span class="eco-load-spin" aria-hidden="true"></span><div class="eco-load-title">⏳ جاري تحميل السجل برجاء الانتظار ...</div></div>
-      <div class="tbl-scroll">
-        <table class="data-table" id="logTable">
-          <thead>
-            <tr>
-              <th class="sortable-th" data-sort-key="date"      onclick="toggleSort('date')">التاريخ<span class="sort-icon" data-sort-key="date"></span></th>
-              <th class="sortable-th" data-sort-key="time"      onclick="toggleSort('time')">الوقت<span class="sort-icon" data-sort-key="time"></span></th>
-              <th class="sortable-th" data-sort-key="order"     onclick="toggleSort('order')">الأوردر<span class="sort-icon" data-sort-key="order"></span></th>
-              <th class="sortable-th" data-sort-key="stage"     onclick="toggleSort('stage')">المرحلة<span class="sort-icon" data-sort-key="stage"></span></th>
-              <th class="sortable-th" data-sort-key="employee"  onclick="toggleSort('employee')">الموظف<span class="sort-icon" data-sort-key="employee"></span></th>
-              <th class="sortable-th" data-sort-key="packedBy"  onclick="toggleSort('packedBy')">مُغلَّف بواسطة<span class="sort-icon" data-sort-key="packedBy"></span></th>
-              <th class="sortable-th" data-sort-key="itemCount" onclick="toggleSort('itemCount')">عدد القطع<span class="sort-icon" data-sort-key="itemCount"></span></th>
-              <th>المنتجات</th>
-              <th class="sortable-th" data-sort-key="result"    onclick="toggleSort('result')">النتيجة<span class="sort-icon" data-sort-key="result"></span></th>
-              <th>سبب الإعادة</th>
-              <th>ملاحظات</th>
-            </tr>
-          </thead>
-          <tbody id="logBody"></tbody>
-        </table>
-      </div>
-      <div class="empty-state" id="logEmpty" style="display:none">لا توجد سجلات مطابقة</div>
-      <div class="pagination-row" id="paginationRow" style="display:none">
-        <button class="page-btn" id="btnPrevPage" onclick="goPage(-1)">→ السابق</button>
-        <span class="page-info" id="pageInfo"></span>
-        <button class="page-btn" id="btnNextPage" onclick="goPage(1)">التالي ←</button>
-      </div>
-    </div>
-
-  </div>
+  <!-- الجدول بيرسمه EcoTable (وضع server) — الإعدادات في §LOG-JS::table -->
+  <div id="logTableMount"></div>
 </div><!-- /panel-log -->
 
 </div><!-- /.container -->
@@ -2104,7 +1734,7 @@ function switchMainTab(tab) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById(tab === 'log' ? 'mainTabLog' : 'mainTabScan').classList.add('active');
   document.getElementById(`panel-${tab}`).classList.add('active');
-  if (tab === 'log') fetchLog();
+  if (tab === 'log') openLog();
   else rdyRefreshIfDirty();   // رجوع لشاشة الطابور بعد تغليف = تحديث تلقائي
 }
 
@@ -3392,17 +3022,8 @@ function showSaveFailure(message, profile) {
 // ══════════════════════════════════════════════════════════════
 // §READY-JS — طابور «جاهز للتغليف» (مدموج من Ready-to-Pack v2.1.0)
 //
-// ⚠️ **ليه كل حاجة هنا ببادئة `rdy`؟** الملف ده فيه القسم الموحّد
-//    مرتين: تاب السجل (فلترة **server-side** + صفحات) والطابور ده
-//    (فلترة **client-side** على قايمة محمّلة كاملة). الاتنين بيشتغلوا
-//    في نفس الصفحة في نفس الوقت، فمشاركة `msState` أو `sortState` أو
-//    `dateFrom` بينهم معناها إن فلتر الطابور يروح للسيرفر مع نداء
-//    السجل والعكس. الفصل هنا **مقصود**، مش سهو.
-//
-// ⚠️ والثمن معروف ومكتوب: منطق الـ multi-select والترتيب متكرر في
-//    القسمين. أي تعديل على سلوك القوايم أو الترتيب لازم يتعمل في
-//    **الاتنين** — §LOG-JS و§READY-JS. (لو التكرار ده كبر، الحل هو
-//    تعميم الدوال على registry بدل نسخة تانية، مش نسخة تالتة.)
+// ⚠️ في الصفحة جدولين على محرّك واحد (`shared/table.js`): `rdyTable` هنا (client-side على
+//    قايمة محمّلة كاملة) و`logTable` في §LOG-JS (server-side بصفحات). كل واحد حالته جوّاه.
 //
 // ⚠️ الجدول **عرض بس** — مفيش onclick على أي صف بيفتح شاشة التشييك
 //    (قرار أحمد 05-09-2026). ممنوع تضيفه من غير ما تتأكد إنه مطلوب.
@@ -3483,13 +3104,13 @@ function rdyCourierGroupOf(courierDisplay) {
 }
 
 // الضغط عليه = تحديد/إلغاء **كل** قيم المندوب الحقيقية اللي بتقع في المجموعة
-// دي جوّه فلتر «المندوب» التفصيلي (`rdyMsState.courier.selected`) —
+// دي جوّه فلتر «المندوب» التفصيلي (`rdyTable.getFilter('courier')`) —
 // **مش** حالة فلترة تانية موازية: حالتين معناهم مربع مولّع وفلتر فاضي،
 // أو العكس. لو مندوب جديد ظهر بعد تحديث ومش بوسطة، الفلتر مابيضيفهوش
 // لوحده لحد ما الموظف يدوس تاني على المربع — نفس سلوك «تحديد الكل»
 // الموجود بالفعل في باقي الفلاتر (تحديد جزئي = مش محدد).
 function rdyCourierGroupValues(group) {
-  return rdyMsState.courier.items.filter(it => rdyCourierGroupOf(it.value) === group).map(it => it.value);
+  return rdyTable.items('courier').filter(it => rdyCourierGroupOf(it.value) === group).map(it => it.value);
 }
 
 // ⚠️ العدّ من `rdyAllOrders` (الطابور كله) مش من المفلتر — لو اتحسب على
@@ -3519,16 +3140,17 @@ function rdyCourierChipClick(el) {
   const group = el.dataset.courierGroup;
   const values = rdyCourierGroupValues(group);
   if (!values.length) return;
-  const sel = rdyMsState.courier.selected;
+  const sel = new Set(rdyTable.getFilter('courier'));
   const allSelected = values.every(v => sel.has(v));
   values.forEach(v => allSelected ? sel.delete(v) : sel.add(v));
-  rdyMsRenderList('courier'); rdyRenderChips(); rdyApplyFilters();
+  rdyTable.setFilter('courier', [...sel]);
 }
 
 function rdyUpdateCourierChipStates() {
+  const sel = new Set(rdyTable.getFilter('courier'));
   document.querySelectorAll('#rdyCourierChips .zchip').forEach(el => {
     const values = rdyCourierGroupValues(el.dataset.courierGroup);
-    const active = values.length > 0 && values.every(v => rdyMsState.courier.selected.has(v));
+    const active = values.length > 0 && values.every(v => sel.has(v));
     el.classList.toggle('active', active);
   });
 }
@@ -3612,361 +3234,43 @@ function rdyOrderAge(iso, now = new Date()) {
   return ecoOrderAge(iso, now);      // 🔴 تفويض للـ shell — زي `rdyDayDiff` فوق
 }
 
-// ─── §READY-JS::msState — كل الفلاتر multi-select (بند ٢١) ───
-// ⚠️ ترتيب المفاتيح هنا **هو** ترتيب صفوف الشيبس، والمندوب الأول
-//    مقصود (v2.6.2) — مربعات «بوسطة/مناديب» فوق بتكتب فيه، نفس ترتيب
-//    الفلاتر في الـ HTML.
-const rdyMsState = {
-  courier:   { items: [], selected: new Set(), search: '' },
-  orderType: { items: [], selected: new Set(), search: '' },
-  attempt:   { items: [], selected: new Set(), search: '' },
-};
-const rdyFilterLabels = { courier: 'المندوب', orderType: 'النوع', attempt: 'المحاولة' };
-
-let rdySearchTerm = '';
-let rdyDateFrom = null, rdyDateTo = null, rdyDateFilterActive = false;
-let rdyActivePreset = '';
-
-// ─── §READY-JS::collapse ───
-// ⚠️ مقفول افتراضيًا — لازم يفضل متطابق مع `class="flt-body collapsed"`
-//    في الـ HTML، وإلا أول ضغطة على الهيدر مابتعملش حاجة ظاهرة.
-let rdyFltOpen = false;
-function rdyToggleFilters() {
-  rdyFltOpen = !rdyFltOpen;
-  document.getElementById('rdyFltBody').classList.toggle('collapsed', !rdyFltOpen);
-  document.getElementById('rdyFltToggleIcon').classList.toggle('open', rdyFltOpen);
-}
-let rdyTblOpen = true;
-function rdyToggleTable() {
-  rdyTblOpen = !rdyTblOpen;
-  document.getElementById('rdyTblBodyWrap').classList.toggle('collapsed', !rdyTblOpen);
-  document.getElementById('rdyTblToggleIcon').classList.toggle('open', rdyTblOpen);
-}
-
-// ⚠️ فحص truthy مش مقارنة بـ null — `undefined !== null` بترجّع true
-//    فالأيقونة كانت هتفضل مولّعة للأبد (الباج القاتل في بند ١٩).
-function rdyAnyFilterActive() {
-  const msActive = Object.keys(rdyMsState).some(k => rdyMsState[k].selected.size > 0);
-  return msActive || rdySearchTerm.trim().length > 0 || rdyDateFilterActive;
-}
-function rdyUpdateFilterIconState() {
-  const active = rdyAnyFilterActive();
-  document.getElementById('rdyFltIcon').classList.toggle('active', active);
-  document.getElementById('rdyClearAllBtn').classList.toggle('inactive', !active);
-}
-
-// ─── §READY-JS::multiSelect ───
-function rdyMsRenderList(key) {
-  const st = rdyMsState[key];
-  const listEl = document.getElementById(`rdyMsList-${key}`);
-  if (!listEl) return;
-  const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-
-  listEl.innerHTML = !visible.length
-    ? '<div class="ms-empty">لا توجد عناصر</div>'
-    : visible.map(it => {
-        const checked = st.selected.has(it.value);
-        return `<div class="ms-item ${checked ? 'checked' : ''}" onclick="rdyMsToggleItem('${rdyEsc(key)}','${rdyEsc(it.value)}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); rdyMsToggleItem('${rdyEsc(key)}','${rdyEsc(it.value)}')">
-          <span class="ms-item-label">${rdyEsc(it.label)}</span>
-        </div>`;
-      }).join('');
-
-  const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
-  const sa = document.getElementById(`rdyMsSelectAll-${key}`);
-  if (sa) sa.checked = allVisibleChecked;
-  rdyMsUpdateButtonLabel(key);
-  const cnt = document.getElementById(`rdyMsFtrCount-${key}`);
-  if (cnt) cnt.textContent = `${st.selected.size} مختار`;
-}
-
-function rdyMsUpdateButtonLabel(key) {
-  const st  = rdyMsState[key];
-  const btn = document.getElementById(`rdyMsBtn-${key}`);
-  const lbl = document.getElementById(`rdyMsBtnLabel-${key}`);
-  if (!btn || !lbl) return;
-  const n = st.selected.size;
-  btn.classList.toggle('has-selection', n > 0);
-  if (n === 0)      lbl.textContent = btn.dataset.defaultLabel || 'الكل';
-  else if (n === 1) lbl.textContent = (st.items.find(i => i.value === [...st.selected][0])?.label) || [...st.selected][0];
-  else              lbl.innerHTML   = `${n} محددين <span class="ms-count">${n}</span>`;
-}
-
-function rdyMsToggle(key) {
-  const menu = document.getElementById(`rdyMsMenu-${key}`), btn = document.getElementById(`rdyMsBtn-${key}`);
-  const willOpen = !menu.classList.contains('open');
-  Object.keys(rdyMsState).forEach(k => {
-    document.getElementById(`rdyMsMenu-${k}`).classList.remove('open');
-    document.getElementById(`rdyMsBtn-${k}`).classList.remove('open');
-  });
-  if (willOpen) { menu.classList.add('open'); btn.classList.add('open'); }
-}
-
-// الاختيار مش بيقفل القائمة — المستخدم بيختار كذا عنصر ورا بعض
-function rdyMsToggleItem(key, value) {
-  const st = rdyMsState[key];
-  st.selected.has(value) ? st.selected.delete(value) : st.selected.add(value);
-  rdyMsRenderList(key); rdyRenderChips(); rdyApplyFilters();
-}
-function rdyMsToggleSelectAll(key, forceState) {
-  const st = rdyMsState[key];
-  const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-  const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
-  const shouldCheck = forceState !== undefined ? forceState : !allVisibleChecked;
-  visible.forEach(it => shouldCheck ? st.selected.add(it.value) : st.selected.delete(it.value));
-  rdyMsRenderList(key); rdyRenderChips(); rdyApplyFilters();
-}
-function rdyMsClear(key) {
-  rdyMsState[key].selected.clear();
-  rdyMsRenderList(key); rdyRenderChips(); rdyApplyFilters();
-}
-
-// ⚠️ الحارس الأول إلزامي (بند ٣٢) — من غيره القائمة بتتقفل بعد أول اختيار،
-//    لأن rdyMsRenderList بتشيل العنصر المضغوط من الـ DOM قبل ما الحدث
-//    يوصل هنا، و`wrap.contains(detached)` بترجّع false.
-document.addEventListener('click', (e) => {
-  if (!document.contains(e.target)) return;
-  Object.keys(rdyMsState).forEach(k => {
-    const wrap = document.getElementById(`rdyMsWrap-${k}`);
-    if (wrap && !wrap.contains(e.target)) {
-      document.getElementById(`rdyMsMenu-${k}`).classList.remove('open');
-      document.getElementById(`rdyMsBtn-${k}`).classList.remove('open');
-    }
-  });
-});
-
-function rdyRenderChips() {
-  Object.keys(rdyMsState).forEach(key => {
-    const row = document.getElementById(`rdyChipsRow-${key}`);
-    if (!row) return;
-    const label = rdyFilterLabels[key] || key;
-    const chips = [...rdyMsState[key].selected].map(val => {
-      const item = rdyMsState[key].items.find(it => it.value === val);
-      const v = item ? item.label : val;
-      return `<span class="ms-chip">${rdyEsc(v)}<button onclick="rdyMsToggleItem('${rdyEsc(key)}','${rdyEsc(val)}')">✕</button></span>`;
-    }).join('');
-    row.innerHTML = chips ? `<span class="chips-label">${rdyEsc(label)}:</span>${chips}` : '';
-  });
-}
-
-// ─── §READY-JS::search ───
-let rdySearchTimer = null;
-function rdyOnSearchInput(el) {
-  el.classList.toggle('has-value', el.value.trim().length > 0);   // بند ٢٢
-  clearTimeout(rdySearchTimer);
-  rdySearchTimer = setTimeout(() => { rdySearchTerm = el.value; rdyApplyFilters(); }, 300);
-}
-
-// ─── §READY-JS::dateFilter — بدون فترة افتراضية (بند ٢٢) ───
-function rdyTogglePresetMenu(e) {
-  e.stopPropagation();
-  document.getElementById('rdyRangePresetMenu').classList.toggle('open');
-}
-document.addEventListener('click', (e) => {
-  const wrap = document.getElementById('rdyRangePresetWrap');
-  if (wrap && !wrap.contains(e.target)) document.getElementById('rdyRangePresetMenu').classList.remove('open');
-});
-
-const RDY_PRESET_LABELS = { today:'اليوم', yesterday:'أمس', last7:'آخر 7 أيام', last30:'آخر 30 يوم', thisMonth:'الشهر الحالي' };
-function rdyPresetRange(preset) {
-  const now = new Date(), from = new Date(), to = new Date();
-  if      (preset === 'yesterday') { from.setDate(now.getDate() - 1); to.setDate(now.getDate() - 1); }
-  else if (preset === 'last7')     { from.setDate(now.getDate() - 6); }
-  else if (preset === 'last30')    { from.setDate(now.getDate() - 29); }
-  else if (preset === 'thisMonth') { from.setDate(1); }
-  return { from: rdyYmd(from), to: rdyYmd(to) };
-}
-
-function rdyApplyPreset(preset) {
-  rdyActivePreset = preset;
-  const r = rdyPresetRange(preset);
-  rdyDateFrom = r.from; rdyDateTo = r.to;
-  rdyDateFilterActive = true;   // أي فترة يختارها المستخدم — حتى "اليوم" — فلتر مفعّل
-  const fEl = document.getElementById('rdyRangeDateFrom'), tEl = document.getElementById('rdyRangeDateTo');
-  fEl.value = r.from; fEl.classList.remove('empty');
-  tEl.value = r.to;   tEl.classList.remove('empty');
-  document.getElementById('rdyRangePresetLabel').textContent = `⚡ ${RDY_PRESET_LABELS[preset]}`;
-  document.getElementById('rdyRangePresetBtn').classList.add('has-preset');
-  document.querySelectorAll('#rdyRangePresetMenu .range-preset-item')
-    .forEach(el => el.classList.toggle('active', el.dataset.preset === preset));
-  document.getElementById('rdyRangePresetMenu').classList.remove('open');
-  rdyApplyFilters();
-}
-
-function rdyOnDateInputChange(el) {
-  el.classList.toggle('empty', !el.value);
-  rdyActivePreset = '';
-  rdyDateFrom = document.getElementById('rdyRangeDateFrom').value || null;
-  rdyDateTo   = document.getElementById('rdyRangeDateTo').value   || null;
-  rdyDateFilterActive = !!(rdyDateFrom || rdyDateTo);
-  document.getElementById('rdyRangePresetLabel').textContent = '⚡ اختار فترة';
-  document.getElementById('rdyRangePresetBtn').classList.toggle('has-preset', rdyDateFilterActive);
-  document.querySelectorAll('#rdyRangePresetMenu .range-preset-item').forEach(el2 => el2.classList.remove('active'));
-  rdyApplyFilters();
-}
-
-function rdyResetDateFilter() {
-  rdyActivePreset = '';
-  rdyDateFrom = null; rdyDateTo = null; rdyDateFilterActive = false;
-  ['rdyRangeDateFrom', 'rdyRangeDateTo'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) { el.value = ''; el.classList.add('empty'); }
-  });
-  const lbl = document.getElementById('rdyRangePresetLabel');
-  if (lbl) lbl.textContent = '⚡ اختار فترة';
-  const btn = document.getElementById('rdyRangePresetBtn');
-  if (btn) btn.classList.remove('has-preset');
-  document.querySelectorAll('#rdyRangePresetMenu .range-preset-item').forEach(el => el.classList.remove('active'));
-}
-
-function rdyClearRangePreset() {
-  rdyResetDateFilter();
-  document.getElementById('rdyRangePresetMenu').classList.remove('open');
-  rdyApplyFilters();
-}
-
-function rdyClearAllFilters() {
-  Object.keys(rdyMsState).forEach(k => { rdyMsState[k].selected.clear(); rdyMsRenderList(k); });
-  const si = document.getElementById('rdySearchInput');
-  si.value = ''; si.classList.remove('has-value'); rdySearchTerm = '';
-  rdyRenderChips();
-  rdyResetDateFilter();
-  rdyApplyFilters();
-}
-
-// ─── §READY-JS::sort — مستقل تمامًا عن الفلاتر (بند ٢٥) ───
-// `elapsed` = ترتيب بالوقت المنقضي مش بالتاريخ: تصاعدي معناه **الأقل
-// تأخيرًا الأول**، يعني أحدث طباعة الأول — عكس اتجاه التاريخ. والأوردر
-// اللي مالوش وقت طباعة بيروح لآخر القايمة في التصاعدي.
-const RDY_SORT_CONFIG = {
-  orderNumber:{type:'string'}, orderType:{type:'string'}, courier:{type:'string'},
-  attempt:{type:'string'}, printDate:{type:'date'}, printTime:{type:'date'},
-  sincePrint:{type:'elapsed'}, createdDate:{type:'date'},
-};
-let rdySortState = { key: null, dir: null };
-
-function rdyToggleSort(key) {
-  if (rdySortState.key !== key)          { rdySortState.key = key; rdySortState.dir = 'asc'; }
-  else if (rdySortState.dir === 'asc')   { rdySortState.dir = 'desc'; }
-  else                                   { rdySortState.key = null; rdySortState.dir = null; }  // ضغطة تالتة = بلا ترتيب
-  rdyUpdateSortHeaderUI();
-  rdyApplyFilters();
-}
-
-function rdyUpdateSortHeaderUI() {
-  document.querySelectorAll('#rdyTable .sort-icon').forEach(el => {
-    const isActive = rdySortState.key === el.dataset.rdySortKey;
-    el.textContent = isActive ? (rdySortState.dir === 'asc' ? '▲' : '▼') : '';
-    el.classList.toggle('active', isActive);
-  });
-  document.querySelectorAll('#rdyTable .sortable-th').forEach(th => {
-    th.classList.toggle('sorted', th.dataset.rdySortKey === rdySortState.key);
-  });
-}
-
-// الترتيب الافتراضي: **تاريخ الأوردر من الأقدم للأحدث** (قرار أحمد
-// 05-09-2026) — أقدم أوردر فوق يعني الطابور بيتقرا من فوق لتحت زي
-// ما بيتشتغل. الـ Worker بيرجّع الأحدث أولاً؛ الترتيب ده بيتطبّق هنا
-// عشان الترتيب الافتراضي يبقى قرار واجهة يتغيّر من غير deploy للـ Worker.
-// الضغطة التالتة على أي عمود بترجّع للترتيب ده، مش لترتيب الـ Worker.
-function rdyDefaultSort(rows) {
-  return [...rows].sort((a, b) => {
-    const at = a.createdDate ? a.createdDate.getTime() : Infinity;
-    const bt = b.createdDate ? b.createdDate.getTime() : Infinity;
-    return at - bt;
-  });
-}
-
-function rdyApplySort(rows) {
-  if (!rdySortState.key) return rdyDefaultSort(rows);
-  const cfg = RDY_SORT_CONFIG[rdySortState.key];
-  const dir = rdySortState.dir === 'asc' ? 1 : -1;
-  return [...rows].sort((a, b) => {     // نسخة جديدة — ممنوع تعديل المصفوفة الأصلية
-    const av = a[rdySortState.key], bv = b[rdySortState.key];
-    if (cfg.type === 'date') {
-      const at = av ? av.getTime() : -Infinity;
-      const bt = bv ? bv.getTime() : -Infinity;
-      return (at - bt) * dir;
-    }
-    if (cfg.type === 'elapsed') {
-      const at = av ? -av.getTime() : Infinity;
-      const bt = bv ? -bv.getTime() : Infinity;
-      return (at - bt) * dir;
-    }
-    if (cfg.type === 'string') return String(av ?? '').localeCompare(String(bv ?? ''), 'ar') * dir;
-    return ((av ?? 0) - (bv ?? 0)) * dir;
-  });
-}
-
-// ─── §READY-JS::applyFilters — client-side على البيانات المحمّلة ───
-// ⚠️ مصدر واحد للفلترة: `rdyFilteredRows()` بتستخدمها العرض **والتصدير**
-//    مع بعض. تعريفين منفصلين معناه تصدير مش مطابق للمعروض — نفس عيلة
-//    باج «التصدير بينزّل غير المفلتر» (بند ٣١).
-function rdyFilteredRows() {
-  const q = rdySearchTerm.trim().toLowerCase();
-  return rdyAllOrders.filter(o => {
-    if (q && !o.orderNumber.toLowerCase().includes(q)) return false;
-    if (rdyMsState.orderType.selected.size && !rdyMsState.orderType.selected.has(o.orderType)) return false;
-    if (rdyMsState.courier.selected.size   && !rdyMsState.courier.selected.has(o.courier))     return false;
-    if (rdyMsState.attempt.selected.size   && !rdyMsState.attempt.selected.has(o.attempt))     return false;
-    if (rdyDateFrom && o.createdDateStr < rdyDateFrom) return false;
-    if (rdyDateTo   && o.createdDateStr > rdyDateTo)   return false;
-    return true;
-  });
-}
-
-function rdyApplyFilters() {
-  rdyUpdateFilterIconState();
-  rdyUpdateCourierChipStates();   // المربعات فوق والفلتر تحت **حالة واحدة**
-  const filtered = rdyFilteredRows();
-  rdyRenderTable(rdyApplySort(filtered));
-  document.getElementById('rdyFilteredCount').textContent = filtered.length.toLocaleString('en-US');
-  pmBtnSync(filtered.length);   // رقم زرار المانفست = المعروض فعلاً
-}
-
-// ─── §READY-JS::renderTable ───
-// ⚠️ العمودان المحسوبان (`data-rdy-since` و`data-rdy-age`) بيحملوا الـ ISO
-//    جوّه الخلية عشان `rdyTick` تحدّثهم **في مكانهم** كل نص دقيقة من غير
-//    ما ترسم الجدول تاني — إعادة الرسم بتصفّر تمرير الجدول تحت إيد الموظف.
-function rdyRenderTable(rows) {
-  const body = document.getElementById('rdyTblBody');
-  if (!rows.length) {
-    body.innerHTML = '<tr class="empty-row"><td colspan="9">لا توجد نتائج تطابق الفلاتر</td></tr>';
-    return;
-  }
-  const now  = new Date();
-  const dash = '<span class="cell-dash">—</span>';
-  body.innerHTML = rows.map(o => {
-    const typeClass = o.orderType === 'S1' ? 'type-s1' : 'type-s2';
-    const attemptCell = o.attempt === 'na'
-      ? dash
-      : `<span class="attempt-text ${o.attempt === 'repeat' ? 'attempt-repeat' : 'attempt-first'}">${rdyEsc(RDY_ATTEMPT_LABELS[o.attempt])}</span>`;
-    const since = rdySincePrint(o.printingTime, now);
-    const sinceCell = o.printingTime
-      ? `<span class="time-badge ${since.cls}" data-rdy-since="${rdyEsc(o.printingTime)}">${rdyEsc(since.text)}</span>`
-      : `<span class="time-badge tb-none">${rdyEsc(since.text)}</span>`;
-    const age  = rdyOrderAge(o.createdAt, now);
-    return `
-    <tr>
-      <td>
-        <div class="opt-cell">
+// ─── §READY-JS::table — جدول الطابور على EcoTable (client-side: القايمة محمّلة كاملة) ───
+// ⚠️ مصدر واحد للفلترة: `rdyTable.rows()` بيستخدمه العرض **والمانفست** مع بعض.
+// ⚠️ العمودان المحسوبان (`data-rdy-since` و`data-rdy-age`) بيحملوا الـ ISO جوّه الخلية
+//    عشان `rdyTick` تحدّثهم **في مكانهم** كل نص دقيقة من غير ما ترسم الجدول تاني.
+const RDY_DASH = '<span class="cell-dash">—</span>';
+const rdyTable = EcoTable({
+  mount: '#rdyUnifiedSection', id: 'pack-ready', rowKey: o => `${o.orderId}|${o.orderNumber}|${o.orderType}`,
+  // 🧾 مانفست التجهيز — بنود كل الأوردرات الظاهرة بعد الفلترة. الرقم = `rdyTable.rows().length` بالحرف
+  actionsHtml: `<button class="act-btn manifest" id="pmBtn" type="button" disabled onclick="pmOpen()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 11h6M9 15h6"/></svg>
+    مانفست التجهيز <span class="pm-btn-n" id="pmBtnN">0</span></button>`,
+  // الترتيب الافتراضي: **تاريخ الأوردر من الأقدم للأحدث** (قرار أحمد 05-09-2026) — الضغطة التالتة بترجّع له
+  defaultSort: (a, b) => (a.createdDate ? a.createdDate.getTime() : Infinity) - (b.createdDate ? b.createdDate.getTime() : Infinity),
+  columns: [
+    { key: 'options', label: 'خيارات', html: o => `<div class="opt-cell">
           <a class="opt-btn opt-broken" href="${RDY_OPT_LINKS.broken(o.orderNumber)}">عطلان</a>
           <a class="opt-btn opt-print"  href="${RDY_OPT_LINKS.print(o.orderNumber, o.orderId)}">إعادة ${RDY_PRINT_ICON}</a>
-        </div>
-      </td>
-      <td>${orderLink(o.orderNumber, o.orderId)}</td>
-      <td><span class="courier-cell ${rdyCourierClass(o.courier)}">${rdyEsc(o.courier)}</span></td>
-      <td class="col-num">${o.printingTime ? formatDate(o.printingTime) : dash}</td>
-      <td class="col-num">${o.printingTime ? formatTimeOnly(o.printingTime) : dash}</td>
-      <td>${sinceCell}</td>
-      <td class="col-num">${formatDate(o.createdAt)}<span class="time-badge age-badge ${age.cls}" data-rdy-age="${rdyEsc(o.createdAt)}">${rdyEsc(age.text)}</span></td>
-      <td><span class="type-text ${typeClass}">${rdyEsc(RDY_TYPE_LABELS[o.orderType] || o.orderType)}</span></td>
-      <td>${attemptCell}</td>
-    </tr>`;
-  }).join('');
-}
+        </div>` },
+    { key: 'orderNumber', label: 'رقم الأوردر', type: 'text', digits: true, html: o => orderLink(o.orderNumber, o.orderId) },
+    { key: 'courier', label: 'المندوب', type: 'list', html: o => `<span class="courier-cell ${rdyCourierClass(o.courier)}">${rdyEsc(o.courier)}</span>` },
+    { key: 'printDate', label: 'تاريخ الطباعة', type: 'date', value: o => o.printingTime, cls: 'col-num', html: o => o.printingTime ? formatDate(o.printingTime) : RDY_DASH },
+    { key: 'printTime', label: 'وقت الطباعة', type: 'time', value: o => o.printingTime, sortValue: o => o.printDate ? o.printDate.getTime() : null, cls: 'col-num', html: o => o.printingTime ? formatTimeOnly(o.printingTime) : RDY_DASH },
+    // تصاعدي = الأقل تأخيرًا الأول (أحدث طباعة) — عكس اتجاه التاريخ
+    { key: 'sincePrint', label: 'الوقت منذ الطباعة', sortValue: o => o.printDate ? -o.printDate.getTime() : null, html: o => {
+      const i = rdySincePrint(o.printingTime);
+      return `<span class="time-badge ${i.cls}"${o.printingTime ? ` data-rdy-since="${rdyEsc(o.printingTime)}"` : ''}>${rdyEsc(i.text)}</span>`; } },
+    { key: 'createdDate', label: 'تاريخ الأوردر', type: 'date', value: o => o.createdAt, cls: 'col-num', html: o => {
+      const a = rdyOrderAge(o.createdAt);
+      return `${formatDate(o.createdAt)}<span class="time-badge age-badge ${a.cls}" data-rdy-age="${rdyEsc(o.createdAt)}">${rdyEsc(a.text)}</span>`; } },
+    { key: 'orderType', label: 'نوع الأوردر', type: 'list', labels: RDY_TYPE_LABELS,
+      html: o => `<span class="type-text ${o.orderType === 'S1' ? 'type-s1' : 'type-s2'}">${rdyEsc(RDY_TYPE_LABELS[o.orderType] || o.orderType)}</span>` },
+    { key: 'attempt', label: 'المحاولة', type: 'list', labels: RDY_ATTEMPT_LABELS,
+      html: o => o.attempt === 'na' ? RDY_DASH : `<span class="attempt-text ${o.attempt === 'repeat' ? 'attempt-repeat' : 'attempt-first'}">${rdyEsc(RDY_ATTEMPT_LABELS[o.attempt])}</span>` },
+  ],
+  onRender: view => { rdyUpdateCourierChipStates(); pmBtnSync(view.length); },   // المربعات والفلتر **حالة واحدة** · رقم المانفست = المعروض فعلاً
+});
+rdyTable.body.id = 'rdyTblBody';      // `rdyTick` وفحوصات docs/ بيدوّروا بيه
 
 // ─── §READY-JS::ticker — تحديث الأرقام النسبية في مكانها ───
 // نبضة واحدة كل ٣٠ ثانية بتحدّث: عدّاد «آخر تحديث» + كل خلايا «الوقت
@@ -4132,10 +3436,8 @@ function rdyRenderFrom(data, atIso) {
     // ⚠️ المربعات لازم تتصفّر هنا كمان — طابور رجع فاضي ومربعات المندوب
     //    لسه شايلة أعداد الجلبة اللي فاتت = رقم كذّاب على الشاشة.
     if (!rdyAllOrders.length) {
-      rdySetCounts(0, 0); rdyRenderCourierChips(); rdyShowState('rdyStateEmpty'); return;
+      rdyTable.setRows([]); rdySetCounts(0, 0); rdyRenderCourierChips(); rdyShowState('rdyStateEmpty'); return;
     }
-
-    rdyRebuildFilterItems();
 
     rdySetCounts(
       rdyAllOrders.length,
@@ -4143,7 +3445,8 @@ function rdyRenderFrom(data, atIso) {
     );
 
     rdyShowState(null);
-    rdyApplyFilters();
+    rdyTable.setRows(rdyAllOrders);   // بيشيل لوحده أي اختيار فلتر مابقاش ليه صفوف
+    rdyRenderCourierChips();
 }
 
 async function rdyLoadOrders({ silent = false } = {}) {
@@ -4181,27 +3484,6 @@ function rdyRefreshIfDirty() {
   rdyLoadOrders({ silent: true });
 }
 
-// قوايم الفلاتر بتتبني من البيانات الفعلية — والاختيارات اللي مابقتش
-// موجودة بتتشال، عشان مايفضلش فلتر مفعّل على قيمة مالهاش صفوف.
-function rdyRebuildFilterItems() {
-  const uniq = arr => [...new Set(arr)];
-
-  rdyMsState.orderType.items = uniq(rdyAllOrders.map(o => o.orderType)).sort()
-    .map(v => ({ value: v, label: RDY_TYPE_LABELS[v] || v }));
-  rdyMsState.courier.items = uniq(rdyAllOrders.map(o => o.courier)).sort((a, b) => a.localeCompare(b, 'ar'))
-    .map(v => ({ value: v, label: v }));
-  rdyMsState.attempt.items = uniq(rdyAllOrders.map(o => o.attempt))
-    .map(v => ({ value: v, label: RDY_ATTEMPT_LABELS[v] || v }));
-
-  Object.keys(rdyMsState).forEach(k => {
-    const valid = new Set(rdyMsState[k].items.map(it => it.value));
-    [...rdyMsState[k].selected].forEach(v => { if (!valid.has(v)) rdyMsState[k].selected.delete(v); });
-    rdyMsRenderList(k);
-  });
-  rdyRenderChips();
-  rdyRenderCourierChips();
-}
-
 // تصفير كامل — بيتنادى من doLogout عشان الطابور مايفضلش معروض لموظف خرج
 function rdyResetAll() {
   rdyAllOrders = [];
@@ -4211,381 +3493,24 @@ function rdyResetAll() {
   rdyDirty = false;
   rdySetCounts(null, null);
   rdyRenderFreshness();
-  Object.keys(rdyMsState).forEach(k => { rdyMsState[k].selected.clear(); rdyMsState[k].items = []; });
-  const si = document.getElementById('rdySearchInput');
-  if (si) { si.value = ''; si.classList.remove('has-value'); }
-  rdySearchTerm = '';
-  rdySortState = { key: null, dir: null };
-  rdyUpdateSortHeaderUI();
-  rdyResetDateFilter();
-  rdyRenderChips();
-  rdyUpdateFilterIconState();
+  rdyTable.reset();
   rdyClearPartialBanner();
   const zc = document.getElementById('rdyCourierChips');
   if (zc) zc.innerHTML = '';
-  document.getElementById('rdyTblBody').innerHTML = '';
   rdyShowState('rdyStateIdle');
 }
 
 // ══════════════════════════════════════════════════════════════
 // §LOG-JS — القسم الموحّد (فلاتر server-side + جدول + ترتيب + صفحات)
 // ══════════════════════════════════════════════════════════════
-const LOG_PAGE_SIZE = 100;
-let logCurrentPage = 1;
-let logTotalCount  = 0;
-let logSearchTimer = null;
-let logRows        = [];     // صفوف الصفحة الحالية بعد التطبيع
-let searchTerm     = '';
-let activePreset   = '';
-let dateFrom = null, dateTo = null, dateFilterActive = false;
-
-// ─── §LOG-JS::multiSelect (multi-select-filter.md) ───
-const msState = {
-  emp:  { items: [], selected: new Set(), search: '' },
-  type: { items: [{ value: 'packed', label: 'تغليف' }], selected: new Set(), search: '' },
-};
-const filterLabels = { emp: 'الموظف', type: 'نوع العملية' };
-
-function msSetItems(key, items) { msState[key].items = items; msRenderList(key); }
-
-function msRenderList(key) {
-  const st = msState[key];
-  const listEl = document.getElementById(`msList-${key}`);
-  if (!listEl) return;
-  const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-
-  listEl.innerHTML = !visible.length
-    ? '<div class="ms-empty">لا توجد عناصر</div>'
-    : visible.map(it => {
-        const checked = st.selected.has(it.value);
-        return `<div class="ms-item ${checked ? 'checked' : ''}" onclick="msToggleItem('${key}','${it.value}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); msToggleItem('${key}','${it.value}')">
-          <span class="ms-item-label">${it.label}</span>
-        </div>`;
-      }).join('');
-
-  const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
-  const sa = document.getElementById(`msSelectAll-${key}`);
-  if (sa) sa.checked = allVisibleChecked;
-  msUpdateButtonLabel(key);
-  const cnt = document.getElementById(`msFtrCount-${key}`);
-  if (cnt) cnt.textContent = `${st.selected.size} مختار`;
-}
-
-function msUpdateButtonLabel(key) {
-  const st = msState[key];
-  const btn = document.getElementById(`msBtn-${key}`);
-  const lbl = document.getElementById(`msBtnLabel-${key}`);
-  if (!btn || !lbl) return;
-  const n = st.selected.size;
-  btn.classList.toggle('has-selection', n > 0);
-  if (n === 0)      lbl.textContent = btn.dataset.defaultLabel || 'الكل';
-  else if (n === 1) lbl.textContent = (st.items.find(i => i.value === [...st.selected][0])?.label) || [...st.selected][0];
-  else              lbl.innerHTML   = `${n} محددين <span class="ms-count">${n}</span>`;
-}
-
-function msToggle(key) {
-  const menu = document.getElementById(`msMenu-${key}`), btn = document.getElementById(`msBtn-${key}`);
-  const willOpen = !menu.classList.contains('open');
-  Object.keys(msState).forEach(k => {
-    document.getElementById(`msMenu-${k}`).classList.remove('open');
-    document.getElementById(`msBtn-${k}`).classList.remove('open');
-  });
-  if (willOpen) { menu.classList.add('open'); btn.classList.add('open'); }
-}
-
-// الاختيار مش بيقفل القائمة — المستخدم بيختار كذا عنصر ورا بعض
-function msToggleItem(key, value) {
-  const st = msState[key];
-  st.selected.has(value) ? st.selected.delete(value) : st.selected.add(value);
-  msRenderList(key); renderChips(); onLogFilterChanged();
-}
-function msToggleSelectAll(key, forceState) {
-  const st = msState[key];
-  const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-  const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
-  const shouldCheck = forceState !== undefined ? forceState : !allVisibleChecked;
-  visible.forEach(it => shouldCheck ? st.selected.add(it.value) : st.selected.delete(it.value));
-  msRenderList(key); renderChips(); onLogFilterChanged();
-}
-function msClear(key) {
-  msState[key].selected.clear();
-  msRenderList(key); renderChips(); onLogFilterChanged();
-}
-
-// ⚠️ الحارس الأول إلزامي — من غيره القائمة بتتقفل بعد أول اختيار
-// (msRenderList بتشيل العنصر المضغوط من الـ DOM قبل ما الحدث يوصل هنا)
-document.addEventListener('click', (e) => {
-  if (!document.contains(e.target)) return;
-  Object.keys(msState).forEach(k => {
-    const wrap = document.getElementById(`msWrap-${k}`);
-    if (wrap && !wrap.contains(e.target)) {
-      document.getElementById(`msMenu-${k}`).classList.remove('open');
-      document.getElementById(`msBtn-${k}`).classList.remove('open');
-    }
-  });
-});
-
-function renderChips() {
-  Object.keys(msState).forEach(key => {
-    const row = document.getElementById(`chipsRow-${key}`);
-    if (!row) return;
-    const label = filterLabels[key] || key;
-    const chips = [...msState[key].selected].map(val => {
-      const item = msState[key].items.find(it => it.value === val);
-      const v = item ? item.label : val;
-      return `<span class="ms-chip">${v}<button onclick="msToggleItem('${key}','${val.replace(/'/g, "\\'")}')">✕</button></span>`;
-    }).join('');
-    row.innerHTML = chips ? `<span class="chips-label">${label}:</span>${chips}` : '';
-  });
-}
-
-// ─── §LOG-JS::filterState ───
-// ⚠️ !!value مش !== null — الخاصية ممكن تكون undefined أصلاً
-function anyFilterActive() {
-  const msActive = Object.keys(msState).some(k => msState[k].selected.size > 0);
-  return msActive || searchTerm.trim().length > 0 || dateFilterActive;
-}
-function updateFilterIconState() {
-  const active = anyFilterActive();
-  document.getElementById('fltIcon').classList.toggle('active', active);
-  document.getElementById('clearAllBtn').classList.toggle('inactive', !active);
-}
-function toggleFilters() {
-  const body = document.getElementById('fltBody');
-  const icon = document.getElementById('fltToggleIcon');
-  const collapsed = body.classList.toggle('collapsed');
-  icon.classList.toggle('open', !collapsed);
-}
-function toggleTable() {
-  const body = document.getElementById('tblBodyWrap');
-  const icon = document.getElementById('tblToggleIcon');
-  const collapsed = body.classList.toggle('collapsed');
-  icon.classList.toggle('open', !collapsed);
-}
-function onSearchInput(el) {
-  searchTerm = el.value;
-  el.classList.toggle('has-value', !!el.value.trim());
-  clearTimeout(logSearchTimer);
-  logSearchTimer = setTimeout(() => { logCurrentPage = 1; clearExportWarn(); fetchLog(); }, 400);
-}
-function onLogFilterChanged() { logCurrentPage = 1; clearExportWarn(); fetchLog(); }
-function updateDateEmptyClass(el) { el.classList.toggle('empty', !el.value); }
-function onDateInputChange(el) {
-  updateDateEmptyClass(el);
-  // إدخال يدوي بيلغي الفترة السريعة
-  activePreset = '';
-  document.querySelectorAll('.range-preset-item').forEach(x => x.classList.remove('active'));
-  document.getElementById('rangePresetLabel').textContent = '⚡ اختار فترة';
-  document.getElementById('rangePresetBtn').classList.remove('has-preset');
-  resetMonthSpecific();
-  dateFrom = document.getElementById('rangeDateFrom').value || null;
-  dateTo   = document.getElementById('rangeDateTo').value   || null;
-  dateFilterActive = !!(dateFrom || dateTo);
-  onLogFilterChanged();
-}
-function onLogFilterChange() { onLogFilterChanged(); }
-
-function resetDateFilter() {
-  activePreset = ''; dateFrom = null; dateTo = null; dateFilterActive = false;
-  document.getElementById('rangeDateFrom').value = '';
-  document.getElementById('rangeDateTo').value = '';
-  updateDateEmptyClass(document.getElementById('rangeDateFrom'));
-  updateDateEmptyClass(document.getElementById('rangeDateTo'));
-  document.getElementById('rangePresetLabel').textContent = '⚡ اختار فترة';
-  document.getElementById('rangePresetBtn').classList.remove('has-preset');
-  document.querySelectorAll('.range-preset-item').forEach(el => el.classList.remove('active'));
-  resetMonthSpecific();
-  closePresetMenu();
-}
-function clearAllFilters() {
-  Object.keys(msState).forEach(k => msState[k].selected.clear());
-  Object.keys(msState).forEach(k => msRenderList(k));
-  searchTerm = '';
-  const s = document.getElementById('logSearch');
-  s.value = ''; s.classList.remove('has-value');
-  resetDateFilter();
-  renderChips();
-  onLogFilterChanged();
-}
-
-// ─── §LOG-JS::datePresets (date-range-filter.md) ───
-const PRESET_LABELS = {
-  today:'اليوم', yesterday:'أمس',
-  last3:'آخر 3 أيام', last7:'آخر 7 أيام', last30:'آخر 30 يوم', last90:'آخر 90 يوم',
-  thisMonth:'الشهر الحالي', lastMonth:'الشهر السابق', thisQuarter:'الربع الحالي',
-  thisYear:'العام الحالي', lastYear:'العام السابق'
-};
-const MONTH_NAMES = ['','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-
-function togglePresetMenu(e) {
-  e.stopPropagation();
-  const menu = document.getElementById('rangePresetMenu'), btn = document.getElementById('rangePresetBtn');
-  const isOpen = menu.classList.contains('open');
-  menu.classList.toggle('open', !isOpen); btn.classList.toggle('open', !isOpen);
-}
-function closePresetMenu() {
-  document.getElementById('rangePresetMenu')?.classList.remove('open');
-  document.getElementById('rangePresetBtn')?.classList.remove('open');
-  closeMonthSubmenu();
-}
-document.addEventListener('click', (e) => {
-  if (!document.contains(e.target)) return;
-  const wrap = document.getElementById('rangePresetWrap');
-  if (wrap && !wrap.contains(e.target)) closePresetMenu();
-});
-function toLocalISO(d) {
-  const pad = n => String(n).padStart(2,'0');
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
-}
-function ensureYearOptions() {
-  const sel = document.getElementById('monthSelectYear');
-  if (!sel || sel.options.length) return;
-  const now = new Date(new Date().getTime() + 3*60*60*1000);
-  const y = now.getUTCFullYear();
-  sel.innerHTML = '<option value="">السنة</option>'
-    + [y, y-1, y-2].map(v => `<option value="${v}">${v}</option>`).join('')
-    + '<option value="__other">سنة تانية...</option>';
-}
-function resetMonthSpecific() {
-  const mSel = document.getElementById('monthSelectMonth');
-  const ySel = document.getElementById('monthSelectYear');
-  const yManual = document.getElementById('monthSelectYearManual');
-  if (mSel) { mSel.value=''; mSel.classList.remove('filled'); }
-  if (ySel) { ySel.value=''; ySel.classList.remove('filled'); }
-  if (yManual) { yManual.value=''; yManual.style.display='none'; }
-}
-function toggleMonthSubmenu(e) {
-  e.stopPropagation();
-  ensureYearOptions();
-  const sub = document.getElementById('monthSubmenu'), item = document.getElementById('monthSpecificItem');
-  const isOpen = sub.classList.contains('open');
-  sub.classList.toggle('open', !isOpen);
-  item.classList.toggle('open', !isOpen);
-}
-function closeMonthSubmenu() {
-  document.getElementById('monthSubmenu')?.classList.remove('open');
-  document.getElementById('monthSpecificItem')?.classList.remove('open');
-}
-function onYearSelectChange() {
-  const sel = document.getElementById('monthSelectYear'), manual = document.getElementById('monthSelectYearManual');
-  if (sel.value === '__other') { manual.style.display='block'; manual.value=''; sel.classList.remove('filled'); manual.focus(); }
-  else { manual.style.display='none'; manual.value=''; onMonthYearChange(); }
-}
-function onMonthYearManualInput() { onMonthYearChange(); }
-function onMonthYearChange() {
-  const monthSel = document.getElementById('monthSelectMonth');
-  const yearSel  = document.getElementById('monthSelectYear');
-  const manual   = document.getElementById('monthSelectYearManual');
-  const month = monthSel.value;
-  const year  = yearSel.value === '__other' ? manual.value.trim() : yearSel.value;
-  monthSel.classList.toggle('filled', !!month);
-  yearSel.classList.toggle('filled', !!yearSel.value && yearSel.value !== '__other');
-  if (!month || !year || String(year).length !== 4 || isNaN(Number(year))) return;
-  applySpecificMonth(Number(year), Number(month));
-}
-function applySpecificMonth(year, month) {
-  const from = new Date(Date.UTC(year, month-1, 1));
-  const to   = new Date(Date.UTC(year, month, 0));
-  setDateInputs(from, to);
-  activePreset = 'specificMonth';
-  document.querySelectorAll('.range-preset-item').forEach(el => el.classList.toggle('active', el.id === 'monthSpecificItem'));
-  document.getElementById('rangePresetLabel').textContent = `📅 ${MONTH_NAMES[month]} ${year}`;
-  document.getElementById('rangePresetBtn').classList.add('has-preset');
-  closePresetMenu();
-  onLogFilterChanged();
-}
-function setDateInputs(from, to) {
-  const fi = document.getElementById('rangeDateFrom'), ti = document.getElementById('rangeDateTo');
-  fi.value = toLocalISO(from); ti.value = toLocalISO(to);
-  updateDateEmptyClass(fi); updateDateEmptyClass(ti);
-  dateFrom = fi.value; dateTo = ti.value; dateFilterActive = true;
-}
-function applyPreset(preset) {
-  closePresetMenu();
-  resetMonthSpecific();
-  const now   = new Date(new Date().getTime() + 3*60*60*1000);
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  let from, to;
-  switch (preset) {
-    case 'today':       from=to=today; break;
-    case 'yesterday': { const y=new Date(today); y.setUTCDate(y.getUTCDate()-1); from=to=y; break; }
-    case 'last3':     { from=new Date(today); from.setUTCDate(from.getUTCDate()-2);  to=today; break; }
-    case 'last7':     { from=new Date(today); from.setUTCDate(from.getUTCDate()-6);  to=today; break; }
-    case 'last30':    { from=new Date(today); from.setUTCDate(from.getUTCDate()-29); to=today; break; }
-    case 'last90':    { from=new Date(today); from.setUTCDate(from.getUTCDate()-89); to=today; break; }
-    case 'thisMonth':  from=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1)); to=today; break;
-    case 'lastMonth':  from=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth()-1,1)); to=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),0)); break;
-    case 'thisQuarter':{ const q=Math.floor(today.getUTCMonth()/3); from=new Date(Date.UTC(today.getUTCFullYear(),q*3,1)); to=today; break; }
-    case 'thisYear':   from=new Date(Date.UTC(today.getUTCFullYear(),0,1)); to=today; break;
-    case 'lastYear':  { const y=today.getUTCFullYear()-1; from=new Date(Date.UTC(y,0,1)); to=new Date(Date.UTC(y,11,31)); break; }
-    default: return;
-  }
-  setDateInputs(from, to);
-  activePreset = preset;
-  document.querySelectorAll('.range-preset-item').forEach(el => el.classList.toggle('active', el.dataset.preset === preset));
-  document.getElementById('rangePresetLabel').textContent = `⚡ ${PRESET_LABELS[preset]}`;
-  document.getElementById('rangePresetBtn').classList.add('has-preset');
-  onLogFilterChanged();
-}
-
-// ─── §LOG-JS::sorting (data-table-standard.md § 8) ───
-// ⚠️ الترتيب هنا بيشتغل على صفوف الصفحة المحمّلة (الفلترة والتصفيح server-side).
-const sortConfig = {
-  date:{type:'date'}, time:{type:'date'}, order:{type:'string'}, stage:{type:'string'},
-  employee:{type:'string'}, packedBy:{type:'string'}, itemCount:{type:'number'}, result:{type:'string'}
-};
-let sortState = { key: null, dir: null };
-function toggleSort(key) {
-  if (sortState.key !== key) { sortState.key = key; sortState.dir = 'asc'; }
-  else if (sortState.dir === 'asc') { sortState.dir = 'desc'; }
-  else { sortState.key = null; sortState.dir = null; }
-  updateSortHeaderUI();
-  renderLogTable();
-}
-function updateSortHeaderUI() {
-  document.querySelectorAll('.sort-icon').forEach(el => {
-    const isActive = sortState.key === el.dataset.sortKey;
-    el.textContent = isActive ? (sortState.dir === 'asc' ? '▲' : '▼') : '';
-    el.classList.toggle('active', isActive);
-  });
-  document.querySelectorAll('.sortable-th').forEach(th => {
-    th.classList.toggle('sorted', th.dataset.sortKey === sortState.key);
-  });
-}
-function applySort(rows) {
-  if (!sortState.key) return rows;
-  const cfg = sortConfig[sortState.key];
-  const dir = sortState.dir === 'asc' ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    const av = a[sortState.key], bv = b[sortState.key];
-    if (cfg.type === 'date')   return ((av?.getTime?.() ?? 0) - (bv?.getTime?.() ?? 0)) * dir;
-    if (cfg.type === 'number') return ((av ?? 0) - (bv ?? 0)) * dir;
-    return String(av ?? '').localeCompare(String(bv ?? ''), 'ar') * dir;
-  });
-}
-
-// ─── §LOG-JS::fetch — مصدر واحد للفلاتر في التلات نداءات ───
-function logParams() {
-  const p = {};
-  const employees = [...msState.emp.selected];
-  const types     = [...msState.type.selected];
-  if (employees.length) p.employees = employees.join(',');
-  if (types.length)     p.types     = types.join(',');
-  const s = searchTerm.trim();
-  if (s) p.search = s;
-  if (dateFilterActive && dateFrom) p.dateFrom = dateFrom;
-  if (dateFilterActive && dateTo)   p.dateTo   = dateTo;
-  return p;
-}
+const LOG_RESULT_LABELS = { success: '✓ تم', warning: '⚠ تم جزئيًا', error: '✗ فشل' };
 
 function normalizeLogRow(e) {
   let extra = {};
   try { extra = e.extra ? JSON.parse(e.extra) : {}; } catch { extra = {}; }
   const d = new Date(e.timestamp);
   return {
+    id:         e.id,
     iso:        e.timestamp,
     date:       d, time: d,                 // نفس المرجع — عمودين عرض من نفس المصدر
     order:      e.order_name || '',
@@ -4602,90 +3527,53 @@ function normalizeLogRow(e) {
   };
 }
 
-async function fetchLog() {
-  updateFilterIconState();
-  const offset = (logCurrentPage - 1) * LOG_PAGE_SIZE;
-  const base   = logParams();
-  document.getElementById('logLoading').style.display = '';
-  document.getElementById('logBody').innerHTML = '';
-  document.getElementById('logEmpty').style.display = 'none';
-  document.getElementById('paginationRow').style.display = 'none';
-  try {
+// ─── §LOG-JS::table — الفلترة والعدّ والصفحات server-side ───
+// `param` = اسم الباراميتر في get_logs. عمود الـ Worker مش بيفلتره = من غير قمع.
+// 🔴 **مفيش ترتيب على الأعمدة:** `pack-checker` لسه مابيقبلش sortBy/sortDir، والترتيب القديم كان
+//    بيرتّب الـ ١٠٠ صف بتوع الصفحة بس والسهم شكله ترتيب عام. أول ما الـ Worker يدعمه: `sort:'<المفتاح>'`.
+const logTable = EcoTable({
+  mount: '#logTableMount', id: 'pack-log', mode: 'server', pageSize: 100, rowKey: r => r.id,
+  actionsHtml: '<button type="button" class="act-btn" onclick="logTable.reload()">↺ تحديث</button><button type="button" class="act-btn export" onclick="exportLogXLSX()">⬇ تصدير XLSX</button>',
+  columns: [
+    { key: 'date', label: 'التاريخ', type: 'date', param: ['dateFrom', 'dateTo'], cls: 'cell-mono', html: r => formatDate(r.iso) },
+    { key: 'time', label: 'الوقت', cls: 'cell-mono', html: r => formatTimeOnly(r.iso) },
+    { key: 'order', label: 'الأوردر', filterLabel: 'رقم الأوردر أو الملاحظات', type: 'text', param: 'search', html: r => orderLink(r.order || '—', r.orderId) },
+    { key: 'stage', label: 'المرحلة', html: r => r.stage ? `<span class="stage-pill ${String(r.stage).toLowerCase() === 's2' ? 's2' : 's1'}">${esc(r.stage)}</span>` : '—' },
+    { key: 'employee', label: 'الموظف', type: 'list', param: 'employees', html: r => esc(r.employee) || '—' },
+    { key: 'packedBy', label: 'مُغلَّف بواسطة' },
+    { key: 'itemCount', label: 'عدد القطع', type: 'number', cls: 'cell-mono' },
+    { key: 'items', label: 'المنتجات', cls: 'td-start' },
+    { key: 'result', label: 'النتيجة', html: r => `<span class="res-pill ${LOG_RESULT_LABELS[r.result] ? r.result : 'unknown'}">${LOG_RESULT_LABELS[r.result] || '—'}</span>` },
+    { key: 'editReason', label: 'سبب الإعادة', cls: 'td-start', html: r => r.editReason ? `<span class="edit-reason-pill">🔄 ${esc(r.editReason)}</span>` : '—' },
+    { key: 'notes', label: 'ملاحظات', cls: 'td-start' },
+  ],
+  onFilterChange: () => logTable.banner(''),
+  async fetch({ params, limit, offset }) {
     const [pageData, countData] = await Promise.all([
-      apiGet('get_logs',       { ...base, limit: LOG_PAGE_SIZE, offset }),
-      apiGet('get_logs_count', base),
+      apiGet('get_logs', { ...params, limit, offset }),
+      apiGet('get_logs_count', params),
     ]);
-    logTotalCount = countData.total || 0;
-    logRows = (pageData.entries || []).map(normalizeLogRow);
-    renderLogTable();
-    renderPagination();
-  } catch (err) {
-    showToast(err.message || 'خطأ في جلب السجل', 'error', 6000);
-    document.getElementById('filteredCount').textContent = '—';
-  } finally {
-    document.getElementById('logLoading').style.display = 'none';
-  }
-}
+    return { rows: (pageData.entries || []).map(normalizeLogRow), total: countData.total };
+  },
+});
 
-function renderLogTable() {
-  const body  = document.getElementById('logBody');
-  const empty = document.getElementById('logEmpty');
-  const rows  = applySort(logRows);
-  // العدد من السيرفر — الفلترة كلها server-side، فعدّ الصفحة وحده كان هيبقى رقم كاذب
-  document.getElementById('filteredCount').textContent = logTotalCount.toLocaleString('en-US');
-  if (!rows.length) { body.innerHTML = ''; empty.style.display = ''; return; }
-  empty.style.display = 'none';
-  body.innerHTML = rows.map(r => {
-    const stageCls = String(r.stage).toLowerCase() === 's2' ? 's2' : 's1';
-    const resCls   = ['success','warning','error'].includes(r.result) ? r.result : 'unknown';
-    const resTxt   = r.result === 'success' ? '✓ تم'
-                   : r.result === 'warning' ? '⚠ تم جزئيًا'
-                   : r.result === 'error'   ? '✗ فشل' : '—';
-    return `<tr>
-      <td class="cell-mono">${formatDate(r.iso)}</td>
-      <td class="cell-mono">${formatTimeOnly(r.iso)}</td>
-      <td>${orderLink(r.order || '—', r.orderId)}</td>
-      <td>${r.stage ? `<span class="stage-pill ${stageCls}">${r.stage}</span>` : '—'}</td>
-      <td>${r.employee || '—'}</td>
-      <td>${r.packedBy || '—'}</td>
-      <td class="cell-mono">${r.itemCount != null ? Number(r.itemCount).toLocaleString('en-US') : '—'}</td>
-      <td class="td-start">${r.items || '—'}</td>
-      <td><span class="res-pill ${resCls}">${resTxt}</span></td>
-      <td class="td-start">${r.editReason ? `<span class="edit-reason-pill">🔄 ${r.editReason}</span>` : '—'}</td>
-      <td class="td-start">${r.notes || '—'}</td>
-    </tr>`;
-  }).join('');
-}
-
-function renderPagination() {
-  const totalPages = Math.max(Math.ceil(logTotalCount / LOG_PAGE_SIZE), 1);
-  const row = document.getElementById('paginationRow');
-  if (totalPages <= 1) { row.style.display = 'none'; return; }
-  row.style.display = 'flex';
-  document.getElementById('pageInfo').textContent =
-    `صفحة ${logCurrentPage.toLocaleString('en-US')} من ${totalPages.toLocaleString('en-US')}`;
-  document.getElementById('btnPrevPage').disabled = logCurrentPage <= 1;
-  document.getElementById('btnNextPage').disabled = logCurrentPage >= totalPages;
-}
-function goPage(dir) {
-  const totalPages = Math.ceil(logTotalCount / LOG_PAGE_SIZE);
-  const next = logCurrentPage + dir;
-  if (next < 1 || next > totalPages) return;
-  logCurrentPage = next;
-  fetchLog();
-}
-
-// ─── §LOG-JS::export — التقصّ لازم يبان (Standards #30) ───
-function clearExportWarn() {
-  const w = document.getElementById('logExportWarn');
-  if (w) { w.style.display = 'none'; w.innerHTML = ''; }
+// قايمة الموظفين — كانت بتتملا من شاشة الدخول اللي اتشالت من الصفحة، فالفلتر كان فاضي.
+let logEmployeesLoaded = false;
+async function openLog() {
+  logTable.reload();
+  if (logEmployeesLoaded) return;
+  try {
+    const d = await apiGet('get_employees');
+    logTable.setItems('employee', (d.employees || []).map(e => ({ value: e.username, label: e.display_name || e.username })));
+    logEmployeesLoaded = true;
+  } catch { /* الفلتر ثانوي — السجل نفسه بيظهر فشله لوحده */ }
 }
 
 async function exportLogXLSX() {
-  clearExportWarn();
+  logTable.banner('');
   try {
     showToast('جاري تجهيز ملف Excel...', 'neutral');
-    const data    = await apiGet('get_logs_export', logParams());   // نفس مصدر الفلاتر
+    const data    = await apiGet('get_logs_export', logTable.params());   // نفس مصدر الفلاتر
     const entries = (data.entries || []).map(normalizeLogRow);
 
     const wb = new ExcelJS.Workbook();
@@ -4728,12 +3616,10 @@ async function exportLogXLSX() {
 
     // ⬇️ الحقيقة بتيجي من الـ Worker — الواجهة ماتكتبش السقف عندها
     const truncated = data.truncated === true || (data.cap && entries.length >= data.cap);
-    const warn = document.getElementById('logExportWarn');
     if (truncated) {
-      warn.innerHTML = `⚠️ <b>التصدير اتقص</b> — الملف فيه ${entries.length.toLocaleString('en-US')} صف`
+      logTable.banner(`<div class="export-warn">⚠️ <b>التصدير اتقص</b> — الملف فيه ${entries.length.toLocaleString('en-US')} صف`
         + (data.total != null ? ` من أصل <b>${Number(data.total).toLocaleString('en-US')}</b> مطابقين للفلاتر` : '')
-        + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.`;
-      warn.style.display = '';
+        + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.</div>`);
       showToast(`⚠️ التصدير اتقص عند ${entries.length.toLocaleString('en-US')} صف — الملف مش كامل`, 'error', 7000);
     } else {
       showToast(`تم تصدير ${entries.length.toLocaleString('en-US')} عملية ✓`, 'success');
@@ -4909,7 +3795,7 @@ const PM_ICO = {
 // بقيم المندوب الحقيقية — ونفس شرط «المجموعة مفعّلة» بتاع `rdyUpdateCourierChipStates`.
 function pmFilterText() {
   const parts = [];
-  const sel = rdyMsState.courier.selected;
+  const sel = new Set(rdyTable.getFilter('courier'));
   if (sel.size) {
     const used = new Set(), labels = [];
     RDY_COURIER_GROUPS.forEach(g => {
@@ -4919,16 +3805,8 @@ function pmFilterText() {
     [...sel].filter(v => !used.has(v)).forEach(v => labels.push(v));
     parts.push(labels.join('، '));
   }
-  if (rdyMsState.orderType.selected.size)
-    parts.push([...rdyMsState.orderType.selected].map(v => RDY_TYPE_LABELS[v] || v).join('، '));
-  if (rdyMsState.attempt.selected.size)
-    parts.push([...rdyMsState.attempt.selected].map(v => RDY_ATTEMPT_LABELS[v] || v).join('، '));
-  const q = rdySearchTerm.trim();
-  if (q) parts.push(`بحث «${q}»`);
-  if (rdyDateFrom || rdyDateTo) {
-    const dmy = d => d ? d.split('-').reverse().join('-') : '…';
-    parts.push(`تاريخ الأوردر ${dmy(rdyDateFrom)} ← ${dmy(rdyDateTo)}`);
-  }
+  const rest = rdyTable.filterText(['courier']);
+  if (rest) parts.push(rest);
   return parts.length ? parts.join(' · ') : 'الكل';
 }
 
@@ -5117,7 +3995,7 @@ function pmClose() {
 
 async function pmOpen() {
   if (!currentEmployee) return;
-  const rows = rdyFilteredRows();
+  const rows = rdyTable.rows();
   if (!rows.length) return;
   const myToken = ++pmState.token;
   const filterText = pmFilterText();
@@ -5301,17 +4179,6 @@ window.addEventListener('DOMContentLoaded', () => {
   checkWorkerVersion(PAGE_WORKERS);
   renderAboutWorkers();
   document.getElementById('packedByName').textContent = session.displayName;
-
-  Object.keys(msState).forEach(k => msRenderList(k));
-  renderChips();
-  updateFilterIconState();
-  updateSortHeaderUI();
-  // §READY-JS — نفس التهيئة للطابور (حالة محايدة: بلا فلتر تاريخ، بند ٢٢)
-  Object.keys(rdyMsState).forEach(k => rdyMsRenderList(k));
-  rdyRenderChips();
-  rdyResetDateFilter();
-  rdyUpdateFilterIconState();
-  rdyUpdateSortHeaderUI();
 
   // ⚠️ كاش الطابور — الشاشة **مابتفضلش فاضية**. القديم بيترسم فورًا
   //    ومختوم بوقته، والجلب بيحصل في الخلفية لو عدّى الـ TTL.
