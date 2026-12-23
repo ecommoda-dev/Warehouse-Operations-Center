@@ -1,9 +1,10 @@
 // ══════════════════════════════════════════════════════════════
-// docs/bosta-table-check.mjs — فحص جدولَي «رفع بوسطة» (v1.34.0 · html-builder v8.3.1)
+// docs/bosta-table-check.mjs — فحص جداول «رفع بوسطة» (EcoTable v1.0.0 · html-builder v10.5.0)
 //
-// 🔴 فحص متصفح فعلي بـWorker وهمي لـ`Bosta-Orders-Upload.html`: الفلاتر في رأس العمود (قمع · قايمة عائمة
-//    · chips · tooltip · بحث/تاريخ · مسح الكل وسط الـ debounce) · العناوين الثابتة · سحب عرض الأعمدة
-//    (سحب · دبل كليك · حفظ · آخر عمود بيمتص الفراغ) · تبديل الوضع · وجدول السجل server-side.
+// 🔴 فحص متصفح فعلي بـWorker وهمي لـ`Bosta-Orders-Upload.html`: الجداول على محرّك `EcoTable`
+//    (رفع · سجل server-side · قاموس العناوين) · أزرار الخلايا · مربعات حالة العنوان · تبديل الوضع ·
+//    تأكيد الرفع · كاش الصفوف · مفيش تاب «إعادة الرفع» ولا تصدير أوردرات.
+// ⚠️ فحص المحرّك العام (`checkTables` من `suite.mjs`) بيتشغّل لو `ECO_SUITE` فيه مسار المهارة.
 // ⚠️ الملف ده **مش** في `queues-check`/`tools-check` — الأداة دي كانت برّه الفحصين من v1.13.0.
 //    خطأ تحميل الموارد الخارجية (الخطوط · ExcelJS) بيتتجاهل — البنود هنا عن الصفحة مش عن الشبكة.
 // التشغيل:  npm i playwright --no-save && node docs/bosta-table-check.mjs   (PW_CHROMIUM=… لو لزم)
@@ -34,6 +35,9 @@ async function mk(){
   await page.route('**/*.workers.dev/**', async route=>{
     const u=new URL(route.request().url()); const a=u.searchParams.get('action'); calls.push({a,q:Object.fromEntries(u.searchParams)});
     let body={ ok:true, success:true, version:'99.0.0', checks:[], entries:[], employees:[], total:0 };
+    if(a==='get_aliases') body={...body, aliases:[{id:1,term:'فليمنج',alias:'فليمينج',createdBy:'Sara',createdAt:'2026-10-01T10:00:00Z'},{id:2,term:'عبدالرحمن',alias:'عبد الرحمن',createdBy:'Ahmed_Ibraheem',createdAt:'2026-10-02T10:00:00Z'}]};
+    if(a==='delete_alias') body={...body, aliases:[]};
+    if(a==='get_employees') body={...body, employees:[{username:'Sara',display_name:'سارة'},{username:'Ahmed_Ibraheem',display_name:'أحمد'}]};
     if(a==='get_orders') body={...body, rows, filterGuard:{checked:true,consistent:true}, catalogLoaded:true};
     if(a==='fetch_candidates') body={...body, rows:[], catalogLoaded:true};
     if(a==='get_logs'){ let e=logs; const s=u.searchParams.get('search'); if(s) e=e.filter(x=>x.order_name.includes(s)||x.notes.includes(s)); const t=u.searchParams.get('types'); if(t) e=e.filter(x=>t.split(',').includes(x.type)); body={...body, entries:e}; }
@@ -43,113 +47,67 @@ async function mk(){
   return {ctx,page,errs};
 }
 const {page,errs}=await mk();
-await page.goto(BASE+'/Bosta-Orders-Upload.html'); await page.waitForSelector('#tblBody tr:not(.empty-row)',{timeout:8000});
+const T='[data-et-id="bosta-upload-s1"]', TRE='[data-et-id="bosta-upload-re"]';
+await page.goto(BASE+'/Bosta-Orders-Upload.html'); await page.waitForSelector(T+' tbody tr:not(.et-state)',{timeout:8000});
 await page.waitForTimeout(600);
-const rowsN=()=>page.$$eval('#tblBody tr:not(.empty-row)',t=>t.length);
-const cnt=()=>page.$eval('#filteredCount',e=>e.textContent.trim());
+const rowsN=()=>page.$$eval(T+' tbody tr:not(.et-state)',t=>t.length);
+const cnt=()=>page.$eval(T+' .et-results-count',e=>e.textContent.trim());
+console.log('\n── التابات والأزرار ──');
+is(await page.$('#tabReupload')===null,'تاب «جاهز لإعادة الرفع» اتشال');
+is(!(await page.$eval('body',e=>e.innerText)).includes('جاهز لإعادة الرفع'),'ولا نص ليه في الصفحة');
+is(await page.$$eval('button',b=>b.filter(x=>/تصدير XLSX|ملف بوسطة/.test(x.textContent)&&x.closest('#panelMain')).length)===0,'مفيش تصدير أوردرات في تاب «جاهز للرفع»');
+is(await page.evaluate(()=>['exportOrdersXLSX','exportBostaExcel','openStatusConfirmModal','clearUploadMarks','confirmDuplicates'].every(f=>typeof window[f]==='undefined')),'دوال التصدير والمكرر اتشالت');
 console.log('\n── جدول الرفع ──');
 is(await rowsN()===10,'10 صفوف اترسمت');
-is(await page.$('.flt-header')===null,'هيدر لوحة الفلاتر اتشال');
-is(await page.$eval('#fltState',e=>getComputedStyle(e).display)==='none','حامل الحالة مخفي');
-const funnels=await page.$$eval('#tblMain thead .th-flt',b=>b.map(x=>x.dataset.hflt));
-is(JSON.stringify(funnels)==='["search","date","province","addrMode","s1"]','5 قمع في الأعمدة الصح: '+funnels);
-// sticky
-const sticky=await page.$eval('#tblMain thead th',e=>{const c=getComputedStyle(e);return [c.position,c.backgroundColor!=='rgba(0, 0, 0, 0)',c.fontSize,c.fontWeight]});
-is(sticky[0]==='sticky'&&sticky[1],'العناوين sticky ولها خلفية',JSON.stringify(sticky));
-is(sticky[2]==='12px'&&sticky[3]==='700','خط العنوان 12/700',JSON.stringify(sticky));
-const wrapCss=await page.$eval('#tblWrap',e=>getComputedStyle(e).overflowY+'/'+getComputedStyle(e).maxHeight);
-is(wrapCss.startsWith('auto'),'سكرول داخلي على #tblWrap: '+wrapCss);
-// colgroup + handles
-const cols=await page.$$eval('#tblMain colgroup col',c=>c.map(x=>parseInt(x.style.width)));
-const hn=await page.$$eval('#tblMain .col-rz',h=>h.length);
-const thn=await page.$$eval('#tblMain thead th',h=>h.length);
-is(cols.length===thn&&cols.every(w=>w>=36),'colgroup بعروض لكل عمود: '+cols.join(','));
-is(hn===thn-1,'مقبض لكل عمود ما عدا الـ checkbox: '+hn);
-const fit=await page.evaluate(()=>{const t=document.getElementById('tblMain'),w=document.getElementById('tblWrap');return [t.scrollWidth,w.clientWidth]});
-is(fit[0]<=fit[1]+1,'الجدول مالي الكارت من غير سكرول أفقي: '+fit);
-// province filter via funnel
-await page.click('#tblMain .th-flt[data-hflt="province"]');
-is(await page.$('.hpop')!==null,'قايمة المحافظة اتفتحت');
-await page.click('.hpop [data-hval="Giza"]');
-is(await page.$('.hpop')!==null,'القايمة فضلت مفتوحة بعد أول اختيار (#32)');
-is(await cnt()==='3','فلتر Giza = 3 ('+await cnt()+')');
-await page.click('.hpop [data-hval="Cairo"]');
+const funnels=await page.$$eval(T+' thead [data-flt]',b=>b.map(x=>x.dataset.flt));
+is(JSON.stringify(funnels)==='["orderNumber","date","customer","shopifyAddr","cityName","districtZone","district","addrMode","s1"]','قمع لكل عمود: '+funnels);
+is(await page.$eval('#jobBtn-s1 .jb-n',e=>e.textContent)==='10','عدّاد الوضع = الأوردرات اللي ما اترفعتش');
+// الأوردر المرفوع قبل كده مخفي
+await page.evaluate(()=>{ allRows[9].alreadyUploaded=true; mainTable.setRows(mainRows()); });
+is(await rowsN()===9,'المرفوع قبل كده مش في الجدول');
+await page.evaluate(()=>{ delete allRows[9].alreadyUploaded; mainTable.setRows(mainRows()); });
+// فلتر المحافظة + مربعات حالة العنوان
+await page.click(T+' [data-flt="shopifyAddr"]'); await page.click('.et-pop [data-ms="Giza"]'); await page.click('.et-pop [data-ms="Cairo"]');
+await page.keyboard.press('Escape');
 is(await cnt()==='6','Giza+Cairo = 6 ('+await cnt()+')');
-is(await page.$eval('#tblMain th[data-fk="province"] .th-cnt',e=>e.textContent)==='2','عدّاد القمع = 2');
-is((await page.$$eval('#chipsRow-province .ms-chip',c=>c.length))===2,'2 chips تحت صف النتائج');
-const zone=await page.$eval('#chipsRow-province',e=>e.closest('.chips-zone')&&!!e.closest('.tbl-body-wrap')===false);
-is(zone,'الـ chips خارج الجدول وتحت صف النتائج');
-// tooltip
-await page.keyboard.press('Escape'); is(await page.$('.hpop')===null,'Esc بيقفل القايمة');
-await page.hover('#tblMain .th-flt[data-hflt="province"]'); await page.waitForTimeout(100);
-const tip=await page.$eval('.th-tip',e=>e.textContent).catch(()=>null);
-is(tip&&tip.includes('Giza')&&tip.includes('Cairo'),'tooltip بالقيم المحددة: '+tip);
-await page.mouse.move(5,5);
-await page.hover('#tblMain .th-flt[data-hflt="s1"]'); await page.waitForTimeout(100);
-is(await page.$('.th-tip')===null,'مفيش tooltip لو مفيش اختيار');
-// addrMode chips box <-> funnel sync
-await page.click('#clearAllBtn'); await page.waitForTimeout(100);
-is(await cnt()==='10','مسح كل الفلاتر → 10');
-is(await page.$eval('#clearAllBtn',e=>e.classList.contains('inactive')),'زرار المسح باهت');
-// sort independent
-await page.click('#tblMain th[data-col="date"]'); is(await page.$eval('#tblMain th[data-col="date"]',e=>e.classList.contains('sorted')),'ضغط اسم العمود = ترتيب');
-is(await page.$('.hpop')===null,'ترتيب مافتحش قايمة');
-await page.click('#tblMain .th-flt[data-hflt="date"]');
-is(await page.$('.hpop')!==null&&await page.$eval('.hpop',e=>e.classList.contains('wide')),'قايمة التاريخ 340');
-is(await page.$eval('#tblMain th[data-col="date"]',e=>e.classList.contains('sorted')),'فتح القمع ما لمسش الترتيب');
-// date popup within bounds
-const bounds=await page.evaluate(()=>{const p=document.querySelector('.hpop').getBoundingClientRect();return [...document.querySelectorAll('.hpop input[type=date],.hpop select')].every(i=>{const r=i.getBoundingClientRect();return r.left>=p.left-1&&r.right<=p.right+1})});
-is(bounds,'حقول التاريخ جوّه حدود القايمة');
-await page.click('.hpop [data-hpreset="today"]'); await page.waitForTimeout(100);
-is(await page.$eval('#tblMain th[data-fk="date"]',e=>e.classList.contains('flt-on')),'فترة سريعة بتلوّن القمع');
-is((await page.$$eval('#chipsSpecial .ms-chip',c=>c.map(x=>x.textContent)))[0].includes('اليوم'),'chip التاريخ باسم الفترة');
-await page.fill('.hpop [data-hdate="from"]','2026-10-09'); await page.fill('.hpop [data-hdate="to"]','2026-10-10');
-await page.waitForTimeout(100);
-const chip=(await page.$$eval('#chipsSpecial .ms-chip',c=>c.map(x=>x.textContent)))[0]||'';
-is(chip.includes('09/10/2026')&&chip.includes('10/10/2026'),'chip بصيغة dd/mm/yyyy: '+chip);
-is(await page.$eval('.hpop [data-hpreset="today"]',e=>!e.classList.contains('on')),'تعديل من/إلى شال الفترة السريعة');
-await page.selectOption('.hpop [data-hmonth]','9'); await page.selectOption('.hpop [data-hyear]','2026'); await page.waitForTimeout(100);
-is((await page.$$eval('#chipsSpecial .ms-chip',c=>c.map(x=>x.textContent)))[0].includes('سبتمبر 2026'),'شهر محدد');
-await page.click('.hpop [data-hact="dclear"]'); await page.waitForTimeout(100);
-is(await cnt()==='10'&&await page.$('#chipsSpecial .ms-chip')===null,'✕ مسح الاختيار للتاريخ');
-await page.keyboard.press('Escape');
-// search
-await page.click('#tblMain .th-flt[data-hflt="search"]');
-await page.type('#hSearchInput','59603'); await page.keyboard.press('Enter'); await page.waitForTimeout(100);
-is(await page.$('.hpop')===null,'Enter قفل القايمة');
-is(await cnt()==='1','البحث بقى والفلتر فضل: '+await cnt());
-is((await page.$eval('#chipsSpecial',e=>e.textContent)).includes('59603'),'chip البحث');
-// type & close fast (debounce race)
-await page.click('#clearAllBtn'); await page.waitForTimeout(50);
-await page.click('#tblMain .th-flt[data-hflt="search"]'); await page.type('#hSearchInput','عميل 7'); await page.mouse.click(5,300);
-await page.waitForTimeout(450);
-is(await cnt()==='1','كتابة وقفل أسرع من الـ debounce اتثبّتت: '+await cnt());
-await page.click('#tblMain .th-flt[data-hflt="search"]');
-is(await page.$eval('#hSearchInput',e=>e.value)==='عميل 7','المربع بيتفتح على القيمة المطبّقة');
-await page.keyboard.press('Escape');
-await page.click('#clearAllBtn'); await page.waitForTimeout(500);
-is(await cnt()==='10','مسح الكل وسط/بعد debounce مارجّعش البحث: '+await cnt());
-// quick clear race
-await page.click('#tblMain .th-flt[data-hflt="search"]'); await page.type('#hSearchInput','xyz'); await page.click('#clearAllBtn'); await page.waitForTimeout(600);
-is(await cnt()==='10','مسح كل الفلاتر وسط الـ debounce: '+await cnt());
-// zero results keeps table
-await page.click('#tblMain .th-flt[data-hflt="search"]'); await page.type('#hSearchInput','لا يوجد'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
-is(await page.$('#tblMain thead')!==null&&await page.$eval('#tblMain tbody .empty-row td',e=>e.colSpan>1),'صفر نتائج: الجدول وعناوينه ظاهرين والرسالة صف جواه');
-await page.click('#clearAllBtn'); await page.waitForTimeout(200);
-// addr chips box above -> funnel
-await page.evaluate(()=>msToggleItem('addrMode','district')); await page.waitForTimeout(100);
-is(await page.$eval('#tblMain th[data-fk="addrMode"]',e=>e.classList.contains('flt-on')),'اختيار من مربعات حالة العنوان بيولّع القمع');
-await page.click('#clearAllBtn');
+await page.click(T+' [data-clearall]'); is(await cnt()==='10','مسح كل الفلاتر → 10');
+await page.click('#addrChips [data-am="district"]'); await page.waitForTimeout(150);
+is(await cnt()==='5'&&await page.$eval(T+' th[data-col="addrMode"]',e=>e.classList.contains('et-flt-on')),'مربع «مطابقة كاملة» = فلتر العمود: '+await cnt());
+is(await page.$eval('#addrChips [data-am="district"]',e=>e.classList.contains('on')),'والمربع متعلّم');
+await page.click(T+' [data-clearall]'); await page.waitForTimeout(150);
+is(await page.$('#addrChips .addr-chip.on')===null,'مسح الفلاتر بيشيل علامة المربعات');
+await page.click('#addrChips [data-am-row="district,zone"]'); await page.waitForTimeout(150);
+is(await cnt()==='7','«قابل للرفع» = المطابقة + المدينة: '+await cnt());
+await page.click(T+' [data-clearall]');
+// التحديد و«رفع الكل»
+const allN=()=>page.$eval('#bulkAllCnt',e=>e.textContent), selN=()=>page.$eval('#bulkSelCnt',e=>e.textContent);
+is(await allN()==='7','«رفع الكل» = الصفوف القابلة للرفع: '+await allN());
+is(await page.$eval(T+' tbody tr:has-text("#59602") [data-selrow]',e=>e.disabled),'الصف الموقوف مقفول الشيك بوكس');
+is(await page.$eval(T+' tbody tr:has-text("#59602")',e=>e.classList.contains('row-blocked')),'وملوّن');
+await page.click(T+' [data-selall]'); await page.waitForTimeout(100);
+is(await selN()==='7','«تحديد الكل» = 7 ('+await selN()+')');
+await page.click('#clearSelBtn'); is(await selN()==='0','إلغاء التحديد');
+await page.click(T+' tbody tr:has-text("#59600") [data-selrow]');
+is(await selN()==='1'&&!(await page.$eval('#bulkBtn',e=>e.disabled)),'تحديد صف واحد بيفعّل «رفع المحدد»');
+await page.click('#bulkBtn'); await page.waitForTimeout(150);
+is(await page.$eval('#bulkAllOverlay',e=>e.classList.contains('open'))&&(await page.$eval('#bulkAllStats',e=>e.textContent)).includes('1'),'نافذة التأكيد على المحدد بس');
+await page.evaluate(()=>closeBulkAllConfirm()); await page.click('#clearSelBtn');
+// بحث برقم الأوردر والعميل
+await page.click(T+' [data-flt="orderNumber"]'); await page.fill('.et-pop [data-q]','59603'); await page.waitForTimeout(150);
+is(await cnt()==='1','بحث برقم الأوردر: '+await cnt()); await page.click(T+' [data-clearall]');
+await page.click(T+' [data-flt="customer"]'); await page.fill('.et-pop [data-q]','عميل 7'); await page.waitForTimeout(150);
+is(await cnt()==='1','بحث باسم العميل: '+await cnt()); await page.click(T+' [data-clearall]');
+is(await page.$eval(T+' thead th',e=>getComputedStyle(e).position)==='sticky','العناوين sticky');
 // ── تأكيد «المحافظة فقط» من الجدول + autofocus نافذة المنطقة (v1.37.0) ──
 console.log('\n── تأكيد المحافظة فقط · autofocus ──');
 {
-  const tr=n=>`#tblBody tr:has-text("#${n}")`;
+  const tr=n=>`${T} tbody tr:has-text("#${n}")`;
   const btn=n=>page.$(`${tr(n)} .prov-confirm-btn`);
   const modeCell=n=>page.$eval(tr(n),e=>e.querySelector('.badge')?.className||'');
   is(!!await btn(59602),'صف «المحافظة فقط» عليه زرار تأكيد');
   is(await (await btn(59602)).evaluate(e=>e.textContent.includes('تأكيد')),'نص الزرار «تأكيد»');
   is(await (await btn(59602)).evaluate(e=>!e.hasAttribute('title')),'الزرار من غير tooltip');
-  const others=await page.$$eval('#tblBody .prov-confirm-btn',b=>b.length);
+  const others=await page.$$eval(T+' tbody .prov-confirm-btn',b=>b.length);
   is(others===2,'الزرار على صف «المحافظة فقط» وصف الشك بس ('+others+')');
   is(await page.$(`${tr(59603)} .prov-confirm-btn`)===null,'صف «أكتر من مطابقة» ما فيهوش زرار');
   is((await modeCell(59602)).includes('badge-warn'),'البادج أصفر قبل التأكيد');
@@ -189,7 +147,7 @@ console.log('\n── تأكيد المحافظة فقط · autofocus ──');
   is((await x('.cross-zone')).length===2&&(await x('.cross-district')).length===1,'زرار لكل مدينة ومنطقة مقترحة');
   is((await x('.cross-more')).join('|')==='اختر محافظة أخرى|اختر مدينة أخرى|اختر منطقة أخرى','«اختر … أخرى» في التلات أعمدة');
   is(await page.$eval(`${tr(59605)} .cross-more`,e=>{const c=getComputedStyle(e);return c.borderTopWidth==='1px'&&c.fontWeight==='400'&&c.fontSize==='14px'}),'زرار القرار أزرق من غير Bold');
-  is(await page.$$eval('#tblBody .cand-stack .mini-btn.doubt',b=>b.length)===0&&(await x('.cross-district'))[0]==='الجيزه ◀ الدقي ◀ الدقي','مربعات محايدة والترتيب محافظة ◀ مدينة ◀ منطقة: '+await x('.cross-district'));
+  is(await page.$$eval(T+' tbody .cand-stack .mini-btn.doubt',b=>b.length)===0&&(await x('.cross-district'))[0]==='الجيزه ◀ الدقي ◀ الدقي','مربعات محايدة والترتيب محافظة ◀ مدينة ◀ منطقة: '+await x('.cross-district'));
   for(const [cls,mode,want] of [['cross-gov','province','{"forceProvince":true,"cityId":"g1"'],['cross-zone','zone','{"forceZone":true,"zoneId":"gz1"'],['cross-district','district','{"districtId":"gd1"']]){
     await page.click(`${tr(59605)} .${cls}`); await page.waitForTimeout(120);
     const got=await page.evaluate(()=>[JSON.stringify(districtOverride['1005']),rowAddrMode(allRows.find(r=>r.orderId==='1005')),rowUploadable(allRows.find(r=>r.orderId==='1005'))]);
@@ -235,76 +193,76 @@ console.log('\n── تأكيد المحافظة فقط · autofocus ──');
   is(await page.evaluate(()=>document.activeElement&&document.activeElement.id)==='dpSearch','الفتح من زرار الجدول بيفوكس على البحث');
   await page.evaluate(()=>closeDistrictPicker()); await page.waitForTimeout(100);
 }
-// resize drag
-const before=await page.$$eval('#tblMain colgroup col',c=>c.map(x=>parseInt(x.style.width)));
-const h=await page.$('#tblMain .col-rz[data-rz="customer"]'); const bb=await h.boundingBox();
-await page.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2); await page.mouse.down(); await page.mouse.move(bb.x+bb.width/2-120,bb.y+bb.height/2,{steps:6}); await page.mouse.up();
-const after=await page.$$eval('#tblMain colgroup col',c=>c.map(x=>parseInt(x.style.width)));
-const ci=await page.$$eval('#tblMain thead th',t=>t.findIndex(x=>x.dataset.col==='customer'));
-is(after[ci]-before[ci]===120,'سحب 120px لليسار = +120 بالظبط ('+(after[ci]-before[ci])+')');
-is(await page.$('.hpop')===null&&await page.$eval('#tblMain th[data-col="customer"]',e=>!e.classList.contains('sorted')),'السحب ما فتحش قايمة ولا رتّب');
-const saved=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('dco_col_widths')));
-is(saved.length===1&&saved[0].endsWith('_main_s1'),'العرض اتحفظ بمفتاح وضع الشحن: '+saved);
-await page.dblclick('#tblMain .col-rz[data-rz="customer"]');
-const fitW=await page.$$eval('#tblMain colgroup col',c=>c.map(x=>parseInt(x.style.width)))[ci];
-const afterFit=(await page.$$eval('#tblMain colgroup col',c=>c.map(x=>parseInt(x.style.width))))[ci];
-is(afterFit<after[ci],'دبل كليك بيصغّر كمان: '+after[ci]+' → '+afterFit);
-// last col fills card
-const gap=await page.evaluate(()=>{const t=document.getElementById('tblMain'),w=document.getElementById('tblWrap');return w.clientWidth-t.getBoundingClientRect().width});
-// نصغّر عمود بالسحب لليمين → الجدول لازم يفضل مالي الكارت (آخر عمود بيمتص الفراغ)
-{ const hh=await page.$('#tblMain .col-rz[data-rz="shopifyAddr"]'); const b2=await hh.boundingBox();
-  await page.mouse.move(b2.x+b2.width/2,b2.y+b2.height/2); await page.mouse.down(); await page.mouse.move(b2.x+b2.width/2+150,b2.y+b2.height/2,{steps:6}); await page.mouse.up(); }
-const gap2=await page.evaluate(()=>{const t=document.getElementById('tblMain'),w=document.getElementById('tblWrap');return w.clientWidth-t.getBoundingClientRect().width});
-is(Math.abs(gap2)<=2,'بعد تصغير عمود مفيش فراغ بعد آخر عمود: '+gap2);
-// refresh keeps widths
-await page.click('#mainFreshBtn'); await page.waitForTimeout(500);
-const re=(await page.$$eval('#tblMain colgroup col',c=>c.map(x=>parseInt(x.style.width))))[ci];
-is(re===afterFit,'العرض بيفضل بعد refresh: '+re);
-// sticky behavior with scroll: add many rows? check thead top stays
-// sticky under scroll
-await page.evaluate(()=>{ const c=allRows.map((r,i)=>({...r,orderId:'x'+i,orderNumber:'#7'+i})); allRows=allRows.concat(c,c.map(r=>({...r,orderId:r.orderId+'b',orderNumber:r.orderNumber+'b'}))); applyFilters(); });
-await page.waitForTimeout(200);
-const sc=await page.evaluate(()=>{const w=document.getElementById('tblWrap'); w.scrollTop=400; const th=document.querySelector('#tblMain thead th').getBoundingClientRect(), wr=w.getBoundingClientRect(); return [w.scrollHeight>w.clientHeight, Math.abs(th.top-wr.top)<=1]});
-is(sc[0]&&sc[1],'العناوين بتفضل فوق جوّه سكرول الجدول (scroll=400)',JSON.stringify(sc));
-// job switch
+// تبديل الوضع
+console.log('\n── تبديل الوضع ──');
 await page.click('#jobBtn-return'); await page.waitForTimeout(600);
-const funR=await page.$$eval('#tblMain thead .th-flt',b=>b.map(x=>x.dataset.hflt));
-is(!funR.includes('s1'),'وضع الاسترجاع: مفيش قمع حالة (مفيش عمود): '+funR);
-const colsR=await page.$$eval('#tblMain colgroup col',c=>c.length), thR=await page.$$eval('#tblMain thead th',c=>c.length);
-is(colsR===thR||colsR===0,'colgroup اتبنى من جديد لأعمدة الوضع: '+colsR+'/'+thR);
-await page.click('#jobBtn-s1'); await page.waitForTimeout(600);
-// log tab
+const colsR=await page.$$eval(TRE+' thead th',c=>c.map(x=>x.dataset.col));
+is(colsR.includes('cycle')&&colsR.includes('cod')&&!colsR.includes('s1'),'أعمدة الاسترجاع: '+colsR);
+is(await page.$(T)===null&&await page.$$eval('.et',e=>e.length)>0,'جدول الشحن اتشال واتبنى جدول الاسترجاع');
+await page.click('#jobBtn-s1'); await page.waitForSelector(T+' tbody tr:not(.et-state)'); await page.waitForTimeout(300);
+is(await rowsN()===10,'رجوع للشحن العادي');
+// السجل (server-side)
 console.log('\n── جدول السجل ──');
-await page.click('#tabLog'); await page.waitForSelector('#logTblBody tr:not(.empty-row)'); await page.waitForTimeout(500);
-const lf=await page.$$eval('#tblLog thead .th-flt',b=>b.map(x=>x.dataset.hflt));
-is(JSON.stringify(lf)==='["date","logEmp","logType","search"]','قمع السجل: '+lf);
-is(await page.$$eval('#tblLog colgroup col',c=>c.length)===10,'colgroup السجل');
-await page.click('#tblLog .th-flt[data-hflt="logType"]'); await page.click('.hpop [data-hval="skipped"]'); await page.waitForTimeout(400);
-const lastGet=[...calls].reverse().find(c=>c.a==='get_logs');
-is(lastGet.q.types==='skipped','فلتر النوع اتبعت للسيرفر (types=skipped)');
-is(await page.$('.hpop')!==null,'قايمة السجل فضلت مفتوحة');
-is(await page.$eval('#logFilteredCount',e=>e.textContent.trim())==='6','النتائج 6 من السيرفر: '+await page.$eval('#logFilteredCount',e=>e.textContent.trim()));
+const L='[data-et-id="bosta-log"]', last=a=>[...calls].reverse().find(c=>c.a===a);
+await page.click('#tabLog'); await page.waitForSelector(L+' tbody tr:not(.et-state)'); await page.waitForTimeout(400);
+const lf=await page.$$eval(L+' thead [data-flt]',b=>b.map(x=>x.dataset.flt));
+is(JSON.stringify(lf)==='["date","employee","type","orderName"]','قمع السجل: '+lf);
+is(last('get_logs').q.limit==='100'&&last('get_logs').q.offset==='0','صفحة 100');
+await page.click(L+' [data-flt="type"]'); await page.click('.et-pop [data-ms="skipped"]'); await page.waitForTimeout(700);
+is(last('get_logs').q.types==='skipped'&&last('get_logs_count').q.types==='skipped','فلتر النوع اتبعت للسيرفر وللعدّ');
+is(await page.$eval(L+' .et-results-count',e=>e.textContent.trim())==='6','النتائج 6 من السيرفر');
 await page.keyboard.press('Escape');
-await page.click('#tblLog .th-flt[data-hflt="search"]'); await page.type('#hSearchInput','59005'); await page.mouse.click(5,300); await page.waitForTimeout(300);
-const g2=[...calls].reverse().find(c=>c.a==='get_logs');
-is(g2.q.search==='59005','بحث السجل اتثبّت عند القفل السريع: '+g2.q.search);
-await page.click('#logClearAllBtn'); await page.waitForTimeout(300);
-const g3=[...calls].reverse().find(c=>c.a==='get_logs');
-is(!g3.q.search&&!g3.q.types,'مسح كل فلاتر السجل');
-await page.click('#tblLog th[data-col="employee"]'); await page.waitForTimeout(200);
-const g4=[...calls].reverse().find(c=>c.a==='get_logs');
-is(g4.q.sortBy==='employee','ترتيب السجل لسه server-side');
-const savedLog=await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('dco_col_widths')));
-is(true,'مفاتيح التخزين: '+savedLog.join(','));
-// switching tabs closes popup
-await page.click('#tblLog .th-flt[data-hflt="logEmp"]'); await page.click('#tabMain'); 
-is(await page.$('.hpop')===null,'تغيير التاب قفل القايمة');
+await page.click(L+' [data-flt="employee"]'); await page.click('.et-pop [data-ms="Sara"]'); await page.waitForTimeout(700);
+is(last('get_logs').q.employees==='Sara','فلتر الموظف بأسماء get_employees');
+await page.keyboard.press('Escape');
+await page.click(L+' [data-flt="orderName"]'); await page.fill('.et-pop [data-q]','59005'); await page.waitForTimeout(1000);
+is(last('get_logs').q.search==='59005','البحث اتبعت: '+last('get_logs').q.search);
+await page.keyboard.press('Escape');
+await page.click(L+' [data-flt="date"]'); await page.click('.et-pop [data-preset="today"]'); await page.waitForTimeout(700);
+is(!!last('get_logs').q.dateFrom&&last('get_logs').q.dateFrom===last('get_logs').q.dateTo,'فلتر التاريخ: dateFrom/dateTo');
+await page.keyboard.press('Escape');
+await page.click(L+' [data-clearall]'); await page.waitForTimeout(700);
+const g3=last('get_logs').q; is(!g3.search&&!g3.types&&!g3.employees&&!g3.dateFrom,'مسح كل فلاتر السجل');
+await page.click(L+' th [data-sort="employee"]'); await page.waitForTimeout(400);
+is(last('get_logs').q.sortBy==='employee'&&last('get_logs').q.sortDir==='asc','الترتيب server-side');
+const exp=page.waitForEvent('download',{timeout:4000}).catch(()=>null);
+await page.click(L+' [data-et-act="export"]'); await page.waitForTimeout(500);
+is(!!last('get_logs_export'),'تصدير السجل بينده get_logs_export');
+// قاموس العناوين
+console.log('\n── قاموس العناوين ──');
+const A='[data-et-id="bosta-alias"]';
+await page.click('#tabAliases'); await page.waitForSelector(A+' tbody tr:not(.et-state)'); await page.waitForTimeout(200);
+is(await page.$$eval(A+' tbody tr:not(.et-state)',r=>r.length)===2,'صفّين في القاموس');
+await page.click(A+' [data-flt="createdBy"]'); await page.click('.et-pop [data-ms="Sara"]'); await page.keyboard.press('Escape');
+is(await page.$eval(A+' .et-results-count',e=>e.textContent)==='1','فلتر «أضافها»');
+await page.click(A+' [data-clearall]');
+await page.click(A+' tbody tr:has-text("فليمنج") [data-et-act="del"]'); await page.waitForTimeout(200);
+is(await page.evaluate(()=>document.getElementById('askOverlay').classList.contains('open')&&document.activeElement.id==='askCancel'),'نافذة تأكيد الحذف · الإلغاء هو الافتراضي');
+await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+is(!last('delete_alias'),'Escape = مفيش حذف');
+await page.click(A+' tbody tr:has-text("فليمنج") [data-et-act="del"]'); await page.click('#askOk'); await page.waitForTimeout(300);
+is(!!last('delete_alias'),'زرار الحذف بينده delete_alias');
+await page.click('#tabMain'); await page.waitForTimeout(300);
+// تأكيد الأفعال اللي مالهاش رجعة
+console.log('\n── تأكيد إلغاء الشحنة وإعادة الرفع ──');
+const askOpen=()=>page.$eval('#askOverlay',e=>e.classList.contains('open'));
+await page.evaluate(()=>{ cancelShipment('111','1000','#59600'); }); await page.waitForTimeout(150);
+is(await askOpen()&&(await page.$eval('#askLead',e=>e.textContent)).includes('111'),'إلغاء الشحنة بيسأل ويسمّي رقم التتبع');
+await page.click('#askCancel'); await page.waitForTimeout(200);
+is(!last('cancel_re'),'«إلغاء» = مفيش نداء لبوسطة');
+await page.evaluate(()=>{ cancelShipment('111','1000','#59600'); }); await page.click('#askOk'); await page.waitForTimeout(300);
+is(!!last('cancel_re'),'«إلغاء الشحنة» بينده cancel_re');
+await page.evaluate(()=>{ redo.look={orderName:'#59600',jobType:'s1',cancel:['222'],blocked:null}; redo.row=allRows[0]; submitRedo(); }); await page.waitForTimeout(150);
+is(await askOpen()&&(await page.$eval('#askLines',e=>e.textContent)).includes('222'),'إعادة الرفع بتسمّي الشحنة اللي هتتلغي');
+await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+is(!(await askOpen())&&!last('reupload'),'Escape = مفيش إعادة رفع');
+await page.evaluate(()=>{ redo.look=null; redo.row=null; });
 // ── بنود خاصة بهب المخزن (الصفحة نسخة متطابقة بالبايت مع هب الشحن — اللي بيختلف جاي من hub-config/core) ──
 is((await page.title()).includes('رفع بوسطة') && (await page.title()).includes('مركز عمليات المخزن'),'عنوان التاب باسم مركز المخزن (ECO_HUB.name)',await page.title());
 is(await page.evaluate(()=>ECO_HUB.isBusy()===false),'حارس الدفعة: ECO_HUB.isBusy() = false وقت الراحة');
 is(await page.evaluate(()=>{ uploadRunning=true; const b=ECO_HUB.isBusy(); uploadRunning=false; return b; }),'🔴 والخروج التلقائي موقوف وقت الرفع: ECO_HUB.isBusy() = true لما uploadRunning');
 const auths=[]; page.on('request',r=>{ if(/workers\.dev/.test(r.url())&&r.method()!=='OPTIONS') auths.push(r.headers()['authorization']); });
-await page.reload(); await page.waitForSelector('#tblBody tr:not(.empty-row)',{timeout:8000}); await page.waitForTimeout(500);
+await page.reload(); await page.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await page.waitForTimeout(500);
 const SEC=await page.evaluate(()=>localStorage.getItem('warehouse_ops_worker_secret'));
 is(auths.length>0&&SEC&&auths.every(a=>a==='Bearer '+SEC),'🔴 كل النداءات بسر مجموعة المخزن بالظبط',JSON.stringify(auths.slice(0,2)));
 is(await page.evaluate(()=>getSecret()===localStorage.getItem('warehouse_ops_worker_secret')),'السر من مفتاح المخزن `warehouse_ops_worker_secret`');
@@ -316,45 +274,53 @@ console.log('\n── رفع بوسطة: كاش الصفوف + الوحدة ال
   const g = (extra) => calls.filter(c=>c.a==='get_orders'&&(!extra||extra(c)));
   const a = await mk(); const p = a.page;
   calls.length = 0;
-  await p.goto(BASE+'/Bosta-Orders-Upload.html'); await p.waitForSelector('#tblBody tr:not(.empty-row)',{timeout:8000}); await p.waitForTimeout(700);
+  await p.goto(BASE+'/Bosta-Orders-Upload.html'); await p.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await p.waitForTimeout(700);
   is(g().length===1,'أول فتح: نداء `get_orders` واحد',String(g().length));
   is(await p.$('#mainFresh .eco-qref')!==null&&await p.$('#mainFresh .eco-agebox')!==null,'🔴 زرار التحديث و«آخر تحديث منذ:» بنفس ماركب صف الرئيسية (`.eco-qref` + `.eco-agebox`)');
   is(await p.$('#mainFresh .eco-rbtn-badge, #mainRefreshBtn')===null,'⛔ بلا بادج رقم ولا زرار `eco-rbtn` القديم');
   is((await p.$eval('#mainFreshBtn',e=>e.textContent.replace(/\s/g,'')))==='↻تحديث','نص الزرار «↻ تحديث»');
-  is(await p.$$eval('.tbl-bar-left .act-btn',b=>b.filter(x=>x.textContent.includes('تحديث')&&x.getAttribute('onclick')?.includes('loadOrders')).length)===0,'⛔ زرار «↺ تحديث» المكرر في صف جدول الرفع اتشال');
+  is(await p.$$eval('#panelMain button',b=>b.filter(x=>x.textContent.includes('↺')).length)===0,'⛔ مفيش زرار «↺ تحديث» مكرر في صف جدول الرفع');
   is(await p.$eval('#mainFresh',e=>/age-(fresh|ok)/.test(e.className)),'الوحدة بلون مرحلة العمر بعد الجلب');
-  await p.reload(); await p.waitForSelector('#tblBody tr:not(.empty-row)',{timeout:8000}); await p.waitForTimeout(900);
+  await p.reload(); await p.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await p.waitForTimeout(900);
   is(g().length===1,'🔴 الفتح التاني (كاش < ١٠ د) = صفر نداء `get_orders` جديد',String(g().length));
   is((await p.$eval('#mainFreshAgo',e=>e.textContent)).trim()!=='لسه ما اتحدّثش','الختم من الكاش (بوقته الحقيقي)');
   const KEY = await p.evaluate(()=>ECO_CACHE_UPLOAD_ROWS.s1);
   await p.evaluate((k)=>{ const c=JSON.parse(sessionStorage.getItem(k)); c.at=new Date(Date.now()-11*60000).toISOString(); sessionStorage.setItem(k,JSON.stringify(c)); },KEY);
-  await p.reload(); await p.waitForSelector('#tblBody tr:not(.empty-row)',{timeout:8000}); await p.waitForTimeout(700);
+  await p.reload(); await p.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await p.waitForTimeout(700);
   is(g().length===2,'كاش أقدم من ١٠ دقايق = جلب جديد',String(g().length));
   // زرار «تحديث» = جلب بـ refresh=1
   await p.click('#mainFreshBtn'); await p.waitForTimeout(900);
   is(g(c=>c.q.refresh==='1').length>=1,'زرار «تحديث» بيجيب بـ `refresh=1` (تجاوز كاش الـ Worker)');
   // 🔴 خيار ب: الرفع من عرض الكاش بيجيب نسخة طازة ويقارن — الأوردر اتغيّرت حالته فبيوقف
-  await p.reload(); await p.waitForSelector('#tblBody tr:not(.empty-row)',{timeout:8000}); await p.waitForTimeout(700);
+  await p.reload(); await p.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await p.waitForTimeout(700);
   calls.length = 0;
   rows[0].alreadyUploaded = true;
-  await p.evaluate((id)=>{ selected.add(id); }, rows[0].orderId);
-  await p.evaluate(()=>{ startUpload(); }); await p.waitForTimeout(1200);
+  await p.evaluate(()=>{ startUpload([allRows[0]]); }); await p.waitForTimeout(1200);
   is(g(c=>c.q.refresh==='1').length===1,'🔴 قبل الرفع: جلب طازة (`refresh=1`) للتأكد',JSON.stringify(calls.map(c=>c.a)));
   is(!calls.some(c=>c.a==='upload'),'🔴 الأوردر اتغيّر (`alreadyUploaded`) = **صفر نداء رفع**');
-  is(await p.evaluate(()=>selected.size===0),'التحديد اتمسح والقايمة اتحدّثت — الموظف يراجع ويختار تاني');
+  is(await p.evaluate(()=>mainTable.selected().length===0&&!mainTable.rows().some(r=>r.orderId===allRows[0].orderId)),'القايمة اتحدّثت والأوردر المرفوع خرج منها');
   is((await p.$eval('.toast-container',e=>e.textContent)).includes('اتغيّرت'),'توست بيقول إن الحالة اتغيّرت');
   rows[0].alreadyUploaded = undefined; delete rows[0].alreadyUploaded;
   await a.ctx.close();
   // مفيش تغيير → بيكمّل (وبعد جلب طازة واحد بس)
   const b = await mk(); const q = b.page;
-  await q.goto(BASE+'/Bosta-Orders-Upload.html'); await q.waitForSelector('#tblBody tr:not(.empty-row)',{timeout:8000}); await q.waitForTimeout(500);
-  await q.reload(); await q.waitForSelector('#tblBody tr:not(.empty-row)',{timeout:8000}); await q.waitForTimeout(700);
+  await q.goto(BASE+'/Bosta-Orders-Upload.html'); await q.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await q.waitForTimeout(500);
+  await q.reload(); await q.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await q.waitForTimeout(700);
   calls.length = 0;
-  await q.evaluate((id)=>{ selected.add(id); }, rows[1].orderId);
-  await q.evaluate(()=>{ startUpload(); }); await q.waitForTimeout(1200);
+  await q.evaluate(()=>{ startUpload([allRows[1]]); }); await q.waitForTimeout(1200);
   is(g(c=>c.q.refresh==='1').length===1,'مفيش تغيير: جلب طازة واحد قبل الرفع',JSON.stringify(calls.map(c=>c.a)));
   is(!(await q.$eval('.toast-container',e=>e.textContent)).includes('اتغيّرت'),'ومفيش تحذير تغيّر — الرفع بيكمّل');
   await b.ctx.close();
+}
+if (process.env.ECO_SUITE) {
+  console.log('\n── فحص المحرّك العام (suite.mjs) ──');
+  const { checkTables } = await import(path.join(process.env.ECO_SUITE, 'suite.mjs'));
+  const c = await mk();
+  await c.page.goto(BASE+'/Bosta-Orders-Upload.html'); await c.page.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)'); await c.page.waitForTimeout(800);
+  let r = await checkTables(c.page, { ids:['bosta-upload-s1'] }); pass+=r.pass; fail+=r.fail;
+  await c.page.click('#tabAliases'); await c.page.waitForTimeout(600);
+  r = await checkTables(c.page, { ids:['bosta-alias'] }); pass+=r.pass; fail+=r.fail;
+  errs.push(...c.errs); await c.ctx.close();
 }
 is(errs.length===0,'صفر أخطاء كونسول',errs.join(' | '));
 console.log(`\n${pass} ✅  ${fail} ❌`); await browser.close(); server.close(); process.exit(fail?1:0);
