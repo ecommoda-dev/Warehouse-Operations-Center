@@ -764,7 +764,6 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
   border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.8;}
 .cand-stack{display:flex;flex-direction:column;align-items:center;gap:6px;}
 .cand-btn{display:block;width:100%;min-width:150px;max-width:230px;white-space:normal;line-height:1.55;}
-.cand-btn small{display:block;font-weight:600;color:var(--text-secondary);}
 .mini-btn.doubt{border-color:var(--amber);color:var(--amber);background:var(--amber-light);}
 .dup-list{max-height:300px;overflow-y:auto;font-size:12.5px;line-height:1.9;}
 .dup-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 0;}
@@ -988,7 +987,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
         </div>
         <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>✓ <b>تأكيد المحافظة من الجدول على صفوف «المحافظة خطأ غالباً»:</b> لو المحافظة الحالية صح، اضغط «✓ تأكيد (اسم المحافظة)» جنب البادج بدل فتح نافذة اختيار المنطقة. نفس أثر «ارفع على المحافظة فقط»، ومعاه «↩ تراجع». الصف بينتقل لفلتر «المحافظة فقط».</span></li>
-          <li class="cl-item"><span class="cl-tag new">جديد</span><span>❓ <b>الاحتمالات المتعددة بتتختار من الجدول:</b> في عمود «منطقة بوسطة» أول 3 احتمالات، وتحت كل واحد الكلمة اللي طابقت. اضغط على المنطقة، أو زرار المدينة في عمود «مدينة بوسطة»، أو «غير كده…» للنافذة. معاه «↩ تراجع». ⚠️ راجع الكلمة المطابقة — ممكن تكون اسم شارع. «المدينة فقط» محتاج Worker v2.35.0.</span></li>
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>❓ <b>الاحتمالات المتعددة بتتختار من الجدول:</b> في عمود «منطقة بوسطة» أول 3 احتمالات. اضغط على المنطقة، أو زرار المدينة في عمود «مدينة بوسطة»، أو «اختر منطقة أخرى» / «اختر مدينة أخرى». معاه «↩ تراجع». ⚠️ راجع العنوان — الاحتمال ممكن يكون جاي من اسم شارع. «المدينة فقط» محتاج Worker v2.35.0.</span></li>
         </ul>
       </div>
       <div class="cl-version-block">
@@ -4429,8 +4428,8 @@ function addrModeCell(r) {
   return badge;
 }
 // ── ❓ احتمالات متعددة من الجدول (طلب أحمد 23-12-2026) ──────
-// أول 3 احتمالات، وتحت كل واحد الكلمة اللي طابقت — الاحتمال ممكن يكون غلط (اسم شارع)، فالموظف
-// لازم يشوف طابق إيه، ومعاه «غير كده…» للنافذة. «المدينة فقط» محتاج `zoneId` من الـ Worker
+// أول 3 احتمالات (من غير سطر «طابق …» — طلب أحمد)، ومعاهم «اختر منطقة/مدينة أخرى».
+// «المدينة فقط» محتاج `zoneId` من الـ Worker
 // (v2.35.0) — على نسخة أقدم الزرار بيختفي بس.
 const CAND_MAX = 3;
 function candidateStack(r) {
@@ -4439,10 +4438,10 @@ function candidateStack(r) {
   const shown = r.candidates.slice(0, CAND_MAX);
   const districts = shown.map(c => `<button class="mini-btn doubt cand-btn" ${click(`pickCandidateFromTable('${oid}','${jsq(c.id)}')`)}>`
     + `${esc(displayName(c.name, c.nameAr))}${c.zone ? ` · ${esc(displayName(c.zone, c.zoneAr))}` : ''}`
-    + `<small>طابق «${esc(c.matchedText || '')}»</small></button>`);
+    + `</button>`);
   const more = r.candidates.length - shown.length;
   return `<div class="cand-stack">${districts.join('')}`
-    + `<button class="mini-btn cand-more" ${click(`openDistrictPicker('${oid}')`)}>غير كده…${more > 0 ? ` (+${more})` : ''}</button></div>`;
+    + `<button class="mini-btn cand-more" ${click(`openDistrictPicker('${oid}','district')`)}>اختر منطقة أخرى${more > 0 ? ` (+${more})` : ''}</button></div>`;
 }
 // أزرار «المدينة فقط» بتاعة الاحتمالات — مكانها عمود «مدينة بوسطة» (طلب أحمد 23-12-2026)
 function candidateZoneStack(r) {
@@ -4450,10 +4449,10 @@ function candidateZoneStack(r) {
   const oid = jsq(r.orderId);
   const zones = [...new Map((r.candidates || []).slice(0, CAND_MAX).filter(c => c.zoneId)
     .map(c => [c.zoneId, c])).values()];
-  if (!zones.length) return '';
   return `<div class="cand-stack">${zones.map(c =>
     `<button class="mini-btn cand-zone" onclick="event.stopPropagation();pickCandidateZoneFromTable('${oid}','${jsq(c.zoneId)}')">`
-    + `🗺️ ${esc(displayName(c.zone, c.zoneAr))} فقط</button>`).join('')}</div>`;
+    + `🗺️ ${esc(displayName(c.zone, c.zoneAr))} فقط</button>`).join('')}`
+    + `<button class="mini-btn cand-more-city" onclick="event.stopPropagation();openDistrictPicker('${oid}','zone')">اختر مدينة أخرى</button></div>`;
 }
 function candidateCity(r) {
   return { cityId: r.cityId, cityName: r.cityName, cityNameAr: r.cityNameAr || '' };
@@ -5264,7 +5263,7 @@ async function openDistrictPicker(orderId, openList) {
   }
   await loadDpCity(effCity(r).cityId);
   // قايمة المناطق مفتوحة من أول لحظة لو الطلب جاي من زرار «▾» في الجدول
-  if (openList === 'district' && dpOrderId === orderId && dpPickOpen !== 'district') dpPickToggle('district');
+  if ((openList === 'district' || openList === 'zone') && dpOrderId === orderId && dpPickOpen !== openList) dpPickToggle(openList);
 }
 
 // تحميل مناطق مدينة معيّنة جوّه النافذة
