@@ -964,11 +964,11 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
   <div id="headerMount"></div>
 
     <div class="main-tabs-bar" id="mainTabsBar">
-    <button class="main-tab-btn active" id="tabMain" onclick="switchMainTab('main')">🚚 الرفع</button>
-    <!-- 🔁 «إعادة رفع» (طلب أحمد 27-09-2026) — نفس جدول «الرفع» بالحرف
-         (`#panelMain`)، مقصور على الأوردرات اللي اترفعت قبل كده. التفاصيل
-         عند `UPLOAD_TABS`. -->
-    <button class="main-tab-btn" id="tabReupload" onclick="switchMainTab('reupload')">🔁 إعادة رفع</button>
+    <button class="main-tab-btn active" id="tabMain" onclick="switchMainTab('main')">🚚 جاهز للرفع</button>
+    <!-- 🔁 «جاهز لإعادة الرفع» (طلب أحمد 27-09-2026 · الاسم 23-12-2026) — نفس جدول
+         «جاهز للرفع» (`#panelMain`)، مقصور على الأوردرات اللي اترفعت قبل كده.
+         التفاصيل عند `UPLOAD_TABS`. -->
+    <button class="main-tab-btn" id="tabReupload" onclick="switchMainTab('reupload')">🔁 جاهز لإعادة الرفع</button>
     <button class="main-tab-btn" id="tabLog" onclick="switchMainTab('log')">📜 سجل العمليات</button>
     <!-- 📖 «قاموس العناوين» (طلب أحمد 07-12-2026) — مرادفات يدوية للمطابقة (فليمنج = فليمينج).
          التخزين في الـ Worker (D1) فالقاموس **واحد** للهبّين. التفاصيل عند `§ALIASES`. -->
@@ -991,6 +991,8 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
           <span class="cl-ver-date">23-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>أسماء تابين الرفع اتغيّرت:</b> «الرفع» بقى <b>«جاهز للرفع»</b>، و«إعادة رفع» بقى <b>«جاهز لإعادة الرفع»</b>.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>عمود «حالة الرفع» اتشال من «جاهز للرفع» لأن قيمته كانت ثابتة («لم يتم الرفع»). لسه ظاهر في «جاهز لإعادة الرفع» ومعاه رقم التتبع، ولسه في ملف التصدير.</span></li>
           <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span><b>ترتيب الأسماء في الأزرار بقى المحافظة ◀ المدينة ◀ المنطقة</b> (كان مقلوب)، وخط أزرار «✓ تأكيد …» و«اختر … أخرى» اتكبّر.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>مربعات أسماء المحافظة والمدينة والمنطقة بقت كلها بتصميم واحد محايد</b>، والفاصل بين الأسماء «◀»، وأزرار «✓ تأكيد …» و«اختر … أخرى» بقت زرقا ومن غير Bold.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>🟠 <b>اقتراحات «المحافظة خطأ غالباً» بقت أزرار في التلات أعمدة:</b> «(محافظة) فقط» · «(مدينة) فقط» · المنطقة، ومعاها «اختر محافظة / مدينة / منطقة أخرى» و«↩ تراجع». مفيش أي اختيار تلقائي. اختيار محافظة تانية بيعدّل محافظة الأوردر على شوبيفاي بعد الرفع زي التعديل من النافذة. زرار المدينة من اقتراح منطقة محتاج Worker v2.37.0.</span></li>
@@ -1652,6 +1654,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
             <li><strong>منتقي المحافظة جوّه صف بوسطة نفسه</strong> — نفس الخانة اللي بتعرض المحافظة هي اللي بتغيّرها، مش صف تاني تحت. لو غيّرتها، الرفع بيتبعت عليها هي — وعمود «محافظة بوسطة» في الجدول بيوريها بعلامة ✎. اقتراحات المحافظات التانية بتتحط فوق القايمة، والضغط عليها بيغيّر المحافظة والمنطقة مع بعض.</li>
             <li>أي صف ينفع يتفتح بزرار <em>اختر المنطقة</em> — والنافذة فيها <strong>✅ تأكيد العنوان مظبوط</strong> و<strong>🗺️ ارفع على المدينة فقط</strong> و<strong>🏙️ ارفع على المحافظة فقط</strong> (الاتنين دول بيثبّتوا الصف على الدرجة دي حتى لو المطابقة نجحت وقت الرفع). الضغط على أي منهم بيقفل النافذة على طول بالاختيار المطبَّق. زرار <strong>إلغاء</strong> الأحمر بيقفل النافذة من غير أي فعل إضافي.</li>
             <li>✅ <strong>«تأكيد العنوان مظبوط» شغّال فقط لما العنوان كامل بالتلات خانات</strong> (المحافظة · المدينة · المنطقة) — يعني فيه <strong>منطقة سارية</strong> هتتبعت لبوسطة، سواء المطابقة التلقائية لقتها أو الموظف اختارها. مقفول على الصف اللي لسه محتاج قرار (❓ أكتر من مطابقة · 🏙️ المحافظة فقط · 🟠 المحافظة مشكوك فيها)، ومقفول كمان بعد التثبيت على المدينة أو المحافظة — دول <strong>درجة أقل</strong> ومفيش منطقة بتتبعت معاهم. والسبب في كل الحالات مكتوب في <strong>عنوان النافذة</strong> («حالة العنوان: …»).</li>
+            <li>الجدول له تابين: <strong>جاهز للرفع</strong> (لم يتم رفعه) و<strong>جاهز لإعادة الرفع</strong> (مرفوع قبل كده — وفيه عمود «حالة الرفع» ورقم التتبع، وأي رفع منه بيعدّي على تأكيد الشحنة المكررة).</li>
             <li>الموظف يحدد الأوردرات ويضغط <strong>رفع المحدد</strong>، أو يضغط <strong>⬆ رفع الكل</strong> اللي بيحدد <strong>كل المعروض حسب الفلتر الحالي</strong> (والعدد مكتوب جوّه الزرار). <strong>الزرارين بيوقفوا على نفس نافذة التأكيد</strong> — فيها مربعات بتقول هيترفع كام أوردر من كل <strong>حالة عنوان</strong>، ونوع الشحنة في ترويسة النافذة. صفوف 🟠 <strong>المحافظة مشكوك فيها مستثناة من «رفع الكل»</strong> — تتحدد بالإيد بعد المراجعة. والأوردر المرفوع قبل كده بيطلب تأكيد صريح تاني.</li>
             <li>الرفع بيحصل على دفعات، وكل صف بيجيب نتيجته الخاصة ومعاه رقم تتبعه.</li>
             <li>بعد كل نجاح: اللي في عمود «بيكتب إيه» في جدول الأوضاع فوق — بيختلف بالوضع.</li>
@@ -2782,18 +2785,19 @@ let currentTab = 'main';
 // والموظف واقف على تاب السجل.
 let currentUploadTab = 'main';
 
-// 🔴 تاب «الرفع» وتاب «إعادة رفع» (طلب أحمد 27-09-2026) — **جدول واحد
+// 🔴 تاب «جاهز للرفع» وتاب «جاهز لإعادة الرفع» (طلب أحمد 27-09-2026) — **جدول واحد
 //    ونطاقين**، مش نسختين من الجدول. الاتنين بيعرضوا `#panelMain` بنفس
 //    الفلاتر والأعمدة ونفس مسار الرفع؛ الفرق الوحيد هو **الصفوف**:
-//      · «الرفع»      → `!alreadyUploaded` (لم يتم الرفع)
-//      · «إعادة رفع»  → `alreadyUploaded`  (مرفوع قبل كده)
+//      · «جاهز للرفع»        → `!alreadyUploaded` (لم يتم الرفع)
+//      · «جاهز لإعادة الرفع» → `alreadyUploaded`  (مرفوع قبل كده)
 //    ⛔ نسخة تانية من الجدول كانت هتفترق مع أول تعديل (درس R1).
 //    ⚠️ و`alreadyUploaded` هو **نفس** العلم اللي بيحرّك نافذة «مرفوع قبل
-//       كده» في الرفع (`pendingUpload.dups`)، فأي رفع من تاب «إعادة رفع»
+//       كده» في الرفع (`pendingUpload.dups`)، فأي رفع من تاب «جاهز لإعادة الرفع»
 //       لسه بيعدّي على التأكيد الصريح بتاع الشحنة المكررة — ده الحارس
 //       الحقيقي على الفلوس، والتاب نفسه ترتيب عرض بس.
 //    ⚠️ وفلتر «حالة الرفع» اتشال من اللوحة — جوّه أي تاب قيمته ثابتة،
-//       فالفلتر بقى اختيار مالوش أثر. العمود نفسه (`rowUpLabel`) فضل.
+//       فالفلتر بقى اختيار مالوش أثر. العمود نفسه (`rowUpLabel`) بيظهر في
+//       «جاهز لإعادة الرفع» بس (23-12-2026)، والتصدير فيه العمود دايمًا.
 const UPLOAD_TABS = {
   main:     r => !r.alreadyUploaded,
   reupload: r => !!r.alreadyUploaded,
@@ -3122,6 +3126,10 @@ function switchMainTab(tab) {
 // في التابين.
 function onUploadTabChanged() {
   selected.clear();
+  // الأعمدة بتختلف بين التابين. الجسم بيتفضّى الأول عشان قياس عروض الأعمدة
+  // مايتعملش على صفوف التاب اللي فات (عددها خانات مختلف).
+  document.getElementById('tblBody').innerHTML = '';
+  renderTableHead();
   rebuildProvinceItems();
   renderChips();
   applyFilters();
@@ -3971,7 +3979,7 @@ function makeColRz(cfg) {
   const inst = { tableId: cfg.tableId, down, move, end, fit, onResize, maybeInit, reset, attach, ready: () => S.ready, apply, owns: el => !!tbl() && tbl().contains(el) };
   COL_INSTANCES.push(inst); return inst;
 }
-const colMain = makeColRz({ tableId: 'tblMain', wrapId: 'tblWrap', lsName: () => 'main_' + currentJobKey });
+const colMain = makeColRz({ tableId: 'tblMain', wrapId: 'tblWrap', lsName: () => 'main_' + currentJobKey + (currentUploadTab === 'main' ? '' : '_reupload') });
 const colLog  = makeColRz({ tableId: 'tblLog',  wrapId: 'logTblWrap', lsName: () => 'log' });
 const colOf = el => COL_INSTANCES.find(i => i.owns(el));
 document.addEventListener('pointerdown', e => {
@@ -4705,7 +4713,9 @@ function tableColumns() {
         : `<span class="badge badge-info">${esc(r.s1 || '—')}</span>` });
   }
 
-  cols.push({ key: 'upLabel', label: 'حالة الرفع', sort: 'upLabel', cell: upCell });
+  // «حالة الرفع» في «جاهز لإعادة الرفع» بس — في «جاهز للرفع» قيمتها ثابتة
+  // («لم يتم الرفع») فالعمود كان مساحة ضايعة (طلب أحمد 23-12-2026).
+  if (currentUploadTab !== 'main') cols.push({ key: 'upLabel', label: 'حالة الرفع', sort: 'upLabel', cell: upCell });
   return cols;
 }
 
@@ -7306,7 +7316,7 @@ document.getElementById('headerMount').innerHTML = ecoHeader({
   session:  ecoSession,
   extras: `
     <div class="active-tab-chip" id="activeTabChip" onclick="toggleTabChipMenu(event)">
-      <span id="activeTabChipLabel">🚚 الرفع</span><span class="chip-arrow">▾</span>
+      <span id="activeTabChipLabel">🚚 جاهز للرفع</span><span class="chip-arrow">▾</span>
       <div class="tab-chip-menu" id="tabChipMenu"></div>
     </div>`,
 });
