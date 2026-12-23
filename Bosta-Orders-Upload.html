@@ -768,7 +768,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .cand-btn{display:block;width:100%;min-width:150px;max-width:230px;white-space:normal;line-height:1.55;}
 .mini-btn.doubt{border-color:var(--amber);color:var(--amber);background:var(--amber-light);}
 /* أزرار القرار (تأكيد المحافظة · «اختر … أخرى») — أزرق ومن غير Bold، تتميّز عن مربعات الأسماء (طلب أحمد 23-12-2026) */
-.mini-btn.act-strong{border:1px solid var(--accent);color:var(--accent);background:var(--surface);font-weight:400;}
+.mini-btn.act-strong{border:1px solid var(--accent);color:var(--accent);background:var(--surface);font-weight:400;font-size:14px;}
 .mini-btn.act-strong:hover{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-light);}
 .dup-list{max-height:300px;overflow-y:auto;font-size:12.5px;line-height:1.9;}
 .dup-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 0;}
@@ -991,6 +991,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
           <span class="cl-ver-date">23-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span><b>ترتيب الأسماء في الأزرار بقى المحافظة ◀ المدينة ◀ المنطقة</b> (كان مقلوب)، وخط أزرار «✓ تأكيد …» و«اختر … أخرى» اتكبّر.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>مربعات أسماء المحافظة والمدينة والمنطقة بقت كلها بتصميم واحد محايد</b>، والفاصل بين الأسماء «◀»، وأزرار «✓ تأكيد …» و«اختر … أخرى» بقت زرقا ومن غير Bold.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>🟠 <b>اقتراحات «المحافظة خطأ غالباً» بقت أزرار في التلات أعمدة:</b> «(محافظة) فقط» · «(مدينة) فقط» · المنطقة، ومعاها «اختر محافظة / مدينة / منطقة أخرى» و«↩ تراجع». مفيش أي اختيار تلقائي. اختيار محافظة تانية بيعدّل محافظة الأوردر على شوبيفاي بعد الرفع زي التعديل من النافذة. زرار المدينة من اقتراح منطقة محتاج Worker v2.37.0.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>زرار التأكيد على صفوف «المحافظة فقط» بقى فيه اسم المحافظة.</span></li>
@@ -4445,7 +4446,7 @@ function candidateStack(r) {
   const click = fn => `onclick="event.stopPropagation();${fn}"`;
   const shown = r.candidates.slice(0, CAND_MAX);
   const districts = shown.map(c => `<button class="mini-btn cand-btn" ${click(`pickCandidateFromTable('${oid}','${jsq(c.id)}')`)}>`
-    + `${esc(displayName(c.name, c.nameAr))}${c.zone ? ` ◀ ${esc(displayName(c.zone, c.zoneAr))}` : ''}`
+    + `${c.zone ? `<bdi>${esc(displayName(c.zone, c.zoneAr))}</bdi> ◀ ` : ''}<bdi>${esc(displayName(c.name, c.nameAr))}</bdi>`
     + `</button>`);
   const more = r.candidates.length - shown.length;
   return `<div class="cand-stack">${districts.join('')}`
@@ -4506,9 +4507,9 @@ function crossUnique(list, key) {
   return [...m.values()].slice(0, CAND_MAX);
 }
 // اسم المحافظة جنب الزرار بس لما الاقتراحات من أكتر من محافظة
-function crossGovSuffix(r, c) {
+function crossGovPrefix(r, c) {
   return new Set(r.crossCity.map(x => x.cityId)).size > 1
-    ? ` ◀ ${esc(displayName(c.cityName, c.cityNameAr))}` : '';
+    ? `<bdi>${esc(displayName(c.cityName, c.cityNameAr))}</bdi> ◀ ` : '';
 }
 function crossBtn(r, kind, c, id, cls, label) {
   return `<button class="mini-btn ${cls}" onclick="event.stopPropagation();pickCrossFromTable('${jsq(r.orderId)}','${kind}','${jsq(c.cityId)}','${jsq(id)}')">${label}</button>`;
@@ -4527,14 +4528,14 @@ function crossZoneStack(r) {
   const zones = crossUnique(r.crossCity.filter(c => c.zoneId), c => `${c.cityId}|${c.zoneId}`);
   return `<div class="cand-stack">${zones.map(c =>
     crossBtn(r, 'zone', c, c.zoneId, 'cross-zone',
-      `🗺️ ${esc(displayName(c.zone, c.zoneAr))} فقط${crossGovSuffix(r, c)}`)).join('')}`
+      `🗺️ ${crossGovPrefix(r, c)}<bdi>${esc(displayName(c.zone, c.zoneAr))}</bdi> فقط`)).join('')}`
     + crossMoreBtn(r, 'zone', 'اختر مدينة أخرى') + '</div>';
 }
 function crossDistrictStack(r) {
   const districts = crossUnique(r.crossCity.filter(c => c.kind === 'district'), c => `${c.cityId}|${c.districtId}`);
   return `<div class="cand-stack">${districts.map(c =>
     crossBtn(r, 'district', c, c.districtId, 'cand-btn cross-district',
-      `${esc(displayName(c.districtName, c.districtNameAr))}${c.zone ? ` ◀ ${esc(displayName(c.zone, c.zoneAr))}` : ''}${crossGovSuffix(r, c)}`)).join('')}`
+      `${crossGovPrefix(r, c)}${c.zone ? `<bdi>${esc(displayName(c.zone, c.zoneAr))}</bdi> ◀ ` : ''}<bdi>${esc(displayName(c.districtName, c.districtNameAr))}</bdi>`)).join('')}`
     + crossMoreBtn(r, 'district', 'اختر منطقة أخرى') + '</div>';
 }
 function pickCrossFromTable(orderId, kind, cityId, id) {
