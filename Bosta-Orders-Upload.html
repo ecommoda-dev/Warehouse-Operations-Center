@@ -797,6 +797,52 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
   border-radius:var(--radius);margin-bottom:12px;}
 .job-btns{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
 .job-bar-act{grid-column:3;display:flex;align-items:stretch;gap:9px;justify-content:flex-end;flex-wrap:wrap;}
+/* ── §REDO — تاب «إعادة رفع» ── */
+.redo-wrap{display:flex;flex-direction:column;gap:12px;}
+.redo-entry{--ev:var(--accent);background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--ev);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;}
+.redo-segs{display:inline-flex;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;align-self:flex-start;}
+.redo-chip{border:0;background:var(--surface);color:var(--text-secondary);padding:7px 14px;font-family:inherit;
+  font-size:12.5px;font-weight:800;cursor:pointer;}
+.redo-chip.is-on{background:var(--ev);color:var(--on-accent);}
+.redo-chip:disabled{cursor:not-allowed;opacity:.6;}
+.redo-row{display:flex;gap:10px;align-items:stretch;}
+.redo-input{flex:1;min-width:0;min-height:52px;border:2px solid var(--ev);border-radius:11px;background:var(--surface);
+  color:var(--text-primary);font-family:var(--font-mono);font-size:18px;font-weight:700;padding:0 16px;direction:ltr;text-align:left;}
+.redo-input:focus{outline:3px solid color-mix(in srgb, var(--ev) 25%, transparent);}
+.redo-input:disabled{opacity:.6;}
+.redo-btn{min-width:104px;border:0;border-radius:11px;background:var(--ev);color:var(--on-accent);font-family:inherit;
+  font-size:14px;font-weight:800;padding:0 18px;cursor:pointer;}
+.redo-btn:disabled{background:var(--border);color:var(--text-secondary);cursor:not-allowed;}
+.redo-fails{border:1.5px solid var(--red-border);background:var(--red-light);border-radius:11px;padding:8px 12px;
+  display:flex;flex-direction:column;gap:6px;}
+.redo-fails[hidden]{display:none;}
+.redo-fail{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--red);}
+.redo-fail button{margin-inline-start:auto;border:1.5px solid var(--red-border);background:var(--surface);color:var(--red);
+  border-radius:7px;width:26px;height:26px;font-weight:800;cursor:pointer;flex:none;}
+.redo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px;display:flex;flex-direction:column;gap:10px;}
+.redo-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13.5px;font-weight:700;}
+.redo-head .order-link,.redo-head .order-num{font-size:19px;font-weight:800;}
+.redo-sec{font-size:13px;font-weight:800;color:var(--text-mid);margin-top:4px;}
+.redo-tbl-scroll{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);}
+.redo-card .warn-banner,.redo-card .danger-banner{margin:0;}
+.redo-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px;}
+.redo-go{border:0;border-radius:var(--radius-sm);background:var(--red);color:var(--on-accent);font-family:inherit;
+  font-size:15px;font-weight:800;padding:12px 22px;cursor:pointer;}
+.redo-go.plain{background:var(--accent);}
+.redo-go:disabled{background:var(--border);color:var(--text-secondary);cursor:not-allowed;}
+.redo-why{font-size:13px;font-weight:700;color:var(--red);}
+.redo-result{border:2px solid var(--border);border-radius:var(--radius);padding:14px 16px;font-size:14px;font-weight:700;
+  line-height:1.9;display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+.redo-result ul{margin:0;padding-inline-start:18px;}
+.redo-result.ok{border-color:var(--green);background:var(--green-light);color:var(--green-dark);}
+.redo-result.warn{border-color:var(--amber);background:var(--amber-light);color:var(--text-primary);}
+.redo-result.bad{border-color:var(--red);background:var(--red-light);color:var(--red);}
+.redo-big{font-size:17px;font-weight:900;}
+.redo-orphan{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+@media (max-width:760px){.redo-row{flex-direction:column-reverse;}.redo-btn{min-height:46px;}}
 .job-btn{padding:8px 14px;border:2px solid var(--border-strong);background:var(--surface);
   color:var(--text-secondary);border-radius:var(--radius-sm);font-family:var(--font-body);
   font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;white-space:nowrap;
@@ -964,11 +1010,14 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
   <div id="headerMount"></div>
 
     <div class="main-tabs-bar" id="mainTabsBar">
-    <button class="main-tab-btn active" id="tabMain" onclick="switchMainTab('main')">🚚 الرفع</button>
-    <!-- 🔁 «إعادة رفع» (طلب أحمد 27-09-2026) — نفس جدول «الرفع» بالحرف
-         (`#panelMain`)، مقصور على الأوردرات اللي اترفعت قبل كده. التفاصيل
-         عند `UPLOAD_TABS`. -->
-    <button class="main-tab-btn" id="tabReupload" onclick="switchMainTab('reupload')">🔁 إعادة رفع</button>
+    <button class="main-tab-btn active" id="tabMain" onclick="switchMainTab('main')">🚚 جاهز للرفع</button>
+    <!-- ♻️ «إعادة رفع» (طلب أحمد 23-12-2026) — أوردر واحد بالبوليصة أو رقم الأوردر: إلغاء الشحنة القديمة
+         ورفع الجديدة. من غير طابور. التفاصيل عند `§REDO`. -->
+    <button class="main-tab-btn" id="tabRedo" onclick="switchMainTab('redo')">♻️ إعادة رفع</button>
+    <!-- 🔁 «جاهز لإعادة الرفع» (طلب أحمد 27-09-2026 · الاسم 23-12-2026) — نفس جدول
+         «جاهز للرفع» (`#panelMain`)، مقصور على الأوردرات اللي اترفعت قبل كده.
+         التفاصيل عند `UPLOAD_TABS`. -->
+    <button class="main-tab-btn" id="tabReupload" onclick="switchMainTab('reupload')">🔁 جاهز لإعادة الرفع</button>
     <button class="main-tab-btn" id="tabLog" onclick="switchMainTab('log')">📜 سجل العمليات</button>
     <!-- 📖 «قاموس العناوين» (طلب أحمد 07-12-2026) — مرادفات يدوية للمطابقة (فليمنج = فليمينج).
          التخزين في الـ Worker (D1) فالقاموس **واحد** للهبّين. التفاصيل عند `§ALIASES`. -->
@@ -991,6 +1040,9 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
           <span class="cl-ver-date">23-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>♻️ <b>تاب «إعادة رفع»:</b> امسح البوليصة أو اكتب رقم الأوردر، وبضغطة واحدة تتلغي الشحنة القديمة وتترفع الجديدة ببيانات شوبيفاي الحالية. الإلغاء مسموح بس قبل ما المندوب يستلم. بعدها <b>اطبع البوليصة الجديدة وارمي القديمة</b>. محتاج Worker v2.38.0.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>أسماء تابين الرفع اتغيّرت:</b> «الرفع» بقى <b>«جاهز للرفع»</b>، و«إعادة رفع» بقى <b>«جاهز لإعادة الرفع»</b>.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>عمود «حالة الرفع» اتشال من «جاهز للرفع» لأن قيمته كانت ثابتة («لم يتم الرفع»). لسه ظاهر في «جاهز لإعادة الرفع» ومعاه رقم التتبع، ولسه في ملف التصدير.</span></li>
           <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span><b>ترتيب الأسماء في الأزرار بقى المحافظة ◀ المدينة ◀ المنطقة</b> (كان مقلوب)، وخط أزرار «✓ تأكيد …» و«اختر … أخرى» اتكبّر.</span></li>
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>مربعات أسماء المحافظة والمدينة والمنطقة بقت كلها بتصميم واحد محايد</b>، والفاصل بين الأسماء «◀»، وأزرار «✓ تأكيد …» و«اختر … أخرى» بقت زرقا ومن غير Bold.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>🟠 <b>اقتراحات «المحافظة خطأ غالباً» بقت أزرار في التلات أعمدة:</b> «(محافظة) فقط» · «(مدينة) فقط» · المنطقة، ومعاها «اختر محافظة / مدينة / منطقة أخرى» و«↩ تراجع». مفيش أي اختيار تلقائي. اختيار محافظة تانية بيعدّل محافظة الأوردر على شوبيفاي بعد الرفع زي التعديل من النافذة. زرار المدينة من اقتراح منطقة محتاج Worker v2.37.0.</span></li>
@@ -1652,6 +1704,8 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
             <li><strong>منتقي المحافظة جوّه صف بوسطة نفسه</strong> — نفس الخانة اللي بتعرض المحافظة هي اللي بتغيّرها، مش صف تاني تحت. لو غيّرتها، الرفع بيتبعت عليها هي — وعمود «محافظة بوسطة» في الجدول بيوريها بعلامة ✎. اقتراحات المحافظات التانية بتتحط فوق القايمة، والضغط عليها بيغيّر المحافظة والمنطقة مع بعض.</li>
             <li>أي صف ينفع يتفتح بزرار <em>اختر المنطقة</em> — والنافذة فيها <strong>✅ تأكيد العنوان مظبوط</strong> و<strong>🗺️ ارفع على المدينة فقط</strong> و<strong>🏙️ ارفع على المحافظة فقط</strong> (الاتنين دول بيثبّتوا الصف على الدرجة دي حتى لو المطابقة نجحت وقت الرفع). الضغط على أي منهم بيقفل النافذة على طول بالاختيار المطبَّق. زرار <strong>إلغاء</strong> الأحمر بيقفل النافذة من غير أي فعل إضافي.</li>
             <li>✅ <strong>«تأكيد العنوان مظبوط» شغّال فقط لما العنوان كامل بالتلات خانات</strong> (المحافظة · المدينة · المنطقة) — يعني فيه <strong>منطقة سارية</strong> هتتبعت لبوسطة، سواء المطابقة التلقائية لقتها أو الموظف اختارها. مقفول على الصف اللي لسه محتاج قرار (❓ أكتر من مطابقة · 🏙️ المحافظة فقط · 🟠 المحافظة مشكوك فيها)، ومقفول كمان بعد التثبيت على المدينة أو المحافظة — دول <strong>درجة أقل</strong> ومفيش منطقة بتتبعت معاهم. والسبب في كل الحالات مكتوب في <strong>عنوان النافذة</strong> («حالة العنوان: …»).</li>
+            <li>♻️ <strong>تاب «إعادة رفع»</strong> (Worker v2.38.0): امسح البوليصة أو اكتب رقم الأوردر. الأداة بتجيب الأوردر وكل شحناته على بوسطة وبتوريك اللي هيترفع، وبضغطة واحدة بتلغي القديمة وترفع الجديدة. <strong>الإلغاء مسموح بس قبل ما المندوب يستلم</strong> (بانتظار الاستلام · بانتظار خط السير · اتعيّنت لمندوب)، والإلغاء بيحصل بعد التأكد من كل بيانات الشحنة الجديدة. المسموح: شحن عادي <code>Confirmed</code>/<code>Confirmed + Edit</code>/<code>Ready</code> · استرجاع <code>Confirmed + RETURN</code>/<code>In-Return</code> · استبدال <code>Confirmed + EXCHANGE</code>/<code>Ready</code>. ولو اتلغت القديمة والجديدة ما اتعملتش، تحذير أحمر بيفضل لحد ما تتحل.</li>
+            <li>الجدول له تابين: <strong>جاهز للرفع</strong> (لم يتم رفعه) و<strong>جاهز لإعادة الرفع</strong> (مرفوع قبل كده — وفيه عمود «حالة الرفع» ورقم التتبع، وأي رفع منه بيعدّي على تأكيد الشحنة المكررة).</li>
             <li>الموظف يحدد الأوردرات ويضغط <strong>رفع المحدد</strong>، أو يضغط <strong>⬆ رفع الكل</strong> اللي بيحدد <strong>كل المعروض حسب الفلتر الحالي</strong> (والعدد مكتوب جوّه الزرار). <strong>الزرارين بيوقفوا على نفس نافذة التأكيد</strong> — فيها مربعات بتقول هيترفع كام أوردر من كل <strong>حالة عنوان</strong>، ونوع الشحنة في ترويسة النافذة. صفوف 🟠 <strong>المحافظة مشكوك فيها مستثناة من «رفع الكل»</strong> — تتحدد بالإيد بعد المراجعة. والأوردر المرفوع قبل كده بيطلب تأكيد صريح تاني.</li>
             <li>الرفع بيحصل على دفعات، وكل صف بيجيب نتيجته الخاصة ومعاه رقم تتبعه.</li>
             <li>بعد كل نجاح: اللي في عمود «بيكتب إيه» في جدول الأوضاع فوق — بيختلف بالوضع.</li>
@@ -1676,6 +1730,8 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
             <tr><td><code>get_orders</code></td><td>الأوردرات المؤهَّلة + خطة العنوان لكل أوردر + حارس الفلتر</td></tr>
             <tr><td><code>get_districts</code></td><td>من غير <code>cityId</code>: قايمة كل مدن بوسطة (لمنتقي المدينة) · مع <code>cityId</code>: مناطق المدينة (متاحة للتسليم فقط)</td></tr>
             <tr><td><code>upload</code></td><td>رفع دفعة (٢٥ أوردر كحد أقصى) + الكتابة على شوبيفاي + السجل</td></tr>
+            <tr><td><code>reupload_lookup</code></td><td>«إعادة رفع»: الأوردر + كل شحناته على بوسطة + سبب المنع لو فيه (قراءة فقط)</td></tr>
+            <tr><td><code>reupload</code></td><td>🔴 إلغاء الشحنة القديمة ورفع الجديدة لأوردر واحد</td></tr>
             <tr><td><code>diag</code></td><td>فحص ذاتي بدون أي كتابة</td></tr>
             <tr><td><code>get_config</code></td><td>نسخة الـ Worker — لحارس النسخة</td></tr>
             <tr><td><code>get_logs</code> · <code>get_logs_count</code> · <code>get_logs_export</code></td><td>سجل العمليات</td></tr>
@@ -1698,6 +1754,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
             <li><code>§COL-RZ</code> — سحب عرض الأعمدة (<code>makeColRz</code> → <code>colMain</code> · <code>colLog</code>): قياس تلقائي أول مرة · سحب لايف · دبل كليك للضبط · حفظ</li>
             <li><code>§TOOL-JS::district</code> — نافذة اختيار المنطقة والمدينة يدويًا · الاحتمالات المثبّتة · اقتراحات المدن والزونات · قصر القايمة على زون (<code>effCity</code> · <code>chooseCity</code> · <code>chooseCrossCity</code> · <code>chooseZone</code> · <code>zoneSuggestRow</code> · <code>dpZoneFilter</code>)</li>
             <li><code>§TOOL-JS::upload</code> — التأكيد على المكرر · الرفع على دفعات · لوحة النتائج</li>
+            <li><code>§REDO</code> — تاب «إعادة رفع»: مربع السكان · بطاقة الأوردر وشحناته · التنفيذ والنتيجة (<code>rowById</code> بيخلّي نافذة المنطقة تشتغل على صفه)</li>
             <li><code>§LOG-JS</code> — <code>logParams</code> · pagination · تصدير XLSX + بانر التقصّ</li>
           </ul>
 
@@ -2205,6 +2262,28 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
 </div>
 
 <!-- ══════════════════════════════════════════════════════════════
+     §REDO — تاب «إعادة رفع» (Worker v2.38.0)
+     ══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panelRedo">
+  <div class="redo-wrap">
+    <div id="redoOrphans"></div>
+    <div class="redo-entry">
+      <div class="redo-segs" role="group" aria-label="نوع الإدخال">
+        <button type="button" class="redo-chip is-on" id="redoChipAwb" onclick="setRedoMode('awb')">بوليصة بوسطة</button>
+        <button type="button" class="redo-chip" id="redoChipOrder" onclick="setRedoMode('order')">رقم الأوردر</button>
+      </div>
+      <div class="redo-row">
+        <button type="button" class="redo-btn" id="redoBtn" onclick="submitRedoEntry()" disabled>بحث</button>
+        <input type="text" class="redo-input" id="redoInput" aria-label="رقم البوليصة أو رقم الأوردر" autocomplete="off" spellcheck="false" inputmode="numeric">
+      </div>
+      <div class="redo-fails" id="redoFails" hidden></div>
+    </div>
+    <div id="redoResult"></div>
+    <div id="redoCard"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
      §LOG — تاب سجل العمليات (جدول، مش بطاقات)
      ══════════════════════════════════════════════════════════════ -->
 <!-- ══════════════════════════════════════════════════════════════
@@ -2585,7 +2664,7 @@ async function apiRequest(url, opts, { timeoutMs = API_TIMEOUT_MS } = {}) {
 // 🔴 نداءات **الرفع** مستثناة من المهلة عن قصد: قطع النداء من عندنا مابيوقّفش
 //    الـ Worker — الشحنات بتبقى اتعملت بفلوس والصفوف بتتعرض «فشل»، فالموظف
 //    يعيد الرفع ويطلّع شحنة تانية لكل أوردر. المهلة للقراءة فقط.
-const NO_TIMEOUT_ACTIONS = new Set(['upload', 'upload_re', 'confirm_upload']);
+const NO_TIMEOUT_ACTIONS = new Set(['upload', 'upload_re', 'confirm_upload', 'reupload']);
 
 async function apiPost(action, body = {}) {
   if (!isConfigured()) { openSettings(); throw new Error('الإعدادات غير مكتملة'); }
@@ -2775,25 +2854,26 @@ async function refreshMain() {
 }
 
 // ── التابات + Freeze on Scroll ──
-const TAB_IDS = ['main', 'reupload', 'log', 'aliases'];
-const TAB_BTN_IDS = { main: 'tabMain', reupload: 'tabReupload', log: 'tabLog', aliases: 'tabAliases' };
+const TAB_IDS = ['main', 'redo', 'reupload', 'log', 'aliases'];
+const TAB_BTN_IDS = { main: 'tabMain', redo: 'tabRedo', reupload: 'tabReupload', log: 'tabLog', aliases: 'tabAliases' };
 let currentTab = 'main';
 // آخر تاب رفع اتفتح (main/reupload) — الجدول والعدّادات بيتقروا منه حتى
 // والموظف واقف على تاب السجل.
 let currentUploadTab = 'main';
 
-// 🔴 تاب «الرفع» وتاب «إعادة رفع» (طلب أحمد 27-09-2026) — **جدول واحد
+// 🔴 تاب «جاهز للرفع» وتاب «جاهز لإعادة الرفع» (طلب أحمد 27-09-2026) — **جدول واحد
 //    ونطاقين**، مش نسختين من الجدول. الاتنين بيعرضوا `#panelMain` بنفس
 //    الفلاتر والأعمدة ونفس مسار الرفع؛ الفرق الوحيد هو **الصفوف**:
-//      · «الرفع»      → `!alreadyUploaded` (لم يتم الرفع)
-//      · «إعادة رفع»  → `alreadyUploaded`  (مرفوع قبل كده)
+//      · «جاهز للرفع»        → `!alreadyUploaded` (لم يتم الرفع)
+//      · «جاهز لإعادة الرفع» → `alreadyUploaded`  (مرفوع قبل كده)
 //    ⛔ نسخة تانية من الجدول كانت هتفترق مع أول تعديل (درس R1).
 //    ⚠️ و`alreadyUploaded` هو **نفس** العلم اللي بيحرّك نافذة «مرفوع قبل
-//       كده» في الرفع (`pendingUpload.dups`)، فأي رفع من تاب «إعادة رفع»
+//       كده» في الرفع (`pendingUpload.dups`)، فأي رفع من تاب «جاهز لإعادة الرفع»
 //       لسه بيعدّي على التأكيد الصريح بتاع الشحنة المكررة — ده الحارس
 //       الحقيقي على الفلوس، والتاب نفسه ترتيب عرض بس.
 //    ⚠️ وفلتر «حالة الرفع» اتشال من اللوحة — جوّه أي تاب قيمته ثابتة،
-//       فالفلتر بقى اختيار مالوش أثر. العمود نفسه (`rowUpLabel`) فضل.
+//       فالفلتر بقى اختيار مالوش أثر. العمود نفسه (`rowUpLabel`) بيظهر في
+//       «جاهز لإعادة الرفع» بس (23-12-2026)، والتصدير فيه العمود دايمًا.
 const UPLOAD_TABS = {
   main:     r => !r.alreadyUploaded,
   reupload: r => !!r.alreadyUploaded,
@@ -3108,12 +3188,14 @@ function switchMainTab(tab) {
   document.getElementById('panelMain').classList.toggle('active', tab === 'main' || tab === 'reupload');
   document.getElementById('panelLog') .classList.toggle('active', tab === 'log');
   document.getElementById('panelAliases').classList.toggle('active', tab === 'aliases');
+  document.getElementById('panelRedo').classList.toggle('active', tab === 'redo');
   hdrClose();   // قايمة فلتر مفتوحة ما تفضلش معلّقة فوق التاب التاني
   if (tab === 'log' && !logLoaded) { logLoaded = true; fetchLog(); }
   if (tab === 'aliases') loadAliases();
   if (currentUploadTab !== prevUploadTab) onUploadTabChanged();
   // الجدول وهو مخفي عرضه صفر — الرجوع للتاب بيعيد حساب العروض (§COL-RZ)
-  if (tab !== 'aliases') (tab === 'log' ? colLog : colMain).maybeInit();
+  if (tab !== 'aliases' && tab !== 'redo') (tab === 'log' ? colLog : colMain).maybeInit();
+  if (tab === 'redo') { renderRedo(); focusRedoInput(); }
   updateTabChip();
   closeTabChipMenu();
 }
@@ -3122,6 +3204,10 @@ function switchMainTab(tab) {
 // في التابين.
 function onUploadTabChanged() {
   selected.clear();
+  // الأعمدة بتختلف بين التابين. الجسم بيتفضّى الأول عشان قياس عروض الأعمدة
+  // مايتعملش على صفوف التاب اللي فات (عددها خانات مختلف).
+  document.getElementById('tblBody').innerHTML = '';
+  renderTableHead();
   rebuildProvinceItems();
   renderChips();
   applyFilters();
@@ -3971,7 +4057,7 @@ function makeColRz(cfg) {
   const inst = { tableId: cfg.tableId, down, move, end, fit, onResize, maybeInit, reset, attach, ready: () => S.ready, apply, owns: el => !!tbl() && tbl().contains(el) };
   COL_INSTANCES.push(inst); return inst;
 }
-const colMain = makeColRz({ tableId: 'tblMain', wrapId: 'tblWrap', lsName: () => 'main_' + currentJobKey });
+const colMain = makeColRz({ tableId: 'tblMain', wrapId: 'tblWrap', lsName: () => 'main_' + currentJobKey + (currentUploadTab === 'main' ? '' : '_reupload') });
 const colLog  = makeColRz({ tableId: 'tblLog',  wrapId: 'logTblWrap', lsName: () => 'log' });
 const colOf = el => COL_INSTANCES.find(i => i.owns(el));
 document.addEventListener('pointerdown', e => {
@@ -3999,6 +4085,12 @@ let selected = new Set();
 // orderId → { districtId, districtName } أو { forceZone:true, zoneId, zoneName }
 // أو { forceProvince:true } — والتلاتة ممكن يبقى معاهم { cityId, cityName }
 let districtOverride = {};
+
+// ─── §REDO::state — لازم يتعرّف قبل أول `applyFilters()` ───
+const redo = { mode: 'awb', busy: false, running: false, look: null, row: null, result: null, fails: [], keys: [], timer: null };
+// صف تاب «إعادة رفع» مفتاحه `redo:<id>` — تعديلاته منفصلة عن صف الجدول لنفس الأوردر.
+// نافذة المنطقة وأزرار الاقتراحات بتشتغل على الاتنين من نفس الكود.
+function rowById(id) { return redo.row && redo.row.orderId === id ? redo.row : allRows.find(x => x.orderId === id); }
 let searchTerm = '';
 let tblOpen = true;
 
@@ -4238,6 +4330,7 @@ function districtZoneCell(r) {
 }
 
 function applyFilters() {
+  if (redo.row) renderRedoCard();   // تعديل العنوان على صف «إعادة رفع» بيعدّي من هنا
   updateFilterIconState();
   const q = searchTerm.trim().toLowerCase();
   const filtered = tabRows().filter(r => {
@@ -4471,7 +4564,7 @@ function candidateCity(r) {
   return { cityId: r.cityId, cityName: r.cityName, cityNameAr: r.cityNameAr || '' };
 }
 function pickCandidateFromTable(orderId, districtId) {
-  const r = allRows.find(x => x.orderId === orderId);
+  const r = rowById(orderId);
   const c = r?.candidates?.find(x => x.id === districtId);
   if (!c || rowAddrMode(r) !== 'ambiguous') return;
   // نفس شكل `chooseDistrict` — `fromTable` للتراجع بس ومابيتبعتش
@@ -4482,7 +4575,7 @@ function pickCandidateFromTable(orderId, districtId) {
   applyFilters();
 }
 function pickCandidateZoneFromTable(orderId, zoneId) {
-  const r = allRows.find(x => x.orderId === orderId);
+  const r = rowById(orderId);
   const c = r && candidateZones(r).find(x => x.zoneId === zoneId);
   if (!c || rowAddrMode(r) !== 'ambiguous') return;
   if (coverageBlocksDegree(r)) return;
@@ -4539,7 +4632,7 @@ function crossDistrictStack(r) {
     + crossMoreBtn(r, 'district', 'اختر منطقة أخرى') + '</div>';
 }
 function pickCrossFromTable(orderId, kind, cityId, id) {
-  const r = allRows.find(x => x.orderId === orderId);
+  const r = rowById(orderId);
   if (!r || !isCrossRow(r)) return;
   const c = r.crossCity.find(x => x.cityId === cityId
     && (kind === 'gov' || (kind === 'zone' ? x.zoneId === id : x.districtId === id)));
@@ -4556,7 +4649,7 @@ function pickCrossFromTable(orderId, kind, cityId, id) {
 // مصدر واحد لتثبيت المحافظة بدون تغيير مدينة — النافذة (`pinDistrictToProvince`)
 // بتكتب نفس الشكل `{ forceProvince:true }` لما المدينة ما اتغيّرتش.
 function confirmProvinceFromTable(orderId) {
-  const r = allRows.find(x => x.orderId === orderId);
+  const r = rowById(orderId);
   if (!r || r.mode === 'coverageBlocked') return;
   const mode = rowAddrMode(r);
   if (mode !== 'province' && mode !== 'cityDoubt') return;
@@ -4705,7 +4798,9 @@ function tableColumns() {
         : `<span class="badge badge-info">${esc(r.s1 || '—')}</span>` });
   }
 
-  cols.push({ key: 'upLabel', label: 'حالة الرفع', sort: 'upLabel', cell: upCell });
+  // «حالة الرفع» في «جاهز لإعادة الرفع» بس — في «جاهز للرفع» قيمتها ثابتة
+  // («لم يتم الرفع») فالعمود كان مساحة ضايعة (طلب أحمد 23-12-2026).
+  if (currentUploadTab !== 'main') cols.push({ key: 'upLabel', label: 'حالة الرفع', sort: 'upLabel', cell: upCell });
   return cols;
 }
 
@@ -5311,7 +5406,7 @@ function focusDpSearch() {
   requestAnimationFrame(() => { if (document.activeElement !== el) el.focus(); });
 }
 async function openDistrictPicker(orderId, openList) {
-  const r = allRows.find(x => x.orderId === orderId);
+  const r = rowById(orderId);
   if (!r) return;
   if (!r.addressOk) { showToast(r.addressError || 'المحافظة مش معروفة', 'error', 6000); return; }
   dpOrderId = orderId;
@@ -5340,7 +5435,7 @@ async function openDistrictPicker(orderId, openList) {
 
 // تحميل مناطق مدينة معيّنة جوّه النافذة
 async function loadDpCity(cityId) {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   dpCityId = cityId;
   dpZoneFilter = null;   // القصر تبع مدينة معيّنة — مايعديش معاها
   renderDpControls();
@@ -5411,7 +5506,7 @@ async function loadDpCity(cityId) {
 // ─── مصادر الخيارات — كل واحدة بترجّع صفوف موحّدة الشكل ───
 // { id, label, sub, blocked, cur }
 function dpPickOptions(key) {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r) return [];
 
   if (key === 'city') {
@@ -5507,7 +5602,7 @@ function dpZoneIs(en, ar) {
 
 // النص المعروض على الزرار وهو مقفول — القيمة السارية فعلًا
 function dpPickCurrent(key) {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r) return { text: '—', cls: 'muted' };
   const opts = dpPickOptions(key);
   const cur  = opts.find(o => o.cur);
@@ -5724,7 +5819,7 @@ function renderDpPickList(key) {
 //    **من غير أي خطأ**، والموظف يفتكر إن مفيش بدايل. (الفخ ده كان موجود على
 //    قايمة المدن لوحدها قبل v2.5.0، ودلوقتي بقى على التلاتة.)
 function renderDpControls() {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r) return;
   // 🔴 إخفاء القايمة الكبيرة وقت ما إحدى القوايم الصغيرة الثلاث مفتوحة —
   //    نفذ الشرط هنا (مش في `dpPickToggle` وبس) عشان أي حاجة تقفل اللوحة
@@ -5778,7 +5873,7 @@ function renderDpControls() {
 //    الزون/المحافظة فقط» — والاتنين بيقروا `dpCityId` وقت التأكيد، مش وقت
 //    التصفّح، فمفيش داعي نكتب حاجة هنا أصلًا.
 async function chooseCity(cityId) {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r || !cityId) return;
   await loadDpCity(cityId);
 }
@@ -5798,7 +5893,7 @@ document.addEventListener('keydown', e => {
 });
 
 function renderDistrictState() {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r) return;
   // صفّ بوسطة بيتغيّر مع كل اختيار جوّه النافذة — لو ما اتعادش رسمه هيفضل
   // معروض المدينة/المنطقة القديمة، وده بالظبط الغموض اللي بيوقّع في مدينة غلط
@@ -5894,7 +5989,7 @@ function zoneSuggestRow(z, cls) {
 // قرار. القرار الفعلي بيتسجّل مع منطقة (`chooseDistrict`) أو زرار «ارفع على
 // الزون/المحافظة فقط» — والاتنين بيقروا `dpCityId` وقت التأكيد.
 async function chooseZone(cityId, cityName, zone) {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r) return;
   const sug = (r.crossCity || []).find(x => x.kind === 'zone' && x.cityId === cityId && x.zone === zone);
   if (cityId !== dpCityId) await loadDpCity(cityId);
@@ -5910,7 +6005,7 @@ function renderDistrictList() {
   renderDistrictState();
   if (dpLoading) return;
   renderZoneNote();
-  const r  = allRows.find(x => x.orderId === dpOrderId);
+  const r  = rowById(dpOrderId);
   const q  = normSearch(document.getElementById('dpSearch').value || '');
   const el = document.getElementById('dpList');
   const ov = districtOverride[dpOrderId];
@@ -6048,7 +6143,7 @@ function renderDistrictList() {
 //    اسم متفكّك من نص معروض (كان `label.split(' — ')`) بيدّي صف بيقول منطقة
 //    والشحنة على غيرها.
 function chooseDistrict(id, name) {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   const d = dpDistricts.find(x => x.id === id);
   // 🔴 حارس تاني ورا شيل الـ onclick: الـ Worker بيرفض المنطقة المقفولة أصلًا
   //    (`availableDistricts` مابترجّعهاش في `list`) والرفع بيقف بخطأ صريح —
@@ -6086,7 +6181,7 @@ function chooseDistrict(id, name) {
 async function chooseCrossCity(cityId, cityName, districtId, districtName) {
   // 🔤 الاقتراح جاي من الـ Worker ومعاه الاسمين — بيتحفظوا الاتنين، والعرض
   //    بياخد العربي. تمرير الاسم المعروض هنا كان هيخزّن «EN — AR» كاسم منطقة.
-  const c  = (allRows.find(x => x.orderId === dpOrderId)?.crossCity || [])
+  const c  = (rowById(dpOrderId)?.crossCity || [])
                .find(x => x.cityId === cityId && x.districtId === districtId);
   districtOverride[dpOrderId] = {
     cityId, cityName, cityNameAr: c?.cityNameAr || '',
@@ -6167,7 +6262,7 @@ function coverageBlocksDegree(r) {
 }
 
 function pinDistrictToZone() {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r) return;
   if (coverageBlocksDegree(r)) return;
   const z = dpEffectiveZone(r);
@@ -6201,13 +6296,13 @@ function pinDistrictToZone() {
 //    من مكان تاني (أو زرار اتفعّل ورسمه اتأخّر) كان هيقفل النافذة على عنوان
 //    ناقص وشكله متأكَّد.
 function confirmDistrictPick() {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r || !dpChosenDistrictId(r)) return;
   closeDistrictPicker();
 }
 
 function pinDistrictToProvince() {
-  const r = allRows.find(x => x.orderId === dpOrderId);
+  const r = rowById(dpOrderId);
   if (!r) return;
   if (coverageBlocksDegree(r)) return;
   const city = dpCities.find(c => c.cityId === dpCityId);
@@ -6223,6 +6318,7 @@ function closeDistrictPicker() {
   dpOrderId = null;
   dpZoneFilter = null;
   dpPickOpen = null;
+  if (currentTab === 'redo') focusRedoInput();
 }
 
 // ─── §TOOL-JS::upload ───
@@ -7296,6 +7392,315 @@ async function loadEmployeeFilterOptions() {
 }
 
 // ══════════════════════════════════════════════════════════════
+// §REDO — تاب «إعادة رفع»: إلغاء الشحنة القديمة ورفع الجديدة لأوردر واحد
+// ══════════════════════════════════════════════════════════════
+// 🔴 القرار كله في الـ Worker (`reupload_lookup` · `reupload`): أنهي شحنة تتلغي، وإيه اللي
+//    يمنع، والإلغاء في آخر لحظة قبل الإنشاء. الصفحة بتعرض، وبتبعت اللي الموظف شافه
+//    (`expectedCancel` · `expectedTracking`) والـ Worker بيرفض لو اتغيّر.
+const REDO_ORPHAN_KEY = 'dco_bosta_redo_orphans';
+const REDO_JOB = { s1: '🚚 شحن عادي', return: '↩️ استرجاع', exchange: '🔄 استبدال', '?': 'نوع غير معروف' };
+const REDO_STATE_AR = {
+  10: 'بانتظار الاستلام', 11: 'بانتظار خط السير', 20: 'اتعيّنت لمندوب', 21: 'المندوب استلمها من المخزن',
+  22: 'المندوب رايح للعميل', 23: 'اتستلمت من العميل', 24: 'وصلت مخزن بوسطة', 25: 'متجهّزة',
+  30: 'في الطريق بين الفروع', 40: 'بيتم استلامها', 41: 'اتستلمت', 45: 'اتسلّمت', 46: 'رجعت للمخزن',
+  47: 'استثناء', 48: 'متلغية', 49: 'متلغية', 60: 'رجعت للمخزون', 100: 'ضايعة', 101: 'تالفة',
+  102: 'تحت التحقيق', 103: 'مستنية إجراء منكم', 104: 'مؤرشفة', 105: 'موقوفة',
+};
+const REDO_ROLE = {
+  cancel: ['هتتلغي', 'badge-danger'], block: ['مانعة', 'badge-warn'], history: ['دورة قديمة', 'badge-muted'],
+  gone: ['متلغية خلاص', 'badge-muted'], other: ['نوع تاني — مش هتتلمس', 'badge-muted'],
+};
+
+// ─── §REDO::input ───
+const redoLatin = s => String(s ?? '')
+  .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+  .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+// نفس تنضيف `Bosta-Orders-Returned-Scanner`: ملصق زي «آ-05-7718739964» ← «7718739964»،
+// وسكانين ورا بعض بيتلزقوا (الطول يرفضهم) بدل ما نختار واحد بالغلط.
+function redoDigits(raw) {
+  const runs = redoLatin(raw).match(/\d+/g) || [];
+  if (!runs.length) return '';
+  const long = runs.filter(r => r.length >= 8);
+  if (long.length > 1) return long.join('');
+  return long.length ? long[0] : runs[runs.length - 1];
+}
+// الأطوال مابتتقاطعش: أوردر ١–٧ · بوليصة ٨–١٣
+const redoDetect = d => (d.length >= 8 ? 'awb' : 'order');
+function syncRedoChips() {
+  const d = redoDigits(document.getElementById('redoInput').value);
+  const mode = d ? redoDetect(d) : redo.mode;
+  document.getElementById('redoChipAwb').classList.toggle('is-on', mode === 'awb');
+  document.getElementById('redoChipOrder').classList.toggle('is-on', mode === 'order');
+}
+function setRedoMode(mode) { redo.mode = mode; syncRedoChips(); focusRedoInput(); }
+function focusRedoInput() {
+  const i = document.getElementById('redoInput');
+  if (currentTab === 'redo' && !i.disabled) i.focus();
+}
+function lockRedoEntry() {
+  const on = redo.busy || redo.running;
+  ['redoInput', 'redoChipAwb', 'redoChipOrder'].forEach(id => { document.getElementById(id).disabled = on; });
+  document.getElementById('redoBtn').disabled = on || !document.getElementById('redoInput').value.trim();
+}
+function onRedoKeydown(e) {
+  if (e.key === 'Enter') { e.preventDefault(); submitRedoEntry(); return; }
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) redo.keys.push(performance.now());
+}
+// ⌨️ الإرسال التلقائي **للسكانر بس** (ضغطات متلاحقة أسرع من ٥٠ مللي) — الكتابة بالإيد محتاجة Enter أو «بحث»
+function onRedoInput() {
+  const i = document.getElementById('redoInput');
+  const latin = redoLatin(i.value);
+  if (latin !== i.value) i.value = latin;
+  syncRedoChips();
+  lockRedoEntry();
+  clearTimeout(redo.timer);
+  if (!i.value) { redo.keys = []; return; }
+  const k = redo.keys;
+  const burst = k.length >= 8 && k.every((t, n) => n === 0 || t - k[n - 1] < 50);
+  if (burst && redoDigits(i.value).length >= 8) redo.timer = setTimeout(submitRedoEntry, 150);
+}
+async function submitRedoEntry() {
+  clearTimeout(redo.timer);
+  if (redo.busy || redo.running || uploadRunning) return;
+  const i = document.getElementById('redoInput');
+  const raw = i.value;
+  i.value = ''; redo.keys = []; syncRedoChips(); lockRedoEntry(); focusRedoInput();
+  if (!raw.trim()) return;
+  const d = redoDigits(raw);
+  if (!d) { redoFail(raw, 'مفيش أرقام في الإدخال'); return; }
+  if (d.length > 13) { redoFail(raw, 'الرقم أطول من أي بوليصة أو أوردر — غالبًا اتمسح مرتين ورا بعض. امسح تاني'); return; }
+  await redoLookup(redoDetect(d), d);
+}
+
+// ─── §REDO::fails — صندوق الفشل الأحمر ───
+function redoFail(code, msg) {
+  redo.fails = [{ code: String(code).trim().slice(0, 40), msg }, ...redo.fails].slice(0, 5);
+  renderRedoFails();
+  playBeep('fail');
+}
+function dismissRedoFail(n) { redo.fails.splice(n, 1); renderRedoFails(); focusRedoInput(); }
+function renderRedoFails() {
+  const box = document.getElementById('redoFails');
+  box.hidden = !redo.fails.length;
+  box.innerHTML = redo.fails.map((f, n) => `<div class="redo-fail"><bdi dir="ltr">${esc(f.code)}</bdi>`
+    + `<span>${esc(f.msg)}</span><button type="button" title="إخفاء" onclick="dismissRedoFail(${n})">✕</button></div>`).join('');
+}
+function redoError(e) {
+  if (e.status === 404 && /unknown action/i.test(e.message)) {
+    return 'الـ Worker لسه على نسخة قديمة — إعادة الرفع محتاجة Worker v2.38.0 أو أحدث';
+  }
+  return e.message;
+}
+
+// ─── §REDO::lookup ───
+async function redoLookup(method, value) {
+  if (redo.busy || redo.running) return;
+  redo.busy = true; redo.result = null;
+  clearRedoRow();
+  lockRedoEntry(); renderRedo();
+  try {
+    const d = await apiPost('reupload_lookup', { method, value });
+    if (!d.ok) { redoFail(value, d.error || 'البحث فشل'); return; }
+    redo.look = d;
+    redo.row = d.row ? { ...d.row, orderId: `redo:${d.order.id}` } : null;
+    playBeep(d.blocked ? 'fail' : 'scan');
+  } catch (e) {
+    redoFail(value, redoError(e));
+  } finally {
+    redo.busy = false; lockRedoEntry(); renderRedo(); focusRedoInput();
+  }
+}
+function redoAgain(num) { redoLookup('order', String(num).replace(/\D/g, '')); }
+function clearRedoRow() {
+  if (redo.row) delete districtOverride[redo.row.orderId];
+  redo.look = null; redo.row = null;
+}
+function clearRedo() { clearRedoRow(); redo.result = null; renderRedo(); focusRedoInput(); }
+
+// ─── §REDO::render ───
+function renderRedo() { renderRedoOrphans(); renderRedoResult(); renderRedoCard(); }
+
+function redoShipmentsHTML(L) {
+  const title = '<div class="redo-sec">الشحنات على بوسطة</div>';
+  if (!L.shipments.length) return `${title}<div>مفيش ولا شحنة للأوردر على بوسطة دلوقتي.</div>`;
+  return `${title}<div class="redo-tbl-scroll"><table class="data-table"><thead><tr>
+    <th>البوليصة</th><th>النوع</th><th>الحالة</th><th>التاريخ</th><th>المبلغ</th><th>اللي هيحصل</th></tr></thead><tbody>`
+    + L.shipments.map(s => {
+      const [txt, cls] = REDO_ROLE[s.role] || ['—', 'badge-muted'];
+      return `<tr><td>${trackingLink(s.trackingNumber)}${L.scanned === s.trackingNumber ? ' <span class="badge badge-muted">الممسوحة</span>' : ''}</td>
+        <td>${esc(REDO_JOB[s.jobType] || s.typeLabel || '—')}</td>
+        <td title="${esc(s.stateLabel || '')}">${esc(REDO_STATE_AR[s.stateCode] || s.stateLabel || '—')}</td>
+        <td class="col-num">${s.createdAt ? formatDate(s.createdAt) : '—'}</td>
+        <td class="col-num">${s.cod == null ? '—' : fmtNum(s.cod)}</td>
+        <td><span class="badge ${cls}">${esc(txt)}</span></td></tr>`;
+    }).join('')
+    + '</tbody></table></div>';
+}
+
+// نفس خلايا الجدول بالحرف (ونفس نافذة المنطقة وأزرار الاقتراحات) على صف واحد
+function redoNewHTML(L, r) {
+  const re = L.jobType !== 's1';
+  const items = re
+    ? [r.returnDescription && `الراجع: ${r.returnDescription}`, r.outgoingDescription && `الخارج: ${r.outgoingDescription}`,
+       r.cycleName && `الدورة: ${r.cycleName}`].filter(Boolean)
+    : [`${fmtNum(r.itemsCount || 0)} قطعة`];
+  const cols = [
+    ['العنوان بالكامل (شوبيفاي)', 'cell-wrap cell-addr', shopifyAddressCell(r)],
+    ['محافظة بوسطة', 'cell-wrap cell-bosta-col bosta-val', cityCell(r)],
+    ['مدينة بوسطة', 'cell-wrap cell-bosta-col bosta-val bosta-green', districtZoneCell(r)],
+    ['منطقة بوسطة', 'cell-wrap cell-bosta-col bosta-val bosta-green', districtCell(r)],
+    ['حالة العنوان', '', addrModeCell(r)],
+    ['المبلغ', 'col-num', codCell(r)],
+    ['القطع', 'cell-wrap', items.map(esc).join('<br>') || '—'],
+  ];
+  return `<div class="redo-sec">الشحنة الجديدة (من بيانات شوبيفاي دلوقتي)</div>
+    <div class="redo-tbl-scroll"><table class="data-table"><thead><tr>${cols.map(c => `<th>${esc(c[0])}</th>`).join('')}</tr></thead>
+    <tbody><tr>${cols.map(c => `<td class="${c[1]}">${c[2]}</td>`).join('')}</tr></tbody></table></div>`;
+}
+
+function redoWhyNot(r) {
+  if (rowUploadable(r)) return '';
+  if (rowNeedsManualAddressConfirm(r)) return 'أكّد العنوان الأول من «حالة العنوان» أو «منطقة بوسطة»';
+  if (r.coverageOnly) return 'العنوان خارج تغطية بوسطة — اختر منطقة متاحة من «منطقة بوسطة»';
+  return (r.problems || []).join(' · ') || 'الصف موقوف';
+}
+function redoActionsHTML(L, r) {
+  const clear = `<button type="button" class="btn-ghost" onclick="clearRedo()" ${redo.running ? 'disabled' : ''}>مسح</button>`;
+  if (L.blocked || !r) return `<div class="redo-actions">${clear}</div>`;
+  const why = redoWhyNot(r);
+  const label = redo.running ? '⏳ جاري التنفيذ… ما تقفلش الصفحة'
+    : L.cancel.length ? `♻️ إلغاء البوليصة ${L.cancel.join(' · ')} ورفع شحنة جديدة`
+    : '📤 رفع شحنة جديدة (مفيش شحنة تتلغي)';
+  return `<div class="redo-actions"><button type="button" class="redo-go ${L.cancel.length ? '' : 'plain'}" id="redoGoBtn"
+      ${why || redo.running ? 'disabled' : ''} onclick="submitRedo()">${esc(label)}</button>${clear}`
+    + `${why ? `<span class="redo-why">${esc(why)}</span>` : ''}</div>`;
+}
+function renderRedoCard() {
+  const box = document.getElementById('redoCard');
+  if (!box) return;
+  if (redo.busy) { box.innerHTML = '<div class="redo-card"><span class="loading-spinner"></span></div>'; return; }
+  const L = redo.look;
+  if (!L) { box.innerHTML = ''; return; }
+  const o = L.order, r = redo.row;
+  const head = `<div class="redo-head">${orderLink(L.orderName, o.id)}
+      ${L.jobType ? `<span class="badge badge-info">${esc(REDO_JOB[L.jobType])}</span>` : ''}
+      <bdi dir="ltr">STATUS: ${esc(o.s1 || '—')}</bdi><bdi dir="ltr">[S-2]: ${esc(o.s2 || '—')}</bdi>
+      <span><bdi>${esc(o.customer || '')}</bdi> <bdi dir="ltr">${esc(o.phone || '')}</bdi></span></div>`;
+  const blocked = L.blocked ? `<div class="danger-banner">⛔ ${esc(L.blocked.message)}</div>` : '';
+  const warns = (L.warnings || []).map(w => `<div class="warn-banner">⚠️ ${esc(w)}</div>`).join('');
+  box.innerHTML = `<div class="redo-card">${head}${blocked}${warns}${redoShipmentsHTML(L)}`
+    + `${!L.blocked && r ? redoNewHTML(L, r) : ''}${redoActionsHTML(L, r)}</div>`;
+}
+
+// ─── §REDO::execute ───
+async function submitRedo() {
+  const L = redo.look, r = redo.row;
+  if (!L || !r || redo.running || uploadRunning || L.blocked || !rowUploadable(r)) return;
+  const c = effCity(r);
+  const cod = Number(r.cod || 0);
+  const okGo = confirm([
+    `إعادة رفع ${L.orderName} — ${REDO_JOB[L.jobType]}`,
+    '',
+    L.cancel.length ? `• الشحنة ${L.cancel.join(' · ')} هتتلغي عند بوسطة نهائيًا.` : '• مفيش شحنة قديمة تتلغي.',
+    `• شحنة جديدة على ${displayName(c.cityName, c.cityNameAr) || '—'} · ${addrModeInfo(r).label}`,
+    cod < 0 ? `• بوسطة هتدفع للعميل ${fmtNum(Math.abs(cod))}.` : `• بوسطة هتحصّل ${fmtNum(cod)}.`,
+    L.jobType === 'return' ? '• مفيش بوليصة تتطبع — بوسطة هتستلم المرتجع من العميل.' : '• بعدها اطبع البوليصة الجديدة وارمي القديمة.',
+  ].join('\n'));
+  if (!okGo) return;
+  const ov = districtOverride[r.orderId];
+  const override = ov ? {
+    cityId: ov.cityId || undefined, districtId: ov.districtId || undefined,
+    forceZone: ov.forceZone || undefined, zoneId: ov.zoneId || undefined,
+    forceProvince: ov.forceProvince || undefined,
+  } : null;
+  redo.running = true; uploadRunning = true; redo.result = null;
+  renderJobBar(); lockRedoEntry(); renderRedo();
+  try {
+    const d = await apiPost('reupload', {
+      jobType: L.jobType, employee: currentEmployee?.username || null, orderName: L.orderName,
+      expectedCancel: L.cancel, expectedTracking: L.shopifyTracking, override,
+    });
+    redo.result = { kind: 'done', d, look: L };
+    setRedoOrphan(L.orderName, d.orphaned ? (d.row?.error || 'إنشاء الشحنة الجديدة فشل') : null);
+    playBeep(d.status === 'success' ? 'success' : d.status === 'warning' && !d.unknownState ? 'warn' : 'fail');
+  } catch (e) {
+    // 409/400 = الـ Worker رفض قبل أي فعل · غير كده = مش عارفين حصل إيه
+    redo.result = { kind: [400, 404, 409].includes(e.status) ? 'refused' : 'unknown', message: redoError(e), look: L };
+    playBeep('fail');
+  } finally {
+    clearRedoRow();
+    redo.running = false; uploadRunning = false;
+    renderJobBar(); lockRedoEntry(); renderRedo(); focusRedoInput();
+  }
+}
+
+function redoResultHTML(res) {
+  const num = res.look.orderName.replace('#', '');
+  const name = esc(res.look.orderName);
+  const again = `<button type="button" class="btn-ghost" onclick="redoAgain('${jsq(num)}')">🔍 ابحث عن الأوردر تاني</button>`;
+  const box = (cls, html) => `<div class="redo-result ${cls}">${html}</div>`;
+  if (res.kind === 'refused') {
+    return box('bad', `<div class="redo-big">✗ ${name} — ما اتنفّذش</div><div>${esc(res.message)}</div>${again}`);
+  }
+  if (res.kind === 'unknown') {
+    return box('bad', `<div class="redo-big">❓ ${name} — معرفناش النتيجة</div><div>${esc(res.message)}</div>`
+      + '<div>العملية ممكن تكون اتنفّذت — ابحث عن الأوردر وشوف شحناته على بوسطة قبل أي محاولة تانية.</div>' + again);
+  }
+  const d = res.d, row = d.row || {};
+  const old = d.cancelled?.length ? `<div>الشحنة القديمة ${d.cancelled.map(trackingLink).join(' · ')} اتلغت.</div>` : '';
+  const notes = [...(row.warnings || []), ...(row.advisories || [])];
+  const list = notes.length ? `<ul>${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
+  const print = d.jobType === 'return'
+    ? '<div>مفيش بوليصة تتطبع — بوسطة هتستلم المرتجع من العميل.</div>'
+    : '<div class="redo-big">🖨️ اطبع البوليصة الجديدة وارمي القديمة.</div>';
+  const noLog = d.logged === false ? `<div>⚠️ العملية اتنفّذت بس السجل ما اتكتبش: ${esc(d.logError || '')}</div>` : '';
+  const err = row.error ? `<div>${esc(row.error)}</div>` : '';
+  if (d.unknownState) {
+    return box('bad', `<div class="redo-big">❓ ${name} — مش متأكدين من الشحنة الجديدة</div>${old}${err}${list}${noLog}${again}`);
+  }
+  if (d.orphaned) {
+    return box('bad', `<div class="redo-big">🚨 ${name} — الأوردر ده من غير شحنة</div>${old}${err}${list}${noLog}`
+      + `<button type="button" class="redo-go" onclick="redoAgain('${jsq(num)}')">🔁 حاول ترفع تاني</button>`);
+  }
+  if (d.status === 'success') {
+    return box('ok', `<div class="redo-big">✅ ${name} — اترفعت الشحنة الجديدة ${trackingLink(row.trackingNumber)}</div>${old}${print}${list}${noLog}`);
+  }
+  if (d.status === 'warning') {
+    return box('warn', `<div class="redo-big">⚠️ ${name} — تم جزئيًا: الشحنة ${trackingLink(row.trackingNumber)} موجودة على بوسطة. متعيدش الرفع.</div>`
+      + `${old}${list}${print}${noLog}`);
+  }
+  return box('bad', `<div class="redo-big">✗ ${name} — ما اترفعتش شحنة جديدة</div>`
+    + `${old || '<div>الشحنة القديمة زي ما هي — ما اتغيّرش حاجة.</div>'}${err}${list}${noLog}${again}`);
+}
+function renderRedoResult() {
+  const box = document.getElementById('redoResult');
+  if (box) box.innerHTML = redo.result ? redoResultHTML(redo.result) : '';
+}
+
+// ─── §REDO::orphans — أوردرات اتلغت شحنتها والجديدة ما اتعملتش (بتفضل لحد ما تتحل) ───
+function redoOrphanList() {
+  try { return JSON.parse(sessionStorage.getItem(REDO_ORPHAN_KEY) || '[]'); } catch { return []; }
+}
+function setRedoOrphan(name, why) {
+  const list = redoOrphanList().filter(x => x.name !== name);
+  if (why) list.push({ name, why });
+  try { sessionStorage.setItem(REDO_ORPHAN_KEY, JSON.stringify(list)); } catch {}
+  renderRedoOrphans();
+}
+function renderRedoOrphans() {
+  const box = document.getElementById('redoOrphans');
+  if (!box) return;
+  box.innerHTML = redoOrphanList().map(x => `<div class="danger-banner redo-orphan">
+      <span>🚨 <bdi>${esc(x.name)}</bdi> من غير شحنة على بوسطة — ${esc(x.why)}</span>
+      <button type="button" class="mini-btn" onclick="redoAgain('${jsq(x.name.replace('#', ''))}')">🔁 حاول تاني</button>
+      <button type="button" class="mini-btn" title="اتحلّت — إخفاء" onclick="setRedoOrphan('${jsq(x.name)}', null)">✕</button></div>`).join('');
+}
+
+document.getElementById('redoInput').addEventListener('keydown', onRedoKeydown);
+document.getElementById('redoInput').addEventListener('input', onRedoInput);
+window.addEventListener('beforeunload', e => { if (redo.running) { e.preventDefault(); e.returnValue = ''; } });
+
+// ══════════════════════════════════════════════════════════════
 // Init
 // ══════════════════════════════════════════════════════════════
 document.title = 'رفع بوسطة' + (ECO_HUB.name ? ' — ' + ECO_HUB.name : '');   // اسم المركز من hub-config (الصفحة متطابقة في المركزين)
@@ -7306,7 +7711,7 @@ document.getElementById('headerMount').innerHTML = ecoHeader({
   session:  ecoSession,
   extras: `
     <div class="active-tab-chip" id="activeTabChip" onclick="toggleTabChipMenu(event)">
-      <span id="activeTabChipLabel">🚚 الرفع</span><span class="chip-arrow">▾</span>
+      <span id="activeTabChipLabel">🚚 جاهز للرفع</span><span class="chip-arrow">▾</span>
       <div class="tab-chip-menu" id="tabChipMenu"></div>
     </div>`,
 });
