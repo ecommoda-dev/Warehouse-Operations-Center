@@ -6,6 +6,12 @@
 
 > منقول بالحرف من `CLAUDE.md`. الأحدث فوق.
 
+## 🟢 تعديل 10-12-2026 — حذف منتج: `Confirmed + Edit` مصدر مسموح لـ `Pending Edit` (بلاغ #69709 · قرار أحمد)
+
+- الأوردر `#69709` كان `Confirmed + Edit` لحظة الحذف، فالـ Worker خطّى كتابة الحالة وطلّع نافذة تحذير. دلوقتي الحالة بتتحدّث لـ `Pending Edit` عادي.
+- 🔴 **Worker `order-item-remover-worker` v1.7.1** (ريبو `Order-Item-Remover`) → **Promote حاجز للسلوك الجديد**. `remover.min` فضل `1.7.0` عن قصد: على Worker أقدم السلوك القديم (تحذير معلن) بدون فشل صامت.
+- ⚠️ **توسعة عن `ecommoda-order-lifecycle` §1.4** (اللي بيسمح بـ `Confirmed`/`Ready` بس) — المهارة بتتحدّث في جلسة منفصلة. الواجهة نصوص «عن الأداة» بس اتغيّرت (صفر تعديل سلوك).
+
 ## 🛠️ ملاحظة 10-12-2026 — Build watch paths وبناء الفروع (بعد PR 144)
 
 - ✅ **المعلومة المؤكَّدة من أحمد:** `Build watch paths` على **كل** الـ Workers = `index.js` + `wrangler.toml` فقط (chips منفصلة). أي كلام في الملفات بيقول «لسه `*` الافتراضي» كان غلط واتصلّح (`Order-Item-Remover` · `Inventory-Audit-Updater`).

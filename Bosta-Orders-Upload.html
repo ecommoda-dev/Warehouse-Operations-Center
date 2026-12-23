@@ -763,8 +763,12 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .dp-note-body{margin-top:4px;padding:6px 9px;background:var(--surface-2);
   border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.8;}
 .cand-stack{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.cand-stack .mini-btn{white-space:normal;max-width:100%;line-height:1.55;}
 .cand-btn{display:block;width:100%;min-width:150px;max-width:230px;white-space:normal;line-height:1.55;}
 .mini-btn.doubt{border-color:var(--amber);color:var(--amber);background:var(--amber-light);}
+/* أزرار القرار (تأكيد المحافظة · «اختر … أخرى») — إطار أسود تقيل يميّزها عن أزرار الاقتراحات (طلب أحمد 23-12-2026) */
+.mini-btn.act-strong{border:2px solid var(--text-primary);color:var(--text-primary);background:var(--surface);font-weight:800;}
+.mini-btn.act-strong:hover{border-color:var(--text-primary);color:var(--surface);background:var(--text-primary);}
 .dup-list{max-height:300px;overflow-y:auto;font-size:12.5px;line-height:1.9;}
 .dup-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 0;}
 .loading-spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);
@@ -986,6 +990,8 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
           <span class="cl-ver-date">23-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>🟠 <b>اقتراحات «المحافظة خطأ غالباً» بقت أزرار في التلات أعمدة:</b> «(محافظة) فقط» · «(مدينة) فقط» · المنطقة، ومعاها «اختر محافظة / مدينة / منطقة أخرى» و«↩ تراجع». مفيش أي اختيار تلقائي. اختيار محافظة تانية بيعدّل محافظة الأوردر على شوبيفاي بعد الرفع زي التعديل من النافذة. زرار المدينة من اقتراح منطقة محتاج Worker v2.37.0.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>أزرار القرار بقت بإطار أسود</b> («✓ تأكيد …» و«اختر … أخرى»)، وزرار التأكيد على صفوف «المحافظة فقط» بقى فيه اسم المحافظة.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>✓ <b>تأكيد المحافظة من الجدول على صفوف «المحافظة خطأ غالباً»:</b> لو المحافظة الحالية صح، اضغط «✓ تأكيد (اسم المحافظة)» جنب البادج بدل فتح نافذة اختيار المنطقة. نفس أثر «ارفع على المحافظة فقط»، ومعاه «↩ تراجع». الصف بينتقل لفلتر «المحافظة فقط».</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>❓ <b>الاحتمالات المتعددة بتتختار من الجدول:</b> في عمود «منطقة بوسطة» أول 3 احتمالات. اضغط على المنطقة، أو زرار المدينة في عمود «مدينة بوسطة»، أو «اختر منطقة أخرى» / «اختر مدينة أخرى». والمدينة المكتوبة في العنوان بتظهر كزرار (Worker v2.36.0). معاه «↩ تراجع». ⚠️ راجع العنوان — الاحتمال ممكن يكون جاي من اسم شارع. «المدينة فقط» محتاج Worker v2.35.0.</span></li>
         </ul>
@@ -4221,7 +4227,7 @@ function rowBostaZone(r) {
 function districtZoneCell(r) {
   const txt = displayName(rowBostaZone(r).en, rowBostaZone(r).ar);
   if (txt) return esc(txt);
-  const cand = candidateZoneStack(r);
+  const cand = candidateZoneStack(r) || crossZoneStack(r);
   if (cand) return cand;
   // فاضية = نفس شكل خانة المنطقة الفاضية (زرار متقطع بيفتح نافذة الاختيار)
   return `<button class="mini-btn zone-empty" title="المدينة لسه ما اتحدّدتش — اضغط لاختيارها"
@@ -4349,7 +4355,7 @@ function addrModeInfo(r) {
 function cityCell(r) {
   const c   = effCity(r);
   const txt = displayName(c.cityName, c.cityNameAr);
-  if (!c.changed) return esc(txt || '—');
+  if (!c.changed) return esc(txt || '—') + crossGovStack(r);
   return `<span class="badge badge-warn" title="${
     esc(`المطابقة التلقائية كانت: ${displayName(r.cityName, r.cityNameAr)}`)}">${esc(txt)} ✎</span>`;
 }
@@ -4358,6 +4364,7 @@ function districtCell(r) {
   const info = addrModeInfo(r);
   const mode = rowAddrMode(r);
   if (mode === 'ambiguous' && r.candidates?.length) return candidateStack(r);
+  if (isCrossRow(r)) return crossDistrictStack(r);
   // `info.pinned` = تثبيت يدوي على المحافظة — بياخد نفس الأخضر بتاع التثبيت
   // على المدينة. الاتنين قرار الموظف، والتفرقة بينهم بصريًا كانت بتخلي واحد
   // منهم يبان كأنه ما اتعملش.
@@ -4405,7 +4412,7 @@ function addrModeCell(r) {
   //    «تأكيد» لوحدها جنب «خطأ غالباً» تتقري غلط. ⛔ مش على صف خارج التغطية (مساره بتأكيد الخطر).
   if (mode === 'cityDoubt' && r.mode !== 'coverageBlocked') {
     const c = effCity(r);
-    return `${badge} <button class="mini-btn doubt prov-confirm-btn" onclick="event.stopPropagation();confirmProvinceFromTable('${jsq(r.orderId)}')">✓ تأكيد ${esc(displayName(c.cityName, c.cityNameAr))}</button>`;
+    return `${badge} <button class="mini-btn act-strong prov-confirm-btn" onclick="event.stopPropagation();confirmProvinceFromTable('${jsq(r.orderId)}')">✓ تأكيد ${esc(displayName(c.cityName, c.cityNameAr))}</button>`;
   }
   // 🔴 تأكيد «المحافظة فقط» من الجدول نفسه (طلب أحمد 13-10-2026): نفس تأثير زرار
   //    «ارفع على المحافظة فقط» في النافذة بالظبط (`forceProvince`) — من غير tooltip.
@@ -4418,7 +4425,8 @@ function addrModeCell(r) {
   if (mode === 'province') {
     const oid = jsq(r.orderId);
     if (rowNeedsManualAddressConfirm(r)) {
-      return `${badge} <button class="mini-btn doubt prov-confirm-btn" onclick="event.stopPropagation();confirmProvinceFromTable('${oid}')">✓ تأكيد</button>`;
+      const c = effCity(r);
+      return `${badge} <button class="mini-btn act-strong prov-confirm-btn" onclick="event.stopPropagation();confirmProvinceFromTable('${oid}')">✓ تأكيد ${esc(displayName(c.cityName, c.cityNameAr))}</button>`;
     }
     // تراجع بس لو التثبيت جه من الجدول (مفيش مدينة معدّلة يدويًا اتكتبت معاه)
     if (!districtOverride[r.orderId]?.cityId) {
@@ -4441,7 +4449,7 @@ function candidateStack(r) {
     + `</button>`);
   const more = r.candidates.length - shown.length;
   return `<div class="cand-stack">${districts.join('')}`
-    + `<button class="mini-btn cand-more" ${click(`openDistrictPicker('${oid}','district')`)}>اختر منطقة أخرى${more > 0 ? ` (+${more})` : ''}</button></div>`;
+    + `<button class="mini-btn act-strong cand-more" ${click(`openDistrictPicker('${oid}','district')`)}>اختر منطقة أخرى${more > 0 ? ` (+${more})` : ''}</button></div>`;
 }
 // أزرار «المدينة فقط» بتاعة الاحتمالات — مكانها عمود «مدينة بوسطة» (طلب أحمد 23-12-2026)
 // مدن الأزرار = المكتوبة في العنوان (`addressZones` — Worker v2.36.0) + مدن أول 3 احتمالات
@@ -4456,7 +4464,7 @@ function candidateZoneStack(r) {
   return `<div class="cand-stack">${zones.map(c =>
     `<button class="mini-btn cand-zone" onclick="event.stopPropagation();pickCandidateZoneFromTable('${oid}','${jsq(c.zoneId)}')">`
     + `🗺️ ${esc(displayName(c.zone, c.zoneAr))} فقط</button>`).join('')}`
-    + `<button class="mini-btn cand-more-city" onclick="event.stopPropagation();openDistrictPicker('${oid}','zone')">اختر مدينة أخرى</button></div>`;
+    + `<button class="mini-btn act-strong cand-more-city" onclick="event.stopPropagation();openDistrictPicker('${oid}','zone')">اختر مدينة أخرى</button></div>`;
 }
 function candidateCity(r) {
   return { cityId: r.cityId, cityName: r.cityName, cityNameAr: r.cityNameAr || '' };
@@ -4485,6 +4493,65 @@ function undoCandidateFromTable(orderId) {
   delete districtOverride[orderId];
   applyFilters();
 }
+// ── 🟠 «المحافظة خطأ غالباً» من الجدول (طلب أحمد 23-12-2026) ──────
+// اقتراحات `crossCity` موزّعة على التلات أعمدة بنفس تصميم الاحتمالات المتعددة: محافظة فقط ·
+// مدينة فقط · منطقة. مفيش أي تطبيق تلقائي — الضغطة هي القرار، ومعاها «↩ تراجع».
+// زرار المدينة من اقتراح **منطقة** محتاج `zoneId` من Worker v2.37.0 — على أقدم بيختفي بس.
+function isCrossRow(r) {
+  return rowAddrMode(r) === 'cityDoubt' && r.mode !== 'coverageBlocked' && !!r.crossCity?.length;
+}
+function crossUnique(list, key) {
+  const m = new Map();
+  for (const c of list) if (!m.has(key(c))) m.set(key(c), c);   // أول ظهور = الأقوى ترتيبًا
+  return [...m.values()].slice(0, CAND_MAX);
+}
+// اسم المحافظة جنب الزرار بس لما الاقتراحات من أكتر من محافظة
+function crossGovSuffix(r, c) {
+  return new Set(r.crossCity.map(x => x.cityId)).size > 1
+    ? ` · ${esc(displayName(c.cityName, c.cityNameAr))}` : '';
+}
+function crossBtn(r, kind, c, id, cls, label) {
+  return `<button class="mini-btn ${cls}" onclick="event.stopPropagation();pickCrossFromTable('${jsq(r.orderId)}','${kind}','${jsq(c.cityId)}','${jsq(id)}')">${label}</button>`;
+}
+function crossMoreBtn(r, list, label) {
+  return `<button class="mini-btn act-strong cross-more" onclick="event.stopPropagation();openDistrictPicker('${jsq(r.orderId)}','${list}')">${label}</button>`;
+}
+function crossGovStack(r) {
+  if (!isCrossRow(r)) return '';
+  return `<div class="cand-stack">${crossUnique(r.crossCity, c => c.cityId).map(c =>
+    crossBtn(r, 'gov', c, '', 'doubt cross-gov', `🏙️ ${esc(displayName(c.cityName, c.cityNameAr))} فقط`)).join('')}`
+    + crossMoreBtn(r, 'city', 'اختر محافظة أخرى') + '</div>';
+}
+function crossZoneStack(r) {
+  if (!isCrossRow(r)) return '';
+  const zones = crossUnique(r.crossCity.filter(c => c.zoneId), c => `${c.cityId}|${c.zoneId}`);
+  return `<div class="cand-stack">${zones.map(c =>
+    crossBtn(r, 'zone', c, c.zoneId, 'doubt cross-zone',
+      `🗺️ ${esc(displayName(c.zone, c.zoneAr))} فقط${crossGovSuffix(r, c)}`)).join('')}`
+    + crossMoreBtn(r, 'zone', 'اختر مدينة أخرى') + '</div>';
+}
+function crossDistrictStack(r) {
+  const districts = crossUnique(r.crossCity.filter(c => c.kind === 'district'), c => `${c.cityId}|${c.districtId}`);
+  return `<div class="cand-stack">${districts.map(c =>
+    crossBtn(r, 'district', c, c.districtId, 'doubt cand-btn cross-district',
+      `${esc(displayName(c.districtName, c.districtNameAr))}${c.zone ? ` · ${esc(displayName(c.zone, c.zoneAr))}` : ''}${crossGovSuffix(r, c)}`)).join('')}`
+    + crossMoreBtn(r, 'district', 'اختر منطقة أخرى') + '</div>';
+}
+function pickCrossFromTable(orderId, kind, cityId, id) {
+  const r = allRows.find(x => x.orderId === orderId);
+  if (!r || !isCrossRow(r)) return;
+  const c = r.crossCity.find(x => x.cityId === cityId
+    && (kind === 'gov' || (kind === 'zone' ? x.zoneId === id : x.districtId === id)));
+  if (!c) return;
+  const city = { cityId: c.cityId, cityName: c.cityName, cityNameAr: c.cityNameAr || '' };
+  const pick = kind === 'gov' ? { forceProvince: true }
+    : kind === 'zone' ? { forceZone: true, zoneId: c.zoneId, zoneName: c.zone, zoneNameAr: c.zoneAr || '' }
+    : { districtId: c.districtId, districtName: c.districtName, districtNameAr: c.districtNameAr || '',
+        districtZoneName: c.zone || '', districtZoneNameAr: c.zoneAr || '' };
+  districtOverride[orderId] = { ...pick, ...city, fromTable: true };
+  applyFilters();
+}
+
 // مصدر واحد لتثبيت المحافظة بدون تغيير مدينة — النافذة (`pinDistrictToProvince`)
 // بتكتب نفس الشكل `{ forceProvince:true }` لما المدينة ما اتغيّرتش.
 function confirmProvinceFromTable(orderId) {
@@ -5267,7 +5334,7 @@ async function openDistrictPicker(orderId, openList) {
   }
   await loadDpCity(effCity(r).cityId);
   // قايمة المناطق مفتوحة من أول لحظة لو الطلب جاي من زرار «▾» في الجدول
-  if ((openList === 'district' || openList === 'zone') && dpOrderId === orderId && dpPickOpen !== openList) dpPickToggle(openList);
+  if (['city', 'zone', 'district'].includes(openList) && dpOrderId === orderId && dpPickOpen !== openList) dpPickToggle(openList);
 }
 
 // تحميل مناطق مدينة معيّنة جوّه النافذة
