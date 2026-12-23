@@ -180,6 +180,23 @@ console.log('\n── تأكيد المحافظة فقط · autofocus ──');
   is(await page.evaluate(()=>rowAddrMode(allRows.find(r=>r.orderId==='1005')))==='province','بقى «المحافظة فقط»');
   await (await btn(59605)).click(); await page.waitForTimeout(150);
   is(await page.evaluate(()=>districtOverride['1005']===undefined&&rowAddrMode(allRows.find(r=>r.orderId==='1005'))==='cityDoubt'),'التراجع رجّعه «خطأ غالباً»');
+  // ── اقتراحات «المحافظة خطأ غالباً» في التلات أعمدة (59605) ──
+  await page.evaluate(()=>{ const r=allRows.find(r=>r.orderId==='1005');
+    r.crossCity=[{kind:'district',cityId:'g1',cityName:'Giza',cityNameAr:'الجيزه',districtId:'gd1',districtName:'Dokki',districtNameAr:'الدقي',zone:'Dokki',zoneAr:'الدقي',zoneId:'gz1'},
+      {kind:'zone',cityId:'g2',cityName:'Cairo',cityNameAr:'القاهره',zone:'Obour',zoneAr:'العبور',zoneId:'oz1'}]; applyFilters(); });
+  const x=sel=>page.$$eval(`${tr(59605)} ${sel}`,b=>b.map(e=>e.textContent.trim()));
+  is((await x('.cross-gov')).join('|')==='🏙️ الجيزه فقط|🏙️ القاهره فقط','زرار لكل محافظة مقترحة: '+await x('.cross-gov'));
+  is((await x('.cross-zone')).length===2&&(await x('.cross-district')).length===1,'زرار لكل مدينة ومنطقة مقترحة');
+  is((await x('.cross-more')).join('|')==='اختر محافظة أخرى|اختر مدينة أخرى|اختر منطقة أخرى','«اختر … أخرى» في التلات أعمدة');
+  is(await page.$eval(`${tr(59605)} .cross-more`,e=>getComputedStyle(e).borderTopWidth==='2px'),'إطار أسود تقيل');
+  for(const [cls,mode,want] of [['cross-gov','province','{"forceProvince":true,"cityId":"g1"'],['cross-zone','zone','{"forceZone":true,"zoneId":"gz1"'],['cross-district','district','{"districtId":"gd1"']]){
+    await page.click(`${tr(59605)} .${cls}`); await page.waitForTimeout(120);
+    const got=await page.evaluate(()=>[JSON.stringify(districtOverride['1005']),rowAddrMode(allRows.find(r=>r.orderId==='1005')),rowUploadable(allRows.find(r=>r.orderId==='1005'))]);
+    is(got[0].startsWith(want)&&got[0].includes('"cityId":"g1"')&&got[1]===mode&&got[2],cls+' ⇒ '+mode,JSON.stringify(got));
+    await (await btn(59605)).click(); await page.waitForTimeout(120);
+    is(await page.evaluate(()=>districtOverride['1005']===undefined),cls+': تراجع');
+  }
+  await page.evaluate(()=>{ delete allRows.find(r=>r.orderId==='1005').crossCity; applyFilters(); });
   // ── احتمالات متعددة من الجدول (59603) ──
   await page.evaluate(()=>{ const r=allRows.find(r=>r.orderId==='1003');
     r.candidates=[{id:'d1',name:'A',nameAr:'ا',zone:'Z1',zoneAr:'',zoneId:'z1',matchedText:'ا'},{id:'d2',name:'B',nameAr:'ب',zone:'Z2',zoneAr:'',zoneId:'z2',matchedText:'ب'},
