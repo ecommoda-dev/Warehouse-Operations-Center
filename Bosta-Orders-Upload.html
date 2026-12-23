@@ -763,12 +763,13 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .dp-note-body{margin-top:4px;padding:6px 9px;background:var(--surface-2);
   border:1px solid var(--border);border-radius:var(--radius-sm);line-height:1.8;}
 .cand-stack{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.mini-btn.name-box,.mini-btn.name-box:hover{display:inline-block;cursor:default;border-color:var(--border-strong);color:var(--text-secondary);background:var(--surface);}
 .cand-stack .mini-btn{white-space:normal;max-width:100%;line-height:1.55;}
 .cand-btn{display:block;width:100%;min-width:150px;max-width:230px;white-space:normal;line-height:1.55;}
 .mini-btn.doubt{border-color:var(--amber);color:var(--amber);background:var(--amber-light);}
-/* أزرار القرار (تأكيد المحافظة · «اختر … أخرى») — إطار أسود تقيل يميّزها عن أزرار الاقتراحات (طلب أحمد 23-12-2026) */
-.mini-btn.act-strong{border:2px solid var(--text-primary);color:var(--text-primary);background:var(--surface);font-weight:800;}
-.mini-btn.act-strong:hover{border-color:var(--text-primary);color:var(--surface);background:var(--text-primary);}
+/* أزرار القرار (تأكيد المحافظة · «اختر … أخرى») — أزرق ومن غير Bold، تتميّز عن مربعات الأسماء (طلب أحمد 23-12-2026) */
+.mini-btn.act-strong{border:1px solid var(--accent);color:var(--accent);background:var(--surface);font-weight:400;}
+.mini-btn.act-strong:hover{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-light);}
 .dup-list{max-height:300px;overflow-y:auto;font-size:12.5px;line-height:1.9;}
 .dup-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:4px 0;}
 .loading-spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);
@@ -990,8 +991,9 @@ body.col-resizing,body.col-resizing *{cursor:col-resize !important;user-select:n
           <span class="cl-ver-date">23-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>مربعات أسماء المحافظة والمدينة والمنطقة بقت كلها بتصميم واحد محايد</b>، والفاصل بين الأسماء «◀»، وأزرار «✓ تأكيد …» و«اختر … أخرى» بقت زرقا ومن غير Bold.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>🟠 <b>اقتراحات «المحافظة خطأ غالباً» بقت أزرار في التلات أعمدة:</b> «(محافظة) فقط» · «(مدينة) فقط» · المنطقة، ومعاها «اختر محافظة / مدينة / منطقة أخرى» و«↩ تراجع». مفيش أي اختيار تلقائي. اختيار محافظة تانية بيعدّل محافظة الأوردر على شوبيفاي بعد الرفع زي التعديل من النافذة. زرار المدينة من اقتراح منطقة محتاج Worker v2.37.0.</span></li>
-          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>أزرار القرار بقت بإطار أسود</b> («✓ تأكيد …» و«اختر … أخرى»)، وزرار التأكيد على صفوف «المحافظة فقط» بقى فيه اسم المحافظة.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>زرار التأكيد على صفوف «المحافظة فقط» بقى فيه اسم المحافظة.</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>✓ <b>تأكيد المحافظة من الجدول على صفوف «المحافظة خطأ غالباً»:</b> لو المحافظة الحالية صح، اضغط «✓ تأكيد (اسم المحافظة)» جنب البادج بدل فتح نافذة اختيار المنطقة. نفس أثر «ارفع على المحافظة فقط»، ومعاه «↩ تراجع». الصف بينتقل لفلتر «المحافظة فقط».</span></li>
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>❓ <b>الاحتمالات المتعددة بتتختار من الجدول:</b> في عمود «منطقة بوسطة» أول 3 احتمالات. اضغط على المنطقة، أو زرار المدينة في عمود «مدينة بوسطة»، أو «اختر منطقة أخرى» / «اختر مدينة أخرى». والمدينة المكتوبة في العنوان بتظهر كزرار (Worker v2.36.0). معاه «↩ تراجع». ⚠️ راجع العنوان — الاحتمال ممكن يكون جاي من اسم شارع. «المدينة فقط» محتاج Worker v2.35.0.</span></li>
         </ul>
@@ -4356,7 +4358,7 @@ function cityCell(r) {
   const c   = effCity(r);
   const txt = displayName(c.cityName, c.cityNameAr);
   if (!c.changed) return esc(txt || '—') + crossGovStack(r);
-  return `<span class="badge badge-warn" title="${
+  return `<span class="mini-btn name-box" title="${
     esc(`المطابقة التلقائية كانت: ${displayName(r.cityName, r.cityNameAr)}`)}">${esc(txt)} ✎</span>`;
 }
 function districtCell(r) {
@@ -4386,10 +4388,8 @@ function districtCell(r) {
     return `<button class="mini-btn zone-empty" title="${esc(info.label + ' — ' + info.hint)}"
                     onclick="openDistrictPicker('${oid}')">—</button>${listBtn}`;
   }
-  const cls = mode === 'coverageBlocked' ? ' doubt'
-            : (info.set || info.pinned) ? ' set'
-            : (rowNeedsManualAddressConfirm(r) ? ' doubt' : '');
-  return `<button class="mini-btn${cls}" title="${esc(info.hint)}"
+  // مربعات الأسماء كلها بنفس التصميم المحايد (طلب أحمد 23-12-2026) — الحالة في عمود «حالة العنوان»
+  return `<button class="mini-btn" title="${esc(info.hint)}"
                   onclick="openDistrictPicker('${jsq(r.orderId)}')">${esc(info.label)}</button>`;
 }
 
@@ -4444,8 +4444,8 @@ function candidateStack(r) {
   const oid = jsq(r.orderId);
   const click = fn => `onclick="event.stopPropagation();${fn}"`;
   const shown = r.candidates.slice(0, CAND_MAX);
-  const districts = shown.map(c => `<button class="mini-btn doubt cand-btn" ${click(`pickCandidateFromTable('${oid}','${jsq(c.id)}')`)}>`
-    + `${esc(displayName(c.name, c.nameAr))}${c.zone ? ` · ${esc(displayName(c.zone, c.zoneAr))}` : ''}`
+  const districts = shown.map(c => `<button class="mini-btn cand-btn" ${click(`pickCandidateFromTable('${oid}','${jsq(c.id)}')`)}>`
+    + `${esc(displayName(c.name, c.nameAr))}${c.zone ? ` ◀ ${esc(displayName(c.zone, c.zoneAr))}` : ''}`
     + `</button>`);
   const more = r.candidates.length - shown.length;
   return `<div class="cand-stack">${districts.join('')}`
@@ -4508,7 +4508,7 @@ function crossUnique(list, key) {
 // اسم المحافظة جنب الزرار بس لما الاقتراحات من أكتر من محافظة
 function crossGovSuffix(r, c) {
   return new Set(r.crossCity.map(x => x.cityId)).size > 1
-    ? ` · ${esc(displayName(c.cityName, c.cityNameAr))}` : '';
+    ? ` ◀ ${esc(displayName(c.cityName, c.cityNameAr))}` : '';
 }
 function crossBtn(r, kind, c, id, cls, label) {
   return `<button class="mini-btn ${cls}" onclick="event.stopPropagation();pickCrossFromTable('${jsq(r.orderId)}','${kind}','${jsq(c.cityId)}','${jsq(id)}')">${label}</button>`;
@@ -4519,22 +4519,22 @@ function crossMoreBtn(r, list, label) {
 function crossGovStack(r) {
   if (!isCrossRow(r)) return '';
   return `<div class="cand-stack">${crossUnique(r.crossCity, c => c.cityId).map(c =>
-    crossBtn(r, 'gov', c, '', 'doubt cross-gov', `🏙️ ${esc(displayName(c.cityName, c.cityNameAr))} فقط`)).join('')}`
+    crossBtn(r, 'gov', c, '', 'cross-gov', `🏙️ ${esc(displayName(c.cityName, c.cityNameAr))} فقط`)).join('')}`
     + crossMoreBtn(r, 'city', 'اختر محافظة أخرى') + '</div>';
 }
 function crossZoneStack(r) {
   if (!isCrossRow(r)) return '';
   const zones = crossUnique(r.crossCity.filter(c => c.zoneId), c => `${c.cityId}|${c.zoneId}`);
   return `<div class="cand-stack">${zones.map(c =>
-    crossBtn(r, 'zone', c, c.zoneId, 'doubt cross-zone',
+    crossBtn(r, 'zone', c, c.zoneId, 'cross-zone',
       `🗺️ ${esc(displayName(c.zone, c.zoneAr))} فقط${crossGovSuffix(r, c)}`)).join('')}`
     + crossMoreBtn(r, 'zone', 'اختر مدينة أخرى') + '</div>';
 }
 function crossDistrictStack(r) {
   const districts = crossUnique(r.crossCity.filter(c => c.kind === 'district'), c => `${c.cityId}|${c.districtId}`);
   return `<div class="cand-stack">${districts.map(c =>
-    crossBtn(r, 'district', c, c.districtId, 'doubt cand-btn cross-district',
-      `${esc(displayName(c.districtName, c.districtNameAr))}${c.zone ? ` · ${esc(displayName(c.zone, c.zoneAr))}` : ''}${crossGovSuffix(r, c)}`)).join('')}`
+    crossBtn(r, 'district', c, c.districtId, 'cand-btn cross-district',
+      `${esc(displayName(c.districtName, c.districtNameAr))}${c.zone ? ` ◀ ${esc(displayName(c.zone, c.zoneAr))}` : ''}${crossGovSuffix(r, c)}`)).join('')}`
     + crossMoreBtn(r, 'district', 'اختر منطقة أخرى') + '</div>';
 }
 function pickCrossFromTable(orderId, kind, cityId, id) {
