@@ -609,6 +609,8 @@ const REPRINT_WARN_MINUTES = 30;   // ثابت مسمّى — تغييره قر�
 
 ## 🗄️ تاب السجل — من السيرفر (v1.112.0)
 
+- **«النتيجة» (v1.113.0):** `LOG_RESULTS` خريطة واحدة للشاشة والتصدير. ⛔ صفوف `not_found` مش طباعة — ممنوع تدخل في العدّ.
+
 - ⛔ السجل ما بيتحمّلش كله للمتصفح. الجدول `logTable` (`EcoTable` server)، والطابور بياخد `print_summary` لأوردراته بس.
 - ⛔ أي مكان جديد محتاج «اتطبع قبل كده؟» ينده `fetchPrintSummary` + `applyPrintSummary` — الخرايط (`printCountsMap` · `printLastS1Map` · `printLastDocMap`) فيها الأوردرات اللي اتسأل عنها بس.
 - ⚠️ `renderItemsWarning` جنب `§LOG-JS` بس تبع الطابور — ماتتشالش مع أي تعديل في السجل.

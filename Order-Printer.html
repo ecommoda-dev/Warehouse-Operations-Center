@@ -578,6 +578,10 @@
 .badge-success { background: var(--green); color: var(--on-accent); }
 .badge-warn    { background: var(--amber); color: var(--on-accent); }
 .badge-danger  { background: var(--red);   color: var(--on-accent); }
+.badge-nf      { background: var(--purple); color: var(--on-accent); }
+.log-result .result-badge { margin-left: 0; white-space: nowrap; }
+.log-reason { font-size: 11.5px; font-weight: 600; line-height: 1.7; color: var(--text-secondary); white-space: normal; max-width: 300px; margin: 3px auto 0; }
+.log-kpi-note { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: -8px 0 14px; }
 .result-actions { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
 .result-detail  { color: var(--red-dark);   font-size: 12px; font-weight: 700; }
 .result-warn    { color: var(--amber-dark); font-size: 12px; font-weight: 700; }
@@ -1102,6 +1106,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
     <div class="kpi-card red"><div class="kpi-value" id="logKpiDup">—</div><div class="kpi-label">أوردرات اتطبعت أكتر من مرة</div></div>
     <div class="kpi-card purple"><div class="kpi-value" id="logKpiUniq">—</div><div class="kpi-label">أوردرات فريدة</div></div>
   </div>
+  <div class="log-kpi-note">الأرقام دي على السجل كله ومش بتتغيّر مع الفلاتر. «مش على بوسطة» = محاولة طباعة اتمنعت: ظاهرة في الجدول ومش محسوبة طباعة.</div>
 
   <div id="logTableMount"></div>
 </div>
@@ -1266,7 +1271,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <tr><td><code>?action=bosta_awb</code></td><td>البوليصة كـ PDF — مفردة أو مجمّعة، مع التحقق من عدد الصفحات</td></tr>
             <tr><td><code>POST /invoice</code></td><td>بيانات فاتورة أوردر واحد (+ <code>truncatedLineItems</code> · <code>truncatedReturns</code> · <code>multiCycle</code> · <code>cycleCount</code>)</td></tr>
             <tr><td><code>POST /track</code></td><td>تسجيل الطباعة + تاج + ميتافيلد الوقت + الحالة <code>Ready</code> — بيطلب <code>employee</code>، وبياخد <code>guard</code> اختياري (إقرار قطع الفاتورة → <code>extra.guard</code>)</td></tr>
-            <tr><td><code>get_print_log</code> · <code>_export</code> · <code>_meta</code></td><td>سجل الطباعة: فلترة وترتيب وصفحات وعدّ على السيرفر</td></tr>
+            <tr><td><code>get_print_log</code> · <code>_export</code> · <code>_meta</code></td><td>سجل الطباعة: فلترة وترتيب وصفحات وعدّ على السيرفر، ومع كل صف «النتيجة» وسببها</td></tr>
             <tr><td><code>print_summary</code></td><td>عدد وآخر طباعة لأوردرات الطابور (الحارس وعمود «مرات الطباعة»)</td></tr>
             <tr><td><code>get_employees</code> · <code>check_employee</code> · <code>verify_employee</code> · <code>register_pin</code> · <code>log_logout</code></td><td>Universal D1 Auth</td></tr>
             <tr><td><code>diag</code></td><td>فحص ذاتي بدون كتابة — متغيرات · D1 · موظفين · OAuth · صلاحيات · Origin</td></tr>
@@ -1346,8 +1351,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.112.0</span>
+          <span class="cl-ver">v1.113.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">24-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag new">جديد</span><span><b>عمود «النتيجة» في سجل الطباعة:</b> تم · تم جزئيًا · فشل، ومعاه السبب، وفلتر عليه. ومحاولات الطباعة اللي اتمنعت لأن الأوردر مش على بوسطة بقت ظاهرة (مش محسوبة طباعة). محتاج <code>order-printer-worker</code> v2.14.0.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.112.0</span>
           <span class="cl-date">24-12-2026</span>
         </div>
         <div class="cl-list">
@@ -4230,6 +4245,21 @@ function closeTrackResult() {
 const LOG_UNKNOWN = "—";   // «مش معروف» — نفس القيمة اللي الـ Worker بيستقبلها
 const logOptions = (values, labelFn) => values.map(v => ({ value: v, label: v === LOG_UNKNOWN ? LOG_UNKNOWN : labelFn(v) }));
 
+// «النتيجة» (Worker v2.14.0) — خريطة واحدة للشاشة والفلتر والتصدير. من غير `result` = صف أقدم من تسجيلها (`—`).
+const LOG_RESULTS = {
+  success:   { label: 'تم',           icon: '✓', cls: 'badge-success' },
+  warning:   { label: 'تم جزئيًا',    icon: '⚠', cls: 'badge-warn' },
+  error:     { label: 'فشل',          icon: '✗', cls: 'badge-danger' },
+  not_found: { label: 'مش على بوسطة', icon: '⊘', cls: 'badge-nf' },
+};
+const resultLabel = v => (LOG_RESULTS[v] || {}).label || LOG_UNKNOWN;
+function logResultCell(r) {
+  const m = LOG_RESULTS[r.result];
+  if (!m) return unknownCell();
+  return `<div class="log-result"><span class="result-badge ${m.cls}">${m.icon} ${m.label}</span>`
+    + (r.reason ? `<div class="log-reason">${escHtml(r.reason)}</div>` : '') + `</div>`;
+}
+
 const logTable = EcoTable({
   mount: '#logTableMount', id: 'print-log', mode: 'server', pageSize: 100, rowKey: r => r.id,
   actionsHtml: '<button type="button" class="act-btn refresh" onclick="refreshLog()">↺ تحديث</button>'
@@ -4245,6 +4275,8 @@ const logTable = EcoTable({
     { key: 'emp',   label: 'الموظف', type: 'list', param: 'employees', sort: 'emp', html: r => escHtml(r.employee || LOG_UNKNOWN) },
     { key: 'count', label: 'مرات الطباعة', type: 'number', param: ['countFrom', 'countTo'], sort: 'count',
       html: r => `<span class="count-badge ${countClass(r.count)}">${Number(r.count)}</span>` },
+    { key: 'result', label: 'النتيجة', type: 'list', param: 'results', sort: 'result', items: logOptions(['success', 'warning', 'error', 'not_found', LOG_UNKNOWN], resultLabel),
+      html: logResultCell },
   ],
   onFilterChange: () => logTable.banner(''),
   async fetch({ params, sort, limit, offset }) {
@@ -4341,6 +4373,8 @@ async function exportLogsXLSX() {
       { header: "نوع الفاتورة",    key: "chan",  width: 16 },
       { header: "الموظف",          key: "emp",   width: 20 },
       { header: "مرات الطباعة",    key: "count", width: 16 },
+      { header: "النتيجة",         key: "result", width: 16 },
+      { header: "ملاحظة النتيجة",  key: "reason", width: 60 },
     ];
     for (const e of entries) {
       ws.addRow({
@@ -4352,6 +4386,8 @@ async function exportLogsXLSX() {
         chan:  e.chan  ? (chanLabel(e.chan) || e.chan) : LOG_UNKNOWN,
         emp:   e.employee || LOG_UNKNOWN,
         count: e.count,
+        result: resultLabel(e.result),
+        reason: e.reason || '',
       });
     }
     const buffer = await wb.xlsx.writeBuffer();
