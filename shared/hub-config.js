@@ -91,7 +91,7 @@ const ECO_WORKERS = {
   //    `Order-Printer.html`). الواجهة معتمدة عليه فعلاً: على Worker أقدم الفحص
   //    بيرجّع 404 فالصفحة **بتوقف كل أوردر** («مش متأكد» = متوقف بقرار أحمد
   //    26-10-2026) — يعني الطباعة واقفة لحد الـ Promote، والحارس بيسمّي السبب.
-  printer: { url: 'https://order-printer-worker.ecommoda-dev.workers.dev',          min: '2.11.0', label: 'الطباعة' },
+  printer: { url: 'https://order-printer-worker.ecommoda-dev.workers.dev',          min: '2.13.0', label: 'الطباعة' },
   // 🔴 2.6.0 = أول نسخة فيها §ELIGIBILITY و§PROFILE — `Orders-Packing-Checker.html` من هب
   // v1.21.0 **معتمدة عليهم فعلاً** (Standards #29): نافذة التشخيص بتقرا
   // `profile` و`eligibility.hints`، وبوابة الإقرار بتقرا `eligibility.level`.
@@ -224,7 +224,7 @@ const ECO_WORKERS = {
   defects: { url: 'https://defect-products-worker.ecommoda-dev.workers.dev', min: '1.0.0', label: 'ديفوهات' },
 };
 
-const TOOL_VERSION = 'v1.111.0';                     // الهب كله — مصدر واحد (#24)
+const TOOL_VERSION = 'v1.112.0';                     // الهب كله — مصدر واحد (#24)
 const LS_SECRET    = 'warehouse_ops_worker_secret';  // مفتاح مجموعة warehouse_ops (#39)
 const SHOP_HANDLE  = '6c7e1a-53';
 
@@ -259,7 +259,6 @@ const ECO_ORDER_KEY    = 'woc_home_order';     // §ORDER — ترتيب أقس�
 // 🔴 كاش **صفوف/سجل** الصفحات (مش عدّادات الرئيسية) — الصفحة بترسم منه لو أحدث من ١٠ دقايق بدل جلب جديد عند كل فتح.
 //    فيه أسماء وتليفونات عملاء → بيتمسح مع الخروج (`clearKeys`).
 const ECO_CACHE_UPLOAD_ROWS = { s1: 'woc_upload_rows_s1', return: 'woc_upload_rows_return', exchange: 'woc_upload_rows_exchange' };  // رد `get_orders`/`fetch_candidates` خام لكل وضع في «رفع بوسطة»
-const ECO_CACHE_PRINT_LOGS  = 'woc_print_logs';    // رد `POST /logs` خام — سجل الطباعة (عدّاد «مرات الطباعة» وآخر طباعة)
 
 // 🔴 إعداد الـ core لهب المخزن — الحقول دي هي كل اللي الـ core بيقراه عن الهب.
 const ECO_HUB = {
@@ -268,7 +267,7 @@ const ECO_HUB = {
   // مفاتيح sessionStorage اللي بتتمسح مع الخروج (الجلسة وآخر نشاط بيتمسحوا في الـ core)
   clearKeys: [
     ECO_CACHE_PRINT, ECO_CACHE_PACK, ECO_CACHE_BOSTA, ECO_CACHE_OFFICE, ECO_CACHE_WAREHOUSE, ECO_CACHE_EDITED, ECO_CACHE_RETURN_ITEMS, ECO_CACHE_BOSTA_UPLOAD, ECO_CACHE_RETURN_QUEUE,
-    ...Object.values(ECO_CACHE_UPLOAD_ROWS), ECO_CACHE_PRINT_LOGS,
+    ...Object.values(ECO_CACHE_UPLOAD_ROWS), 'woc_print_logs',
     ...['print', 'pack', 'bosta'].map(k => ECO_CACHE_DONE + k),
   ],
   // صفحات المخزن بتعرّف `window.shellIsBusy` بنفسها — ماعدا `Bosta-Orders-Upload.html`: نسخة متطابقة بالبايت مع هب الشحن

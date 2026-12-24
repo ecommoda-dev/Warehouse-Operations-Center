@@ -12,6 +12,8 @@
   <!-- 🔴 قاعدة الأسبقية: الـ shell أولاً، وستايل الصفحة بعده وبيغلب -->
   <link rel="stylesheet" href="shared/core.css">
   <link rel="stylesheet" href="shared/hub.css">
+  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
+  <script src="shared/table.js?v=1.0.0"></script>
 <style>
 .main { padding: 0 20px 24px; }
 
@@ -304,12 +306,6 @@
 .tbl-body-wrap { max-height: 4000px; overflow: hidden; transition: max-height .3s ease; border-radius: 0 0 var(--radius) var(--radius); }
 .tbl-body-wrap.collapsed { max-height: 0; }
 .tbl-scroll { overflow-x: auto; border-radius: 0 0 var(--radius) var(--radius); }
-.pagination-row { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
-.page-info { font-size: 13px; font-weight: 700; color: var(--text-secondary); padding: 0 8px; }
-.page-btn { padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface);
-  font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font-body); color: var(--text-primary); }
-.page-btn:hover:not(:disabled) { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
-.page-btn:disabled { opacity: .4; cursor: not-allowed; }
 
 .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .data-table thead th {
@@ -1098,205 +1094,16 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
      ══════════════════════════════════════════════════════════════ -->
 <div class="tab-panel" id="panelLog">
 
-  <div id="logsLoadingState" class="eco-loadbox" role="status" aria-live="polite" style="display:none;">
-    <span class="eco-load-spin" aria-hidden="true"></span>
-    <div class="eco-load-title">⏳ جاري تحميل السجل برجاء الانتظار ...</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr);">
+    <div class="kpi-card"><div class="kpi-value" id="logKpiTotal">—</div><div class="kpi-label">إجمالي الطباعات</div></div>
+    <div class="kpi-card green"><div class="kpi-value" id="logKpiToday">—</div><div class="kpi-label">النهارده</div></div>
+    <div class="kpi-card"><div class="kpi-value" id="logKpiS1">—</div><div class="kpi-label">عادي</div></div>
+    <div class="kpi-card amber"><div class="kpi-value" id="logKpiS2">—</div><div class="kpi-label">استبدال/استرجاع</div></div>
+    <div class="kpi-card red"><div class="kpi-value" id="logKpiDup">—</div><div class="kpi-label">أوردرات اتطبعت أكتر من مرة</div></div>
+    <div class="kpi-card purple"><div class="kpi-value" id="logKpiUniq">—</div><div class="kpi-label">أوردرات فريدة</div></div>
   </div>
-  <div id="logsErrorState" class="state-box error" style="display:none;">
-    <div style="font-size:40px;">⚠️</div>
-    <p id="logsErrorMsg" class="state-msg">فشل الاتصال</p>
-    <button class="btn btn-ghost" onclick="loadLogs()">إعادة المحاولة</button>
-  </div>
 
-  <div id="logsDashboard" style="display:none;">
-
-    <div id="logExportWarn" class="export-warn" style="display:none;"></div>
-
-    <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr);">
-      <div class="kpi-card">        <div class="kpi-value" id="logKpiTotal">0</div><div class="kpi-label">إجمالي الطباعات</div></div>
-      <div class="kpi-card green">  <div class="kpi-value" id="logKpiToday">0</div><div class="kpi-label">النهارده</div></div>
-      <div class="kpi-card">        <div class="kpi-value" id="logKpiS1">0</div>   <div class="kpi-label">عادي</div></div>
-      <div class="kpi-card amber">  <div class="kpi-value" id="logKpiS2">0</div>   <div class="kpi-label">استبدال/استرجاع</div></div>
-      <div class="kpi-card red">    <div class="kpi-value" id="logKpiDup">0</div>  <div class="kpi-label">أوردرات اتطبعت أكتر من مرة</div></div>
-      <div class="kpi-card purple"> <div class="kpi-value" id="logKpiUniq">0</div> <div class="kpi-label">أوردرات فريدة</div></div>
-    </div>
-
-    <div class="unified-section">
-
-      <div class="flt-header" onclick="toggleFilters('log')">
-        <div class="flt-header-right">
-          <span class="flt-toggle" id="fltToggleIcon-log">▲</span>
-          <svg class="flt-icon" id="fltIcon-log" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="2 3 13 3 8.3 10.2 8.3 19 6.7 19 6.7 10.2 2 3"></polygon>
-            <line x1="18" y1="5" x2="33" y2="5"></line>
-            <line x1="18" y1="11" x2="29" y2="11"></line>
-            <line x1="18" y1="17" x2="25" y2="17"></line>
-          </svg>
-        </div>
-        <button class="clear-btn inactive" id="clearAllBtn-log" onclick="event.stopPropagation(); clearAllFilters('log');">✕ مسح كل الفلاتر</button>
-      </div>
-
-      <div class="flt-body collapsed" id="fltBody-log">
-
-        <div class="flt-row">
-          <div class="flt-g">
-            <span class="flt-label">نوع الأوردر</span>
-            <div class="ms-wrap" id="msWrap-lType">
-              <button class="ms-btn" id="msBtn-lType" onclick="msToggle('lType')"><span id="msBtnLabel-lType">الكل</span><span class="ms-arrow">▾</span></button>
-              <div class="ms-menu" id="msMenu-lType">
-                <div class="ms-ftr-top"><button class="ms-ftr-clear" onclick="msClear('lType')">مسح الاختيار</button><span class="ms-ftr-count" id="msFtrCount-lType"></span></div>
-                <div class="ms-selectall-row" onclick="msToggleSelectAll('lType')">
-                  <input type="checkbox" id="msSelectAll-lType" onclick="event.stopPropagation()" onchange="msToggleSelectAll('lType', this.checked)">
-                  <span id="msSelectAllLabel-lType">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="msList-lType"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">نوع الفاتورة</span>
-            <div class="ms-wrap" id="msWrap-lChan">
-              <button class="ms-btn" id="msBtn-lChan" onclick="msToggle('lChan')"><span id="msBtnLabel-lChan">الكل</span><span class="ms-arrow">▾</span></button>
-              <div class="ms-menu" id="msMenu-lChan">
-                <div class="ms-ftr-top"><button class="ms-ftr-clear" onclick="msClear('lChan')">مسح الاختيار</button><span class="ms-ftr-count" id="msFtrCount-lChan"></span></div>
-                <div class="ms-selectall-row" onclick="msToggleSelectAll('lChan')">
-                  <input type="checkbox" id="msSelectAll-lChan" onclick="event.stopPropagation()" onchange="msToggleSelectAll('lChan', this.checked)">
-                  <span id="msSelectAllLabel-lChan">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="msList-lChan"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">مرات الطباعة</span>
-            <div class="ms-wrap" id="msWrap-lCount">
-              <button class="ms-btn" id="msBtn-lCount" onclick="msToggle('lCount')"><span id="msBtnLabel-lCount">الكل</span><span class="ms-arrow">▾</span></button>
-              <div class="ms-menu" id="msMenu-lCount">
-                <div class="ms-ftr-top"><button class="ms-ftr-clear" onclick="msClear('lCount')">مسح الاختيار</button><span class="ms-ftr-count" id="msFtrCount-lCount"></span></div>
-                <div class="ms-modes">
-                  <button class="ms-mode-btn active" id="msModeBtn-lCount-list" onclick="msSwitchMode('lCount','list')">☰ قائمة قيم</button>
-                  <button class="ms-mode-btn" id="msModeBtn-lCount-range" onclick="msSwitchMode('lCount','range')">↔ نطاق من-إلى</button>
-                </div>
-                <div class="ms-mode-panel active" id="msPanel-lCount-list">
-                  <div class="ms-selectall-row" onclick="msToggleSelectAll('lCount')">
-                    <input type="checkbox" id="msSelectAll-lCount" onclick="event.stopPropagation()" onchange="msToggleSelectAll('lCount', this.checked)">
-                    <span id="msSelectAllLabel-lCount">تحديد الكل</span>
-                  </div>
-                  <div class="ms-list" id="msList-lCount"></div>
-                </div>
-                <div class="ms-mode-panel" id="msPanel-lCount-range">
-                  <div class="ms-range-body">
-                    <div class="ms-range-row">
-                      <div class="ms-range-g"><span class="ms-range-lbl">من</span><input type="number" class="ms-range-input" id="msRangeFrom-lCount" oninput="msRangeChanged('lCount')" placeholder="0"></div>
-                      <div class="ms-range-g"><span class="ms-range-lbl">إلى</span><input type="number" class="ms-range-input" id="msRangeTo-lCount" oninput="msRangeChanged('lCount')" placeholder="∞"></div>
-                    </div>
-                    <div class="ms-range-hint">النطاق يُلغي أي قيم مختارة من القائمة تلقائيًا (واحد بس شغال في نفس الوقت).</div>
-                    <button class="ms-range-clear" onclick="msRangeClear('lCount')">✕ مسح النطاق</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flt-row">
-          <div class="flt-g" style="min-width:240px;">
-            <span class="flt-label">بحث برقم الأوردر</span>
-            <div class="search-wrap">
-              <input type="text" class="search-input" id="searchInput-log" oninput="onSearchInput('log', this)">
-              <span class="search-icon">🔍</span>
-            </div>
-          </div>
-          <div class="flt-g">
-            <span class="flt-label">فترة سريعة</span>
-            <div class="range-preset-wrap" id="rangePresetWrap-log">
-              <button class="range-preset-btn" id="rangePresetBtn-log" onclick="toggleRangePresetMenu(event,'log')">
-                <span id="rangePresetLabel-log">⚡ اختار فترة</span><span>▾</span>
-              </button>
-              <div class="range-preset-menu" id="rangePresetMenu-log">
-                <div class="range-preset-clear-row"><button onclick="clearRangePreset('log')">✕ مسح الاختيار</button></div>
-                <div class="range-preset-item" data-preset="today"     onclick="applyRangePreset('log','today')"><span>اليوم</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-item" data-preset="yesterday" onclick="applyRangePreset('log','yesterday')"><span>أمس</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-sep"></div>
-                <div class="range-preset-item" data-preset="last7"  onclick="applyRangePreset('log','last7')"><span>آخر 7 أيام</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-item" data-preset="last30" onclick="applyRangePreset('log','last30')"><span>آخر 30 يوم</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-sep"></div>
-                <div class="range-preset-item" data-preset="thisMonth" onclick="applyRangePreset('log','thisMonth')"><span>الشهر الحالي</span><span class="pr-check">✓</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="flt-g">
-            <span class="flt-label">من تاريخ</span>
-            <div class="range-date-wrap"><input type="date" id="rangeDateFrom-log" onclick="this.showPicker&&this.showPicker();" onchange="onDateChanged('log')"></div>
-          </div>
-          <div class="flt-g">
-            <span class="flt-label">إلى تاريخ</span>
-            <div class="range-date-wrap"><input type="date" id="rangeDateTo-log" onclick="this.showPicker&&this.showPicker();" onchange="onDateChanged('log')"></div>
-          </div>
-          <div class="flt-g">
-            <span class="flt-label">الموظف</span>
-            <div class="ms-wrap" id="msWrap-lEmp">
-              <button class="ms-btn" id="msBtn-lEmp" onclick="msToggle('lEmp')"><span id="msBtnLabel-lEmp">كل الموظفين</span><span class="ms-arrow">▾</span></button>
-              <div class="ms-menu" id="msMenu-lEmp">
-                <div class="ms-ftr-top"><button class="ms-ftr-clear" onclick="msClear('lEmp')">مسح الاختيار</button><span class="ms-ftr-count" id="msFtrCount-lEmp"></span></div>
-                <div class="ms-selectall-row" onclick="msToggleSelectAll('lEmp')">
-                  <input type="checkbox" id="msSelectAll-lEmp" onclick="event.stopPropagation()" onchange="msToggleSelectAll('lEmp', this.checked)">
-                  <span id="msSelectAllLabel-lEmp">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="msList-lEmp"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ms-chips-row" id="chipsRow-lType"></div>
-        <div class="ms-chips-row" id="chipsRow-lChan"></div>
-        <div class="ms-chips-row" id="chipsRow-lCount"></div>
-        <div class="ms-chips-row" id="chipsRow-lEmp"></div>
-      </div>
-
-      <div class="section-divider"></div>
-
-      <div class="tbl-bar" onclick="toggleTable('log')">
-        <div class="tbl-bar-right">
-          <span class="tbl-toggle open" id="tblToggleIcon-log">▲</span>
-          <div class="results-wrap">
-            <span class="results-label">النتائج:</span>
-            <span class="results-count" id="filteredCount-log">—</span>
-          </div>
-        </div>
-        <div class="tbl-bar-left">
-          <button class="act-btn refresh" onclick="event.stopPropagation(); loadLogs();">↺ تحديث</button>
-          <button class="act-btn export"  onclick="event.stopPropagation(); exportLogsXLSX();">⬇ تصدير XLSX</button>
-        </div>
-      </div>
-
-      <div class="tbl-body-wrap" id="tblBodyWrap-log">
-        <div class="tbl-scroll">
-          <table class="data-table">
-            <thead><tr>
-              <th class="sortable-th" data-sort-key="date" data-eco-nofilter  onclick="toggleSort('log','date')">التاريخ<span class="sort-icon" data-sort-key="date"></span></th>
-              <th class="sortable-th" data-sort-key="time" data-eco-nofilter  onclick="toggleSort('log','time')">الوقت<span class="sort-icon" data-sort-key="time"></span></th>
-              <th class="sortable-th" data-sort-key="name" data-eco-nofilter  onclick="toggleSort('log','name')">رقم الأوردر<span class="sort-icon" data-sort-key="name"></span></th>
-              <th class="sortable-th" data-sort-key="otype" data-eco-nofilter onclick="toggleSort('log','otype')">نوع الأوردر<span class="sort-icon" data-sort-key="otype"></span></th>
-              <th class="sortable-th" data-sort-key="chan" data-eco-nofilter  onclick="toggleSort('log','chan')">نوع الفاتورة<span class="sort-icon" data-sort-key="chan"></span></th>
-              <th class="sortable-th" data-sort-key="emp" data-eco-nofilter   onclick="toggleSort('log','emp')">الموظف<span class="sort-icon" data-sort-key="emp"></span></th>
-              <th class="sortable-th" data-sort-key="count" data-eco-nofilter onclick="toggleSort('log','count')">مرات الطباعة<span class="sort-icon" data-sort-key="count"></span></th>
-            </tr></thead>
-            <tbody id="logsTableBody"></tbody>
-          </table>
-        </div>
-        <div class="pagination-row" id="logPagination" style="display:none;">
-          <button type="button" class="page-btn" id="logPrevPage" onclick="goLogPage(-1)">→ السابق</button>
-          <span class="page-info" id="logPageInfo"></span>
-          <button type="button" class="page-btn" id="logNextPage" onclick="goLogPage(1)">التالي ←</button>
-        </div>
-      </div>
-
-    </div>
-  </div>
+  <div id="logTableMount"></div>
 </div>
 
 </main>
@@ -1425,7 +1232,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
                 لأول اليوم، والكارت بيقول ده قبل الضغط.</li>
             <li>🔴 الصف بيعدّي على <b>نفس بوابة المراجعة</b> — أوردر إعادة الطباعة
                 بيتصنّف 🟡 «سبق طباعته» <b>على الأقل</b>، حتى لو السجل مالوش صف
-                (<code>LOGS_FETCH_MAX</code> بيقص، والصفوف القديمة مفيهاش موظف).</li>
+                (الصفوف القديمة مفيهاش موظف).</li>
             <li>🔴 نوع الفاتورة بيتبعت <b>صريح</b> في المسار ده — أوردر S2 حالته
                 <code>Ready</code> كان هيتقري <code>S1</code> في القاعدة الافتراضية،
                 والنوع بيختار <b>بنود الفاتورة</b> مش العنوان. محتاج
@@ -1459,7 +1266,8 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <tr><td><code>?action=bosta_awb</code></td><td>البوليصة كـ PDF — مفردة أو مجمّعة، مع التحقق من عدد الصفحات</td></tr>
             <tr><td><code>POST /invoice</code></td><td>بيانات فاتورة أوردر واحد (+ <code>truncatedLineItems</code> · <code>truncatedReturns</code> · <code>multiCycle</code> · <code>cycleCount</code>)</td></tr>
             <tr><td><code>POST /track</code></td><td>تسجيل الطباعة + تاج + ميتافيلد الوقت + الحالة <code>Ready</code> — بيطلب <code>employee</code>، وبياخد <code>guard</code> اختياري (إقرار قطع الفاتورة → <code>extra.guard</code>)</td></tr>
-            <tr><td><code>POST /logs</code></td><td>سجل الطباعة (+ <code>cap</code> · <code>total</code> · <code>truncated</code>)</td></tr>
+            <tr><td><code>get_print_log</code> · <code>_export</code> · <code>_meta</code></td><td>سجل الطباعة: فلترة وترتيب وصفحات وعدّ على السيرفر</td></tr>
+            <tr><td><code>print_summary</code></td><td>عدد وآخر طباعة لأوردرات الطابور (الحارس وعمود «مرات الطباعة»)</td></tr>
             <tr><td><code>get_employees</code> · <code>check_employee</code> · <code>verify_employee</code> · <code>register_pin</code> · <code>log_logout</code></td><td>Universal D1 Auth</td></tr>
             <tr><td><code>diag</code></td><td>فحص ذاتي بدون كتابة — متغيرات · D1 · موظفين · OAuth · صلاحيات · Origin</td></tr>
             <tr><td><code>get_config</code></td><td><code>WORKER_VERSION</code> — بيتقارن بـ <code>MIN_WORKER_VERSION</code></td></tr>
@@ -1483,14 +1291,14 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li><code>§LOGIN</code> — شاشة الدخول على خطوتين (PIN)</li>
             <li><code>§SHELL</code> — الهيدر الـ sticky + شريط التابات + chip التاب</li>
             <li><code>§TOOL</code> — تاب الطباعة: KPIs · شريط الطباعة · القسم الموحّد (فلاتر + جدول)</li>
-            <li><code>§LOG</code> — تاب السجل: KPIs · بانر التقصّ · القسم الموحّد</li>
+            <li><code>§LOG</code> — تاب السجل: KPIs · جدول <code>EcoTable</code></li>
             <li><code>§MODALS</code> — الإعدادات · تأكيد إعادة الطباعة · نتيجة تسجيل الطباعة · About · Changelog</li>
             <li><code>§CONFIG</code> — <code>WORKER_URL</code> · <code>LS_SECRET</code> · <code>apiRequest</code>/<code>apiPath</code>/<code>apiGet</code>/<code>apiPost</code></li>
             <li><code>§SHELL-JS</code> — النسخ · حارس الـ Worker · التوست · <code>playBeep</code> · <code>runDiag</code> · Freeze on Scroll</li>
             <li><code>§AUTH-JS</code> — ماكينة حالات الدخول الأربعة</li>
             <li><code>§TABLE-JS</code> — منطق عام للقسمين: multi-select · الفترة · الترتيب · الـ chips</li>
             <li><code>§TOOL-JS</code> — تحميل الأوردرات · الاختيار · <code>mapLimit</code> (حد التزامن) · الطباعة · نافذة النتيجة</li>
-            <li><code>§LOG-JS</code> — تحميل السجل · KPIs · التصدير</li>
+            <li><code>§LOG-JS</code> — <code>logTable</code> (server) · KPIs · <code>print_summary</code> · التصدير</li>
             <li><code>§INVOICE-JS</code> — رسم فواتير S1/S2 + الطباعة عبر iframe</li>
           </ul>
 
@@ -1503,7 +1311,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li><code>WORKER_URL</code> — ثابت في <code>§CONFIG</code>، مش حقل إعدادات (Standards #28)</li>
             <li><code>msState</code> — حالة كل فلاتر التابين بمفاتيح مسبوقة بـ <code>p</code> (طباعة) أو <code>l</code> (سجل)</li>
             <li><code>TYPE_LABEL</code> — تسميات العرض بس (عادي / استبدال/استرجاع). قيم D1 وعقد الـ Worker بتفضل <code>S1</code>/<code>S2</code></li>
-            <li><code>sec.print</code> / <code>sec.log</code> — حالة البحث والتاريخ والترتيب لكل قسم على حدة</li>
+            <li><code>sec.print</code> — حالة البحث والتاريخ والترتيب لتاب الطباعة</li>
             <li><code>PRINT_CONCURRENCY = 4</code> — أقصى عدد نداءات <code>/invoice</code> أو <code>/track</code> شغّالة في نفس الوقت. <strong>مش ضبط أداء</strong> — هو اللي بيمنع فشل الدفعة كلها (R15)</li>
           </ul>
 
@@ -1512,10 +1320,10 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li><b>«الأوردر مش ظاهر» بقت إجابتها على الشاشة.</b> الصفحة بتعرض كل القنوات وكمان الأوردرات بلا زون، فالأوردر الغايب دلوقتي إما حالته مش في الطابور أصلاً وإما مفلتر بفلتر شغّال — مش مستبعَد في صمت زي قبل كده.</li>
             <li><b>الأوردر ده على بوسطة ومش لاقيينه؟</b> يبقى ما اترفعش على داشبورد بوسطة (أو اترفع بمرجع مختلف). الرفع خطوة <b>إلزامية</b> قبل الطباعة.</li>
             <li><code>Delivered</code> حالة نهائية — الطباعة بتتسجّل بس الحالة <strong>مش</strong> بتتكتب، والنتيجة بترجع <code>warning</code>.</li>
-            <li>عدّاد «مرات الطباعة» بيتبني من سجل D1، وبيقصّ عند سقف الـ Worker — البانر فوق جدول السجل بيقول لو ده حصل.</li>
+            <li>عدّاد «مرات الطباعة» وكروت الملخّص من سجل D1 <strong>كله</strong> (محسوبة في الـ Worker).</li>
             <li>مستند الـ <code>iframe</code> بتاع الفاتورة مالوش وصول لكتلة التوكنز، فألوانه حرفية — استثناء تقني موثّق من Standards #35.</li>
             <li>نافذة نتيجة الطباعة بتعرض <strong>العدد بس</strong> لما كله ينجح؛ تفاصيل الأوردرات بتتبني بس لو <code>warning</code> أو <code>error</code> — ومع ذلك العدّادات التلاتة بتتعرض دايمًا، فالصفر الأصفر/الأحمر بيفضل ظاهر ومش مستنتَج.</li>
-            <li>فلترة الجدولين client-side على البيانات المحمّلة — الأداة بتحمّل السجل كله عشان تبني عدّاد الطباعة، فمفيش pagination من السيرفر. جدول السجل بيعرض <strong>١٠٠ صف في الصفحة</strong>، والبحث والفلاتر والتصدير على كل الصفوف المحمّلة مش على الصفحة المعروضة.</li>
+            <li>جدول الطابور فلترته client-side. <strong>سجل الطباعة server-side</strong>: ١٠٠ صف في الصفحة، والفلاتر والترتيب والتصدير على السجل كله.</li>
             <li><strong>الطباعة بتمشي بحد تزامن ٤ (<code>mapLimit</code>)، مش <code>Promise.all</code> على الدفعة كلها.</strong> قبل v3.4.0 دفعة ٥٠ أوردر كانت بتولّد ٥٠ نداء متزامن، وأي واحد يفشل يلغي الخمسين برسالة CORS واحدة — صفر فاتورة وصفر صف في D1. لو رجّعت <code>Promise.all</code>، الباج بيرجع معاها.</li>
             <li>فشل تحضير فاتورة أوردر <strong>مابيوقّفش</strong> الدفعة — الأوردر بيترجع كصف <code>error</code> في نافذة النتايج جنب نتايج التسجيل. الصفوف دي <strong>مالهاش</strong> <code>logged</code> عن قصد: مفيش أي فعل حصل، فتحذير «تمت لكن ما اتسجلتش» هيبقى مضلّل.</li>
             <li><code>MIN_WORKER_VERSION</code> بقت <code>2.3.0</code> — الواجهة بقت <strong>معتمدة فعلاً</strong> على <code>printingTimeS1</code> و<code>packingTimeS1</code> في رد <code>/orders</code> (حارس الفاتورة اللاغية)، وده بالظبط شرط ترفيع الحد الأدنى. Worker أقدم = الحارس بيشتغل بسجل D1 بس + توست صريح.</li>
@@ -1538,8 +1346,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.111.0</span>
+          <span class="cl-ver">v1.112.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">24-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span><b>سجل الطباعة بقى من السيرفر:</b> بيفتح أسرع، وكل السجل ظاهر (مش آخر ٥٬٠٠٠ بس)، وكروت الملخّص و«مرات الطباعة» بقت صح. الفلاتر في رأس كل عمود. محتاج <code>order-printer-worker</code> v2.13.0.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.111.0</span>
           <span class="cl-date">24-12-2026</span>
         </div>
         <div class="cl-list">
@@ -2075,6 +1893,8 @@ async function openReprintFor(cleanNum, oid) {
   }
 
   const o = res.order;
+  try { applyPrintSummary(await fetchPrintSummary([o.name]), [o.name]); }
+  catch { showToast('تعذّر قراءة سجل الطباعة للأوردر — المراجعة بالبيانات المتاحة', 'warn', 5000); }
 
   // الصف **مطابق لصف الطابور** + حقلين زيادة بس (`reprint` · `forceType`).
   const row = { ...o, count: getPrintCount(o), reprint: true, forceType: o.type };
@@ -2163,11 +1983,11 @@ function switchMainTab(tab) {
     document.getElementById(TAB_BTN[id]).classList.toggle("active", id === tab);
     document.getElementById(TAB_PANEL[id]).classList.toggle("active", id === tab);
   });
-  if (tab === "log" && !logsLoaded) loadLogs();
+  if (tab === "log" && !logsLoaded) refreshLog();
   updateTabChip();
   closeTabChipMenu();
 }
-function handleRefresh() { loadOrders(true); if (logsLoaded) loadLogs(); }
+function handleRefresh() { loadOrders(true); if (logsLoaded) refreshLog(); }
 
 const stickyWrap = document.getElementById("stickyWrap");
 const STICK_OFF = 12;
@@ -2338,11 +2158,6 @@ function typeText(t) {
 // وعمود `type` هو الماكينة نفسها في صفوف `S1`/`S2`.
 // 🔴 بترجّع `null` = **مش معروف**، والواجهة بتعرض `—`. صف `AWB` قديم قبل
 //    v2.5.0 مالوش `machine` — و«عادي» مخمّنة هناك تبقى **رقم غلط شكله سليم**.
-function logOrderType(e) {
-  if (e.machine === "S1" || e.machine === "S2") return e.machine;
-  return (e.type === "S1" || e.type === "S2") ? e.type : null;
-}
-
 // ⚠️ الاسم بيتقرا من `CHANNELS` — **نفس مصدر أسماء المربعات فوق الطابور
 //    بالظبط**. جدول تسميات تاني هنا معناه إن الشاشتين يقولوا اسمين مختلفين
 //    لنفس القناة مع أول تعديل (درس R1).
@@ -2371,36 +2186,25 @@ const msState = {
   pStatus: { items: [], selected: new Set(), search: "", mode: "list" },
   pCount:  { items: [], selected: new Set(), search: "", mode: "list", rangeFrom: "", rangeTo: "" },
   pFlag:   { items: [], selected: new Set(), search: "", mode: "list" },
-  lType:   { items: [], selected: new Set(), search: "", mode: "list" },
-  lChan:   { items: [], selected: new Set(), search: "", mode: "list" },
-  lCount:  { items: [], selected: new Set(), search: "", mode: "list", rangeFrom: "", rangeTo: "" },
-  lEmp:    { items: [], selected: new Set(), search: "", mode: "list" },
 };
-const keySection  = { pType:"print", pStatus:"print", pCount:"print", pFlag:"print", lType:"log", lChan:"log", lCount:"log", lEmp:"log" };
+const keySection  = { pType:"print", pStatus:"print", pCount:"print", pFlag:"print" };
 const filterLabels = {
   pType:"نوع الأوردر", pStatus:"الحالة", pCount:"مرات الطباعة", pFlag:"تنبيهات",
-  lType:"نوع الأوردر", lChan:"نوع الفاتورة", lCount:"مرات الطباعة", lEmp:"الموظف",
 };
 const sec = {
   // ⚠️ الترتيب الافتراضي للطابور: تاريخ الأوردر تصاعديًا (الأقدم أولاً) —
   //    قرار أحمد. لسه بيتحرّك عادي بضغط الهيدر (٣ ضغطات = بلا ترتيب).
   print: { keys:["pType","pStatus","pCount","pFlag"], searchTerm:"", dateFrom:null, dateTo:null,
            dateFilterActive:false, activePreset:"", sortState:{key:"date",dir:"asc"}, fltOpen:false, tblOpen:true },
-  log:   { keys:["lType","lChan","lCount","lEmp"],      searchTerm:"", dateFrom:null, dateTo:null,
-           dateFilterActive:false, activePreset:"", sortState:{key:null,dir:null}, fltOpen:false, tblOpen:true },
 };
 const sortConfig = {
   name:{type:"string"}, customer:{type:"string"}, type:{type:"string"}, status:{type:"string"},
-  emp:{type:"string"}, count:{type:"number"},
-  date:{type:"date"}, time:{type:"date"},
-  // §LOG-CHAN — عمودا تاب السجل الجديدان (v1.20.0). `otype` نوع الأوردر
-  // (S1/S2) و`chan` نوع الفاتورة (مناديب/شو روم/بوسطة) — الاتنين نص.
-  otype:{type:"string"}, chan:{type:"string"},
+  count:{type:"number"}, date:{type:"date"}, chan:{type:"string"},
   // §COLS — أعمدة الطابور الجديدة (v1.20.0)
   qty:{type:"number"}, total:{type:"number"},
 };
 
-function applyFilters(section) { section === "log" ? applyLogFilters() : applyPrintFilters(); }
+function applyFilters() { applyPrintFilters(); }   // تاب السجل بقى على EcoTable بفلاتره
 
 /* ── طي الفلاتر والجدول ── */
 function toggleFilters(section) {
@@ -2462,7 +2266,7 @@ function msUpdateButtonLabel(key) {
   const hasRange = st.mode === "range" && (st.rangeFrom || st.rangeTo);
   btn.classList.toggle("has-selection", n > 0 || !!hasRange);
   if (hasRange)      lbl.textContent = `${st.rangeFrom||"0"} – ${st.rangeTo||"∞"}`;
-  else if (n === 0)  lbl.textContent = key === "lEmp" ? "كل الموظفين" : "الكل";
+  else if (n === 0)  lbl.textContent = "الكل";
   else if (n === 1) {
     const it = st.items.find(i => i.value === [...st.selected][0]);
     lbl.textContent = it ? it.label : [...st.selected][0];
@@ -2591,7 +2395,7 @@ function toggleRangePresetMenu(e, section) {
   document.getElementById(`rangePresetMenu-${section}`).classList.toggle("open");
 }
 document.addEventListener("click", (e) => {
-  ["print","log"].forEach(s => {
+  ["print"].forEach(s => {
     const wrap = document.getElementById(`rangePresetWrap-${s}`);
     if (wrap && !wrap.contains(e.target)) document.getElementById(`rangePresetMenu-${s}`)?.classList.remove("open");
   });
@@ -2825,18 +2629,16 @@ async function loadOrders(forceRefresh = false) {
   showPrint("printLoadingState");
   prtSetRefreshing(true);
   try {
-    const [ordersData, logsData] = await Promise.all([
-      // 🔴 `allZones: true` — الهب بيعرض **كل** القنوات، وكمان الأوردرات
-      //    اللي زونها فاضي أو غير معروف (قرار أحمد 07-09-2026). الأداة
-      //    المستقلة مابتبعتش الباراميتر ده فبتفضل على قاهرة+جيزة زي ما هي.
-      // 🔴 `items: 'printed'` — أصناف الأوردرات اللي **سبق طباعتها بس**
-      //    (§ITEMS). دي التمريرة الوحيدة اللي ليها تكلفة، وهي محصورة في
-      //    الأوردرات اللي راجعة للطابور وورقتها القديمة لسه في المخزن —
-      //    بالظبط اللي الموظف محتاج يشوف أصنافها. ⚠️ `index.html` (عدّاد
-      //    الرئيسية) **مابيبعتش الباراميتر ده** فمابيدفعش تكلفته.
-      apiPath("/orders", { forceRefresh, allZones: true, items: "printed" }),
-      apiPath("/logs", {}),
-    ]);
+    // 🔴 `allZones: true` — الهب بيعرض **كل** القنوات، وكمان الأوردرات
+    //    اللي زونها فاضي أو غير معروف (قرار أحمد 07-09-2026). الأداة
+    //    المستقلة مابتبعتش الباراميتر ده فبتفضل على قاهرة+جيزة زي ما هي.
+    // 🔴 `items: 'printed'` — أصناف الأوردرات اللي **سبق طباعتها بس**
+    //    (§ITEMS). دي التمريرة الوحيدة اللي ليها تكلفة، وهي محصورة في
+    //    الأوردرات اللي راجعة للطابور وورقتها القديمة لسه في المخزن —
+    //    بالظبط اللي الموظف محتاج يشوف أصنافها. ⚠️ `index.html` (عدّاد
+    //    الرئيسية) **مابيبعتش الباراميتر ده** فمابيدفعش تكلفته.
+    const ordersData = await apiPath("/orders", { forceRefresh, allZones: true, items: "printed" });
+
     // §JUST-PRINTED — نقطة الاستبعاد **الوحيدة**. كل اللي بعدها (الجدول ·
     //   العدّادات · الـ KPIs · «تحديد الكل» · الكاش) بيتبني من `allOrders`،
     //   فمفيش أي مصدر تاني يقدر يفترق عنها (درس R1).
@@ -2852,11 +2654,10 @@ async function loadOrders(forceRefresh = false) {
 
     renderItemsWarning(ordersData);
 
-    allLogs = logsData.entries || [];
-    logsLoaded = true;
-    cacheSet(ECO_CACHE_PRINT_LOGS, logsData);   // §CACHE-ROWS — نفس الجلب بيغذّي كاش السجل
-    buildLogPrintCounts();
-    renderLogTruncationWarning(logsData, { toast: true });
+    // مرات الطباعة وآخر طباعة لأوردرات الطابور. فشلها بيوقّف التحميل زي ما كان —
+    // عدّاد صفر في صمت (وحارس أعمى) أخطر من رسالة خطأ.
+    const names = allOrders.map(o => o.name);
+    applyPrintSummary(await fetchPrintSummary(names), names);
 
     // ⚠️ الكاش لازم يتكتب بعد **كل** جلب ناجح، وإلا الشاشة الرئيسية
     //    هتفضل على عدد قديم.
@@ -2929,8 +2730,8 @@ function prtStartTicker() {
 }
 
 // ── الرسم من الكاش — الشاشة الفاضية أسوأ من شاشة قديمة **مختومة بوقتها** ──
-// ⚠️ بترسم الأوردرات بس. السجل (`allLogs`) مش متكاش، فعدّاد «مرات الطباعة»
-//    بيفضل صفر لحد ما `loadLogs()` ترد — وده مقصود: عدّاد غلط من كاش قديم
+// ⚠️ بترسم الأوردرات بس. عدّاد «مرات الطباعة» مش متكاش، فبيفضل صفر
+//    لحد ما `refreshQueueSummary()` ترد — وده مقصود: عدّاد غلط من كاش قديم
 //    أسوأ من عدّاد لسه بيتحمّل.
 function renderOrdersFrom(data) {
   allOrders = dropRecentlyPrinted(data?.orders || []);
@@ -3071,7 +2872,7 @@ function closeAwbFallback() {
 // ⚠️ المصدران **مش نسخة من بعض**:
 //   `printingTimeS1` — ميتافيلد شوبيفاي، بيعيش للأبد وبيتدهس في كل طباعة
 //                      (`known-gaps` G-4) فبيقول **آخر** طباعة.
-//   `printLastS1Map` — سجل D1، محدود بسقف `LOGS_FETCH_MAX` وبيبدأ من v2.0.0.
+//   `printLastS1Map` — سجل D1 (`print_summary` · السجل كله بلا سقف).
 // الحارس بيولّع لو **أي** منهم قال «اتطبع» — الاتجاه الآمن هنا «اسأل زيادة».
 const VOID_INVOICE_STATUSES = ["Confirmed + Edit", "Confirmed"];
 
@@ -3512,16 +3313,6 @@ const REPRINT_WARN_MINUTES = 30;
 // تكون عمرها ٣ ساعات، وتحذير مبني على بيانات قديمة **أسوأ من مفيش تحذير**
 // لأنه بيدّي إحساس كاذب بالأمان. D1 مش شوبيفاي — الاستعلام رخيص وبيستخدم
 // `idx_logs_tool_ts`.
-async function fetchTodayPrintMap() {
-  const fresh = await apiPath("/logs", { dateFrom: cairoDayStr(new Date()) });
-  const last = {};                       // الرد مرتّب DESC — أول ظهور هو الأحدث
-  for (const e of (fresh.entries || [])) {
-    const num = String(e.orderNumber).replace("#", "");
-    if (!last[num]) last[num] = e;
-  }
-  return last;
-}
-
 // بترجّع { orders, guards } للطباعة · أو `null` لو الموظف لغى.
 // `lookupById` (اختيارية · مسار بوسطة) — نتيجة `bosta_lookup` لكل أوردر.
 // منها بيتقرا **فرق التحصيل**: ده مش حارس تاني، ده **مُشغِّل** لنفس البوابة،
@@ -3532,9 +3323,9 @@ async function fetchTodayPrintMap() {
 // عند `preopenAwbTab` تحت: تاب البوليصة لازم يتقفل قبل نافذة المراجعة
 // ويترجع يتحجز من ضغطة الموظف — وإلا شاشة «جاري التحضير» بتقعد وراها.
 async function runPreprintGate(selected, lookupById = null, hooks = {}) {
-  let todayMap = {};
+  let fresh = {};
   try {
-    todayMap = await fetchTodayPrintMap();
+    fresh = await fetchPrintSummary(selected.map(o => o.name));   // من السجل كله، وقت الطباعة نفسها
   } catch (err) {
     // 🔴 الفشل مايمنعش الطباعة أبدًا — حارس بيمنع الشغل بيتشال بعد أسبوع.
     showToast("تعذّر فحص الطباعة المتكررة — المراجعة مكمّلة بالبيانات المحمّلة", "warn", 5000);
@@ -3542,11 +3333,11 @@ async function runPreprintGate(selected, lookupById = null, hooks = {}) {
 
   const cutoff = Date.now() - REPRINT_WARN_MINUTES * 60000;
   const rows = selected.map(o => {
-    const entry  = todayMap[String(o.name).replace("#", "")] || null;
+    const entry  = fresh[String(o.name).replace("#", "")]?.lastDoc || null;
     const recent = entry && new Date(entry.timestamp).getTime() > cutoff ? entry : null;
     // ⚠️ `o.reprint` (v1.7.0) — أوردر جاي من §REPRINT **اتطبع بالتأكيد**
     //    (ده شرط وجوده في طابور التغليف أصلاً)، فمينفعش يقع في `clean` لو
-    //    السجل مالوش صف: `LOGS_FETCH_MAX` بيقص، والصفوف قبل v2.0.0 مفيهاش
+    //    السجل مالوش صف: الصفوف قبل v2.0.0 مفيهاش
     //    موظف. «معرفناش» هنا لازم تتقري «اتطبع» مش «نضيف».
     // ⚠️ و`cod` (v1.9.0) — فرق التحصيل بين بوسطة وشوبيفاي. ترتيب الأولوية
     //    مقصود: `flag` (فاتورة لاغية) أعلى، وبعدها `cod`، وبعدها التنبيهات.
@@ -3839,7 +3630,7 @@ async function executePrint(selectedOrders, guards = {}, preBlocked = []) {
     renderTrackResults([...preBlocked, ...failedRows, ...tracked]);
     markPrintedAway(tracked);          // §JUST-PRINTED — **قبل** التحديث
     await loadOrders(true);
-    if (logsLoaded) loadLogs();
+    if (logsLoaded) refreshLog();
   } catch (err) {
     hidePrintLoading();
     showToast("خطأ: " + err.message, "error", 7000);
@@ -4102,7 +3893,7 @@ async function executePrintAWB(orders, guards = {}, byId = {}, blockedRows = [])
     renderTrackResults([...blockedRows, ...failedRows, ...trackedRows]);
     markPrintedAway(trackedRows);      // §JUST-PRINTED — **قبل** التحديث
     await loadOrders(true);
-    if (logsLoaded) loadLogs();
+    if (logsLoaded) refreshLog();
   } catch (err) {
     hidePrintLoading();
     showToast("خطأ: " + err.message, "error", 9000);
@@ -4432,71 +4223,80 @@ function closeTrackResult() {
 }
 
 // ══════════════════════════════════════════════════════════════
-// §LOG-JS — تاب سجل الطباعة
+// §LOG-JS — تاب سجل الطباعة (server-side · EcoTable)
 // ══════════════════════════════════════════════════════════════
-let allLogs      = [];
-let logCounts    = {};
-let filteredLogs = [];
-// صفحات العرض: الفلترة والترتيب والتصدير على **كل** الصفوف المطابقة، والرسم ١٠٠ صف بس
-// (رسم ٥٬٠٠٠ صف مع كل فلتر كان بياخد ثواني).
-const LOG_PAGE_SIZE = 100;
-let logView = [];            // المطابق بعد الترتيب
-let logPage = 1;
+// 🔴 §PRINT-LOG (Worker v2.13.0): الفلترة والترتيب والصفحات و«مرات الطباعة» على السيرفر، على السجل كله.
+//    ⛔ ممنوع ترجّع تحميل السجل كله للمتصفح — ده كان سبب البطء (آخر ٥٬٠٠٠ من ١٩ ألف).
+const LOG_UNKNOWN = "—";   // «مش معروف» — نفس القيمة اللي الـ Worker بيستقبلها
+const logOptions = (values, labelFn) => values.map(v => ({ value: v, label: v === LOG_UNKNOWN ? LOG_UNKNOWN : labelFn(v) }));
 
-function showLogs(id) {
-  ["logsLoadingState","logsErrorState","logsDashboard"].forEach(s => {
-    document.getElementById(s).style.display = s === id ? (id === "logsDashboard" ? "block" : "flex") : "none";
-  });
-}
+const logTable = EcoTable({
+  mount: '#logTableMount', id: 'print-log', mode: 'server', pageSize: 100, rowKey: r => r.id,
+  actionsHtml: '<button type="button" class="act-btn refresh" onclick="refreshLog()">↺ تحديث</button>'
+             + '<button type="button" class="act-btn export" id="logExportBtn" onclick="exportLogsXLSX()">⬇ تصدير XLSX</button>',
+  columns: [
+    { key: 'date',  label: 'التاريخ', type: 'date', param: ['dateFrom', 'dateTo'], sort: 'date', value: r => r.timestamp, html: r => formatDate(r.timestamp) },
+    { key: 'time',  label: 'الوقت', html: r => formatTimeOnly(r.timestamp) },
+    { key: 'name',  label: 'رقم الأوردر', type: 'text', digits: true, multi: true, param: 'orders', sort: 'name', html: r => prtOrderLink(r.orderNumber, r.orderId) },
+    { key: 'otype', label: 'نوع الأوردر', type: 'list', param: 'otypes', sort: 'otype', items: logOptions(['S1', 'S2', LOG_UNKNOWN], typeLabel),
+      html: r => r.otype ? typeBadge(r.otype) : unknownCell() },
+    { key: 'chan',  label: 'نوع الفاتورة', type: 'list', param: 'chans', sort: 'chan', items: logOptions(['invoice', 'showroom', 'awb', LOG_UNKNOWN], c => chanLabel(c) || c),
+      html: r => r.chan ? chanText(r.chan) : unknownCell() },
+    { key: 'emp',   label: 'الموظف', type: 'list', param: 'employees', sort: 'emp', html: r => escHtml(r.employee || LOG_UNKNOWN) },
+    { key: 'count', label: 'مرات الطباعة', type: 'number', param: ['countFrom', 'countTo'], sort: 'count',
+      html: r => `<span class="count-badge ${countClass(r.count)}">${Number(r.count)}</span>` },
+  ],
+  onFilterChange: () => logTable.banner(''),
+  async fetch({ params, sort, limit, offset }) {
+    const d = await apiGet('get_print_log', { ...params, ...sort, limit, offset });
+    return { rows: d.entries || [], total: d.total };
+  },
+});
 
-// 🔴 §CACHE-ROWS (طلب أحمد 25-10-2026): `useCache` (الفتح بس) — كاش السجل أحدث من `ECO_CACHE_TTL_MS` (١٠ دقايق) =
-//    صفر نداء. كل استدعاء تاني (بعد الطباعة · زرار «تحديث» · «إعادة المحاولة») بيجيب من الشبكة.
-//    ⛔ بوابة المراجعة (`findRecentlyPrinted`) **لسه بتجيب سجل طازة** وقت الطباعة نفسها — تحذير مبني على بيانات قديمة
-//    أسوأ من مفيش تحذير. ⚠️ ومفيش `stampUpdated()` هنا: ختم «آخر تحديث» بتاع **الطابور** — جلب السجل مايبقاش يقول إن الطابور جديد.
-async function loadLogs(useCache) {
-  if (!isConfigured()) { openSettings(); return; }
-  let data = null;
-  if (useCache) {
-    const c = cacheGet(ECO_CACHE_PRINT_LOGS);
-    if (c && c.data && Array.isArray(c.data.entries) && c.ageMs >= 0 && c.ageMs < ECO_CACHE_TTL_MS) data = c.data;
-  }
-  if (!data) showLogs("logsLoadingState");
+// كروت الملخّص على السجل كله (مش بتتأثر بالفلاتر) + أسماء الموظفين للفلتر
+async function loadLogMeta() {
   try {
-    if (!data) { data = await apiPath("/logs", {}); cacheSet(ECO_CACHE_PRINT_LOGS, data); }
-    allLogs    = data.entries || [];
-    logsLoaded = true;
-    buildLogPrintCounts();
-    renderLogTruncationWarning(data);
-    rebuildLogFilterItems();
-    updateLogKPIs();
-    applyLogFilters();
-    applyPrintFilters();
-    showLogs("logsDashboard");
+    const d = await apiGet('get_print_log_meta');
+    const ids = { total: 'logKpiTotal', today: 'logKpiToday', s1: 'logKpiS1', s2: 'logKpiS2', dup: 'logKpiDup', uniq: 'logKpiUniq' };
+    Object.entries(ids).forEach(([k, id]) => { document.getElementById(id).textContent = Number(d.kpis[k] || 0).toLocaleString("en-US"); });
+    logTable.setItems('emp', (d.employees || []).map(v => ({ value: v, label: v })));
   } catch (err) {
-    document.getElementById("logsErrorMsg").textContent = err.message;
-    showLogs("logsErrorState");
+    showToast(`تعذّر تحميل ملخّص السجل — ${err.message}`, "warn", 6000);
   }
 }
 
-function buildLogPrintCounts() {
-  logCounts = {};
-  printLastS1Map = {};
-  printLastDocMap = {};
-  for (const e of allLogs) {
-    logCounts[e.orderNumber] = (logCounts[e.orderNumber] || 0) + 1;
-    // الرد مرتّب DESC — أول ظهور هو الأحدث
-    if (e.type === "S1" && !printLastS1Map[e.orderNumber]) {
-      printLastS1Map[e.orderNumber] = { timestamp: e.timestamp, employee: e.employee };
-    }
-    // §LAST-DOC — **أي** مستند مطبوع (مش S1 بس)، عشان الشارة تقول نوع آخر
-    // ورقة خرجت فعلاً. ⚠️ الفحص على القايمة صراحةً مش على «مش login»:
-    // الـ Worker بيفلتر على التلاتة دول، وأي `type` جديد يتضاف بعدين
-    // (زي `not_found`) **مش** ورقة اتطبعت.
-    if (PRINT_DOC_TYPES.includes(e.type) && !printLastDocMap[e.orderNumber]) {
-      printLastDocMap[e.orderNumber] = { doc: e.type, timestamp: e.timestamp, employee: e.employee };
-    }
+function refreshLog() {
+  logsLoaded = true;
+  logTable.banner('');
+  logTable.reload();
+  loadLogMeta();
+}
+
+// ─── §LOG-JS::summary — عدد وآخر طباعة لأوردرات معيّنة (عمود «مرات الطباعة» · الحارس · الشارة) ───
+async function fetchPrintSummary(names) {
+  const orders = [...new Set(names.map(n => String(n).replace("#", "")).filter(Boolean))];
+  if (!orders.length) return {};
+  const d = await apiPost("print_summary", { orders });
+  return d.summary || {};
+}
+function applyPrintSummary(summary, names) {
+  for (const raw of names) {
+    const num = String(raw).replace("#", ""), s = summary[num];
+    printCountsMap[num]  = s ? s.count : 0;
+    printLastS1Map[num]  = s?.lastS1  || null;
+    printLastDocMap[num] = s?.lastDoc || null;
   }
-  printCountsMap = { ...logCounts };
+}
+// الطابور المرسوم من الكاش: العدّادات بتتجاب طازة (الجلب الكامل بيجيبها مع الطابور)
+async function refreshQueueSummary() {
+  const names = allOrders.map(o => o.name);
+  try {
+    applyPrintSummary(await fetchPrintSummary(names), names);
+    rebuildPrintFilterItems();
+    applyPrintFilters();
+  } catch (err) {
+    showToast(`تعذّر قراءة سجل الطباعة — ${err.message}`, "warn", 6000);
+  }
 }
 
 // ─── §ITEMS::renderItemsWarning ───
@@ -4520,154 +4320,57 @@ function renderItemsWarning(data) {
   w.style.display = "";
 }
 
-// ─── §LOG-JS::renderLogTruncationWarning ───
-// السقف بيرجع من الـ Worker (cap) — الواجهة ماتكتبهوش عندها.
-function renderLogTruncationWarning(data, { toast = false } = {}) {
-  const w = document.getElementById("logExportWarn");
-  if (!w) return;
-  if (!data || data.truncated !== true) { w.style.display = "none"; w.innerHTML = ""; return; }
-  w.innerHTML = `⚠️ <b>سجل الطباعة اتقص</b> — معروض ${(data.count || 0).toLocaleString("en-US")} صف ` +
-    `من أصل <b>${(data.total || 0).toLocaleString("en-US")}</b> (سقف الـ Worker ${(data.cap || 0).toLocaleString("en-US")}). ` +
-    `عدّاد "مرات الطباعة" ممكن يكون ناقص للأوردرات القديمة — ضيّق الفترة.`;
-  w.style.display = "";
-  if (toast) showToast('⚠️ سجل الطباعة اتقص — عدّاد "مرات الطباعة" ممكن يكون ناقص', "warn", 7000);
-}
-
-function decorateLogRows() {
-  return allLogs.map(e => ({
-    ...e,
-    name:  e.orderNumber,
-    emp:   e.employee || "—",
-    count: logCounts[e.orderNumber] || 1,
-    date:  e.timestamp,
-    time:  e.timestamp,          // نفس الـ timestamp — عمودان للعرض بس
-    day:   cairoDayStr(e.timestamp),
-    // §LOG-CHAN — الاتنين ممكن يبقوا `null` («مش معروف»)، والفلتر والترتيب
-    // والتصدير كلهم بيعدّوا من هنا فمفيش اشتقاق تاني في أي مكان.
-    otype: logOrderType(e),
-    chan:  e.chan || null,
-  }));
-}
-
-// ⚠️ `"—"` قيمة فلتر حقيقية في العمودين الجديدين — مش حشو. الصفوف القديمة
-//    بلا زون هي **الأغلبية** دلوقتي، ومن غير خيار يجمّعها الموظف مايقدرش
-//    يفصلها ولا يستبعدها.
-const LOG_UNKNOWN = "—";
-function rebuildLogFilterItems() {
-  const rows = decorateLogRows();
-  rebuildMsItems("lType",  [...new Set(rows.map(r => r.otype || LOG_UNKNOWN))].sort(),
-                 v => v === LOG_UNKNOWN ? LOG_UNKNOWN : typeLabel(v));
-  rebuildMsItems("lChan",  [...new Set(rows.map(r => r.chan || LOG_UNKNOWN))].sort(),
-                 v => v === LOG_UNKNOWN ? LOG_UNKNOWN : (chanLabel(v) || v));
-  rebuildMsItems("lCount", [...new Set(rows.map(r => r.count))].sort((a,b)=>a-b));
-  rebuildMsItems("lEmp",   [...new Set(rows.map(r => r.emp))].sort());
-}
-
-function updateLogKPIs() {
-  const today = cairoToday();                      // ⚠️ يوم القاهرة مش يوم UTC
-  const rows  = decorateLogRows();
-  document.getElementById("logKpiTotal").textContent = rows.length.toLocaleString("en-US");
-  document.getElementById("logKpiToday").textContent = rows.filter(e => e.day === today).length.toLocaleString("en-US");
-  // 🔴 على `otype` مش `type` (v1.20.0). عمود `type` في D1 بيقول `AWB` لصفوف
-  //    بوسطة، وهي **طباعة S1** فعلاً (نفس التاج ونفس الميتافيلد ونفس الحالة) —
-  //    فالمربع كان بيقول رقم أقل من الحقيقة بعدد أوردرات بوسطة، ومن غير أي
-  //    إشارة. والليبل بقى بنفس مفردات العمود («عادي») مش `S1`.
-  document.getElementById("logKpiS1").textContent    = rows.filter(e => e.otype === "S1").length.toLocaleString("en-US");
-  document.getElementById("logKpiS2").textContent    = rows.filter(e => e.otype === "S2").length.toLocaleString("en-US");
-  document.getElementById("logKpiDup").textContent   = Object.values(logCounts).filter(c => c > 1).length.toLocaleString("en-US");
-  document.getElementById("logKpiUniq").textContent  = Object.keys(logCounts).length.toLocaleString("en-US");
-}
-
-function applyLogFilters() {
-  updateFilterIconState("log");
-  const s = sec.log;
-  const q = s.searchTerm.trim().replace("#","").toLowerCase();
-  filteredLogs = decorateLogRows().filter(e => {
-    if (q && !String(e.orderNumber).toLowerCase().includes(q)) return false;
-    if (msState.lType.selected.size && !msState.lType.selected.has(e.otype || LOG_UNKNOWN)) return false;
-    if (msState.lChan.selected.size && !msState.lChan.selected.has(e.chan  || LOG_UNKNOWN)) return false;
-    if (msState.lEmp.selected.size  && !msState.lEmp.selected.has(e.emp))   return false;
-    if (!numericPass("lCount", e.count)) return false;
-    if (s.dateFrom && e.day < s.dateFrom) return false;
-    if (s.dateTo   && e.day > s.dateTo)   return false;
-    return true;
-  });
-  logView = applySort("log", filteredLogs);
-  logPage = 1;                 // أي فلتر أو ترتيب جديد بيبدأ من الأول
-  renderLogPage();
-  document.getElementById("filteredCount-log").textContent = filteredLogs.length.toLocaleString("en-US");
-}
-
-function renderLogPage() {
-  const pages = Math.max(1, Math.ceil(logView.length / LOG_PAGE_SIZE));
-  logPage = Math.min(Math.max(1, logPage), pages);
-  renderLogsTable(logView.slice((logPage - 1) * LOG_PAGE_SIZE, logPage * LOG_PAGE_SIZE));
-  document.getElementById("logPagination").style.display = pages > 1 ? "flex" : "none";
-  document.getElementById("logPageInfo").textContent =
-    `صفحة ${logPage.toLocaleString("en-US")} من ${pages.toLocaleString("en-US")}`;
-  document.getElementById("logPrevPage").disabled = logPage === 1;
-  document.getElementById("logNextPage").disabled = logPage === pages;
-}
-
-function goLogPage(step) {
-  logPage += step;
-  renderLogPage();
-  const scroller = document.getElementById("logsTableBody").closest(".eco-tbl-wrap");
-  if (scroller) scroller.scrollTop = 0;
-}
-
-function renderLogsTable(rows) {
-  const tbody = document.getElementById("logsTableBody");
-  if (!rows.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">لا توجد نتائج</td></tr>';
-    return;
-  }
-  tbody.innerHTML = rows.map(e => `<tr>
-    <td>${formatDate(e.timestamp)}</td>
-    <td>${formatTimeOnly(e.timestamp)}</td>
-    <td>${prtOrderLink(e.orderNumber, e.orderId)}</td>
-    <td>${e.otype ? typeBadge(e.otype) : unknownCell()}</td>
-    <td>${e.chan  ? chanText(e.chan)   : unknownCell()}</td>
-    <td>${escHtml(e.emp)}</td>
-    <td><span class="count-badge ${countClass(e.count)}">${e.count}</span></td>
-  </tr>`).join("");
-}
-
+// التصدير على **كل** المطابق للفلاتر من السيرفر، بنفس فلاتر وترتيب الشاشة
 async function exportLogsXLSX() {
-  if (!filteredLogs.length) { showToast("لا توجد بيانات للتصدير", "warn"); return; }
-  const wb = new ExcelJS.Workbook();
-  wb.views = [{ rightToLeft: true }];
-  const ws = wb.addWorksheet("سجل الطباعة");
-  ws.views = [{ state: "frozen", ySplit: 1, rightToLeft: true }];
-  ws.columns = [
-    { header: "التاريخ",         key: "date",  width: 16 },
-    { header: "الوقت",           key: "time",  width: 16 },
-    { header: "رقم الأوردر",     key: "num",   width: 16 },
-    { header: "نوع الأوردر",     key: "otype", width: 22 },
-    { header: "نوع الفاتورة",    key: "chan",  width: 16 },
-    { header: "الموظف",          key: "emp",   width: 20 },
-    { header: "مرات الطباعة",    key: "count", width: 16 },
-  ];
-  for (const e of applySort("log", filteredLogs)) {
-    ws.addRow({
-      date:  formatDateForExport(e.timestamp),
-      time:  formatTimeForExport(e.timestamp),
-      num:   `#${e.orderNumber}`,
-      // ⚠️ نفس نص الشاشة بالحرف — بما فيه `—`. ملف بيقول «عادي» على صف
-      //    الشاشة بتقول عنه `—` = تصدير بيخالف اللي اتصدّر منه.
-      otype: e.otype ? typeLabel(e.otype) : LOG_UNKNOWN,
-      chan:  e.chan  ? (chanLabel(e.chan) || e.chan) : LOG_UNKNOWN,
-      emp:   e.emp,
-      count: e.count,
-    });
+  const btn = document.getElementById("logExportBtn");
+  btn.disabled = true;
+  logTable.banner('');
+  try {
+    const data = await apiGet('get_print_log_export', { ...logTable.params(), ...logTable.sortParams() });
+    const entries = data.entries || [];
+    if (!entries.length) { showToast("لا توجد بيانات للتصدير", "warn"); return; }
+    const wb = new ExcelJS.Workbook();
+    wb.views = [{ rightToLeft: true }];
+    const ws = wb.addWorksheet("سجل الطباعة");
+    ws.views = [{ state: "frozen", ySplit: 1, rightToLeft: true }];
+    ws.columns = [
+      { header: "التاريخ",         key: "date",  width: 16 },
+      { header: "الوقت",           key: "time",  width: 16 },
+      { header: "رقم الأوردر",     key: "num",   width: 16 },
+      { header: "نوع الأوردر",     key: "otype", width: 22 },
+      { header: "نوع الفاتورة",    key: "chan",  width: 16 },
+      { header: "الموظف",          key: "emp",   width: 20 },
+      { header: "مرات الطباعة",    key: "count", width: 16 },
+    ];
+    for (const e of entries) {
+      ws.addRow({
+        date:  formatDateForExport(e.timestamp),
+        time:  formatTimeForExport(e.timestamp),
+        num:   `#${e.orderNumber}`,
+        // ⚠️ نفس نص الشاشة بالحرف — بما فيه `—`
+        otype: e.otype ? typeLabel(e.otype) : LOG_UNKNOWN,
+        chan:  e.chan  ? (chanLabel(e.chan) || e.chan) : LOG_UNKNOWN,
+        emp:   e.employee || LOG_UNKNOWN,
+        count: e.count,
+      });
+    }
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob   = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url    = URL.createObjectURL(blob);
+    const a      = document.createElement("a");
+    a.href = url; a.download = `print-log-${cairoToday()}.xlsx`;
+    a.click(); URL.revokeObjectURL(url);
+    const n = entries.length.toLocaleString("en-US");
+    if (data.truncated) {
+      logTable.banner(`<div class="export-warn">⚠️ <b>التصدير اتقص</b> — الملف فيه ${n} صف من أصل `
+        + `<b>${Number(data.total).toLocaleString("en-US")}</b> مطابقين للفلاتر. ضيّق الفترة وصدّر على دفعات.</div>`);
+      showToast(`⚠️ التصدير اتقص عند ${n} صف — الملف مش كامل`, "error", 7000);
+    } else showToast(`تم تصدير ${n} عملية ✓`, "success");
+  } catch (err) {
+    showToast(`تعذّر التصدير — ${err.message}`, "error", 7000);
+  } finally {
+    btn.disabled = false;
   }
-  const buffer = await wb.xlsx.writeBuffer();
-  const blob   = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-  const url    = URL.createObjectURL(blob);
-  const a      = document.createElement("a");
-  a.href = url; a.download = `print-log-${cairoToday()}.xlsx`;
-  a.click(); URL.revokeObjectURL(url);
-  showToast(`تم تصدير ${filteredLogs.length.toLocaleString("en-US")} عملية ✓`, "success");
 }
 
 
@@ -5039,7 +4742,7 @@ window.addEventListener("load", () => {
 
   Object.keys(msState).forEach(k => msRenderList(k));
   renderChips();
-  ["print", "log"].forEach(s2 => {
+  ["print"].forEach(s2 => {
     resetDateFilter(s2);             // بلا فلتر تاريخ خالص من أول تحميل
     updateFilterIconState(s2);
     updateSortHeaderUI(s2);
@@ -5055,7 +4758,8 @@ window.addEventListener("load", () => {
   if (cached) { renderOrdersFrom(cached.data); markFreshness(cached.at); }
   const queueReady = (!cached || cached.ageMs > ECO_CACHE_TTL_MS) ? loadOrders() : Promise.resolve();
 
-  const logsReady = loadLogs(true);   // عدّاد «مرات الطباعة» + خريطة آخر طباعة (من الكاش لو أحدث من ١٠ دقايق)
+  // الطابور من الكاش لسه طازة → نجيب عدّاد «مرات الطباعة» وآخر طباعة لأوردراته بس
+  const logsReady = (cached && cached.ageMs <= ECO_CACHE_TTL_MS) ? refreshQueueSummary() : Promise.resolve();
 
   // ⚠️ `allSettled` مش `all` — فشل الطابور أو السجل **مايمنعش** كارت إعادة
   //    الطباعة. الأوردر جاي من الرابط، والفشل ده مالوش علاقة بيه (نفس قاعدة

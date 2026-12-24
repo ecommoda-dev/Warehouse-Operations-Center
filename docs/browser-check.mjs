@@ -139,14 +139,47 @@ await page.addInitScript(() => {
 
 const J = (o) => ({ status:200, contentType:'application/json', body: JSON.stringify(o) });
 
-let LOGS_CALLS = 0;   // §CACHE-ROWS — عدد نداءات `/logs`
+let LOGS_CALLS = 0;      // نداءات `/logs` القديمة — الصفحة مابقتش تناديها (v1.112.0)
+let SUMMARY_CALLS = 0;   // نداءات `print_summary`
+const LOG_QUERIES = [];  // باراميترات `get_print_log`
+
+// §PRINT-LOG — محاكاة Worker v2.13.0 من نفس `LOGS` (المنطق الحقيقي بيتفحص في ريبو الـ Worker)
+const logCounts = () => LOGS.reduce((m, e) => (m[e.orderNumber] = (m[e.orderNumber] || 0) + 1, m), {});
+const logRows = () => { const c = logCounts(); return [...LOGS].sort((a, b) => b.timestamp.localeCompare(a.timestamp)).map((e, i) => ({
+  id: i + 1, orderNumber: e.orderNumber, orderId: null, timestamp: e.timestamp, employee: e.employee,
+  otype: e.machine === 'S1' || e.machine === 'S2' ? e.machine : (e.type === 'S1' || e.type === 'S2' ? e.type : null),
+  chan: e.chan || null, count: c[e.orderNumber] })); };
 await page.route('**order-printer-worker.ecommoda-dev.workers.dev/**', async (route) => {
   const req = route.request(); const url = new URL(req.url());
   const action = url.searchParams.get('action') || '';
   let body = {}; try { body = req.postData() ? JSON.parse(req.postData()) : {}; } catch {}
   calls.push({ path:url.pathname, action, body });
 
-  if (action === 'get_config') return route.fulfill(J({ok:true, version:'2.7.0', tool:'order_printer'}));
+  if (action === 'get_config') return route.fulfill(J({ok:true, version:'2.13.0', tool:'order_printer'}));
+  if (action === 'print_summary') {
+    SUMMARY_CALLS++;
+    const summary = {};
+    for (const e of [...LOGS].sort((a, b) => b.timestamp.localeCompare(a.timestamp))) {
+      if (!(body.orders || []).includes(e.orderNumber)) continue;
+      const x = summary[e.orderNumber] ||= { count: 0, lastS1: null, lastDoc: null };
+      x.count++;
+      if (e.type === 'S1' && !x.lastS1) x.lastS1 = { timestamp: e.timestamp, employee: e.employee };
+      if (!x.lastDoc) x.lastDoc = { doc: e.type, timestamp: e.timestamp, employee: e.employee };
+    }
+    return route.fulfill(J({ ok: true, summary }));
+  }
+  if (action === 'get_print_log') {
+    const q = Object.fromEntries(url.searchParams); LOG_QUERIES.push(q);
+    const chans = q.chans ? q.chans.split(',') : null;
+    const rows = logRows().filter(r => !chans || chans.includes(r.chan || '—'));
+    return route.fulfill(J({ ok: true, entries: rows, total: rows.length }));
+  }
+  if (action === 'get_print_log_meta') {
+    const rows = logRows(), c = logCounts();
+    return route.fulfill(J({ ok: true, kpis: { total: rows.length, today: 0, s1: rows.filter(r => r.otype === 'S1').length,
+      s2: rows.filter(r => r.otype === 'S2').length, uniq: Object.keys(c).length, dup: Object.values(c).filter(n => n > 1).length },
+      employees: [...new Set(rows.map(r => r.employee || '—'))] }));
+  }
   if (url.pathname === '/orders')
     return route.fulfill(J({ok:true, orders:ORDERS, total:ORDERS.length, zoneExcluded:0, allZones:body.allZones===true, fetchedAt:new Date().toISOString()}));
   // مسار الفاتورة بيرجّع خطأ في المجموعة التانية — عشان نختبر **الفشل
@@ -709,19 +742,18 @@ await page.waitForSelector('#trackResultOverlay.open', { state:'hidden', timeout
 await page.click('#tabLog');
 await page.waitForTimeout(400);
 
-const logThs = await page.$eval('#logsTableBody', b =>
-  [...b.closest('table').querySelectorAll('thead th')].map(e => e.textContent.trim()));
+const logThs = await page.$$eval('#logTableMount thead th', ths => ths.map(e => e.textContent.replace(/[▲▼●]/g, '').trim()));
 check('🔴 عمودا «نوع الأوردر» و«نوع الفاتورة» في السجل',
       logThs.some(t => t.startsWith('نوع الأوردر')) && logThs.some(t => t.startsWith('نوع الفاتورة')),
       logThs.join(' | '));
 check('🔴 خلايا صف السجل = أعمدة الهيدر (٧)',
-      (await page.$$('#logsTableBody tr:first-child td')).length === logThs.length && logThs.length === 7,
-      `td=${(await page.$$('#logsTableBody tr:first-child td')).length} th=${logThs.length}`);
+      (await page.$$('#logTableMount tbody tr:first-child td')).length === logThs.length && logThs.length === 7,
+      `td=${(await page.$$('#logTableMount tbody tr:first-child td')).length} th=${logThs.length}`);
 
 // صف بوسطة: عمود D1 بيقول `AWB` — والعمودان لازم يقولوا «عادي» + «بوسطة».
 // ⛔ لو «عادي» طلعت `—` يبقى `machine` مش بيتقرا، ولو «بوسطة» طلعت `—`
 //    يبقى الـ Worker مابيرجّعش `chan` — والاتنين عمود فاضي على الشاشة.
-const logCells = await page.$eval('#logsTableBody', b =>
+const logCells = await page.$eval('#logTableMount tbody', b =>
   Object.fromEntries([...b.querySelectorAll('tr')].map(tr => {
     const td = [...tr.querySelectorAll('td')];
     return [td[2].textContent.trim().replace('#',''),
@@ -750,35 +782,26 @@ check('🔴 مربع «عادي» بيعدّ صفوف بوسطة كمان (٤ م
       (await page.textContent('#logKpiS1')).trim() === '4',
       await page.textContent('#logKpiS1'));
 
-// الفلتر الجديد — «نوع الفاتورة» بيفلتر فعلاً.
-// ⚠️ قسم الفلاتر **مطوي افتراضيًا** (§PRINT-BAR)، فلازم يتفتح الأول — من
-//    غير كده المربع موجود في الـ DOM بس `hidden` والضغطة بتفضل تعيد.
-check('🔴 فلاتر السجل مطوية افتراضيًا', await page.isHidden('#fltBody-log'));
-await page.evaluate(() => toggleFilters('log'));
-await page.waitForTimeout(200);
-check('🔴 مربع فلتر «نوع الفاتورة» موجود', await page.isVisible('#msBtn-lChan'));
-await page.click('#msBtn-lChan'); await page.waitForTimeout(150);
-await page.$eval('#msList-lChan', el => {
-  const row = [...el.querySelectorAll('.ms-item, label, div')]
-    .find(e => e.textContent.trim() === 'بوسطة');
-  (row.querySelector('input') || row).click();
-});
-await page.waitForTimeout(300);
-check('🔴 فلتر «نوع الفاتورة» = بوسطة بيسيب صفّين',
-      (await page.$$('#logsTableBody tr')).length === 2,
-      String((await page.$$('#logsTableBody tr')).length));
-await page.click('#msBtn-lChan'); await page.waitForTimeout(150);
+// الفلترة على السيرفر — الفلتر بيروح باراميتر والجدول بيعرض اللي رجع
+await page.evaluate(() => logTable.setFilter('chan', ['awb']));
+await page.waitForTimeout(400);
+check('🔴 فلتر «نوع الفاتورة» = بوسطة بيتبعت للـ Worker', LOG_QUERIES.at(-1)?.chans === 'awb', JSON.stringify(LOG_QUERIES.at(-1)));
+check('وبيسيب صفّين', (await page.$$('#logTableMount tbody tr')).length === 2,
+      String((await page.$$('#logTableMount tbody tr')).length));
+await page.evaluate(() => logTable.clear());
+await page.waitForTimeout(400);
+check('مسح الفلاتر بيرجّع الكل من غير باراميتر', !LOG_QUERIES.at(-1)?.chans && (await page.$$('#logTableMount tbody tr')).length === 5);
+check('🔴 قمع ▽ المشترك مش على جدول السجل', (await page.$$('#panelLog .eco-hf')).length === 0);
+check('🔴 الصفحة مابتناديش `/logs` خالص (السجل من السيرفر)', LOGS_CALLS === 0, String(LOGS_CALLS));
 
-// ③-هـ §CACHE-ROWS (طلب أحمد 25-10-2026) — سجل الطباعة بيترسم من الكاش (١٠ د) عند الفتح
+// ③-هـ الطابور من الكاش: العدّادات بتتجاب بـ`print_summary` من غير جلب طابور جديد
 {
   await page.reload(); await page.waitForTimeout(1800);
-  const L0 = LOGS_CALLS;
+  const s0 = SUMMARY_CALLS, o0 = calls.filter(c => c.path === '/orders').length;
   await page.reload(); await page.waitForTimeout(1800);
-  check('🔴 الفتح التاني (كاش السجل < ١٠ د) = صفر نداء `/logs` جديد', LOGS_CALLS === L0, `${L0} → ${LOGS_CALLS}`);
-  check('وعدّاد «مرات الطباعة» لسه متحسب من الكاش (السجل اتحمّل)', await page.evaluate(() => logsLoaded === true && allLogs.length > 0));
-  await page.evaluate(() => { const c = JSON.parse(sessionStorage.getItem(ECO_CACHE_PRINT_LOGS)); c.at = new Date(Date.now() - 11 * 60000).toISOString(); sessionStorage.setItem(ECO_CACHE_PRINT_LOGS, JSON.stringify(c)); });
-  await page.reload(); await page.waitForTimeout(1800);
-  check('كاش السجل أقدم من ١٠ دقايق = جلب جديد', LOGS_CALLS === L0 + 1, `${L0} → ${LOGS_CALLS}`);
+  check('🔴 الفتح من الكاش = ملخّص طازة بلا `/orders`', SUMMARY_CALLS === s0 + 1 && calls.filter(c => c.path === '/orders').length === o0,
+        `summary ${s0}→${SUMMARY_CALLS}`);
+  check('وعدّاد «مرات الطباعة» متحسب', await page.evaluate(() => printCountsMap['53401'] === 1 && !!printLastDocMap['53401']));
 }
 
 // ⑩ §WHEREABOUTS-GUARD (v1.65.0 · قرار أحمد 26-10-2026) — عهدة الطرد لازم تكون فاضية
