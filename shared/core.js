@@ -1265,6 +1265,17 @@ function ecoTblEligible(t) {
   if (t.closest('.eco-overlay,.eco-modal,#printArea,[data-eco-notable]')) return false;
   return ecoTblHeads(t).length >= 2 && !!t.tBodies[0];
 }
+// 🔴 **اقرا الأول كله وبعدين اكتب.** `innerText` بيجبر المتصفح يعيد تخطيط الجدول لو اتغيّر فيه حاجة قبله، فقراية
+//    خلية ← إخفاء صف ← قراية… كانت بتعيد التخطيط مع كل صف (اتقاس: ١٦٩ ثانية لاختيار قيمة واحدة على ٥٬٠٠٠ صف).
+// ⚠️ الصف المخفي `innerText` بتاعه = `textContent` (سطرين بيتلزقوا) فبيطلع قيمة تانية غير اللي في القمع —
+//    عشان كده كل الصفوف بتتظهر لحظة القراية وترجع قبل أي رسم.
+function ecoTblTexts(rows, n, cols) {
+  const hidden = rows.filter(r => r.classList.contains('eco-tf-hide'));
+  hidden.forEach(r => r.classList.remove('eco-tf-hide'));
+  const out = rows.map(tr => ecoTblIsData(tr, n) ? cols.map(i => ecoTblCellText(tr.children[i])) : null);
+  hidden.forEach(r => r.classList.add('eco-tf-hide'));
+  return out;
+}
 function ecoTblState(t) { const s = ecoTblSig(t); return ecoTblFilters[s] || (ecoTblFilters[s] = {}); }
 function ecoTblFilterable(th, i, t) {
   if (th.dataset.ecoNofilter !== undefined || th.querySelector('input')) return false;
@@ -1320,12 +1331,13 @@ function ecoTblApply(t) {
   const idx = {}; heads.forEach((th, i) => idx[th.dataset.ecoK] = i);
   const act = Object.keys(st).filter(k => ecoTblActive(st[k]) && idx[k] !== undefined);
   const rows = ecoTblRows(t); let total = 0, shown = 0, prevVisible = true;
-  rows.forEach(tr => {
+  const texts = act.length ? ecoTblTexts(rows, n, act.map(k => idx[k])) : null;
+  rows.forEach((tr, r) => {
     if (!ecoTblIsData(tr, n)) { tr.classList.toggle('eco-tf-hide', act.length > 0 && !prevVisible); return; }
     total++;
     let ok = true;
-    for (const k of act) {
-      const f = st[k], v = ecoTblCellText(tr.children[idx[k]]);
+    for (let j = 0; j < act.length; j++) {
+      const f = st[act[j]], v = texts[r][j];
       if (f.sel && f.sel.size) { if (!f.sel.has(v)) { ok = false; break; } }
       else if (f.q && f.q.trim() && !v.toLowerCase().includes(f.q.trim().toLowerCase())) { ok = false; break; }
     }
@@ -1348,7 +1360,7 @@ function ecoTblUpdateIcons(t) {
 function ecoTblClosePop() { if (ecoTblPop) { ecoTblPop.remove(); ecoTblPop = null; ecoTblPopCtx = null; } }
 function ecoTblValues(t, i) {
   const n = ecoTblHeads(t).length, m = new Map();
-  ecoTblRows(t).forEach(tr => { if (!ecoTblIsData(tr, n)) return; const v = ecoTblCellText(tr.children[i]); m.set(v, (m.get(v) || 0) + 1); });
+  ecoTblTexts(ecoTblRows(t), n, [i]).forEach(x => { if (x) m.set(x[0], (m.get(x[0]) || 0) + 1); });
   return m;
 }
 function ecoTblOpenPop(t, i, anchor) {
