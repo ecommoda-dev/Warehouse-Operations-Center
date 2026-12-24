@@ -1062,6 +1062,10 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <thead><tr>
               <th style="width:44px;"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)"></th>
               <th class="sortable-th" data-sort-key="name"     onclick="toggleSort('print','name')">رقم الأوردر<span class="sort-icon" data-sort-key="name"></span></th>
+              <!-- §REPRINT-COLS — التلاتة دول لتاب «إعادة طباعة» بس: بيتشالوا من الجدول في تاب الطباعة. -->
+              <th class="sortable-th rp-col" data-sort-key="rpAt"     onclick="toggleSort('print','rpAt')">تاريخ / وقت الطباعة<span class="sort-icon" data-sort-key="rpAt"></span></th>
+              <th class="sortable-th rp-col" data-sort-key="rpEmp"    onclick="toggleSort('print','rpEmp')">الموظف<span class="sort-icon" data-sort-key="rpEmp"></span></th>
+              <th class="sortable-th rp-col" data-sort-key="rpResult" onclick="toggleSort('print','rpResult')">نتيجة الطباعة<span class="sort-icon" data-sort-key="rpResult"></span></th>
               <!-- ⚠️ عمود واحد بدل «التاريخ» و«الوقت» (بند ٤، v1.14.0) —
                    **نفس عمود `Orders-Packing-Checker.html`** بالحرف: التاريخ + بادج العمر.
                    الوقت اتشال بقرار: ساعة إنشاء الأوردر مش معلومة المخزن
@@ -1237,6 +1241,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
           <h4>🔁 تاب «إعادة طباعة» (v1.114.0)</h4>
           <ul>
             <li>مطبوعات <b>النهارده بتوقيت القاهرة</b> من السجل، بنفس جدول تاب الطباعة وفلاتره.</li>
+            <li>أعمدة زيادة في التاب ده بس: <b>تاريخ / وقت الطباعة · الموظف · نتيجة الطباعة</b> (لآخر طباعة النهارده).</li>
             <li>⛔ ممنوع: المتغلّف بعد آخر طباعة، وأي حالة غير <code>Ready</code>، واللي على جهاز تاني — بيظهر مقفول والسبب جنبه.</li>
             <li>الإعادة من التاب ورقة جديدة، <b>فبتتسجّل</b> طباعة (وقت طباعة جديد) بعد «تمام».</li>
           </ul>
@@ -1375,8 +1380,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.114.0</span>
+          <span class="cl-ver">v1.115.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">24-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag new">جديد</span><span>تاب <b>إعادة طباعة</b> فيه أعمدة «تاريخ / وقت الطباعة» و«الموظف» و«نتيجة الطباعة»، وتقدر ترتّب وتفلتر بيها.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.114.0</span>
           <span class="cl-date">24-12-2026</span>
         </div>
         <div class="cl-list">
@@ -2436,7 +2451,8 @@ async function loadReprint() {
       if (!latest.has(key) || e.timestamp > latest.get(key).timestamp) latest.set(key, e);
     }
     const data = await lookupMany([...latest.values()].map(e => ({ orderId: e.orderId, type: e.otype })), true);
-    reprintOrders = data.rows.map(r => ({ ...r, reprint: true, forceType: r.type }));
+    reprintOrders = data.rows.map(r => ({ ...r, reprint: true, forceType: r.type,
+      printLog: latest.get(`${numId(r.orderId)}|${r.type}`) || null }));
     const names = reprintOrders.map(o => o.name);
     applyPrintSummary(await fetchPrintSummary(names), names);
     reprintMeta = { itemsError: data.itemsError, itemsTruncated: data.itemsTruncated };
@@ -2457,10 +2473,23 @@ async function loadReprint() {
   }
 }
 
+// §REPRINT-COLS — الأعمدة بتتشال من الـ DOM مش بتتخبّى: محرّك فلاتر/عروض الأعمدة بيعدّ الـ `th`.
+const REPRINT_HEADS = [...document.querySelectorAll("#tblBodyWrap-print th.rp-col")];
+const reprintHeadAnchor = REPRINT_HEADS[REPRINT_HEADS.length - 1].nextElementSibling;
+function syncReprintCols() {
+  if (viewMode === "reprint") { REPRINT_HEADS.forEach(th => reprintHeadAnchor.before(th)); return; }
+  REPRINT_HEADS.forEach(th => th.remove());
+  const st = sec.print.sortState;          // ترتيب على عمود مش موجود = صفوف ملخبطة
+  if (String(st.key).startsWith("rp")) { st.key = "date"; st.dir = "asc"; }
+}
+REPRINT_HEADS.forEach(th => th.remove());   // الصفحة بتفتح على تاب الطباعة (`viewMode` لسه متعرّفش هنا)
+
 // تبديل مصدر الصفوف بين «الطباعة» و«إعادة طباعة».
 function setViewMode(mode) {
   if (mode === viewMode) return;
   viewMode = mode;
+  syncReprintCols();
+  updateSortHeaderUI("print");
   activeChannel = null;
   selectedIds.clear();
   renderItemsWarning(mode === "reprint" ? reprintMeta : queueMeta);
@@ -2720,6 +2749,8 @@ const sortConfig = {
   count:{type:"number"}, date:{type:"date"}, chan:{type:"string"},
   // §COLS — أعمدة الطابور الجديدة (v1.20.0)
   qty:{type:"number"}, total:{type:"number"},
+  // §REPRINT-COLS
+  rpAt:{type:"date"}, rpEmp:{type:"string"}, rpResult:{type:"string"},
 };
 
 function applyFilters() { applyPrintFilters(); }   // تاب السجل بقى على EcoTable بفلاتره
@@ -3588,6 +3619,10 @@ function decoratePrintRows() {
       // تاب «إعادة طباعة»: آخر طباعة ومين — من السجل.
       printedAt: o.reprint ? (last?.timestamp || null) : vi.printedAt,
       printedBy: o.reprint ? (last?.employee || null)  : vi.printedBy,
+      // §REPRINT-COLS — آخر طباعة **النهارده** للأوردر ده (نفس الصف اللي دخّله القايمة).
+      rpAt:     o.printLog?.timestamp || null,
+      rpEmp:    o.printLog?.employee  || "",
+      rpResult: resultLabel(o.printLog?.result),
       // §LAST-DOC — نوع آخر مستند اتطبع من سجل D1، أو `null` = مش معروف.
       lastDoc:   (printLastDocMap[String(o.name).replace("#", "")] || {}).doc || null,
     };
@@ -3628,7 +3663,7 @@ function applyPrintFilters() {
 function renderPrintTable(rows) {
   const tbody = document.getElementById("printTableBody");
   if (!rows.length) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="11">${
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${viewMode === "reprint" ? 14 : 11}">${
       viewMode === "reprint" && !viewOrders().length ? "مفيش أوردرات اتطبعت النهارده" : "لا توجد أوردرات تطابق الفلاتر"}</td></tr>`;
   } else {
     const now = new Date();
@@ -3645,7 +3680,7 @@ function renderPrintTable(rows) {
       return `<tr class="${isSel ? "selected" : ""}${lock ? " row-locked" : ""}">
         <td><input type="checkbox" ${isSel ? "checked" : ""} ${lock ? "disabled" : ""}
              onchange="toggleRow('${o.id}', this.checked)"></td>
-        <td>${prtOrderLink(o.name, o.orderId)}</td>
+        <td>${prtOrderLink(o.name, o.orderId)}</td>${viewMode === "reprint" ? reprintCells(o) : ""}
         <td class="col-num">${formatDate(o.createdAt)}<span class="time-badge age-badge ${age.cls}" data-prt-age="${escHtml(o.createdAt || "")}">${escHtml(age.text)}</span></td>
         <td>${escHtml(o.customer)}</td>
         <td>${typeText(o.type)}</td>
@@ -3656,8 +3691,7 @@ function renderPrintTable(rows) {
         <td class="col-items">${itemsCell(o)}</td>
         <td>${statusCell(o.status)}${o.flag ? `<br>${flagChips(o)}` : ""}${o.unconfirmed ? `<br>${unconfirmedChip(o)}` : ""}</td>
         <td><span class="count-badge ${countClass(c)}">${c}</span>${
-          o.printedAt ? `<span class="cell-sub">آخر طباعة ${escHtml(prtSinceText(o.printedAt))}${
-            viewMode === "reprint" && o.printedBy ? " · " + escHtml(o.printedBy) : ""}</span>` : ""
+          o.printedAt ? `<span class="cell-sub">آخر طباعة ${escHtml(prtSinceText(o.printedAt))}</span>` : ""
         }${lastDocChip(o)}</td>
       </tr>`;
     }).join("");
@@ -3667,6 +3701,15 @@ function renderPrintTable(rows) {
   const sel = rows.filter(o => o.printable);
   const allSel = sel.length > 0 && sel.every(o => selectedIds.has(o.id));
   document.getElementById("selectAll").checked = allSel;
+}
+
+// §REPRINT-COLS — `data-eco-v` بيخلّي فلتر العمود يعرض النتيجة لوحدها من غير نص السبب.
+function reprintCells(o) {
+  const log = o.printLog;
+  return `
+        <td class="col-num">${log ? formatDate(log.timestamp) + `<span class="cell-sub">${formatTimeOnly(log.timestamp)}</span>` : unknownCell()}</td>
+        <td>${log?.employee ? escHtml(log.employee) : unknownCell()}</td>
+        <td data-eco-v="${escHtml(o.rpResult)}">${logResultCell(log || {})}</td>`;
 }
 
 function toggleRow(id, checked) {
