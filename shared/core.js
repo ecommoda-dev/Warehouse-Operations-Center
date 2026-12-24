@@ -63,6 +63,8 @@ function setSession(username, displayName) {
       v: 1, username, displayName, loginAt: new Date().toISOString(),
     }));
     sessionStorage.setItem(ECO_IDLE_KEY, String(Date.now()));   // §IDLE — بداية العدّ من الدخول
+    sessionStorage.removeItem(tabsOutKey());                    // §TABS
+    tabsMuted = false;
   } catch {}
 }
 
@@ -87,7 +89,7 @@ function clearSession() {
 function requireSession() {
   const s = getSession();
   if (!s) {
-    const next = location.pathname.split('/').pop() + location.search;
+    const next = location.pathname.split('/').pop() + location.search + location.hash;
     location.replace(`index.html?next=${encodeURIComponent(next)}`);
     throw new Error('no session');
   }
@@ -145,6 +147,10 @@ function cacheSet(key, data) {
 //       «ما ردّش» ≠ «ما اتنفّذش»، والكتابة ممكن تكون تمّت فعلاً.
 const ECO_API_TIMEOUT_MS = 90000;
 
+// §TABS — نداءات الكتابة (POST) اللي لسه مستنية رد. خروج جاي من تاب تاني بيستناها
+// (الصفحات اللي ما عندهاش علم دفعة ممكن تتقفل وسط كتابة من غير العدّاد ده).
+let ecoWrites = 0;
+
 function ecoApi(worker) {
   const base = worker.url.replace(/\/$/, '');
 
@@ -166,6 +172,8 @@ function ecoApi(worker) {
       if (cancelSignal.aborted) ctrl.abort();
       else cancelSignal.addEventListener('abort', () => ctrl.abort(), { once: true });
     }
+    const isWrite = fetchOpts.method === 'POST';
+    if (isWrite) ecoWrites++;
     try {
       resp = await fetch(url, {
         ...fetchOpts,
@@ -187,6 +195,7 @@ function ecoApi(worker) {
       throw new Error(`تعذّر الوصول لـ Worker ${worker.label} — راجع الاتصال أو حالة الـ Worker: ${e.message}`);
     } finally {
       clearTimeout(timer);
+      if (isWrite) ecoWrites--;
     }
     if (blob) return blob;
     const text = await resp.text();
@@ -885,8 +894,12 @@ function doLogout() {
 async function performLogout(reason = 'manual') {
   idleStop();
   const s = getSession();
+  const logged = tabsMuted;            // §TABS — تاب تاني خرج الأول وسجّل الخروج
+  tabsMuted = true;                    // من هنا ورايح مابنشاركش الجلسة
+  try { sessionStorage.setItem(tabsOutKey(), '1'); } catch {}
+  if (s?.username && !logged) tabsSend({ t: 'logout', user: s.username, reason });
   try {
-    if (s?.username) {
+    if (s?.username && !logged) {
       await Promise.race([
         ecoApi(ECO_WORKERS.auth).apiGet('log_logout', { username: s.username }),
         new Promise(r => setTimeout(r, 3000)),
@@ -942,6 +955,8 @@ function idleMark() {
   const now = Date.now();
   if (now - idleLast < IDLE_THROTTLE_MS) return;
   idleLast = now; idleSet(now); idleHideWarn();
+  const user = getSession()?.username;
+  if (user) tabsSend({ t: 'alive', user, at: now });   // §TABS
 }
 
 function idleWarnEl() {
@@ -978,7 +993,7 @@ function idleTick() {
   idleLast = Math.max(idleLast, stored);
   const limit  = IDLE_TIMEOUT_MIN * 60000;
   const idleMs = Date.now() - idleLast;
-  if (idleMs >= limit) { idleStop(); idleHideWarn(); performLogout('idle'); return; }
+  if (idleMs >= limit) { idleExpire(); return; }
   const remain = limit - idleMs;
   if (remain <= IDLE_WARN_SEC * 1000) idleShowWarn(Math.ceil(remain / 1000)); else idleHideWarn();
 }
@@ -993,6 +1008,111 @@ function idleStop() {
   if (idleTimer) { clearInterval(idleTimer); idleTimer = null; }
   if (idleFast)  { clearInterval(idleFast);  idleFast = null; }
 }
+// ══════════════════════════════════════════════════════════════
+// §TABS — الجلسة بتتنقل بين تابات نفس الهب (قرار أحمد 24-12-2026)
+// ══════════════════════════════════════════════════════════════
+// تاب جديد (Ctrl+ضغطة · ضغطة العجلة · «فتح في تاب جديد») بيبدأ بـ`sessionStorage` فاضي،
+// فبيسأل التابات المفتوحة عن الجلسة وياخدها. قناة لكل هب (اسمها من `ECO_SESSION_KEY`).
+// 🔴 **مفيش تخزين دائم** — لو كل التابات اتقفلت مفيش حد يرد، والدخول مطلوب من جديد.
+// 🔴 ومعاها لازم: ① الخروج (يدوي أو تلقائي) بيقفل كل تابات **نفس الموظف** — وإلا التاب
+//    اللي خرج ياخد الجلسة تاني من جاره. ② النشاط في أي تاب بيتحسب للكل — وإلا تاب في
+//    الخلفية يخرّج الموظف وهو شغّال في تاب تاني.
+// ⚠️ تاب فيه دفعة شغّالة ما بيتقفلش وسطها: بيبطّل يشارك الجلسة فورًا ويتقفل لما تخلص.
+const TABS_WAIT_MS   = 400;   // سقف انتظار رد التابات
+const TABS_GATHER_MS = 80;    // بعد أول رد: مهلة قصيرة لباقي التابات
+let tabsChannel = null;
+let tabsMuted   = false;      // التاب ده خرج (أو مستني يخرج) — مابيشاركش الجلسة
+const tabsAsks  = new Map();
+
+function tabsOutKey() { return ECO_SESSION_KEY + '_out'; }
+function tabsSend(msg) { try { tabsChannel?.postMessage(msg); } catch {} }
+
+// بيسأل التابات التانية — بيرجّع `[{ session, last, front }]` (فاضية لو مفيش حد)
+function tabsAskPeers() {
+  return new Promise(resolve => {
+    if (!tabsChannel) return resolve([]);
+    const id = Math.random().toString(36).slice(2);
+    const replies = [];
+    let gather = null;
+    const finish = () => {
+      if (!tabsAsks.delete(id)) return;
+      clearTimeout(cap); clearTimeout(gather); resolve(replies);
+    };
+    const cap = setTimeout(finish, TABS_WAIT_MS);
+    tabsAsks.set(id, r => { replies.push(r); if (!gather) gather = setTimeout(finish, TABS_GATHER_MS); });
+    tabsSend({ t: 'who', id });
+  });
+}
+
+// لشاشة الدخول: لو فيه تاب داخل، التاب ده ياخد جلسته. بيرجّع `true` لو بقى فيه جلسة.
+async function ecoAdoptSession() {
+  if (getSession()) return true;
+  try { if (sessionStorage.getItem(tabsOutKey())) return false; } catch { return false; }   // خرج من هنا
+  const peers = await tabsAskPeers();
+  if (!peers.length || getSession()) return !!getSession();
+  peers.sort((a, b) => (b.front - a.front) || (b.last - a.last));   // التاب اللي قدّام الموظف الأول
+  try {
+    sessionStorage.setItem(ECO_SESSION_KEY, JSON.stringify(peers[0].session));
+    sessionStorage.setItem(ECO_IDLE_KEY, String(Date.now()));
+  } catch { return false; }
+  return !!getSession();
+}
+
+// تاب تاني عمل خروج لنفس الموظف
+function tabsRemoteLogout(reason) {
+  if (tabsMuted) return;
+  tabsMuted = true;
+  idleStop(); idleHideWarn();
+  const leave = () => {
+    clearSession();
+    try { sessionStorage.setItem(tabsOutKey(), '1'); } catch {}
+    location.replace(reason === 'idle' ? 'index.html?reason=idle' : 'index.html');
+  };
+  const busy = () => ecoIdleBusy() || ecoWrites > 0;
+  if (!busy()) { leave(); return; }
+  showToast('تم تسجيل الخروج من تاب تاني — التاب ده هيتقفل لما الشغل اللي فيه يخلص', 'warning', 9000);
+  const t = setInterval(() => { if (!busy()) { clearInterval(t); leave(); } }, 1000);
+}
+
+function tabsOnMessage(m) {
+  const s = getSession();
+  if (m.t === 'have') { tabsAsks.get(m.id)?.(m); return; }
+  if (!s) return;
+  if (m.t === 'who') {
+    if (tabsMuted) return;
+    let stored = 0; try { stored = +sessionStorage.getItem(ECO_IDLE_KEY) || 0; } catch {}
+    const last = ecoIdleBusy() ? Date.now() : Math.max(idleLast, stored);
+    if (Date.now() - last >= IDLE_TIMEOUT_MIN * 60000) return;   // جلسة منتهية مابتتورّثش
+    tabsSend({ t: 'have', id: m.id, session: s, last,
+      front: document.visibilityState === 'visible' && document.hasFocus() });
+    return;
+  }
+  if (m.user !== s.username) return;
+  if (m.t === 'alive') { idleLast = Math.max(idleLast, m.at); idleSet(idleLast); idleHideWarn(); return; }
+  if (m.t === 'logout') tabsRemoteLogout(m.reason);
+}
+
+// المدة خلصت هنا — قبل الخروج نسأل: فيه تاب تاني لنفس الموظف لسه شغّال؟
+// (تاب كان نايم ممكن يكون فاته إشعار النشاط)
+let idleAsking = false;
+async function idleExpire() {
+  if (idleAsking) return;
+  idleAsking = true;
+  const peers = await tabsAskPeers();
+  idleAsking = false;
+  if (idleDone || !getSession()) return;
+  const me = getSession().username;
+  const newest = Math.max(idleLast, ...peers.filter(p => p.session.username === me).map(p => p.last));
+  if (Date.now() - newest < IDLE_TIMEOUT_MIN * 60000) { idleLast = newest; idleSet(newest); idleHideWarn(); return; }
+  idleStop(); idleHideWarn(); performLogout('idle');
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function'
+    && typeof BroadcastChannel === 'function') {
+  tabsChannel = new BroadcastChannel('eco-tabs:' + ECO_SESSION_KEY);
+  tabsChannel.onmessage = e => tabsOnMessage(e.data || {});
+}
+
 function idleInit() {
   ['keydown', 'pointerdown', 'wheel', 'touchstart', 'scroll'].forEach(ev =>
     document.addEventListener(ev, idleMark, { capture: true, passive: true }));
@@ -1031,7 +1151,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 function ecoHeader(opts = {}) {
   const { icon = ECO_HUB.icon, title = '', subtitle = '', home = true, extras = '', session = null } = opts;
   const homeZone = home
-    ? `<div class="app-header-center"><button class="hbtn hbtn-home" onclick="location.href='index.html'" title="الشاشة الرئيسية">🏠 الرئيسية</button></div>`
+    ? `<div class="app-header-center"><a class="hbtn hbtn-home" href="index.html" title="الشاشة الرئيسية">🏠 الرئيسية</a></div>`
     : '';
   // زرار الموظف **هو** زرار الخروج — ✕ بدل كلمة «خروج»، و👤 اتشالت لأن
   // الاسم لوحده كافي. `aria-label` بيحافظ على الوضوح لقارئ الشاشة —
