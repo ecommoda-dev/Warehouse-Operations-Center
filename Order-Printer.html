@@ -304,6 +304,12 @@
 .tbl-body-wrap { max-height: 4000px; overflow: hidden; transition: max-height .3s ease; border-radius: 0 0 var(--radius) var(--radius); }
 .tbl-body-wrap.collapsed { max-height: 0; }
 .tbl-scroll { overflow-x: auto; border-radius: 0 0 var(--radius) var(--radius); }
+.pagination-row { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
+.page-info { font-size: 13px; font-weight: 700; color: var(--text-secondary); padding: 0 8px; }
+.page-btn { padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface);
+  font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--font-body); color: var(--text-primary); }
+.page-btn:hover:not(:disabled) { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
+.page-btn:disabled { opacity: .4; cursor: not-allowed; }
 
 .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .data-table thead th {
@@ -1271,16 +1277,21 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
         <div class="tbl-scroll">
           <table class="data-table">
             <thead><tr>
-              <th class="sortable-th" data-sort-key="date"  onclick="toggleSort('log','date')">التاريخ<span class="sort-icon" data-sort-key="date"></span></th>
-              <th class="sortable-th" data-sort-key="time"  onclick="toggleSort('log','time')">الوقت<span class="sort-icon" data-sort-key="time"></span></th>
-              <th class="sortable-th" data-sort-key="name"  onclick="toggleSort('log','name')">رقم الأوردر<span class="sort-icon" data-sort-key="name"></span></th>
-              <th class="sortable-th" data-sort-key="otype" onclick="toggleSort('log','otype')">نوع الأوردر<span class="sort-icon" data-sort-key="otype"></span></th>
-              <th class="sortable-th" data-sort-key="chan"  onclick="toggleSort('log','chan')">نوع الفاتورة<span class="sort-icon" data-sort-key="chan"></span></th>
-              <th class="sortable-th" data-sort-key="emp"   onclick="toggleSort('log','emp')">الموظف<span class="sort-icon" data-sort-key="emp"></span></th>
-              <th class="sortable-th" data-sort-key="count" onclick="toggleSort('log','count')">مرات الطباعة<span class="sort-icon" data-sort-key="count"></span></th>
+              <th class="sortable-th" data-sort-key="date" data-eco-nofilter  onclick="toggleSort('log','date')">التاريخ<span class="sort-icon" data-sort-key="date"></span></th>
+              <th class="sortable-th" data-sort-key="time" data-eco-nofilter  onclick="toggleSort('log','time')">الوقت<span class="sort-icon" data-sort-key="time"></span></th>
+              <th class="sortable-th" data-sort-key="name" data-eco-nofilter  onclick="toggleSort('log','name')">رقم الأوردر<span class="sort-icon" data-sort-key="name"></span></th>
+              <th class="sortable-th" data-sort-key="otype" data-eco-nofilter onclick="toggleSort('log','otype')">نوع الأوردر<span class="sort-icon" data-sort-key="otype"></span></th>
+              <th class="sortable-th" data-sort-key="chan" data-eco-nofilter  onclick="toggleSort('log','chan')">نوع الفاتورة<span class="sort-icon" data-sort-key="chan"></span></th>
+              <th class="sortable-th" data-sort-key="emp" data-eco-nofilter   onclick="toggleSort('log','emp')">الموظف<span class="sort-icon" data-sort-key="emp"></span></th>
+              <th class="sortable-th" data-sort-key="count" data-eco-nofilter onclick="toggleSort('log','count')">مرات الطباعة<span class="sort-icon" data-sort-key="count"></span></th>
             </tr></thead>
             <tbody id="logsTableBody"></tbody>
           </table>
+        </div>
+        <div class="pagination-row" id="logPagination" style="display:none;">
+          <button type="button" class="page-btn" id="logPrevPage" onclick="goLogPage(-1)">→ السابق</button>
+          <span class="page-info" id="logPageInfo"></span>
+          <button type="button" class="page-btn" id="logNextPage" onclick="goLogPage(1)">التالي ←</button>
         </div>
       </div>
 
@@ -1504,7 +1515,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li>عدّاد «مرات الطباعة» بيتبني من سجل D1، وبيقصّ عند سقف الـ Worker — البانر فوق جدول السجل بيقول لو ده حصل.</li>
             <li>مستند الـ <code>iframe</code> بتاع الفاتورة مالوش وصول لكتلة التوكنز، فألوانه حرفية — استثناء تقني موثّق من Standards #35.</li>
             <li>نافذة نتيجة الطباعة بتعرض <strong>العدد بس</strong> لما كله ينجح؛ تفاصيل الأوردرات بتتبني بس لو <code>warning</code> أو <code>error</code> — ومع ذلك العدّادات التلاتة بتتعرض دايمًا، فالصفر الأصفر/الأحمر بيفضل ظاهر ومش مستنتَج.</li>
-            <li>فلترة الجدولين client-side على البيانات المحمّلة — الأداة بتحمّل السجل كله عشان تبني عدّاد الطباعة، فمفيش pagination من السيرفر.</li>
+            <li>فلترة الجدولين client-side على البيانات المحمّلة — الأداة بتحمّل السجل كله عشان تبني عدّاد الطباعة، فمفيش pagination من السيرفر. جدول السجل بيعرض <strong>١٠٠ صف في الصفحة</strong>، والبحث والفلاتر والتصدير على كل الصفوف المحمّلة مش على الصفحة المعروضة.</li>
             <li><strong>الطباعة بتمشي بحد تزامن ٤ (<code>mapLimit</code>)، مش <code>Promise.all</code> على الدفعة كلها.</strong> قبل v3.4.0 دفعة ٥٠ أوردر كانت بتولّد ٥٠ نداء متزامن، وأي واحد يفشل يلغي الخمسين برسالة CORS واحدة — صفر فاتورة وصفر صف في D1. لو رجّعت <code>Promise.all</code>، الباج بيرجع معاها.</li>
             <li>فشل تحضير فاتورة أوردر <strong>مابيوقّفش</strong> الدفعة — الأوردر بيترجع كصف <code>error</code> في نافذة النتايج جنب نتايج التسجيل. الصفوف دي <strong>مالهاش</strong> <code>logged</code> عن قصد: مفيش أي فعل حصل، فتحذير «تمت لكن ما اتسجلتش» هيبقى مضلّل.</li>
             <li><code>MIN_WORKER_VERSION</code> بقت <code>2.3.0</code> — الواجهة بقت <strong>معتمدة فعلاً</strong> على <code>printingTimeS1</code> و<code>packingTimeS1</code> في رد <code>/orders</code> (حارس الفاتورة اللاغية)، وده بالظبط شرط ترفيع الحد الأدنى. Worker أقدم = الحارس بيشتغل بسجل D1 بس + توست صريح.</li>
@@ -1527,8 +1538,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.66.0</span>
+          <span class="cl-ver">v1.111.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">24-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag fix">إصلاح</span><span><b>سجل الطباعة مابقاش بيهنّج مع الفلترة:</b> اتشال زرار ▽ من رأس أعمدة السجل (الفلاتر فوق الجدول زي ما هي)، والجدول بقى يعرض ١٠٠ صف في الصفحة. البحث والفلاتر والتصدير على كل السجل المحمّل.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.66.0</span>
           <span class="cl-date">26-10-2026</span>
         </div>
         <div class="cl-list">
@@ -4416,6 +4437,11 @@ function closeTrackResult() {
 let allLogs      = [];
 let logCounts    = {};
 let filteredLogs = [];
+// صفحات العرض: الفلترة والترتيب والتصدير على **كل** الصفوف المطابقة، والرسم ١٠٠ صف بس
+// (رسم ٥٬٠٠٠ صف مع كل فلتر كان بياخد ثواني).
+const LOG_PAGE_SIZE = 100;
+let logView = [];            // المطابق بعد الترتيب
+let logPage = 1;
 
 function showLogs(id) {
   ["logsLoadingState","logsErrorState","logsDashboard"].forEach(s => {
@@ -4566,8 +4592,28 @@ function applyLogFilters() {
     if (s.dateTo   && e.day > s.dateTo)   return false;
     return true;
   });
-  renderLogsTable(applySort("log", filteredLogs));
+  logView = applySort("log", filteredLogs);
+  logPage = 1;                 // أي فلتر أو ترتيب جديد بيبدأ من الأول
+  renderLogPage();
   document.getElementById("filteredCount-log").textContent = filteredLogs.length.toLocaleString("en-US");
+}
+
+function renderLogPage() {
+  const pages = Math.max(1, Math.ceil(logView.length / LOG_PAGE_SIZE));
+  logPage = Math.min(Math.max(1, logPage), pages);
+  renderLogsTable(logView.slice((logPage - 1) * LOG_PAGE_SIZE, logPage * LOG_PAGE_SIZE));
+  document.getElementById("logPagination").style.display = pages > 1 ? "flex" : "none";
+  document.getElementById("logPageInfo").textContent =
+    `صفحة ${logPage.toLocaleString("en-US")} من ${pages.toLocaleString("en-US")}`;
+  document.getElementById("logPrevPage").disabled = logPage === 1;
+  document.getElementById("logNextPage").disabled = logPage === pages;
+}
+
+function goLogPage(step) {
+  logPage += step;
+  renderLogPage();
+  const scroller = document.getElementById("logsTableBody").closest(".eco-tbl-wrap");
+  if (scroller) scroller.scrollTop = 0;
 }
 
 function renderLogsTable(rows) {
