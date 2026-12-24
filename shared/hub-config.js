@@ -91,7 +91,7 @@ const ECO_WORKERS = {
   //    `Order-Printer.html`). الواجهة معتمدة عليه فعلاً: على Worker أقدم الفحص
   //    بيرجّع 404 فالصفحة **بتوقف كل أوردر** («مش متأكد» = متوقف بقرار أحمد
   //    26-10-2026) — يعني الطباعة واقفة لحد الـ Promote، والحارس بيسمّي السبب.
-  printer: { url: 'https://order-printer-worker.ecommoda-dev.workers.dev',          min: '2.13.0', label: 'الطباعة' },
+  printer: { url: 'https://order-printer-worker.ecommoda-dev.workers.dev',          min: '2.14.0', label: 'الطباعة' },
   // 🔴 2.6.0 = أول نسخة فيها §ELIGIBILITY و§PROFILE — `Orders-Packing-Checker.html` من هب
   // v1.21.0 **معتمدة عليهم فعلاً** (Standards #29): نافذة التشخيص بتقرا
   // `profile` و`eligibility.hints`، وبوابة الإقرار بتقرا `eligibility.level`.
@@ -224,7 +224,7 @@ const ECO_WORKERS = {
   defects: { url: 'https://defect-products-worker.ecommoda-dev.workers.dev', min: '1.0.0', label: 'ديفوهات' },
 };
 
-const TOOL_VERSION = 'v1.112.0';                     // الهب كله — مصدر واحد (#24)
+const TOOL_VERSION = 'v1.113.0';                     // الهب كله — مصدر واحد (#24)
 const LS_SECRET    = 'warehouse_ops_worker_secret';  // مفتاح مجموعة warehouse_ops (#39)
 const SHOP_HANDLE  = '6c7e1a-53';
 

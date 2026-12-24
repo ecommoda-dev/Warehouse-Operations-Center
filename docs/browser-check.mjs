@@ -148,14 +148,17 @@ const logCounts = () => LOGS.reduce((m, e) => (m[e.orderNumber] = (m[e.orderNumb
 const logRows = () => { const c = logCounts(); return [...LOGS].sort((a, b) => b.timestamp.localeCompare(a.timestamp)).map((e, i) => ({
   id: i + 1, orderNumber: e.orderNumber, orderId: null, timestamp: e.timestamp, employee: e.employee,
   otype: e.machine === 'S1' || e.machine === 'S2' ? e.machine : (e.type === 'S1' || e.type === 'S2' ? e.type : null),
-  chan: e.chan || null, count: c[e.orderNumber] })); };
+  chan: e.chan || null, count: c[e.orderNumber],
+  // «النتيجة» (v2.14.0): 53401 تحذير بسبب فيه HTML (لازم يتهرّب) · 53390 صف قديم من غير نتيجة
+  result: e.orderNumber === '53401' ? 'warning' : e.orderNumber === '53390' ? null : 'success',
+  reason: e.orderNumber === '53401' ? 'الحالة: <b>boom</b>' : null })); };
 await page.route('**order-printer-worker.ecommoda-dev.workers.dev/**', async (route) => {
   const req = route.request(); const url = new URL(req.url());
   const action = url.searchParams.get('action') || '';
   let body = {}; try { body = req.postData() ? JSON.parse(req.postData()) : {}; } catch {}
   calls.push({ path:url.pathname, action, body });
 
-  if (action === 'get_config') return route.fulfill(J({ok:true, version:'2.13.0', tool:'order_printer'}));
+  if (action === 'get_config') return route.fulfill(J({ok:true, version:'2.14.0', tool:'order_printer'}));
   if (action === 'print_summary') {
     SUMMARY_CALLS++;
     const summary = {};
@@ -746,9 +749,23 @@ const logThs = await page.$$eval('#logTableMount thead th', ths => ths.map(e => 
 check('🔴 عمودا «نوع الأوردر» و«نوع الفاتورة» في السجل',
       logThs.some(t => t.startsWith('نوع الأوردر')) && logThs.some(t => t.startsWith('نوع الفاتورة')),
       logThs.join(' | '));
-check('🔴 خلايا صف السجل = أعمدة الهيدر (٧)',
-      (await page.$$('#logTableMount tbody tr:first-child td')).length === logThs.length && logThs.length === 7,
+check('🔴 خلايا صف السجل = أعمدة الهيدر (٨)',
+      (await page.$$('#logTableMount tbody tr:first-child td')).length === logThs.length && logThs.length === 8,
       `td=${(await page.$$('#logTableMount tbody tr:first-child td')).length} th=${logThs.length}`);
+
+const resCells = await page.$eval('#logTableMount tbody', b => Object.fromEntries([...b.querySelectorAll('tr')].map(tr => {
+  const td = [...tr.querySelectorAll('td')];
+  return [td[2].textContent.trim().replace('#',''), { text: td[7].textContent.replace(/\s+/g,' ').trim(), bold: td[7].querySelectorAll('b').length }];
+})));
+check('«النتيجة»: تم / تم جزئيًا / — للصف القديم',
+      resCells['53400']?.text === '✓ تم' && resCells['53401']?.text.startsWith('⚠ تم جزئيًا') && resCells['53390']?.text === '—',
+      JSON.stringify(resCells));
+check('🔴 سبب التحذير ظاهر تحت البادج ومتهرّب', resCells['53401']?.text.includes('<b>boom</b>') && resCells['53401']?.bold === 0, JSON.stringify(resCells['53401']));
+await page.evaluate(() => logTable.setFilter('result', ['warning', 'not_found']));
+await page.waitForTimeout(500);
+check('فلتر «النتيجة» بيتبعت للـ Worker', LOG_QUERIES.at(-1)?.results === 'warning,not_found', JSON.stringify(LOG_QUERIES.at(-1)));
+await page.evaluate(() => logTable.clear());
+await page.waitForTimeout(500);
 
 // صف بوسطة: عمود D1 بيقول `AWB` — والعمودان لازم يقولوا «عادي» + «بوسطة».
 // ⛔ لو «عادي» طلعت `—` يبقى `machine` مش بيتقرا، ولو «بوسطة» طلعت `—`
