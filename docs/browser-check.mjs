@@ -92,6 +92,18 @@ const ORDERS = [
 ];
 
 const calls = [];
+// §v2.15.0 — مفاتيح بيتحكم فيها قسم ⑪
+const BUSY = new Set();                 // أرقام أوردرات محجوزة على جهاز تاني
+const STATUS_OVERRIDE = {};             // id → حالة لحظة الطباعة
+let INVOICE_OK = false;                 // `/invoice` بيرجّع فاتورة سليمة
+const TODAY = new Date().toISOString();
+const LOOKUP_ROWS = {
+  '21': { id:'gid://shopify/Order/21', orderId:'21', name:'#60021', createdAt:TODAY, customer:'طابع', status:'Ready', zone:'Cairo+Giza', channel:'invoice', total:100, tags:['Printed(S1)'], itemsQty:1, printingTimeS1:TODAY, packingTimeS1:null },
+  '22': { id:'gid://shopify/Order/22', orderId:'22', name:'#60022', createdAt:TODAY, customer:'متغلّف', status:'Ready', zone:'Cairo+Giza', channel:'invoice', total:100, tags:['Printed(S1)'], itemsQty:1, printingTimeS1:'2026-09-01T08:00:00Z', packingTimeS1:'2026-09-01T09:00:00Z' },
+  '23': { id:'gid://shopify/Order/23', orderId:'23', name:'#60023', createdAt:TODAY, customer:'اتشحن', status:'Shipped', zone:'Cairo+Giza', channel:'invoice', total:100, tags:['Printed(S1)'], itemsQty:1, printingTimeS1:TODAY, packingTimeS1:null },
+};
+const TODAY_LOG = ['21','22','23'].map(id => ({ orderNumber:'600'+id, orderId:id, timestamp:TODAY, employee:'Abo_Selim', otype:'S1', chan:'invoice', count:1, result:'success' }))
+  .concat([{ orderNumber:'60099', orderId:'99', timestamp:TODAY, employee:'Abo_Selim', otype:'S1', chan:'awb', count:0, result:'not_found' }]);
 // 🔴 بيحوّل الـ Worker الوهمي لنسخة **أقدم من v2.8.0** (مابترجّعش `machine`).
 //    بند §AWB-MACHINE بيتفحص بيه — والقياس الوحيد الممكن، لأن الفشل في
 //    الحقيقة **صامت**: الرد بيقول `ok` والبوليصة بتطلع، بس بتاعة الشحنة الغلط.
@@ -113,6 +125,8 @@ page.on('pageerror', e => errs.push('PAGEERROR: '+e.message));
 page.on('console', m => { if (m.type()==='error' && !/Failed to load resource/.test(m.text())) errs.push('CONSOLE: '+m.text()); });
 page.on('requestfailed', r => { if (!/fonts\.googleapis|fonts\.gstatic|jsdelivr|cdnjs\.cloudflare/.test(r.url())) errs.push('REQFAIL: '+r.url()+' '+r.failure()?.errorText); });
 
+await page.route('**/cdn.jsdelivr.net/**jsbarcode**', r => r.fulfill({ contentType:'text/javascript',
+  body: fs.readFileSync(path.join(ROOT, 'node_modules/jsbarcode/dist/JsBarcode.all.min.js')) }));
 const printHits = [];
 await page.exposeFunction('__hit', (k) => { printHits.push(k); });
 await page.addInitScript(() => {
@@ -125,13 +139,29 @@ await page.addInitScript(() => {
   //    والستَب هنا بيرجّع كائن، يعني الشريط الاحتياطي **مالوش أن يظهر**.
   window.print = () => { window.__hit && window.__hit('print'); };
   window.__awbNav = [];
+  window.__tabDocs = [];
   window.open = (url) => {
     window.__hit && window.__hit(url ? 'open' : 'preopen');
+    let html = '';
+    const bar = {};
+    const doc = {
+      readyState: 'complete',
+      open() { html = ''; }, write(h) { html += h; },
+      close() { window.__tabDocs.push(html); },
+      querySelectorAll(sel) {
+        if (sel !== '[data-pc]') return [];
+        return ['ok', 'again', 'cancel'].filter(k => html.includes(`data-pc="${k}"`)).map(k =>
+          ({ dataset: { pc: k }, addEventListener: (_, fn) => { bar[k] = fn; } }));
+      },
+    };
+    window.__bar = bar;
     return {
       closed: false,
+      JsBarcode: () => {},
       focus() {},
+      print() { window.__hit && window.__hit('tabprint'); },
       close() { this.closed = true; window.__hit && window.__hit('close'); },
-      document: { write() {}, close() {} },
+      document: doc,
       location: { replace: (u) => { window.__hit && window.__hit('nav'); window.__awbNav.push(u); } },
     };
   };
@@ -158,11 +188,12 @@ await page.route('**order-printer-worker.ecommoda-dev.workers.dev/**', async (ro
   let body = {}; try { body = req.postData() ? JSON.parse(req.postData()) : {}; } catch {}
   calls.push({ path:url.pathname, action, body });
 
-  if (action === 'get_config') return route.fulfill(J({ok:true, version:'2.14.0', tool:'order_printer'}));
+  if (action === 'get_config') return route.fulfill(J({ok:true, version:'2.15.0', tool:'order_printer'}));
   if (action === 'print_summary') {
     SUMMARY_CALLS++;
     const summary = {};
-    for (const e of [...LOGS].sort((a, b) => b.timestamp.localeCompare(a.timestamp))) {
+    const all = [...LOGS, ...TODAY_LOG.filter(e => e.result !== 'not_found').map(e => ({ ...e, type: e.otype }))];
+    for (const e of all.sort((a, b) => b.timestamp.localeCompare(a.timestamp))) {
       if (!(body.orders || []).includes(e.orderNumber)) continue;
       const x = summary[e.orderNumber] ||= { count: 0, lastS1: null, lastDoc: null };
       x.count++;
@@ -182,6 +213,36 @@ await page.route('**order-printer-worker.ecommoda-dev.workers.dev/**', async (ro
     return route.fulfill(J({ ok: true, kpis: { total: rows.length, today: 0, s1: rows.filter(r => r.otype === 'S1').length,
       s2: rows.filter(r => r.otype === 'S2').length, uniq: Object.keys(c).length, dup: Object.values(c).filter(n => n > 1).length },
       employees: [...new Set(rows.map(r => r.employee || '—'))] }));
+  }
+  // §v2.15.0 — جلب بالـ id، والحجز، ومطبوعات النهارده
+  if (url.pathname === '/lookup-many') {
+    const rows = (body.orders || []).map(b => {
+      const o = ORDERS.find(x => x.orderId === b.id);
+      const base = o || LOOKUP_ROWS[b.id] || (b.id === '10' ? { id:'gid://shopify/Order/10', orderId:'10', name:'#53410',
+        createdAt:'2026-09-05T08:00:00Z', customer:'ريم', status:'Ready', zone:'Other_Regions', channel:'awb', total:1000,
+        printingTimeS1:'2026-09-05T09:00:00Z', tags:['Bosta_Uploaded_S1','Printed(S1)'], itemsQty:2 } : null);
+      return base ? { ...base, type: b.type, ...(STATUS_OVERRIDE[b.id] ? { status: STATUS_OVERRIDE[b.id] } : {}),
+                      items: body.items ? [{ qty:1, sku:'SKU-'+b.id, title:'t' }] : undefined } : null;
+    }).filter(Boolean);
+    return route.fulfill(J({ ok:true, rows, missing:[] }));
+  }
+  if (action === 'hold_acquire') {
+    const all = body.orders || [];
+    return route.fulfill(J({ ok:true, held: all.filter(o => !BUSY.has(o.id)),
+      busy: all.filter(o => BUSY.has(o.id)).map(o => ({ ...o, employee:'Abo_Selim' })) }));
+  }
+  if (action === 'hold_release') return route.fulfill(J({ ok:true }));
+  if (action === 'hold_list') return route.fulfill(J({ ok:true, holds: [] }));
+  if (action === 'get_print_log_export') {
+    const q = Object.fromEntries(url.searchParams);
+    return route.fulfill(J({ ok:true, entries: q.dateFrom ? TODAY_LOG : [], total: TODAY_LOG.length, truncated:false }));
+  }
+  if (url.pathname === '/invoice' && INVOICE_OK) {
+    const o = ORDERS.find(x => x.id === body.orderId) || LOOKUP_ROWS[String(body.orderId).split('/').pop()];
+    return route.fulfill(J({ ok:true, invoice:{ id:o.id, orderId:o.orderId, name:o.name, type: body.type || o.type,
+      createdAt:o.createdAt, lineItems:[{ title:'حذاء', sku:'S1', currentQuantity:1, originalPrice:10, discountedPrice:10 }],
+      discountApplications:[], shippingAddress:{ name:'x' }, totalPrice:10, shippingPrice:0, totalRefunded:0,
+      exchangeItems:[], returnItems:[] } }));
   }
   if (url.pathname === '/orders')
     return route.fulfill(J({ok:true, orders:ORDERS, total:ORDERS.length, zoneExcluded:0, allZones:body.allZones===true, fetchedAt:new Date().toISOString()}));
@@ -252,6 +313,13 @@ await page.route('**order-printer-worker.ecommoda-dev.workers.dev/**', async (ro
       statusBefore:'Confirmed', statusAfter:'Ready', logged:true }));
   return route.fulfill(J({ ok:true }));
 });
+
+// نتيجة الطباعة: لو نافذة التأكيد طلعت بنضغط «تمام» الأول.
+async function waitResult(timeout = 20000) {
+  await page.waitForSelector('#confirmOverlay.open, #trackResultOverlay.open', { timeout });
+  if (await page.isVisible('#confirmOverlay')) await page.click('#pcOkBtn');
+  await page.waitForSelector('#trackResultOverlay.open', { timeout });
+}
 
 let fails = 0;
 const check = (name, cond, extra='') => {
@@ -492,7 +560,7 @@ await page.click('#printTableBody tr:has-text("#53409") input[type="checkbox"]')
 await page.waitForTimeout(200);
 check('اتحدد صف S2 لوحده', (await page.textContent('#pbSelCount')).trim() === '1', await page.textContent('#pbSelCount'));
 await page.click('#printSelectedBtn');
-await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 });
+await waitResult();
 await page.waitForTimeout(300);
 {
   const body = await page.textContent('#trackResultBody');
@@ -547,7 +615,7 @@ await page.waitForTimeout(150);
 check('بعد كل المربعات — الزرار اتفعّل', !(await page.isDisabled('#pgPrintAllBtn')));
 
 await page.click('#pgPrintAllBtn');
-await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 });
+await waitResult();
 await page.waitForTimeout(400);
 
 // ⑧ نداءات الـ Worker
@@ -604,7 +672,7 @@ check('🔴 التاب اتوجّه للبوليصة', printHits.includes('nav')
 //    «🚚 جاري تحضير البوليصة…» بتقعد في تاب جنب الموظف **وهو لسه ما
 //    أقرّش بقطع الورقة** — وبتفضل قاعدة طول ما النافذة مفتوحة.
 check('🔴 الترتيب: حجز ← قفل عند البوابة ← حجز من ضغطة «اطبع» ← توجيه',
-      JSON.stringify(printHits.filter(h => h !== 'print')) === JSON.stringify(['preopen','close','preopen','nav']),
+      JSON.stringify(printHits.filter(h => h !== 'print')) === JSON.stringify(['preopen','close','preopen','nav','close']),
       JSON.stringify(printHits));
 check('🔴 التوجيه لملف blob مش لحاجة تانية',
       await page.evaluate(() => (window.__awbNav||[]).every(u => String(u).startsWith('blob:'))),
@@ -671,7 +739,7 @@ await page.click('#selectAllVisibleBtn'); await page.waitForTimeout(200);
 check('اتحدد أوردر قاهرة+جيزة واحد', (await page.textContent('#pbSelCount')).trim() === '1', await page.textContent('#pbSelCount'));
 
 await page.click('#printSelectedBtn');
-await page.waitForSelector('#trackResultOverlay.open', { timeout:20000 });
+await waitResult();
 await page.waitForTimeout(300);
 
 check('نادى /invoice (مسار الفاتورة) مش bosta_lookup', calls.some(c=>c.path==='/invoice') && !calls.some(c=>c.action==='bosta_lookup'),
@@ -718,7 +786,7 @@ check('البوابة فتحت على تنبيه بلا إقرارات', rpBoxes
 check('«سبق طباعته» ظاهر', (await page.textContent('#pgBody')).includes('سبق طباعتهم'));
 check('🔴 «اطبع الكل» شغّال مع بوابة بلا إقرارات', !(await page.isDisabled('#pgPrintAllBtn')));
 await page.click('#pgPrintAllBtn');
-await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 });
+await waitResult();
 await page.waitForTimeout(300);
 
 check('🔴 نادى bosta_awb — مش /invoice', calls.some(c=>c.action==='bosta_awb') && !calls.some(c=>c.path==='/invoice'),
@@ -845,7 +913,7 @@ await page.click('#chanBtn-invoice'); await page.waitForTimeout(200);
 const before = calls.length;
 await page.click('#printAllBtn');
 await clickGatePrintIfAny();
-await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 });
+await waitResult();
 await page.waitForTimeout(400);
 const whCalls = calls.slice(before);
 const pre = whCalls.filter(c => c.path === '/precheck-whereabouts');
@@ -871,7 +939,7 @@ await page.click('#chanBtn-awb'); await page.waitForTimeout(200);
 {
   const b0 = calls.length;
   await page.click('#printAllBtn'); await clickGatePrintIfAny();
-  await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 }); await page.waitForTimeout(400);
+  await waitResult(); await page.waitForTimeout(400);
   const seg = calls.slice(b0);
   const look3 = seg.filter(c => c.action === 'bosta_lookup').pop();
   check('🔴 الأوردر الموقوف (S2) مش في bosta_lookup',
@@ -894,7 +962,7 @@ await page.click('#chanBtn-awb'); await page.waitForTimeout(200);
 {
   const b0 = calls.length;
   await page.click('#printAllBtn'); await clickGatePrintIfAny();
-  await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 }); await page.waitForTimeout(400);
+  await waitResult(); await page.waitForTimeout(400);
   const look2 = calls.slice(b0).filter(c => c.action === 'bosta_lookup').pop();
   check('🔴 S2 مع `_s1` عليه قيمة و`_s2` = Warehouse → مش موقوف (Warehouse مسموحة)',
         (look2?.body?.orders||[]).some(o => o.machine === 'S2'), JSON.stringify((look2?.body?.orders||[]).map(o=>[o.name,o.machine])));
@@ -907,7 +975,7 @@ for (const [mode, expect] of [['down', 'اختبار'], ['old404', 'v2.11.0']]) 
   await page.click('#chanBtn-invoice'); await page.waitForTimeout(200);
   const b0 = calls.length;
   await page.click('#printAllBtn');
-  await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 }); await page.waitForTimeout(400);
+  await waitResult(); await page.waitForTimeout(400);
   const seg = calls.slice(b0);
   const t = await page.innerText('#trackResultBody');
   check(`🔴 فشل الفحص (${mode}) = صفر /invoice وصفر /track`, !seg.some(c => c.path === '/invoice' || c.path === '/track'));
@@ -919,13 +987,102 @@ for (const [mode, expect] of [['down', 'اختبار'], ['old404', 'v2.11.0']]) 
 await resetToQueue(); WH_MODE = 'missing'; WH_BLOCK.clear();
 await page.click('#chanBtn-invoice'); await page.waitForTimeout(200);
 await page.click('#printAllBtn'); await clickGatePrintIfAny();
-await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 }); await page.waitForTimeout(400);
+await waitResult(); await page.waitForTimeout(400);
 {
   const t = await page.innerText('#trackResultBody');
   check('🔴 أوردر ما رجعش من شوبيفاي = موقوف «مش متأكد»', t.includes('#53404') && t.includes('ما رجعش من شوبيفاي') && t.includes('مش متأكد'), t.slice(0,300));
   await closeResult();
 }
 WH_MODE = 'ok'; WH_BLOCK.clear();
+
+// ══════════════════════════════════════════════════════════════
+// ⑪ §PENDING + §REPRINT-TAB (v1.114.0) — التسجيل بعد «تمام»
+// ══════════════════════════════════════════════════════════════
+console.log('\n── ⑪ «حفظت الملف تمام؟» وتاب إعادة الطباعة ──');
+const freshQueue = async () => { await page.evaluate(() => sessionStorage.removeItem('woc_queue_print')); await resetToQueue(); };
+INVOICE_OK = true;
+const tracksSince = b => calls.slice(b).filter(c => c.path === '/track');
+const acts = (b, a) => calls.slice(b).filter(c => c.action === a);
+const pendingLS = () => page.evaluate(() => localStorage.getItem('warehouse_ops_print_pending'));
+const printInvoiceChan = async () => {
+  await freshQueue();
+  await page.click('#chanBtn-invoice'); await page.waitForTimeout(200);
+  await page.click('#printAllBtn'); await clickGatePrintIfAny();
+  await page.waitForSelector('#confirmOverlay.open', { timeout:15000 }); await page.waitForTimeout(700);
+};
+
+await page.evaluate(() => localStorage.removeItem('warehouse_ops_print_pending'));
+printHits.length = 0;
+let b0 = calls.length;
+await printInvoiceChan();
+check('🔴 الفاتورة اتكتبت في تاب خارجي واتطبعت منه', printHits.includes('tabprint'), JSON.stringify(printHits));
+check('🔴 مفيش /track قبل «تمام»', tracksSince(b0).length === 0, String(tracksSince(b0).length));
+check('الأوردر اتحجز على السيرفر', acts(b0, 'hold_acquire').length === 1);
+check('العنوان «حفظت الملف تمام؟»', (await page.textContent('#pcTitle')).trim() === 'حفظت الملف تمام؟');
+check('الأزرار: تمام · إعادة الطباعة · إلغاء الطباعة',
+  (await page.$$eval('#confirmOverlay .pg-actions button', b => b.map(x => x.textContent.trim()).join('|'))) === 'تمام|إعادة الطباعة|إلغاء الطباعة');
+check('نفس السؤال على تاب الفاتورة ومخفي في الطباعة',
+  await page.evaluate(() => { const h = window.__tabDocs.at(-1); return h.includes('حفظت الملف تمام؟') && h.includes('@media print { .pc-bar { display: none !important; } }'); }));
+check('🔴 localStorage بأرقام الأوردرات بس (بلا اسم عميل)', (await pendingLS()).includes('#53404') && !(await pendingLS()).includes('كريم'));
+// refresh → السؤال يرجع، وإعادة الطباعة بتجيب الفاتورة تاني من غير تسجيل
+await page.reload(); await page.waitForSelector('#confirmOverlay.open', { timeout:15000 }); await page.waitForTimeout(500);
+check('🔴 بعد refresh السؤال رجع', await page.isVisible('#confirmOverlay'));
+b0 = calls.length; printHits.length = 0;
+await page.click('#pcAgainBtn'); await page.waitForTimeout(1200);
+check('🔴 «إعادة الطباعة» طبعت من غير أي تسجيل', printHits.includes('tabprint') && tracksSince(b0).length === 0 && calls.slice(b0).some(c => c.path === '/invoice'),
+      JSON.stringify([printHits, calls.slice(b0).map(c=>c.path||c.action)]));
+// إلغاء → لا تسجيل، فك الحجز، والأوردر يفضل في الطابور
+b0 = calls.length;
+await page.click('#pcCancelBtn'); await page.waitForTimeout(900);
+check('🔴 «إلغاء الطباعة» = صفر /track وفك الحجز', tracksSince(b0).length === 0 && acts(b0, 'hold_release').length >= 1);
+check('النافذة اتقفلت والدفعة اتمسحت', !(await page.isVisible('#confirmOverlay')) && (await pendingLS()) === null);
+check('الأوردر لسه في الطابور', (await page.textContent('#printTableBody')).includes('#53404'));
+
+// تمام من تاب الفاتورة → تسجيل بالحالة وقت الطباعة
+b0 = calls.length;
+await printInvoiceChan();
+await page.evaluate(() => window.__bar.ok()); await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 });
+const okT = tracksSince(b0);
+check('🔴 «تمام» من التاب سجّل بـ holdId و expectedStatus وقت الطباعة',
+      okT.length === 1 && okT[0].body.expectedStatus === 'Confirmed' && !!okT[0].body.holdId && !okT[0].body.reprint, JSON.stringify(okT.map(t=>t.body)));
+await closeResult();
+
+// أوردر اتحجز على جهاز تاني → يتوقف قبل الطباعة
+BUSY.add('5'); b0 = calls.length;
+await freshQueue(); await page.click('#chanBtn-invoice'); await page.waitForTimeout(200);
+await page.click('#printAllBtn'); await clickGatePrintIfAny(); await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 });
+check('🔴 المحجوز على جهاز تاني اتوقف بالنص المتفق عليه', (await page.textContent('#trackResultBody')).includes('جاري الطباعة على جهاز آخر')
+      && !calls.slice(b0).some(c => c.path === '/invoice'));
+BUSY.clear(); await closeResult();
+
+// اتعدّل بين التحميل والطباعة → يتوقف
+STATUS_OVERRIDE['5'] = 'Cancelled'; b0 = calls.length;
+await freshQueue(); await page.click('#chanBtn-invoice'); await page.waitForTimeout(200);
+await page.click('#printAllBtn'); await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 });
+check('🔴 اتغيّرت حالته قبل الطباعة → صفر ورق', !calls.slice(b0).some(c => c.path === '/invoice'));
+delete STATUS_OVERRIDE['5']; await closeResult();
+
+// ── تاب «إعادة طباعة» ──
+await freshQueue(); b0 = calls.length;
+await page.click('#tabReprint'); await page.waitForTimeout(900);
+const rpBody = await page.textContent('#printTableBody');
+check('🔴 مطبوعات النهارده بس، من غير `not_found`', rpBody.includes('#60021') && rpBody.includes('#60022') && rpBody.includes('#60023') && !rpBody.includes('#60099') && !rpBody.includes('#53404'), rpBody.slice(0,200));
+check('نفس أعمدة الطابور (١١ خلية)', (await page.$$('#printTableBody tr:first-child td')).length === 11);
+const rowState = num => page.$eval(`#printTableBody tr:has-text("${num}")`, tr => ({ off: tr.querySelector('input').disabled, txt: tr.textContent }));
+const r21 = await rowState('60021'), r22 = await rowState('60022'), r23 = await rowState('60023');
+check('🔴 `Ready` متاح ومكتوب مين طبعه', !r21.off && r21.txt.includes('Abo_Selim'), r21.txt);
+check('🔴 المتغلّف مقفول', r22.off && r22.txt.includes('متغلّف'), r22.txt);
+check('🔴 غير `Ready` مقفول', r23.off && r23.txt.includes('Shipped'), r23.txt);
+await page.click('#chanBtn-invoice'); await page.waitForTimeout(200);
+check('«طباعة الكل» بيعدّ المتاح بس', (await page.textContent('#pbAllCount')).trim() === '1', await page.textContent('#pbAllCount'));
+b0 = calls.length;
+await page.click('#printAllBtn'); await clickGatePrintIfAny(); await waitResult();
+const rpT = tracksSince(b0);
+check('🔴 تسجيل الإعادة فيه reprint و expectedStatus=Ready', rpT.length === 1 && rpT[0].body.reprint === true && rpT[0].body.expectedStatus === 'Ready' && rpT[0].body.orderNumber === '#60021', JSON.stringify(rpT.map(t=>t.body)));
+await closeResult();
+await page.click('#tabPrint'); await page.waitForTimeout(400);
+check('الرجوع لتاب الطباعة بيرجّع الطابور', (await page.textContent('#printTableBody')).includes('#53404') && !(await page.textContent('#printTableBody')).includes('#60021'));
+INVOICE_OK = false;
 
 check('صفر أخطاء في الكونسول وصفر أخطاء صفحة', errs.length === 0, errs.join(' | '));
 
