@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v6.3.0 · worker-builder v2.0.0 · constants v1.6.0 · order-lifecycle v1.2.0 — 05-09-2026 -->
+<!-- skills: html-builder v10.6.0 · worker-builder v4.5.0 · order-lifecycle v1.2.0 — 24-12-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>قسم الطباعة — مركز عمليات المخزن</title>
@@ -696,6 +696,12 @@
 .pg-note { font-size:12.5px; font-weight:600; color:var(--text-secondary); padding:0 12px 10px; background:var(--surface); }
 .pg-ok   { font-size:13px; font-weight:700; color:var(--green-dark); padding:10px 12px; background:var(--green-light); border:1.5px solid var(--green-border); border-radius:var(--radius-sm); }
 .pg-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
+/* §PENDING — نافذة «حفظت الملف تمام؟» */
+.pc-modal { width:540px; }
+.pc-sub  { font-size:12.5px; font-weight:700; color:var(--text-secondary); margin:-10px 0 10px; }
+.pc-old  { color:var(--amber-dark); }
+.pc-list { max-height:46vh; overflow-y:auto; padding:0; }
+.pc-row  { cursor:pointer; flex-shrink:0; }
 /* شارات التنبيه — في الجدول وفي البوابة، نفس الشكل بالظبط */
 .flag-chip   { display:inline-flex; align-items:center; gap:4px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap; }
 .flag-void   { background:var(--red-light);    color:var(--red-dark);    border:1px solid var(--red-border);    }
@@ -785,6 +791,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
   <div class="main-tabs-bar" id="mainTabsBar">
     <button class="main-tab-btn active" id="tabPrint" onclick="switchMainTab('print')">🖨️ الطباعة</button>
+    <button class="main-tab-btn"        id="tabReprint" onclick="switchMainTab('reprint')">🔁 إعادة طباعة</button>
     <button class="main-tab-btn"        id="tabLog"   onclick="switchMainTab('log')">📜 سجل الطباعة</button>
   </div>
 
@@ -811,7 +818,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
   <div id="printErrorState" class="state-box error" style="display:none;">
     <div style="font-size:40px;">⚠️</div>
     <p id="printErrorMsg" class="state-msg">فشل الاتصال</p>
-    <button class="btn btn-ghost" onclick="loadOrders(true)">إعادة المحاولة</button>
+    <button class="btn btn-ghost" onclick="handleRefresh()">إعادة المحاولة</button>
   </div>
 
   <!-- ═══ 🔁 §REPRINT — إعادة طباعة أوردر خرج من الطابور ═══
@@ -880,17 +887,6 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
            🔴 نفس وحدة صف الرئيسية بالحرف (`ecoFreshUnitHTML` في `shared/core.js` — بتتبني في الـ JS) وبلا بادج رقم.
               ⛔ مفيش نسخة CSS/ماركب هنا (درس R1). -->
       <div class="prt-actions" id="prtFreshMount"></div>
-    </div>
-
-    <!-- ─── §AWB — الشريط الاحتياطي لفتح البوليصة ───
-         بيظهر **بس** لما المتصفح يمنع فتح التاب تلقائيًا. المسار الطبيعي
-         إن البوليصة بتفتح لوحدها في تاب جديد بعارض الـ PDF بتاع المتصفح. -->
-    <div class="awb-fallback" id="awbFallback">
-      <span>🚚 البوليصة جاهزة — المتصفح منع فتح التاب تلقائيًا.</span>
-      <span class="awb-fb-m" id="awbMeta"></span>
-      <div style="flex:1;"></div>
-      <button class="btn btn-primary btn-sm" onclick="openAwbTab()">↗ افتح البوليصة</button>
-      <button class="btn btn-ghost btn-sm"   onclick="closeAwbFallback()">✕ إغلاق</button>
     </div>
 
     <!-- ─── §TOOL::printBar ─── -->
@@ -1151,6 +1147,21 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
   </div>
 </div>
 
+<!-- ─── §PENDING — «حفظت الملف تمام؟» — مالهاش ✕ ولا قفل من برّه عن قصد ─── -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal pc-modal" role="dialog" aria-modal="true" aria-labelledby="pcTitle">
+    <div class="modal-header"><span class="modal-title" id="pcTitle">حفظت الملف تمام؟</span></div>
+    <div class="pc-sub" id="pcSub"></div>
+    <div class="pg-list pc-list" id="pcList"></div>
+    <div class="pg-note">لسه ما اتسجّلش حاجة. اللي تشيل علامته يفضل زي ما هو.</div>
+    <div class="pg-actions">
+      <button class="btn btn-primary" id="pcOkBtn"     onclick="printDecision('ok')">تمام</button>
+      <button class="btn btn-outline" id="pcAgainBtn"  onclick="printDecision('again')">إعادة الطباعة</button>
+      <button class="btn btn-red"     id="pcCancelBtn" onclick="printDecision('cancel')">إلغاء الطباعة</button>
+    </div>
+  </div>
+</div>
+
 <!-- ─── نتيجة تسجيل الطباعة (Popup) ─── -->
 <div class="overlay" id="trackResultOverlay" onclick="if(event.target===this)closeTrackResult()">
   <div class="modal result-modal">
@@ -1223,7 +1234,13 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
           <p>🔴 الباراميتر <b>بيفلتر ويحدّد — مايطبعش</b>. طباعة تلقائية من رابط =
              ورق بيطلع من غير ما حد يضغط. الموظف بيراجع وبيضغط بنفسه.</p>
 
-          <h4>🔁 إعادة طباعة أوردر خرج من الطابور (v1.6.0)</h4>
+          <h4>🔁 تاب «إعادة طباعة» (v1.114.0)</h4>
+          <ul>
+            <li>مطبوعات <b>النهارده بتوقيت القاهرة</b> من السجل، بنفس جدول تاب الطباعة وفلاتره.</li>
+            <li>⛔ ممنوع: المتغلّف بعد آخر طباعة، وأي حالة غير <code>Ready</code>، واللي على جهاز تاني — بيظهر مقفول والسبب جنبه.</li>
+            <li>الإعادة من التاب ورقة جديدة، <b>فبتتسجّل</b> طباعة (وقت طباعة جديد) بعد «تمام».</li>
+          </ul>
+          <h4>🔁 كارت إعادة الطباعة (من طابور التغليف)</h4>
           <ul>
             <li>طابور الطباعة بيعرض <b>حالات «مؤكَّد» بس</b> — وأوردر اتطبع خلاص حالته
                 <code>Ready</code>، يعني <b>مش موجود في الجدول بحكم التعريف</b>. لما
@@ -1259,8 +1276,9 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li>الأداة بتجيب أوردرات <code>Confirmed</code> و<code>Confirmed + Edit</code> (S1) و<code>Confirmed + RETURN</code> و<code>Confirmed + EXCHANGE</code> (S2) المنشأة من <code>2026-04-01</code>.</li>
             <li>بتعرض <b>كل القنوات</b> (<code>allZones</code>) — مناديب وشو روم بيطبعوا فاتورة شوبيفاي، و<code>Other_Regions</code> بيطبع <b>بوليصة بوسطة</b>. والأوردر اللي زونه فاضي أو مش من القايمة بيتعرض ومربع تحديده مقفول.</li>
             <li>الموظف بيحدد الأوردرات ويضغط طباعة؛ لو فيه أوردر سبق طباعته بتظهر نافذة تأكيد.</li>
-            <li>الأداة بتجيب بيانات كل فاتورة، بترسمها، وبتفتح نافذة طباعة المتصفح (Save as PDF).</li>
-            <li>بعدها بتنادي <code>/track</code> لكل أوردر، وبتفتح نافذة النتيجة: العدد بتلات حالات (تم · تم جزئيًا · فشل)، والتفاصيل بتتعرض بس لو فيه تحذير أو فشل.</li>
+            <li>قبل الورق: <code>/lookup-many</code> بيتأكد من حالة كل أوردر دلوقتي، وحارس العهدة، وبعدين الأوردرات <b>بتتحجز</b> على السيرفر.</li>
+            <li>المستند بيتفتح في <b>تاب لوحده</b> ونافذة الطباعة تطلع. <b>مفيش تسجيل لسه</b>.</li>
+            <li>«<b>حفظت الملف تمام؟</b>»: تمام ← <code>/track</code> لكل أوردر متعلّم ونافذة النتيجة · إعادة الطباعة ← نفس المستند من غير تسجيل · إلغاء الطباعة ← فك الحجز بس.</li>
           </ol>
 
           <h4>الـ Endpoints الرئيسية</h4>
@@ -1272,6 +1290,8 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <tr><td><code>POST /invoice</code></td><td>بيانات فاتورة أوردر واحد (+ <code>truncatedLineItems</code> · <code>truncatedReturns</code> · <code>multiCycle</code> · <code>cycleCount</code>)</td></tr>
             <tr><td><code>POST /track</code></td><td>تسجيل الطباعة + تاج + ميتافيلد الوقت + الحالة <code>Ready</code> — بيطلب <code>employee</code>، وبياخد <code>guard</code> اختياري (إقرار قطع الفاتورة → <code>extra.guard</code>)</td></tr>
             <tr><td><code>get_print_log</code> · <code>_export</code> · <code>_meta</code></td><td>سجل الطباعة: فلترة وترتيب وصفحات وعدّ على السيرفر، ومع كل صف «النتيجة» وسببها</td></tr>
+            <tr><td><code>POST /lookup-many</code></td><td>عدة أوردرات بالـ id والماكينة — تاب «إعادة طباعة» وفحص ما قبل الطباعة (قراءة بحتة)</td></tr>
+            <tr><td><code>hold_acquire</code> · <code>hold_release</code> · <code>hold_list</code></td><td>حجز الأوردر لحد التأكيد (٣٠ دقيقة) — جدول D1 <code>print_holds</code></td></tr>
             <tr><td><code>print_summary</code></td><td>عدد وآخر طباعة لأوردرات الطابور (الحارس وعمود «مرات الطباعة»)</td></tr>
             <tr><td><code>get_employees</code> · <code>check_employee</code> · <code>verify_employee</code> · <code>register_pin</code> · <code>log_logout</code></td><td>Universal D1 Auth</td></tr>
             <tr><td><code>diag</code></td><td>فحص ذاتي بدون كتابة — متغيرات · D1 · موظفين · OAuth · صلاحيات · Origin</td></tr>
@@ -1304,7 +1324,9 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li><code>§TABLE-JS</code> — منطق عام للقسمين: multi-select · الفترة · الترتيب · الـ chips</li>
             <li><code>§TOOL-JS</code> — تحميل الأوردرات · الاختيار · <code>mapLimit</code> (حد التزامن) · الطباعة · نافذة النتيجة</li>
             <li><code>§LOG-JS</code> — <code>logTable</code> (server) · KPIs · <code>print_summary</code> · التصدير</li>
-            <li><code>§INVOICE-JS</code> — رسم فواتير S1/S2 + الطباعة عبر iframe</li>
+            <li><code>§INVOICE-JS</code> — رسم فواتير S1/S2 + مستند التاب (والـ iframe لو التاب اتمنع)</li>
+            <li><code>§SNAPSHOT</code> · <code>§HOLDS</code> · <code>§DOC-TAB</code> · <code>§PENDING</code> — فحص الحالة، الحجز، التاب الخارجي، ونافذة التأكيد</li>
+            <li><code>§REPRINT-TAB</code> — تاب «إعادة طباعة» (نفس لوحة الطباعة بمصدر صفوف تاني)</li>
           </ul>
 
           <h4>KEY VARIABLES</h4>
@@ -1331,7 +1353,9 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li>جدول الطابور فلترته client-side. <strong>سجل الطباعة server-side</strong>: ١٠٠ صف في الصفحة، والفلاتر والترتيب والتصدير على السجل كله.</li>
             <li><strong>الطباعة بتمشي بحد تزامن ٤ (<code>mapLimit</code>)، مش <code>Promise.all</code> على الدفعة كلها.</strong> قبل v3.4.0 دفعة ٥٠ أوردر كانت بتولّد ٥٠ نداء متزامن، وأي واحد يفشل يلغي الخمسين برسالة CORS واحدة — صفر فاتورة وصفر صف في D1. لو رجّعت <code>Promise.all</code>، الباج بيرجع معاها.</li>
             <li>فشل تحضير فاتورة أوردر <strong>مابيوقّفش</strong> الدفعة — الأوردر بيترجع كصف <code>error</code> في نافذة النتايج جنب نتايج التسجيل. الصفوف دي <strong>مالهاش</strong> <code>logged</code> عن قصد: مفيش أي فعل حصل، فتحذير «تمت لكن ما اتسجلتش» هيبقى مضلّل.</li>
-            <li><code>MIN_WORKER_VERSION</code> بقت <code>2.3.0</code> — الواجهة بقت <strong>معتمدة فعلاً</strong> على <code>printingTimeS1</code> و<code>packingTimeS1</code> في رد <code>/orders</code> (حارس الفاتورة اللاغية)، وده بالظبط شرط ترفيع الحد الأدنى. Worker أقدم = الحارس بيشتغل بسجل D1 بس + توست صريح.</li>
+            <li><code>printer.min = 2.15.0</code> — المسارات الجديدة (<code>lookup-many</code> · الحجز · حارس التأكيد في <code>/track</code>) مطلوبة.</li>
+            <li>السؤال المعلّق محفوظ في <code>localStorage</code> (<code>warehouse_ops_print_pending</code>) بأرقام الأوردرات بس — بيرجع بعد refresh أو قفل التاب.</li>
+            <li><code>MIN_WORKER_VERSION</code> (تاريخي) كانت <code>2.3.0</code> — الواجهة بقت <strong>معتمدة فعلاً</strong> على <code>printingTimeS1</code> و<code>packingTimeS1</code> في رد <code>/orders</code> (حارس الفاتورة اللاغية)، وده بالظبط شرط ترفيع الحد الأدنى. Worker أقدم = الحارس بيشتغل بسجل D1 بس + توست صريح.</li>
           </ul>
         </div>
       </details>
@@ -1351,8 +1375,21 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.113.0</span>
+          <span class="cl-ver">v1.114.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">24-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span><b>التسجيل بقى بعد تأكيدك.</b> بعد الطباعة بتظهر «حفظت الملف تمام؟»: <b>تمام</b> يسجّل، <b>إعادة الطباعة</b> تفتحها تاني من غير تسجيل، <b>إلغاء الطباعة</b> ولا حاجة تتسجّل.</span></div>
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>فاتورة المناديب والشو روم بتتفتح في <b>تاب لوحدها</b> زي بوسطة، وبيتقفل مع «تمام».</span></div>
+          <div class="cl-item"><span class="cl-tag new">جديد</span><span>تاب <b>🔁 إعادة طباعة</b>: مطبوعات النهارده بنفس شكل جدول الطباعة. المتغلّف وأي أوردر مش <code>Ready</code> ممنوع.</span></div>
+          <div class="cl-item"><span class="cl-tag new">جديد</span><span>الأوردر المستني تأكيد على جهاز بيظهر على غيره «جاري الطباعة على جهاز آخر». محتاج <code>order-printer-worker</code> v2.15.0.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.113.0</span>
           <span class="cl-date">24-12-2026</span>
         </div>
         <div class="cl-list">
@@ -1935,6 +1972,9 @@ async function openReprintFor(cleanNum, oid) {
   if (packAt) notes.push(`<span class="rp-warn">📦 الفاتورة القديمة جوّه طرد متغلّف (${escHtml(formatDate(packAt))}) — دي مش ورقة تتقطع، دي طرد يتفتح.</span>`);
   if (res.zoneExcluded) notes.push(`الأوردر ده <b>خارج <code>ZONE_FILTER</code></b> (المنطقة: ${escHtml(o.zone || 'مفيش')}) — عشان كده مش بيظهر في الطابور أصلاً.`);
   if (res.inPrintQueue) notes.push(`<span class="rp-warn">⚠️ الأوردر ده <b>مفروض في طابور الطباعة</b> بحالته دي — لو مش ظاهر في الجدول، اعمل تحديث قبل ما تطبع من هنا.</span>`);
+  // إعادة الطباعة لأوردر `Ready` غير متغلّف بس — نفس قاعدة تاب «إعادة طباعة».
+  const block = reprintBlockReason(row);
+  if (block) notes.splice(0, notes.length, `<span class="rp-warn">⛔ ${escHtml(block)}</span>`);
 
   body.innerHTML =
     `<div class="rp-grid">
@@ -1947,62 +1987,525 @@ async function openReprintFor(cleanNum, oid) {
        ${f('آخر طباعة', (row.printedAt ? escHtml(prtSinceText(row.printedAt)) : '—') + ' ' + lastDocChip(row))}
      </div>
      <div class="rp-note">${notes.map(n => `<div>• ${n}</div>`).join('')}</div>`;
+  if (block) { reprintRow = null; return; }
   acts.style.display = '';
 }
 
 async function startReprint() {
-  if (!reprintRow) return;
+  if (!reprintRow || pendingBlocks()) return;
   const btn = document.getElementById('rpPrintBtn');
   const row = reprintRow;
+  // 🔴 القناة بتحدد المسار هنا زي ما بتحدده في الطابور بالظبط.
+  //    من غير التفريع ده أوردر بوسطة كان هياخد **فاتورة شوبيفاي** بدل
+  //    البوليصة — ورق غلط بيخرج من الطابعة من غير أي خطأ.
+  if (row.chan === "none") {
+    showToast("الأوردر ده مالوش زون — الأداة مش قادرة تعرف تطبع فاتورة ولا بوليصة. " +
+              "حدّد الزون على شوبيفاي الأول.", "warn", 9000);
+    return;
+  }
   btn.disabled = true;
   try {
-    // 🔴 القناة بتحدد المسار هنا زي ما بتحدده في الطابور بالظبط.
-    //    من غير التفريع ده أوردر بوسطة كان هياخد **فاتورة شوبيفاي** بدل
-    //    البوليصة — ورق غلط بيخرج من الطابعة من غير أي خطأ.
-    if (row.chan === "none") {
-      showToast("الأوردر ده مالوش زون — الأداة مش قادرة تعرف تطبع فاتورة ولا بوليصة. " +
-                "حدّد الزون على شوبيفاي الأول.", "warn", 9000);
-      return;
-    }
-    if (row.chan === "awb") {
-      // نفس مسار الطابور بالظبط — بوابة السؤالين وحارس الحالة وعدّ الصفحات
-      // كلهم جوّاه. **مفيش مسار طباعة تاني لبوسطة** (درس R1).
-      await startPrintAWB([row]);
-      await openReprintFor(String(row.name).replace('#', ''), row.orderId);
-      return;
-    }
-
-    // 🔴 **نفس البوابة** — أوردر إعادة الطباعة بيتصنّف فيها 🟡 «سبق طباعته»
-    //    على الأقل (شرط `o.reprint` في `runPreprintGate`)، و🔴 لو حالته
-    //    فعلاً من `VOID_INVOICE_STATUSES`.
-    //    🔴 وحارس عهدة الطرد (§WHEREABOUTS-GUARD) جوّا نفس المسار.
-    await printInvoiceFlow([row]);
-    // الكارت بيتبني من جديد عشان «آخر طباعة» و«اتطبع كام مرة» يبقوا صح لو
-    // الموظف احتاج نسخة تانية — رقم قديم في كارت مفتوح أسوأ من مفيش رقم.
-    await openReprintFor(String(row.name).replace('#', ''), row.orderId);
+    // نفس مسار الطابور بالظبط — **مفيش مسار طباعة تاني** (درس R1).
+    if (row.chan === "awb") await startPrintAWB([row]);
+    else await startPrintInvoice([row]);
   } finally {
     btn.disabled = false;
   }
 }
 
+// ══════════════════════════════════════════════════════════════
+// §SNAPSHOT — حالة الأوردرات **لحظة الطباعة** (v1.114.0)
+// ══════════════════════════════════════════════════════════════
+// لقطة الطابور عمرها لحد ١٠ دقايق. الحالة اللي بتتاخد هنا هي اللي بتتبعت
+// `expectedStatus` وقت التأكيد، فلو الأوردر اتعدّل بعد الطباعة مايتسجّلش.
+// ⛔ الأوردر اللي ما ينفعش يتطبع (اتعدّل · متغلّف · على جهاز تاني) بيتوقف
+//    **قبل** أي ورق، وبيظهر في نافذة النتايج بسببه.
+const QUEUE_STATUSES = {
+  S1: ["Confirmed", "Confirmed + Edit"],
+  S2: ["Confirmed + RETURN", "Confirmed + EXCHANGE"],
+};
+const LOOKUP_CHUNK = 100;                    // = LOOKUP_MANY_MAX في الـ Worker
+const numId = v => String(v).split("/").pop();
+
+async function lookupMany(list, items = false) {
+  const rows = [], meta = { itemsError: null, itemsTruncated: [] };
+  for (let i = 0; i < list.length; i += LOOKUP_CHUNK) {
+    const d = await apiPath("/lookup-many", {
+      orders: list.slice(i, i + LOOKUP_CHUNK).map(o => ({ id: numId(o.orderId), type: o.type })),
+      ...(items ? { items: true } : {}),
+    });
+    if (!d || !Array.isArray(d.rows)) throw new Error("رد الفحص مش مفهوم");
+    rows.push(...d.rows);
+    meta.itemsError = meta.itemsError || d.itemsError || null;
+    meta.itemsTruncated.push(...(d.itemsTruncated || []));
+  }
+  return { rows, map: new Map(rows.map(r => [`${numId(r.orderId)}|${r.type}`, r])), ...meta };
+}
+
+function lookupErrorText(err) {
+  return /404|Not found/i.test(err.message || "")
+    ? "الـ Worker نسخة قديمة — محتاج Promote لـ order-printer-worker v2.15.0"
+    : (err.message || String(err));
+}
+
+// «الورقة الحالية جوّه طرد؟» — نفس قاعدة `isPackedAfterPrint` في الـ Worker.
+function isPackedAfterPrint(packedAt, printedAt) {
+  if (!packedAt) return false;
+  if (!printedAt) return true;
+  return new Date(packedAt).getTime() >= new Date(printedAt).getTime();
+}
+function packedForType(o) {
+  return isPackedAfterPrint(o.type === "S2" ? o.packingTimeS2 : o.packingTimeS1,
+                            o.type === "S2" ? o.printingTimeS2 : o.printingTimeS1);
+}
+
+// ── الحجز: 'other' جهاز تاني · 'mine' مستني تأكيد هنا · 'stale' اتطبع من غير تأكيد
+function holdState(o) {
+  const h = o.hold;
+  if (!h) return null;
+  const expired = h.expired || new Date(h.expiresAt).getTime() <= Date.now();
+  if (pending && h.holdId === pending.holdId) return expired ? null : "mine";
+  return expired ? "stale" : "other";
+}
+const HELD_TEXT = "جاري الطباعة على جهاز آخر";
+
+// إعادة الطباعة ممنوعة لغير `Ready` وللمتغلّف (قرار أحمد 24-12-2026).
+function reprintBlockReason(o) {
+  if (holdState(o) === "other") return HELD_TEXT;
+  if (o.status !== "Ready") return `حالته «${o.status || "—"}» — الإعادة لأوردرات Ready بس`;
+  if (packedForType(o)) return "متغلّف — ممنوع إعادة طباعته";
+  return null;
+}
+
+function blockedRow(o, msg) {
+  return { status: "error", orderNumber: o.name, orderId: o.orderId, type: o.type,
+           actions: [], warnings: [], errors: [msg] };
+}
+
+// بترجّع { allowed, blockedRows } — ومابترميش.
+async function snapshotCheck(selected) {
+  showPrintLoading("جاري التأكد من حالة الأوردرات...");
+  const allowed = [], blockedRows = [];
+  try {
+    const { map } = await lookupMany(selected);
+    for (const o of selected) {
+      const r = map.get(`${numId(o.orderId)}|${o.type}`);
+      const why = !r ? "الأوردر ما رجعش من شوبيفاي"
+        : o.reprint ? reprintBlockReason(r)
+        : holdState(r) === "other" ? HELD_TEXT
+        : !(QUEUE_STATUSES[o.type] || []).includes(r.status)
+          ? `الحالة بقت «${r.status || "—"}» — اعمل تحديث للطابور` : null;
+      if (why) { blockedRows.push(blockedRow(o, `اتوقف قبل الطباعة — ${why}`)); continue; }
+      allowed.push({ ...o, expectedStatus: r.status,
+        printingTimeS1: r.printingTimeS1 ?? o.printingTimeS1, packingTimeS1: r.packingTimeS1 ?? o.packingTimeS1 });
+    }
+  } catch (err) {
+    // «مش متأكد» = متوقف — نفس مبدأ حارس العهدة.
+    const msg = lookupErrorText(err);
+    selected.forEach(o => blockedRows.push(blockedRow(o, `اتوقف قبل الطباعة — تعذّر التأكد من حالة الأوردر (${msg})`)));
+  } finally { hidePrintLoading(); }
+  return { allowed, blockedRows };
+}
+
+// ══════════════════════════════════════════════════════════════
+// §HOLDS — حجز الأوردرات على السيرفر لحد التأكيد
+// ══════════════════════════════════════════════════════════════
+const holdPayload = list => list.map(o => ({ id: numId(o.orderId), type: o.type, name: o.name }));
+
+async function acquireHolds(orders, holdId) {
+  try {
+    const r = await apiPost("hold_acquire", { holdId, employee: currentEmployee.username, orders: holdPayload(orders) });
+    const busy = new Set((r.busy || []).map(b => `${b.id}|${b.type}`));
+    const isBusy = o => busy.has(`${numId(o.orderId)}|${o.type}`);
+    return { allowed: orders.filter(o => !isBusy(o)),
+             blockedRows: orders.filter(isBusy).map(o => blockedRow(o, `اتوقف قبل الطباعة — ${HELD_TEXT}`)) };
+  } catch (err) {
+    showToast(`⚠️ تعذّر حجز الأوردرات (${err.message}) — ممكن جهاز تاني يطبعها في نفس الوقت`, "warn", 7000);
+    return { allowed: orders, blockedRows: [] };
+  }
+}
+
+// فشل الفك مايوقّفش حاجة — الحجز بينتهي لوحده بعد ٣٠ دقيقة.
+async function releaseHolds(holdId, orders) {
+  if (orders && !orders.length) return;
+  try { await apiPost("hold_release", { holdId, ...(orders ? { orders: holdPayload(orders) } : {}) }); }
+  catch {}
+}
+
+// ══════════════════════════════════════════════════════════════
+// §DOC-TAB — التاب الخارجي للمستند
+// ══════════════════════════════════════════════════════════════
+// 🔴 التاب بيتحجز **جوّه ضغطة الموظف** (كروم بيمنع `window.open` بعد انتظار).
+//    تاب واحد بس، وبيتقفل مع «تمام» أو «إلغاء الطباعة».
+let docWin = null;
+let docWaiting = false;          // لسه على شاشة الانتظار
+
+function preopenDocTab(kind) {
+  if (docWin && !docWin.closed) return;
+  const text = kind === "awb" ? "🚚 جاري تحضير البوليصة من بوسطة…" : "🖨️ جاري تحضير الفواتير…";
+  const title = kind === "awb" ? "بوليصة بوسطة — جاري التحضير" : "الفواتير — جاري التحضير";
+  try {
+    docWin = window.open("", "_blank");
+    docWaiting = !!docWin;
+    if (docWin && docWin.document) {
+      docWin.document.write(
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+        `<title>${title}</title></head>` +
+        '<body style="margin:0;height:100vh;display:flex;align-items:center;' +
+        'justify-content:center;font-family:system-ui,sans-serif;color:#374151">' +
+        `<p style="font-size:17px;font-weight:700">${text}</p></body></html>`);
+      docWin.document.close();
+    }
+  } catch { docWin = null; docWaiting = false; }
+}
+
+// بتقفل التاب **لو لسه فاضي** — بلا أثر بعد ما المستند يتكتب فيه.
+function closeWaitingTab() { if (docWaiting) closeDocTab(); }
+function closeDocTab() {
+  try { if (docWin && !docWin.closed) docWin.close(); } catch { /* اتقفل بإيد الموظف */ }
+  docWin = null; docWaiting = false;
+}
+// الصفحة بتتساب (خروج · رئيسية · refresh) — التاب فيه بيانات عملاء وأزراره بتبقى ميتة.
+window.addEventListener("pagehide", closeDocTab);
+
+// شريط السؤال فوق الفاتورة في التاب — **مخفي وقت الطباعة**.
+// ⚠️ ألوان حرفية: مستند منفصل بلا توكنز (استثناء #35).
+const DOC_BAR_HTML =
+  '<div class="pc-bar" dir="rtl"><b>حفظت الملف تمام؟</b>' +
+  '<button type="button" data-pc="ok" style="background:#2563eb;color:#fff">تمام</button>' +
+  '<button type="button" data-pc="again">إعادة الطباعة</button>' +
+  '<button type="button" data-pc="cancel" style="background:#dc2626;color:#fff">إلغاء الطباعة</button></div>';
+
+async function writeDocTab(win, body, title) {
+  const d = win.document;
+  d.open();
+  d.write(invoiceDocHTML(body, title, DOC_BAR_HTML));
+  d.close();
+  docWaiting = false;
+  d.querySelectorAll("[data-pc]").forEach(btn => btn.addEventListener("click", () => printDecision(btn.dataset.pc)));
+  renderDocBarcodes(d);
+  await new Promise(r => setTimeout(r, 400));
+  try { win.focus(); win.print(); } catch {}
+}
+
+async function openInvoiceDoc(ids) {
+  const body  = ids.map(id => pendingDoc.html[id]).join("");
+  const title = printJobTitle(ids.length, pending.chan);
+  preopenDocTab("invoice");               // بلا أثر لو التاب مفتوح
+  if (docWin && !docWin.closed) { await writeDocTab(docWin, body, title); return; }
+  showToast("المتصفح منع فتح تاب جديد — بنطبع من نفس الصفحة", "warn", 6000);
+  await printViaIframe(body, title);
+}
+
+// ══════════════════════════════════════════════════════════════
+// §PENDING — دفعة اتطبعت ومستنية «حفظت الملف تمام؟»
+// ══════════════════════════════════════════════════════════════
+// 🔴 التسجيل (`/track`) **بعد** «تمام» بس (قرار أحمد 24-12-2026).
+// ⚠️ `localStorage` بأرقام الأوردرات بس — صفر بيانات عملاء — عشان السؤال يرجع
+//    لو التاب اتقفل. و`Web Locks` بيمنع تاب تاني من إنه ياخد نفس الدفعة.
+const PENDING_KEY  = "warehouse_ops_print_pending";
+const PENDING_LOCK = "warehouse_ops_print_pending_lock";
+let pending      = null;   // { holdId, employee, chan, createdAt, items[] }
+let pendingDoc   = null;   // { kind:'invoice', html{} } | { kind:'awb', res, ids[] } — في الذاكرة بس
+let pendingRows  = [];     // الموقوفين/الفاشلين — بيتعرضوا بعد القرار
+let releaseLock  = null;
+let pcBusy       = false;
+
+function readStoredPending() {
+  try { const v = JSON.parse(localStorage.getItem(PENDING_KEY)); return v && v.holdId && Array.isArray(v.items) ? v : null; }
+  catch { return null; }
+}
+function claimPendingLock() {
+  if (releaseLock || !navigator.locks) return Promise.resolve(true);
+  return new Promise(resolve => {
+    navigator.locks.request(PENDING_LOCK, { ifAvailable: true }, lock => {
+      if (!lock) { resolve(false); return; }
+      resolve(true);
+      return new Promise(r => { releaseLock = r; });
+    }).catch(() => resolve(true));
+  });
+}
+function savePending() {
+  claimPendingLock();
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch {}
+}
+function finishPending() {
+  try { localStorage.removeItem(PENDING_KEY); } catch {}
+  if (releaseLock) { releaseLock(); releaseLock = null; }
+  pending = null; pendingDoc = null; pendingRows = [];
+  document.getElementById("confirmOverlay").classList.remove("open");
+}
+// دفعة واحدة مستنية في المرة.
+function pendingBlocks() {
+  if (!pending && !readStoredPending()) return false;
+  if (pending) { openConfirm(); showToast("جاوب على الدفعة اللي فاتت الأول", "warn", 5000); }
+  // التاب صاحبها ممكن يكون اتقفل — بنحاول ناخدها، وإلا يبقى لسه مفتوح.
+  else restorePending().then(() => { if (!pending) showToast("فيه طباعة مستنية تأكيد في تاب تاني على الجهاز ده", "warn", 6000); });
+  return true;
+}
+async function restorePending() {
+  const s = readStoredPending();
+  if (!s || pending || !(await claimPendingLock())) return;
+  pending = s; pendingRows = [];
+  openConfirm();
+  applyPrintFilters();
+}
+
+function openConfirm() {
+  const time = toCairo(pending.createdAt), p = n => String(n).padStart(2, "0");
+  const old  = Date.now() - new Date(pending.createdAt).getTime() > 30 * 60000;
+  document.getElementById("pcSub").innerHTML =
+    `${pending.items.length.toLocaleString("en-US")} أوردر · ${escHtml(chanLabel(pending.chan) || "")} · ` +
+    `الساعة ${p(time.getUTCHours())}:${p(time.getUTCMinutes())}` +
+    (pending.employee !== currentEmployee.username ? ` · بحساب ${escHtml(pending.employee)}` : "") +
+    (old ? ' · <b class="pc-old">عدّى أكتر من 30 دقيقة</b>' : "");
+  document.getElementById("pcList").innerHTML = pending.items.map(i =>
+    `<label class="pg-row pc-row"><input type="checkbox" checked data-pc-id="${escHtml(i.id)}" onchange="pcSync()">
+       <span class="pg-row-main"><span class="pg-row-top">${prtOrderLink(i.name, numId(i.orderId))} ${typeText(i.type)}</span>${
+         i.maybeSent ? '<span class="pg-meta">تعذّر التأكد إن التسجيل وصل — دوس «تمام» تاني</span>' : ""}</span></label>`
+  ).join("");
+  document.getElementById("confirmOverlay").classList.add("open");
+  pcSync();
+}
+function pcChecked() {
+  return new Set([...document.querySelectorAll("#pcList input:checked")].map(i => i.dataset.pcId));
+}
+function pcSync() {
+  const none = !pcChecked().size;
+  document.getElementById("pcOkBtn").disabled     = pcBusy || none;
+  document.getElementById("pcAgainBtn").disabled  = pcBusy || none;
+  document.getElementById("pcCancelBtn").disabled = pcBusy;
+}
+
+async function printDecision(kind) {
+  if (!pending || pcBusy) return;
+  const checked = pcChecked();
+  if (kind !== "cancel" && !checked.size) return;
+  pcBusy = true; pcSync();
+  try {
+    if (kind === "again") await printAgain(checked);
+    else if (kind === "cancel") await cancelPrint();
+    else await confirmPrint(checked);
+  } finally { pcBusy = false; if (pending) pcSync(); }
+}
+
+async function cancelPrint() {
+  const { holdId } = pending, rows = pendingRows;
+  closeDocTab();
+  await releaseHolds(holdId);
+  finishPending();
+  showToast("اتلغت الطباعة — مفيش أي تسجيل. لو فيه ورق طلع قطّعه", "warn", 8000);
+  if (rows.length) renderTrackResults(rows);
+  await reloadViews();
+}
+
+async function printAgain(checked) {
+  const items = pending.items.filter(i => checked.has(i.id));
+  const ids   = items.map(i => i.id);
+  try {
+    if (pendingDoc?.kind === "invoice" && ids.every(id => pendingDoc.html[id])) {
+      await openInvoiceDoc(ids);
+    } else if (pending.items[0].doc === "AWB") {
+      const same = pendingDoc?.kind === "awb" && pendingDoc.ids.join() === ids.join();
+      preopenDocTab("awb");                                   // جوّه الضغطة
+      let res = same ? pendingDoc.res : null;
+      if (!res) {
+        showPrintLoading("جاري جلب البوليصة من بوسطة...");
+        res = await apiPost("bosta_awb", { deliveryIds: items.map(i => i.bosta.deliveryId) });
+        pendingDoc = { kind: "awb", res, ids };
+        hidePrintLoading();
+      }
+      openAwbPdf(res, ids.length);
+    } else {
+      // الدفعة رجعت بعد قفل التاب — الفواتير بتتجاب تاني (قراءة بحتة).
+      preopenDocTab("invoice");
+      showPrintLoading("جاري تحضير الفواتير...");
+      const settled = await mapLimit(items, PRINT_CONCURRENCY, async (i) => {
+        const d = await apiPath("/invoice", { orderId: i.id, type: i.type });
+        return d.invoice;
+      });
+      const bad = settled.findIndex(r => !r.ok);
+      if (bad !== -1) throw new Error(`تعذّر تحضير ${items[bad].name} — ${settled[bad].error.message}`);
+      pendingDoc = { kind: "invoice", html: {} };
+      settled.forEach((r, n) => { pendingDoc.html[items[n].id] = renderInvoice(r.value); });
+      hidePrintLoading();
+      await openInvoiceDoc(ids);
+    }
+    openConfirm();                                            // القايمة ترجع كلها متعلّمة
+  } catch (err) {
+    hidePrintLoading(); closeWaitingTab();
+    showToast("خطأ: " + err.message, "error", 8000);
+  }
+}
+
+async function confirmPrint(checked) {
+  let chosen = pending.items.filter(i => checked.has(i.id));
+  const unchecked = pending.items.filter(i => !checked.has(i.id));
+  const done = [], keep = [];
+  showPrintLoading("جاري تسجيل الطباعة...");
+
+  // صف «ما وصلش رد» — لو الأوردر بقى `Ready` بوقت طباعة بعد الدفعة يبقى اتسجّل.
+  const unsure = chosen.filter(i => i.maybeSent);
+  if (unsure.length) {
+    try {
+      const { map } = await lookupMany(unsure);
+      chosen = chosen.filter(i => {
+        const r = i.maybeSent && map.get(`${numId(i.orderId)}|${i.type}`);
+        const at = r && (i.type === "S2" ? r.printingTimeS2 : r.printingTimeS1);
+        if (!(r && r.status === "Ready" && at && new Date(at) >= new Date(pending.createdAt))) return true;
+        done.push({ status: "success", orderNumber: i.name, orderId: i.orderId, type: i.type,
+                    actions: ["اتسجّلت في المحاولة اللي فاتت"], warnings: [], errors: [] });
+        return false;
+      });
+    } catch {}
+  }
+
+  let n = 0;
+  const settled = await mapLimit(chosen, PRINT_CONCURRENCY, async (i) => {
+    const res = await apiPath("/track", {
+      orderId: i.id, orderNumber: i.name, type: i.type, employee: pending.employee, holdId: pending.holdId,
+      ...(i.expectedStatus ? { expectedStatus: i.expectedStatus } : {}),
+      ...(i.reprint ? { reprint: true } : {}),
+      ...(i.doc === "AWB" ? { doc: "AWB", bosta: i.bosta } : {}),
+      ...(i.guard ? { guard: i.guard } : {}),
+    });
+    showPrintLoading(`جاري تسجيل الطباعة... ${(++n).toLocaleString("en-US")}/${chosen.length.toLocaleString("en-US")}`);
+    return { ...res, orderNumber: res.orderNumber || i.name, orderId: res.orderId || i.orderId, type: i.type };
+  });
+  const rejected = [];
+  settled.forEach((r, k) => {
+    const i = chosen[k];
+    if (r.ok) {
+      done.push(r.value);
+      if (r.value.skipped === "unverified") keep.push(i);
+      else if (r.value.skipped) rejected.push(i);
+    } else {
+      keep.push({ ...i, maybeSent: true });
+      done.push({ ...blockedRow(i, `${r.error?.message || r.error} — دوس «تمام» تاني`), logged: false });
+    }
+  });
+
+  // مفيش حاجة باقية → فك حجز الدفعة كلها؛ غير كده اللي خرج منها بس.
+  await releaseHolds(pending.holdId, keep.length ? [...unchecked, ...rejected] : undefined);
+  const rows = [...pendingRows, ...done];
+  if (keep.length) {
+    pending.items = keep; pendingRows = []; savePending();
+    openConfirm();
+  } else {
+    closeDocTab();
+    finishPending();
+  }
+  for (const r of done) {
+    if (r.status !== "success" && r.status !== "warning") continue;
+    const num = String(r.orderNumber).replace("#", "");
+    printCountsMap[num] = (printCountsMap[num] || 0) + 1;
+  }
+  hidePrintLoading();
+  renderTrackResults(rows);
+  markPrintedAway(done);                 // §JUST-PRINTED — **قبل** التحديث
+  await reloadViews();
+}
+
+// بعد أي قرار: الطابور وتاب الإعادة والسجل وكارت الإعادة.
+async function reloadViews() {
+  const card = reprintRow && document.getElementById("reprintCard").classList.contains("open") ? reprintRow : null;
+  await loadOrders(true);
+  if (loadedAt.reprint || viewMode === "reprint") await loadReprint();
+  if (logsLoaded) refreshLog();
+  if (card) await openReprintFor(String(card.name).replace("#", ""), card.orderId);
+}
+
+// ══════════════════════════════════════════════════════════════
+// §REPRINT-TAB — «إعادة طباعة»: مطبوعات النهارده بنفس جدول الطابور (v1.114.0)
+// ══════════════════════════════════════════════════════════════
+// نفس الـ DOM والفلاتر وشريط الطباعة — اللي بيتبدّل **مصدر الصفوف** بس
+// (`viewMode`). القايمة من سجل D1 (يوم القاهرة)، والبيانات والحالة من شوبيفاي.
+let reprintOrders = [];
+let reprintMeta   = null;
+
+async function loadReprint() {
+  showPrint("printLoadingState", "reprint");
+  prtSetRefreshing("reprint", true);
+  try {
+    const today = cairoToday();
+    const log = await apiGet("get_print_log_export", { dateFrom: today, dateTo: today });
+    const latest = new Map();
+    for (const e of (log.entries || [])) {
+      if (e.result === "not_found" || !e.orderId || !e.otype) continue;
+      const key = `${numId(e.orderId)}|${e.otype}`;
+      if (!latest.has(key) || e.timestamp > latest.get(key).timestamp) latest.set(key, e);
+    }
+    const data = await lookupMany([...latest.values()].map(e => ({ orderId: e.orderId, type: e.otype })), true);
+    reprintOrders = data.rows.map(r => ({ ...r, reprint: true, forceType: r.type }));
+    const names = reprintOrders.map(o => o.name);
+    applyPrintSummary(await fetchPrintSummary(names), names);
+    reprintMeta = { itemsError: data.itemsError, itemsTruncated: data.itemsTruncated };
+    if (viewMode === "reprint") {
+      selectedIds.clear();
+      renderItemsWarning(reprintMeta);
+      rebuildPrintFilterItems();
+      applyPrintFilters();
+    }
+    stampUpdated("reprint");
+    showPrint("printDashboard", "reprint");
+    measureSticky();
+  } catch (err) {
+    viewError.reprint = lookupErrorText(err);
+    showPrint("printErrorState", "reprint");
+  } finally {
+    prtSetRefreshing("reprint", false);
+  }
+}
+
+// تبديل مصدر الصفوف بين «الطباعة» و«إعادة طباعة».
+function setViewMode(mode) {
+  if (mode === viewMode) return;
+  viewMode = mode;
+  activeChannel = null;
+  selectedIds.clear();
+  renderItemsWarning(mode === "reprint" ? reprintMeta : queueMeta);
+  rebuildPrintFilterItems();
+  clearAllFilters("print");              // بتعيد رسم الجدول والعدّادات
+  showPrint(viewState[mode], mode);
+  prtRenderFreshness();
+  ecoFreshUnitLoading("prtFresh", refreshing[mode]);
+  const stale = !loadedAt.reprint || Date.now() - loadedAt.reprint.getTime() > ECO_CACHE_TTL_MS;
+  if (mode === "reprint" && stale && !refreshing.reprint) loadReprint();
+}
+
+// الحجز بيتغيّر من أجهزة تانية — بنحدّثه لما الصفحة ترجع قدام الموظف (قراءة D1 رخيصة).
+async function refreshHolds() {
+  if (!isConfigured()) return;
+  try {
+    const d = await apiGet("hold_list");
+    if (!Array.isArray(d.holds)) return;
+    const map = new Map(d.holds.map(h => [`${h.orderId}|${h.machine}`, h]));
+    for (const o of [...allOrders, ...reprintOrders]) o.hold = map.get(`${numId(o.orderId)}|${o.type}`) || null;
+    applyPrintFilters();
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshHolds(); });
+
 // ─── §SHELL-JS::tabs + Freeze on Scroll (tabs-and-modals § 1b) ───
-const TAB_IDS = ["print", "log"];
-const TAB_BTN = { print: "tabPrint", log: "tabLog" };
-const TAB_PANEL = { print: "panelPrint", log: "panelLog" };
+const TAB_IDS = ["print", "reprint", "log"];
+const TAB_BTN = { print: "tabPrint", reprint: "tabReprint", log: "tabLog" };
+// «إعادة طباعة» نفس لوحة «الطباعة» بمصدر صفوف تاني (§REPRINT-TAB)
+const TAB_PANEL = { print: "panelPrint", reprint: "panelPrint", log: "panelLog" };
 let currentTab = "print";
 let logsLoaded = false;
 
 function switchMainTab(tab) {
   currentTab = tab;
-  TAB_IDS.forEach(id => {
-    document.getElementById(TAB_BTN[id]).classList.toggle("active", id === tab);
-    document.getElementById(TAB_PANEL[id]).classList.toggle("active", id === tab);
-  });
+  TAB_IDS.forEach(id => document.getElementById(TAB_BTN[id]).classList.toggle("active", id === tab));
+  for (const panel of new Set(Object.values(TAB_PANEL))) {
+    document.getElementById(panel).classList.toggle("active", panel === TAB_PANEL[tab]);
+  }
+  if (tab !== "log") setViewMode(tab === "reprint" ? "reprint" : "queue");
   if (tab === "log" && !logsLoaded) refreshLog();
   updateTabChip();
   closeTabChipMenu();
 }
-function handleRefresh() { loadOrders(true); if (logsLoaded) refreshLog(); }
+function handleRefresh() { if (viewMode === 'reprint') loadReprint(); else loadOrders(true); if (logsLoaded) refreshLog(); }
 
 const stickyWrap = document.getElementById("stickyWrap");
 const STICK_OFF = 12;
@@ -2528,8 +3031,17 @@ function rebuildMsItems(key, values, labelFn) {
 // ══════════════════════════════════════════════════════════════
 // §TOOL-JS — تاب الطباعة
 // ══════════════════════════════════════════════════════════════
-let allOrders      = [];
+let allOrders      = [];       // الطابور
 let filteredOrders = [];
+// §VIEW — تاب «الطباعة» (`queue`) وتاب «إعادة طباعة» (`reprint`) بيشتركوا في
+// نفس الجدول والفلاتر؛ اللي بيتبدّل مصدر الصفوف بس.
+let viewMode   = "queue";
+let queueMeta  = null;         // `itemsError`/`itemsTruncated` بتوع الطابور
+const viewState  = { queue: "printLoadingState", reprint: "printLoadingState" };
+const viewError  = { queue: "", reprint: "" };
+const loadedAt   = { queue: null, reprint: null };
+const refreshing = { queue: false, reprint: false };
+const viewOrders = () => (viewMode === "reprint" ? reprintOrders : allOrders);
 let selectedIds    = new Set();
 let printCountsMap = {};
 // آخر طباعة S1 لكل أوردر من سجل D1 — بتغذّي الحارس لما الميتافيلد يكون فاضي
@@ -2574,7 +3086,10 @@ async function mapLimit(items, limit, worker) {
   return results;
 }
 
-function showPrint(id) {
+function showPrint(id, mode = viewMode) {
+  viewState[mode] = id;
+  if (mode !== viewMode) return;           // جلب في الخلفية مايخطفش الشاشة
+  if (id === "printErrorState") document.getElementById("printErrorMsg").textContent = viewError[mode];
   ["printLoadingState","printErrorState","printDashboard"].forEach(s => {
     document.getElementById(s).style.display = s === id ? (id === "printDashboard" ? "block" : "flex") : "none";
   });
@@ -2641,8 +3156,8 @@ function dropRecentlyPrinted(orders) {
 
 async function loadOrders(forceRefresh = false) {
   if (!isConfigured()) { openSettings(); return; }
-  showPrint("printLoadingState");
-  prtSetRefreshing(true);
+  showPrint("printLoadingState", "queue");
+  prtSetRefreshing("queue", true);
   try {
     // 🔴 `allZones: true` — الهب بيعرض **كل** القنوات، وكمان الأوردرات
     //    اللي زونها فاضي أو غير معروف (قرار أحمد 07-09-2026). الأداة
@@ -2658,7 +3173,7 @@ async function loadOrders(forceRefresh = false) {
     //   العدّادات · الـ KPIs · «تحديد الكل» · الكاش) بيتبني من `allOrders`،
     //   فمفيش أي مصدر تاني يقدر يفترق عنها (درس R1).
     allOrders = dropRecentlyPrinted(ordersData.orders || []);
-    selectedIds.clear();
+    if (viewMode === "queue") selectedIds.clear();
 
     // 🔴 تدهور آمن: Worker أقدم من 2.3.0 مابيرجّعش `printingTimeS1` خالص،
     //    فحارس الفاتورة اللاغية بيرجع لسجل D1 لوحده (محدود بالسقف ومن
@@ -2667,7 +3182,8 @@ async function loadOrders(forceRefresh = false) {
       showToast("⚠️ فحص الفاتورة اللاغية شغّال بالسجل بس — الـ Worker نسخة قديمة (محتاج 2.3.0)", "warn", 9000);
     }
 
-    renderItemsWarning(ordersData);
+    queueMeta = ordersData;
+    if (viewMode === "queue") renderItemsWarning(ordersData);
 
     // مرات الطباعة وآخر طباعة لأوردرات الطابور. فشلها بيوقّف التحميل زي ما كان —
     // عدّاد صفر في صمت (وحارس أعمى) أخطر من رسالة خطأ.
@@ -2682,16 +3198,16 @@ async function loadOrders(forceRefresh = false) {
 
     rebuildPrintFilterItems();
     applyPrintFilters();
-    stampUpdated();
-    showPrint("printDashboard");
+    stampUpdated("queue");
+    showPrint("printDashboard", "queue");
     measureSticky();
   } catch (err) {
     // ⚠️ الختم **مايتغيّرش** في الفشل — `stampUpdated` بتتنادى في مسار
     //    النجاح بس، فاللوحة بتفضل بتقول عمر آخر رقم صحيح.
-    document.getElementById("printErrorMsg").textContent = err.message;
-    showPrint("printErrorState");
+    viewError.queue = err.message;
+    showPrint("printErrorState", "queue");
   } finally {
-    prtSetRefreshing(false);
+    prtSetRefreshing("queue", false);
     prtRenderFreshness();
   }
 }
@@ -2709,18 +3225,19 @@ async function loadOrders(forceRefresh = false) {
 //    السلّم بالحرف في الرئيسية والتغليف والإحصائيات (درس R1).
 // ⚠️ الختم بيتسجّل حتى لو الطابور رجع فاضي، و**مايتغيّرش في الفشل** —
 //    ما نقولش للموظف إن القايمة دي جديدة وهي مش جديدة.
-let prtLastLoadedAt = null;
-
-function stampUpdated(iso) {
-  prtLastLoadedAt = iso ? new Date(iso) : new Date();
+function stampUpdated(mode, iso) {
+  loadedAt[mode] = iso ? new Date(iso) : new Date();
   prtRenderFreshness();
 }
 
-function prtRenderFreshness(now = Date.now()) { ecoFreshUnitSet("prtFresh", prtLastLoadedAt, now); }
+function prtRenderFreshness(now = Date.now()) { ecoFreshUnitSet("prtFresh", loadedAt[viewMode], now); }
 
 // قفل الزرار أثناء الجلب — ضغطتين متتاليتين = نداءين متوازيين على
 // أتقل endpoint في الستاك.
-function prtSetRefreshing(on) { ecoFreshUnitLoading("prtFresh", on); }
+function prtSetRefreshing(mode, on) {
+  refreshing[mode] = on;
+  if (mode === viewMode) ecoFreshUnitLoading("prtFresh", on);
+}
 
 // ─── النبضة — عرض بحت، **صفر نداء شبكة** ───
 // ⚠️ بتحدّث عدّاد «منذ كام» وبادجات عمر الأوردر **في مكانها**
@@ -2753,10 +3270,10 @@ function renderOrdersFrom(data) {
   selectedIds.clear();
   rebuildPrintFilterItems();
   applyPrintFilters();
-  showPrint("printDashboard");
+  showPrint("printDashboard", "queue");
   measureSticky();
 }
-function markFreshness(at) { stampUpdated(at); }
+function markFreshness(at) { stampUpdated("queue", at); }
 
 function getPrintCount(order) {
   return printCountsMap[String(order.name).replace("#","")] || 0;
@@ -2826,7 +3343,6 @@ function setChannel(ch) {
   //    مسار.
   activeChannel = (ch === activeChannel) ? null : ch;
   selectedIds.clear();
-  closeAwbFallback();
   applyPrintFilters();
 }
 
@@ -2865,11 +3381,6 @@ function renderChannelCounts() {
   const put = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   put("prtCountTotal",   total.toLocaleString("en-US"));
   return counts;
-}
-
-function closeAwbFallback() {
-  const box = document.getElementById("awbFallback");
-  if (box) box.classList.remove("visible");
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2917,6 +3428,10 @@ function flagChips(row) {
   }
   if (row.flag === "void") return `<span class="flag-chip flag-void">🔴 فاتورة لاغية</span>`;
   return "";
+}
+// اتطبع على جهاز وما اتأكدش لحد ما الحجز انتهى — الورقة ممكن تكون في المخزن.
+function unconfirmedChip(row) {
+  return row.unconfirmed ? '<span class="flag-chip flag-packed">⚠️ اتطبعت من غير تأكيد</span>' : "";
 }
 
 // ─── §LAST-DOC::الشارة ───
@@ -3002,7 +3517,7 @@ function itemsCell(o) {
 // الطباعة بيستخدمه — قراءة بحتة، صفر كتابة، صفر تغيير حالة.
 // ⚠️ الفشل **توست وخلاص** — الأصناف معلومة مساعدة، والصف بيفضل قابل للطباعة.
 async function showOrderItems(id) {
-  const row = allOrders.find(o => o.id === id);
+  const row = viewOrders().find(o => o.id === id);
   if (!row || Array.isArray(row.items) || row.itemsBusy) return;
   row.itemsBusy = true;
   applyPrintFilters();
@@ -3037,18 +3552,25 @@ function prtSinceText(iso) {
 }
 
 function decoratePrintRows() {
-  return allOrders.map(o => {
+  return viewOrders().map(o => {
     const vi   = voidInvoiceInfo(o);
     const chan = ecoChannelOf(o);
+    const held = holdState(o);
+    const lock = CHANNELS[chan].action === null
+      ? (o.zone ? `زون غير معروف: ${o.zone}` : "الزون لسه ما اتحددش")
+      : held === "other" ? HELD_TEXT
+      : held === "mine"  ? "مستنية تأكيد الطباعة"
+      : o.reprint        ? reprintBlockReason(o)
+      : null;
+    const last = printLastDocMap[String(o.name).replace("#", "")] || null;
     return {
       ...o,
       chan,
       // 🔴 الصف بيظهر دايمًا. `printable:false` معناه **مقفول بسبب معلن**،
       //    مش مخفي — والسبب بيتكتب في الصف نفسه جنب الأوردر.
-      printable:  CHANNELS[chan].action !== null,
-      lockReason: CHANNELS[chan].action === null
-        ? (o.zone ? `زون غير معروف: ${o.zone}` : "الزون لسه ما اتحددش")
-        : null,
+      printable:  !lock,
+      lockReason: lock,
+      unconfirmed: held === "stale",
       // §BOSTA-GATE — `tags` بترجع من `/orders` أصلاً (نفس المصدر بتاع
       //    `isPrinted`)، فمفيش نداء زيادة ومفيش تعديل Worker للبند ده.
       bostaUploaded: ecoBostaUploaded(o),
@@ -3063,8 +3585,9 @@ function decoratePrintRows() {
       // v2.7.0 أو الحقل غاب — والخانة بتقول `—` مش `0`: «مش معروف» ≠ «مفيش».
       qty:   typeof o.itemsQty === "number" ? o.itemsQty : null,
       flag:      vi.level,         // "" | "void" | "packed"
-      printedAt: vi.printedAt,
-      printedBy: vi.printedBy,
+      // تاب «إعادة طباعة»: آخر طباعة ومين — من السجل.
+      printedAt: o.reprint ? (last?.timestamp || null) : vi.printedAt,
+      printedBy: o.reprint ? (last?.employee || null)  : vi.printedBy,
       // §LAST-DOC — نوع آخر مستند اتطبع من سجل D1، أو `null` = مش معروف.
       lastDoc:   (printLastDocMap[String(o.name).replace("#", "")] || {}).doc || null,
     };
@@ -3105,7 +3628,8 @@ function applyPrintFilters() {
 function renderPrintTable(rows) {
   const tbody = document.getElementById("printTableBody");
   if (!rows.length) {
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="11">لا توجد أوردرات تطابق الفلاتر</td></tr>';
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="11">${
+      viewMode === "reprint" && !viewOrders().length ? "مفيش أوردرات اتطبعت النهارده" : "لا توجد أوردرات تطابق الفلاتر"}</td></tr>`;
   } else {
     const now = new Date();
     tbody.innerHTML = rows.map(o => {
@@ -3130,9 +3654,10 @@ function renderPrintTable(rows) {
         <td class="col-num">${qtyCell(o)}</td>
         <td class="col-num">${totalCell(o)}</td>
         <td class="col-items">${itemsCell(o)}</td>
-        <td>${statusCell(o.status)}${o.flag ? `<br>${flagChips(o)}` : ""}</td>
+        <td>${statusCell(o.status)}${o.flag ? `<br>${flagChips(o)}` : ""}${o.unconfirmed ? `<br>${unconfirmedChip(o)}` : ""}</td>
         <td><span class="count-badge ${countClass(c)}">${c}</span>${
-          o.printedAt ? `<span class="cell-sub">آخر طباعة ${escHtml(prtSinceText(o.printedAt))}</span>` : ""
+          o.printedAt ? `<span class="cell-sub">آخر طباعة ${escHtml(prtSinceText(o.printedAt))}${
+            viewMode === "reprint" && o.printedBy ? " · " + escHtml(o.printedBy) : ""}</span>` : ""
         }${lastDocChip(o)}</td>
       </tr>`;
     }).join("");
@@ -3186,6 +3711,7 @@ function updatePrintBar() {
 function printAll() {
   // حزام أمان تاني جنب `disabled` — نفس نمط `toggleRow`.
   if (activeChannel === null) { showToast("اختر قناة الأول — الورق والطابعة بيختلفوا من قناة لقناة", "warn"); return; }
+  if (pendingBlocks()) return;
   const printable = filteredOrders.filter(o => o.printable);
   if (!printable.length) { showToast("لا توجد أوردرات قابلة للطباعة في القناة دي", "warn"); return; }
   selectedIds = new Set(printable.map(o => o.id));
@@ -3201,6 +3727,7 @@ async function startPrint() {
   //    مسار جديد اتضاف بعدين. القناة هي اللي بتفرّق بين `/invoice`
   //    و`bosta_awb` — بلا قناة مفيش مسار أصلاً.
   if (activeChannel === null) { showToast("اختر قناة الأول — الورق والطابعة بيختلفوا من قناة لقناة", "warn"); return; }
+  if (pendingBlocks()) return;
   const selected = filteredOrders.filter(o => selectedIds.has(o.id) && o.printable);
   if (!selected.length) { showToast("لم يتم تحديد أي أوردر", "warn"); return; }
 
@@ -3208,24 +3735,41 @@ async function startPrint() {
   // فالدفعة **مستحيل** تبقى مختلطة.
   if (activeChannel === "awb") return startPrintAWB(selected);
 
-  await printInvoiceFlow(selected);
+  await startPrintInvoice(selected);
+}
+
+// مسار طباعة واحد شغّال في المرة — من أول الضغطة لحد ما تظهر نافذة التأكيد.
+let printBusy = false;
+
+// 🔴 تاب الفاتورة بيتحجز هنا — في نفس مهمة الضغطة وقبل أي `await`.
+async function startPrintInvoice(selected) {
+  if (printBusy) return;
+  printBusy = true;
+  preopenDocTab("invoice");
+  try { await printInvoiceFlow(selected); }
+  finally { printBusy = false; closeWaitingTab(); }
 }
 
 // 🔴 مسار الفاتورة الواحد: حارس عهدة الطرد ← بوابة المراجعة ← الطباعة.
 //    الطابور وكارت إعادة الطباعة الاتنين بيعدّوا منه (مسار طباعة تاني = درس R1).
 async function printInvoiceFlow(selected) {
-  const wh = await whereaboutsGuard(selected);
+  const snap = await snapshotCheck(selected);
+  const wh = snap.allowed.length ? await whereaboutsGuard(snap.allowed) : { allowed: [], blockedRows: [] };
+  const blocked = [...snap.blockedRows, ...wh.blockedRows];
   if (!wh.allowed.length) {
     hidePrintLoading();
-    renderTrackResults(wh.blockedRows);
+    renderTrackResults(blocked);
     showToast("كل الأوردرات اتوقفت قبل الطباعة — مفيش أي طباعة ومفيش أي تسجيل", "error", 8000);
     return;
   }
-  const gate = await runPreprintGate(wh.allowed);
+  const gate = await runPreprintGate(wh.allowed, null, {
+    onOpen:    closeWaitingTab,
+    onConfirm: () => preopenDocTab("invoice"),
+  });
   // الموظف لغى أو مفيش باقي: الأوردرات الموقوفة لازم تفضل باينة بتفاصيلها.
-  if (!gate) { showToast("اتلغت الطباعة", "info"); if (wh.blockedRows.length) renderTrackResults(wh.blockedRows); return; }
-  if (!gate.orders.length) { showToast("مفيش أوردرات باقية للطباعة", "warn"); if (wh.blockedRows.length) renderTrackResults(wh.blockedRows); return; }
-  await executePrint(gate.orders, gate.guards, wh.blockedRows);
+  if (!gate) { showToast("اتلغت الطباعة", "info"); if (blocked.length) renderTrackResults(blocked); return; }
+  if (!gate.orders.length) { showToast("مفيش أوردرات باقية للطباعة", "warn"); if (blocked.length) renderTrackResults(blocked); return; }
+  await executePrint(gate.orders, gate.guards, blocked);
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -3333,9 +3877,9 @@ const REPRINT_WARN_MINUTES = 30;
 // منها بيتقرا **فرق التحصيل**: ده مش حارس تاني، ده **مُشغِّل** لنفس البوابة،
 // وقيمته إنه بيمسك الحالة اللي الحالة نفسها مابتقولش عنها حاجة — أوردر لسه
 // `Confirmed` عادي والرقم على الملصق مختلف عن قيمة الأوردر.
-// `hooks` (اختيارية · مسار بوسطة) — §AWB-TAB: `onOpen` بتتنادى **قبل** ما
+// `hooks` (اختيارية) — §DOC-TAB: `onOpen` بتتنادى **قبل** ما
 // النافذة تظهر، و`onConfirm` **جوّه ضغطة زرار الطباعة نفسها**. السبب كامل
-// عند `preopenAwbTab` تحت: تاب البوليصة لازم يتقفل قبل نافذة المراجعة
+// في §DOC-TAB: تاب المستند لازم يتقفل قبل نافذة المراجعة
 // ويترجع يتحجز من ضغطة الموظف — وإلا شاشة «جاري التحضير» بتقعد وراها.
 async function runPreprintGate(selected, lookupById = null, hooks = {}) {
   let fresh = {};
@@ -3550,6 +4094,17 @@ function buildGateGuards(need) {
 // `/track` وبتتسجّل في `extra.guard` بتاع صف الطباعة (Worker v2.3.0).
 async function executePrint(selectedOrders, guards = {}, preBlocked = []) {
   if (!currentEmployee) { showToast("سجّل الدخول أولاً", "error"); return; }
+  const holdId = crypto.randomUUID();
+  showPrintLoading("جاري حجز الأوردرات...");
+  const hold = await acquireHolds(selectedOrders, holdId);
+  hidePrintLoading();
+  preBlocked = [...preBlocked, ...hold.blockedRows];
+  if (!hold.allowed.length) {
+    renderTrackResults(preBlocked);
+    showToast("مفيش أوردرات متاحة للطباعة", "error", 8000);
+    return;
+  }
+  selectedOrders = hold.allowed;
   const total = selectedOrders.length;
   showPrintLoading(`جاري تحضير ${total.toLocaleString("en-US")} فاتورة...`);
   try {
@@ -3589,16 +4144,18 @@ async function executePrint(selectedOrders, guards = {}, preBlocked = []) {
     //    مش بتختفي ومش بتوقّف الباقي. مفيش `logged` هنا عن قصد: مفيش أي فعل
     //    حصل أصلًا، فتحذير "تمت لكن ما اتسجلتش" هيبقى مضلّل.
     const invoices   = [];
+    const printed    = [];          // الأوردر المقابل لكل فاتورة (بنفس الترتيب)
     const failedRows = [];
     settled.forEach((r, i) => {
-      if (r.ok) { invoices.push(r.value); return; }
       const o = selectedOrders[i];
+      if (r.ok) { invoices.push(r.value); printed.push(o); return; }
       failedRows.push({
         status: "error", orderNumber: o.name, orderId: o.orderId, type: o.type,
         actions: [], warnings: [],
         errors: [`تعذّر تحضير الفاتورة — ${r.error?.message || String(r.error)}`],
       });
     });
+    await releaseHolds(holdId, selectedOrders.filter(o => !printed.includes(o)));
 
     if (!invoices.length) {
       hidePrintLoading();
@@ -3607,47 +4164,28 @@ async function executePrint(selectedOrders, guards = {}, preBlocked = []) {
       return;
     }
 
-    showPrintLoading("جاري رسم الفواتير...");
-    const invoiceHTML = invoices.map(inv => inv.type === "S2" ? renderS2Invoice(inv) : renderS1Invoice(inv)).join("");
-
-    // ③ التسجيل — مش بـ .catch(() => {}). فشل التسجيل لازم يوصل للموظف،
-    //    والنتيجة بتتقرا من الـ Worker كما هي: success | warning | error.
-    let trackedCount = 0;
-    const trackSettled = await mapLimit(invoices, PRINT_CONCURRENCY, async (inv) => {
-      const res = await apiPath("/track", {
-        orderId: inv.id, orderNumber: inv.name, type: inv.type, employee: currentEmployee.username,
-        ...(guards[inv.id] ? { guard: guards[inv.id] } : {}),
-      });
-      trackedCount++;
-      showPrintLoading(`جاري تسجيل الطباعة... ${trackedCount.toLocaleString("en-US")}/${invoices.length.toLocaleString("en-US")}`);
-      return { ...res, orderNumber: res.orderNumber || inv.name, orderId: res.orderId || inv.orderId, type: inv.type };
-    });
-    const tracked = trackSettled.map((r, i) => {
-      if (r.ok) return r.value;
-      const inv = invoices[i];
-      return { status: "error", orderNumber: inv.name, orderId: inv.orderId, type: inv.type,
-               actions: [], warnings: [], errors: [r.error?.message || String(r.error)], logged: false };
-    });
-
-    showPrintLoading("جاري فتح نافذة الطباعة...");
-    // §JOB-TITLE — القناة من **صف الأوردر** مش من `activeChannel`: الدفعة
-    //    مستحيل تبقى مختلطة (التحديد بيتمسح عند التبديل)، وكارت إعادة
-    //    الطباعة بيشتغل بلا قناة مختارة أصلاً فبيقرا `row.chan`.
-    await printViaIframe(invoiceHTML, printJobTitle(invoices.length, (selectedOrders[0] || {}).chan));
-
-    for (const inv of invoices) {
-      const num = String(inv.name).replace("#","");
-      printCountsMap[num] = (printCountsMap[num] || 0) + 1;
-    }
+    // 🔴 **مفيش `/track` هنا** — التسجيل بعد «تمام» (§PENDING).
+    pendingDoc = { kind: "invoice", html: {} };
+    invoices.forEach(inv => { pendingDoc.html[inv.id] = renderInvoice(inv); });
+    // §JOB-TITLE — القناة من **صف الأوردر** مش من `activeChannel`: كارت إعادة
+    //    الطباعة بيشتغل بلا قناة مختارة أصلاً.
+    pending = {
+      holdId, employee: currentEmployee.username, chan: selectedOrders[0].chan, createdAt: new Date().toISOString(),
+      items: invoices.map((inv, i) => ({
+        id: inv.id, orderId: printed[i].orderId, name: inv.name, type: inv.type, doc: "INVOICE",
+        expectedStatus: printed[i].expectedStatus, reprint: !!printed[i].reprint,
+        guard: guards[inv.id] || null,
+      })),
+    };
+    pendingRows = [...preBlocked, ...failedRows];
+    savePending();
     clearSelection();
     hidePrintLoading();
-    // الفشل في تحضير الفاتورة والفشل في التسجيل الاتنين بيظهروا في نفس النافذة
-    renderTrackResults([...preBlocked, ...failedRows, ...tracked]);
-    markPrintedAway(tracked);          // §JUST-PRINTED — **قبل** التحديث
-    await loadOrders(true);
-    if (logsLoaded) refreshLog();
+    openConfirm();
+    await openInvoiceDoc(invoices.map(inv => inv.id));
   } catch (err) {
     hidePrintLoading();
+    if (!pending) await releaseHolds(holdId);
     showToast("خطأ: " + err.message, "error", 7000);
   }
 }
@@ -3696,29 +4234,25 @@ function awbBlockedRow(o, res) {
 }
 
 // ─── §AWB-JS::startPrintAWB ───
-// 🔴 حجز تاب البوليصة بيحصل **هنا**، في نفس مهمة ضغطة الموظف وقبل أي
-//    `await`. المسار كله بعد كده بيعدّي على بوسطة (بحث + بوليصة + تسجيل)،
-//    وكروم بيسحب صلاحية فتح النوافذ بعد ثواني من آخر ضغطة — فحجز التاب
-//    متأخرًا كان معناه popup ممنوع في **اليوم العادي** مش في حالة نادرة.
-// 🔴 **وللحجز ده عمر قصير من v1.18.0:** لو بوابة المراجعة هتتفتح، التاب
-//    بيتقفل قبلها بالظبط (`onOpen`) وبيترجع يتحجز من ضغطة «اطبع» جوّاها
-//    (`onConfirm`) — تحت في `runPrintAWB`. السبب: شاشة «🚚 جاري تحضير
-//    البوليصة…» كانت بتقعد في تاب جنبه **وهو لسه ما أقرّش بقطع الورقة**،
-//    ولو لغى كانت بتفضل قاعدة لحد ما `finally` توصل. وضغطة زرار البوابة
-//    بتجدّد صلاحية فتح النوافذ، فالحجز المتأخر ده **مضمون** مش مخاطرة.
-// ⚠️ `closeAwbWin` في `finally` بتقفل التاب المحجوز لو الدفعة وقعت أو
-//    اتلغت — و**بتبقى بلا أثر** لو التاب اتستهلك فعلاً.
+// 🔴 حجز تاب البوليصة بيحصل **هنا**، في نفس مهمة ضغطة الموظف وقبل أي `await`
+//    (§DOC-TAB). ولو بوابة المراجعة هتتفتح، التاب بيتقفل قبلها (`onOpen`)
+//    ويتحجز تاني من ضغطة «اطبع» جوّاها (`onConfirm`) — مفيش شاشة انتظار
+//    قبل ما الموظف يقرّ.
 async function startPrintAWB(selected) {
-  preopenAwbTab();
+  if (printBusy) return;
+  printBusy = true;
+  preopenDocTab("awb");
   try { await runPrintAWB(selected); }
-  finally { closeAwbWin(); }
+  finally { printBusy = false; closeWaitingTab(); }
 }
 
 async function runPrintAWB(selectedAll) {
   // 🔴 §WHEREABOUTS-GUARD — **قبل** `bosta_lookup`: الموقوف ما يكتبش صف
   //    `not_found` كدب ولا يتجاب له بوليصة. التاب المحجوز في `startPrintAWB`
   //    بيتقفل في `finally` لو كله اتوقف.
-  const wh = await whereaboutsGuard(selectedAll);
+  const snap = await snapshotCheck(selectedAll);
+  const wh = snap.allowed.length ? await whereaboutsGuard(snap.allowed) : { allowed: [], blockedRows: [] };
+  wh.blockedRows = [...snap.blockedRows, ...wh.blockedRows];
   if (!wh.allowed.length) {
     renderTrackResults(wh.blockedRows);
     showToast("كل الأوردرات اتوقفت قبل الطباعة — مفيش أي طباعة ومفيش أي تسجيل", "error", 8000);
@@ -3783,8 +4317,8 @@ async function runPrintAWB(selectedAll) {
   // §AWB-TAB — التاب المحجوز بيتقفل قبل نافذة المراجعة وبيترجع يتحجز من
   // ضغطة «اطبع» جوّاها. القاعدة: **مفيش شاشة انتظار قبل ما الموظف يقرّ**.
   const gate = await runPreprintGate(ready, byId, {
-    onOpen:    closeAwbWin,
-    onConfirm: preopenAwbTab,
+    onOpen:    closeWaitingTab,
+    onConfirm: () => preopenDocTab("awb"),
   });
   if (!gate) { showToast("اتلغت الطباعة", "info"); if (wh.blockedRows.length) renderTrackResults(wh.blockedRows); return; }
   if (!gate.orders.length) {
@@ -3834,8 +4368,18 @@ async function fetchAwbBatch(orders, byId) {
 // ─── §AWB-JS::executePrintAWB ───
 async function executePrintAWB(orders, guards = {}, byId = {}, blockedRows = []) {
   if (!currentEmployee) { showToast("سجّل الدخول أولاً", "error"); return; }
-  const total = orders.length;
-  showPrintLoading(`جاري الاستعلام عن ${total.toLocaleString("en-US")} بوليصة من بوسطة...`);
+  const holdId = crypto.randomUUID();
+  showPrintLoading("جاري حجز الأوردرات...");
+  const hold = await acquireHolds(orders, holdId);
+  hidePrintLoading();
+  blockedRows = [...blockedRows, ...hold.blockedRows];
+  if (!hold.allowed.length) {
+    renderTrackResults(blockedRows);
+    showToast("مفيش أوردرات متاحة للطباعة", "error", 8000);
+    return;
+  }
+  orders = hold.allowed;
+  showPrintLoading(`جاري الاستعلام عن ${orders.length.toLocaleString("en-US")} بوليصة من بوسطة...`);
 
   try {
     const { res, printed, failed } = await fetchAwbBatch(orders, byId);
@@ -3845,6 +4389,7 @@ async function executePrintAWB(orders, guards = {}, byId = {}, blockedRows = [])
       actions: [], warnings: [],
       errors: [`تعذّر جلب البوليصة من بوسطة — ${f.message}`],
     }));
+    await releaseHolds(holdId, orders.filter(o => !printed.includes(o) || !res));
 
     if (!printed.length || !res) {
       hidePrintLoading();
@@ -3855,62 +4400,33 @@ async function executePrintAWB(orders, guards = {}, byId = {}, blockedRows = [])
 
     for (const w of (res.warnings || [])) showToast(`⚠️ ${w}`, "warn", 9000);
 
-    // ③ التسجيل قبل الطباعة — نفس ترتيب مسار الفاتورة.
-    //    🔴 `type` = الماكينة (S1) · `doc` = المستند (AWB). الخلط بينهم
-    //       بيكتب تاج `Printed(AWB)` وميتافيلد `printing_time_awb`،
-    //       والاتنين مابيفشلوش — و`isPrinted` يفضل false للأبد.
-    let tracked = 0;
-    const trackSettled = await mapLimit(printed, PRINT_CONCURRENCY, async (o) => {
-      const d = byId[o.id].selected;
-      const r = await apiPath("/track", {
-        orderId: o.id, orderNumber: o.name,
-        // 🔴 `type` = الماكينة — بقت **من الصف** مش ثابتة على `S1`
-        //    (v1.24.0). الـ Worker بيفرّع عليها: تاج `Printed(S2)` ·
-        //    `printing_time_s2` · `status_2_r_e = Ready` لصف S2.
-        //    تثبيتها على `S1` كان معناه إن طباعة بوليصة الاستبدال تكتب على
-        //    **ماكينة الشحن**: `Ready` على `manual_status` بتاع أوردر
-        //    اتشحن خلاص — كتابة صامتة على الماكينة الغلط.
-        // ⚠️ و`doc: 'AWB'` ثابت زي ما هو — ده **المستند** مش الماكينة،
-        //    وهو اللي بيحدد `type` في D1 وبس.
-        type: o.type, doc: "AWB",
-        employee: currentEmployee.username,
-        bosta: {
-          deliveryId:     d.deliveryId,
-          trackingNumber: d.trackingNumber,
-          stateCode:      d.stateCode,
-          stateName:      d.stateName,
-          deliveryType:   d.type,
-          cod:            d.cod,
-          batchSize:      printed.length,
-        },
-        ...(guards[o.id] ? { guard: guards[o.id] } : {}),
-      });
-      tracked++;
-      showPrintLoading(`جاري تسجيل الطباعة... ${tracked.toLocaleString("en-US")}/${printed.length.toLocaleString("en-US")}`);
-      return { ...r, orderNumber: r.orderNumber || o.name, orderId: r.orderId || o.orderId, type: o.type };
-    });
-    const trackedRows = trackSettled.map((r, i) => {
-      if (r.ok) return r.value;
-      const o = printed[i];
-      return { status: "error", orderNumber: o.name, orderId: o.orderId, type: o.type,
-               actions: [], warnings: [], errors: [r.error?.message || String(r.error)], logged: false };
-    });
-
-    showPrintLoading("جاري فتح البوليصة...");
-    openAwbPdf(res, printed.length);
-
-    for (const o of printed) {
-      const num = String(o.name).replace("#", "");
-      printCountsMap[num] = (printCountsMap[num] || 0) + 1;
-    }
+    // 🔴 **مفيش `/track` هنا** — التسجيل بعد «تمام» (§PENDING).
+    //    `type` = الماكينة (S1/S2 من الصف) · `doc` = المستند (AWB). الخلط بينهم
+    //    بيكتب تاج `Printed(AWB)` و`printing_time_awb` في صمت.
+    pending = {
+      holdId, employee: currentEmployee.username, chan: "awb", createdAt: new Date().toISOString(),
+      items: printed.map(o => {
+        const d = byId[o.id].selected;
+        return {
+          id: o.id, orderId: o.orderId, name: o.name, type: o.type, doc: "AWB",
+          expectedStatus: o.expectedStatus, reprint: !!o.reprint, guard: guards[o.id] || null,
+          bosta: {
+            deliveryId: d.deliveryId, trackingNumber: d.trackingNumber, stateCode: d.stateCode,
+            stateName: d.stateName, deliveryType: d.type, cod: d.cod, batchSize: printed.length,
+          },
+        };
+      }),
+    };
+    pendingDoc  = { kind: "awb", res, ids: pending.items.map(i => i.id) };
+    pendingRows = [...blockedRows, ...failedRows];
+    savePending();
     clearSelection();
     hidePrintLoading();
-    renderTrackResults([...blockedRows, ...failedRows, ...trackedRows]);
-    markPrintedAway(trackedRows);      // §JUST-PRINTED — **قبل** التحديث
-    await loadOrders(true);
-    if (logsLoaded) refreshLog();
+    openConfirm();
+    openAwbPdf(res, printed.length);
   } catch (err) {
     hidePrintLoading();
+    if (!pending) await releaseHolds(holdId);
     showToast("خطأ: " + err.message, "error", 9000);
   }
 }
@@ -3943,7 +4459,6 @@ async function executePrintAWB(orders, guards = {}, byId = {}, blockedRows = [])
 //    بترجّع `null` حتى وهي نجحت، فمستحيل نفرّق بين نجاح ومنع. الملف بلوب
 //    من نفس الـ origin فمفيش مكسب أمني من الحجب هنا.
 let currentAwbUrl = null;
-let awbWin = null;
 
 function revokeAwbUrl() {
   if (currentAwbUrl) { URL.revokeObjectURL(currentAwbUrl); currentAwbUrl = null; }
@@ -4072,29 +4587,6 @@ function pdfWithTitle(bytes, title) {
   } catch { return bytes; }   // 🔴 أي رمي = الملف الأصلي، والبوليصة بتخرج
 }
 
-function preopenAwbTab() {
-  try {
-    awbWin = window.open("", "_blank");
-    if (awbWin && awbWin.document) {
-      awbWin.document.write(
-        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
-        '<title>بوليصة بوسطة — جاري التحضير</title></head>' +
-        '<body style="margin:0;height:100vh;display:flex;align-items:center;' +
-        'justify-content:center;font-family:system-ui,sans-serif;color:#374151">' +
-        '<p style="font-size:17px;font-weight:700">🚚 جاري تحضير البوليصة من بوسطة…</p>' +
-        '</body></html>');
-      awbWin.document.close();
-    }
-  } catch { awbWin = null; }
-}
-
-// بتتنادى في `finally` بتاع كل مسار بوسطة — و**بتبقى بلا أثر** لو التاب
-// اتستهلك فعلاً (`awbWin` بيتصفّر وقت التوجيه).
-function closeAwbWin() {
-  try { if (awbWin && !awbWin.closed) awbWin.close(); } catch { /* تاب اتقفل بإيد الموظف */ }
-  awbWin = null;
-}
-
 function openAwbPdf(res, count) {
   revokeAwbUrl();
   try {
@@ -4107,47 +4599,25 @@ function openAwbPdf(res, count) {
     currentAwbUrl = URL.createObjectURL(
       new Blob([pdfWithTitle(bytes, printJobTitle(count, "awb"))], { type: "application/pdf" }));
   } catch (e) {
-    closeAwbWin();
+    closeDocTab();
     showToast(`تعذّر فتح ملف البوليصة: ${e.message}`, "error", 8000);
     return;
   }
 
-  document.getElementById("awbMeta").textContent =
-    `${count.toLocaleString("en-US")} بوليصة · ${(res.pages ?? "?")} صفحة · ` +
-    `${(res.pdfBytes || 0).toLocaleString("en-US")} بايت` +
-    // 🔴 للعرض بس — ممنوع يدخل أي حارس: أداتنا نفسها بتحدّث الحقل ده مع
-    //    كل جلب، فهو بيقول «حد جاب البوليصة» مش «ورقة اتطبعت».
-    (res.latestAWBPrintDate ? ` · بوسطة بتقول آخر طباعة ${formatDateTime(res.latestAWBPrintDate)}` : "");
-
-  // ① التاب المحجوز وقت الضغطة — المسار الطبيعي.
-  if (awbWin && !awbWin.closed) {
+  // ① التاب المحجوز/المفتوح — المسار الطبيعي. ⚠️ بيفضل متمسوك لحد «تمام».
+  if (docWin && !docWin.closed) {
     try {
-      awbWin.location.replace(currentAwbUrl);
-      awbWin.focus();
-      awbWin = null;
-      closeAwbFallback();
+      docWin.location.replace(currentAwbUrl);
+      docWin.focus();
+      docWaiting = false;
       return;
-    } catch { closeAwbWin(); }
+    } catch { closeDocTab(); }
   }
   // ② محاولة فتح مباشرة — بتنجح لو الضغطة لسه صالحة.
-  if (openAwbTab()) return;
-  // ③ اتمنع: الشريط الاحتياطي بزرار بضغطة الموظف.
-  showAwbFallback();
-}
-
-// بترجّع `true` لو التاب اتفتح فعلاً — الشريط الاحتياطي بيعتمد على ده.
-function openAwbTab() {
-  if (!currentAwbUrl) return false;
-  const w = window.open(currentAwbUrl, "_blank");
-  if (!w) return false;
-  closeAwbFallback();
-  return true;
-}
-
-function showAwbFallback() {
-  const box = document.getElementById("awbFallback");
-  if (box) box.classList.add("visible");
-  showToast("المتصفح منع فتح تاب البوليصة — اضغط «افتح البوليصة» فوق الجدول", "warn", 12000);
+  docWin = window.open(currentAwbUrl, "_blank");
+  if (docWin) { docWaiting = false; return; }
+  // ③ اتمنع: «إعادة الطباعة» في النافذة بتفتحه بضغطة الموظف.
+  showToast("المتصفح منع فتح تاب البوليصة — دوس «إعادة الطباعة»", "warn", 12000);
 }
 
 // ─── §TOOL-JS::renderTrackResults ───
@@ -4443,20 +4913,19 @@ function printJobTitle(count, chan) {
          (chanName ? ` - ${chanName}` : "");
 }
 
-async function printViaIframe(invoiceHTML, suggestedName) {
-  return new Promise((resolve) => {
-    const iframe = document.createElement("iframe");
-    iframe.style.cssText = "position:fixed;top:-9999px;left:0;width:800px;height:1px;border:none;";
-    document.body.appendChild(iframe);
+function renderInvoice(inv) { return inv.type === "S2" ? renderS2Invoice(inv) : renderS1Invoice(inv); }
 
-    const iDoc = iframe.contentDocument || iframe.contentWindow.document;
-    iDoc.open();
-    iDoc.write(`<!DOCTYPE html>
+// مستند الفاتورة — مصدر واحد للتاب الخارجي (§DOC-TAB) وللـ iframe الاحتياطي.
+// `bar` شريط السؤال في التاب — مخفي وقت الطباعة.
+// 🔴 **بلا أي سكريبت خارجي جوّه المستند.** سكريبت CDN في `document.write` بيوقّف
+//    قراءة المستند في التاب (جسم الفاتورة مابيظهرش). الباركود بيترسم من مكتبة
+//    الصفحة الرئيسية (`renderDocBarcodes`).
+function invoiceDocHTML(invoiceHTML, suggestedName, bar = "") {
+  return `<!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
   <title>${suggestedName}</title>
-  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #000; background: #fff; }
@@ -4465,41 +4934,57 @@ async function printViaIframe(invoiceHTML, suggestedName) {
     .invoice-page:last-child { page-break-after: auto; }
     s { text-decoration: line-through; }
     table { border-collapse: collapse; }
+    .pc-bar { position: sticky; top: 0; display: flex; gap: 10px; align-items: center; justify-content: center;
+              flex-wrap: wrap; padding: 10px; background: #f3f4f6; border-bottom: 1px solid #d1d5db; }
+    .pc-bar b { font-size: 15px; }
+    .pc-bar button { font: inherit; font-weight: 700; padding: 8px 18px; border: 1px solid #d1d5db;
+                     border-radius: 8px; background: #fff; cursor: pointer; }
+    @media print { .pc-bar { display: none !important; } }
   </style>
 </head>
-<body>${invoiceHTML}</body>
-</html>`);
+<body>${bar}${invoiceHTML}</body>
+</html>`;
+}
+
+function renderDocBarcodes(doc) {
+  try {
+    if (!window.JsBarcode) { showToast("⚠️ مكتبة الباركود ما اتحمّلتش — الفاتورة من غير باركود", "warn", 8000); return; }
+    doc.querySelectorAll("svg[data-barcode-value]").forEach(el => {
+      try {
+        window.JsBarcode(el, el.getAttribute("data-barcode-value"), {
+          format: "CODE128", width: 1.5, height: 50, displayValue: false, margin: 0,
+        });
+      } catch (_) {}
+    });
+  } catch (_) {}
+}
+
+async function printViaIframe(invoiceHTML, suggestedName) {
+  return new Promise((resolve) => {
+    const iframe = document.createElement("iframe");
+    iframe.style.cssText = "position:fixed;top:-9999px;left:0;width:800px;height:1px;border:none;";
+    document.body.appendChild(iframe);
+
+    const iDoc = iframe.contentDocument || iframe.contentWindow.document;
+    iDoc.open();
+    iDoc.write(invoiceDocHTML(invoiceHTML, suggestedName));
     iDoc.close();
 
-    iframe.onload = () => {
-      // Render barcodes inside iframe context
-      try {
-        const iWin = iframe.contentWindow;
-        if (iWin.JsBarcode) {
-          iDoc.querySelectorAll("svg[data-barcode-value]").forEach(el => {
-            try {
-              iWin.JsBarcode(el, el.getAttribute("data-barcode-value"), {
-                format: "CODE128", width: 1.5, height: 50, displayValue: false, margin: 0,
-              });
-            } catch (_) {}
-          });
-        }
-      } catch (_) {}
-
-      // Small delay to ensure barcodes + fonts are fully rendered
+    // المستند مالوش أي مورد خارجي، فمفيش `load` نستناه — بنرسم ونطبع على طول.
+    renderDocBarcodes(iDoc);
+    // Small delay to ensure barcodes + fonts are fully rendered
+    setTimeout(() => {
+      // Temporarily override main page title — Edge/Chrome use it as PDF filename
+      const originalTitle = document.title;
+      document.title = suggestedName;
+      try { iframe.contentWindow.print(); } catch (_) {}
+      // Restore title and clean up iframe after print dialog closes
       setTimeout(() => {
-        // Temporarily override main page title — Edge/Chrome use it as PDF filename
-        const originalTitle = document.title;
-        document.title = suggestedName;
-        try { iframe.contentWindow.print(); } catch (_) {}
-        // Restore title and clean up iframe after print dialog closes
-        setTimeout(() => {
-          document.title = originalTitle;
-          try { document.body.removeChild(iframe); } catch (_) {}
-          resolve();
-        }, 2000);
-      }, 600);
-    };
+        document.title = originalTitle;
+        try { document.body.removeChild(iframe); } catch (_) {}
+        resolve();
+      }, 2000);
+    }, 600);
   });
 }
 
@@ -4807,6 +5292,7 @@ window.addEventListener("load", () => {
   //    فيه كاش. وهي **صفر نداء شبكة** فمالهاش تكلفة.
   prtRenderFreshness();
   prtStartTicker();
+  restorePending();                  // دفعة مستنية «حفظت الملف تمام؟»
 });
 </script>
 </body>
