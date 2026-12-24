@@ -158,5 +158,26 @@ console.log('⑥ الخروج التلقائي: النشاط في أي تاب ب
   ok(calls.filter(x => x === 'log_logout').length === 1, 'صف خروج واحد بس');
   await ctx.close(); }
 
+console.log('⑦ الخروج التلقائي شغّال بعد الدخول على الرئيسية من غير تحديث');
+{ const { ctx, calls, errors } = await mkHub();
+  const p = await ctx.newPage();
+  await p.clock.install();
+  await p.goto(base + '/index.html');
+  await p.evaluate(() => localStorage.setItem(LS_SECRET, 'x'));
+  await until(() => loginShown(p));   // الدخول من الشاشة نفسها — قبلها الصفحة لسه بتسأل التابات
+  await p.evaluate(() => { window.__noReload = 1; return finishLogin('u', 'أحمد', true); });
+  await p.waitForSelector('#activeUserBtn');
+  calls.length = 0;
+  ok(await p.evaluate(() => window.__noReload === 1), 'نفس الصفحة من غير تحديث');
+  await p.clock.fastForward('59:30');
+  ok(await until(() => p.locator('#idleWarn.visible').count().then(n => n === 1), 3000), 'بعد ٥٩ دقيقة ونص: بانر التحذير ظهر');
+  await p.clock.fastForward('01:00');
+  await p.clock.resume();
+  ok(await until(async () => /reason=idle/.test(p.url()) && await loginShown(p)), 'بعد ٦٠ دقيقة: خرج بإشعار الخمول');
+  ok(!await has(p), 'والجلسة اتمسحت');
+  ok(calls.filter(x => x === 'log_logout').length === 1, 'صف خروج واحد');
+  ok(errors.length === 0, 'صفر أخطاء JS ' + errors.join(' | '));
+  await ctx.close(); }
+
 console.log(`\nالنتيجة: ${pass} عدّى · ${fail} فشل`);
 await browser.close(); srv.close(); process.exit(fail ? 1 : 0);

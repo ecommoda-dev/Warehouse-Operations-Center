@@ -66,6 +66,7 @@ function setSession(username, displayName) {
     sessionStorage.removeItem(tabsOutKey());                    // §TABS
     tabsMuted = false;
   } catch {}
+  idleStart();   // §IDLE — الدخول على `index.html` مفيهوش reload، فالعدّاد بيبدأ من هنا
 }
 
 // 🔴 مفاتيح الكاش اللي بتتمسح مع الخروج بتيجي من `ECO_HUB.clearKeys` في
@@ -1002,6 +1003,10 @@ function idleStart() {
   idleDone = false;
   if (idleTimer) return;
   idleTimer = setInterval(idleTick, IDLE_CHECK_MS);
+  // بانر التحذير بيعدّ كل ثانية (الفحص الأساسي كل ٣٠ ث مش كفاية للعدّاد)
+  idleFast = setInterval(() => {
+    if (document.getElementById('idleWarn')?.classList.contains('visible')) idleTick();
+  }, 1000);
 }
 function idleStop() {
   idleDone = true;
@@ -1121,10 +1126,6 @@ function idleInit() {
   if (getSession()) {
     idleStart();
     idleTick();          // reload بعد غياب طويل → خروج فوري
-    // بانر التحذير بيعدّ كل ثانية (الفحص الأساسي كل ٣٠ ث مش كفاية للعدّاد)
-    idleFast = setInterval(() => {
-      if (document.getElementById('idleWarn')?.classList.contains('visible')) idleTick();
-    }, 1000);
   }
 }
 // ⚠️ حارس البيئة: فحص المنطق (rules-check.mjs) بيقيّم الملف في Node بلا DOM كامل
