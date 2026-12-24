@@ -248,7 +248,7 @@ body{font-family:var(--font-body);background:var(--page-bg);color:var(--text-pri
 .hbtn.active-user:hover .user-x{border-color:var(--red);background:var(--red);color:var(--on-accent)}
 /* الرئيسية — مصمت أزرق، أوضح زرار في الهيدر (قرار أحمد 06-09-2026).
    الموظف بيرجع منه من كل أداة، فلازم يفضل مميّز عن باقي `.hbtn`. */
-.hbtn.hbtn-home{border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-weight:800;padding:7px 18px}
+.hbtn.hbtn-home{border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-weight:800;padding:7px 18px;text-decoration:none;line-height:normal}
 .hbtn.hbtn-home:hover{border-color:var(--accent-dark);background:var(--accent-dark);color:var(--on-accent)}
 .hbtn.hbtn-home:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring)}
 /* تحت 1100px الشبكة التلاتية بتخنق الزراير — بترجع flex عادي

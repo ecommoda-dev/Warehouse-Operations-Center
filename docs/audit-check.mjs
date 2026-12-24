@@ -201,7 +201,7 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   is(await page.locator('.app-header h1').innerText() === 'جرد المخزون', 'عنوان الهيدر');
   is(await page.locator('#loginOverlay, .login-overlay, #idleWarn, #pinZone').count() === 0, 'مفيش شاشة دخول ولا PIN ولا تحذير خمول في الصفحة');
   is(await page.locator('.hbtn-home').count() === 1, 'زرار 🏠 الرئيسية موجود');
-  is((await page.locator('.hbtn-home').evaluate(el => el.getAttribute('onclick'))).includes('index.html'), 'زرار الرئيسية بيرجع لـ index.html');
+  is((await page.locator('.hbtn-home').evaluate(el => el.getAttribute('href'))) === 'index.html', 'زرار الرئيسية بيرجع لـ index.html');
   const userBtn = page.locator('#activeUserBtn');
   is((await userBtn.innerText()).includes('Ahmed Ibraheem') && await userBtn.getAttribute('aria-label') === 'تسجيل الخروج', 'زرار الموظف = اسم + aria-label الخروج');
   const tv = await page.evaluate(() => TOOL_VERSION);
