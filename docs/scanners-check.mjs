@@ -89,7 +89,7 @@ const DIAG_SHIPPED = { ok:false, version:'3.5.0', checks:[
   { name:'متغير WORKER_SECRET', ok:true,  detail:'موجود بطول 40' },
   { name:'صلاحيات تطبيق شوبيفاي', ok:false, detail:'ناقص: read_all_orders', hint:'ضِفها في إعدادات الـ Custom App' },
 ]};
-const DIAG_RETURNED = { ok:false, version:'3.6.0', checks:{
+const DIAG_RETURNED = { ok:false, version:'3.7.1', checks:{
   env:         { ok:true,  missing:[], dbBinding:true },
   d1:          { ok:true,  activeEmployees:8 },
   shopifyAuth: { ok:false, error:'فشل الحصول على توكن', hint:'راجع CLIENT_ID و CLIENT_SECRET ثم Promote' },

@@ -71,7 +71,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.4.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false, bulkVariants = null } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.5.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false, bulkVariants = null } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -223,7 +223,7 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   });
   is(css.accent === '#2563eb', '--accent أزرق الهب', css.accent);
   is(css.cmax === '1400px', 'Tier L = 1400px', css.cmax);
-  is(css.bg === 'rgb(243, 244, 246)', 'خلفية الهب', css.bg);
+  is(css.bg === 'rgb(252, 252, 253)', 'خلفية الهب (--page-bg)', css.bg);
   is(css.th === '12px' && css.yellow === '#fef9c3' && css.redDarker === '#991b1b', 'التوكنز الجديدة (th/yellow/red-darker) معرّفة في الـ shell');
   is(!(await page.evaluate(() => [...document.styleSheets].some(s => { try { return [...s.cssRules].some(r => r.selectorText === ':root'); } catch { return false; } }) && document.querySelectorAll('style').length && [...document.querySelectorAll('style')].some(s => /:root\s*\{/.test(s.textContent)))), 'مفيش كتلة :root في <style> الصفحة');
 
@@ -231,7 +231,7 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   const cfgCalls = calls.filter(c => c.action === 'get_config');
   is(cfgCalls.length >= 1 && cfgCalls.every(c => c.auth === `Bearer ${SECRET}`), 'get_config اتنادى بسر الهب (warehouse_ops_worker_secret)', JSON.stringify(cfgCalls.map(c => c.auth)));
   is(!calls.some(c => ['check_employee', 'verify_employee', 'register_pin', 'log_logout'].includes(c.action)), 'صفر نداء دخول/خروج على Worker الجرد');
-  is(await page.locator('#verStaleBtn').isHidden(), 'Worker 6.4.0 ≥ الحد الأدنى → مفيش تحذير نسخة');
+  is(await page.locator('#verStaleBtn').isHidden(), 'Worker 6.5.0 ≥ الحد الأدنى → مفيش تحذير نسخة');
 
   // localStorage
   const keys = await page.evaluate(() => Object.keys(localStorage));
@@ -271,18 +271,18 @@ console.log('\n④ حارس نسخة الـ Worker (الاتجاهين) وغيا
   await old.page.goto(`${BASE}/${PAGE}`);
   await old.page.waitForSelector('#verStaleBtn', { state: 'attached' });
   await old.page.waitForFunction(() => document.getElementById('verStaleBtn').style.display !== 'none', null, { timeout: 5000 }).catch(() => {});
-  is(await old.page.locator('#verStaleBtn').isVisible(), 'Worker 6.0.0 < 6.4.0 → تحذير «نسخة قديمة» ظاهر');
+  is(await old.page.locator('#verStaleBtn').isVisible(), 'Worker 6.0.0 < 6.5.0 → تحذير «نسخة قديمة» ظاهر');
   await old.page.click('#verStaleBtn');
   await wait(200);
   const toast = await old.page.locator('#toastContainer').innerText();
   is(toast.includes('جرد المخزون'), 'رسالة التحذير بتسمّي الأداة', toast);
-  is(toast.includes('6.4.0'), 'والرسالة بتذكر الحد الأدنى 6.4.0', toast);
+  is(toast.includes('6.5.0'), 'والرسالة بتذكر الحد الأدنى 6.5.0', toast);
   await old.ctx.close();
   // Worker 6.2.2 (كان كافي قبل v1.85.0) → دلوقتي تحذير
   const mid = await makePage({ workerVersion: '6.2.2' });
   await mid.page.goto(`${BASE}/${PAGE}`);
   await mid.page.waitForFunction(() => document.getElementById('verStaleBtn')?.style.display !== 'none', null, { timeout: 5000 }).catch(() => {});
-  is(await mid.page.locator('#verStaleBtn').isVisible(), 'Worker 6.2.2 < 6.4.0 → تحذير (التاب الجديد محتاج 6.4.0)');
+  is(await mid.page.locator('#verStaleBtn').isVisible(), 'Worker 6.2.2 < 6.5.0 → تحذير');
   await mid.ctx.close();
 
   const nosec = await makePage({ secret: '' });
@@ -448,7 +448,10 @@ console.log('\n⑪ الرئيسية — المربع والرابط');
 {
   const { ctx, page } = await makePage();
   await page.goto(`${BASE}/index.html`);
-  await page.waitForSelector('.eco-tool');
+  await page.waitForSelector('.eco-tool', { state: 'attached' });
+  // الأقسام بتفتح مطوية افتراضيًا (06-12-2026) — افتح «أخرى» قبل الضغط
+  // الضغط على العنوان نفسه: نص الهيدر المطوي فيه بلاطات روابط
+  await page.locator('#secOther .eco-home-sec-title').click();
   const tile = page.locator(`a.eco-tool[href="${PAGE}"]`);
   is(await tile.count() === 1, 'مربع «جرد المخزون» موجود في الرئيسية');
   is((await tile.innerText()).includes('جرد المخزون'), 'اسم المربع');
@@ -622,7 +625,7 @@ console.log('\n⑮ أولويات: عمود «إجراءات» · نافذتا �
   is(await page.locator('#prioHeadRow th').count() === 6, 'الجدول 6 أعمدة');
   is((await page.locator('#prioHeadRow th').last().innerText()).trim() === 'إجراءات', 'آخر عمود = إجراءات');
   const row = page.locator('#priorityBody .priority-row').first();
-  is(await row.locator('.prio-act').count() === 2, 'زرارين بس في الصف (فردي + سجل الحركة)');
+  is(await row.locator('.prio-act').count() === 3, '٣ أزرار في الصف (فردي + لون كامل + سجل الحركة)');
   is(await row.locator('button:has-text("جرد جماعي")').count() === 0 && await row.locator('.prio-act:has-text("داشبورد")').count() === 0, 'زرارا الجماعي والداشبورد اتشالوا');
   const href = await row.locator('a.priority-sku').getAttribute('href');
   is(/\/products\/2001\/variants\/1001$/.test(href || ''), 'الـ SKU نفسه لينك لصفحة المقاس على شوبيفاي', href);
