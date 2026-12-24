@@ -103,6 +103,7 @@ const LOOKUP_ROWS = {
   '23': { id:'gid://shopify/Order/23', orderId:'23', name:'#60023', createdAt:TODAY, customer:'اتشحن', status:'Shipped', zone:'Cairo+Giza', channel:'invoice', total:100, tags:['Printed(S1)'], itemsQty:1, printingTimeS1:TODAY, packingTimeS1:null },
 };
 const TODAY_LOG = ['21','22','23'].map(id => ({ orderNumber:'600'+id, orderId:id, timestamp:TODAY, employee:'Abo_Selim', otype:'S1', chan:'invoice', count:1, result:'success' }))
+  .map(e => e.orderId === '22' ? { ...e, employee:'Ahmed_Ibraheem', result:'warning', reason:'الحالة ما اتغيّرتش', timestamp:new Date(Date.parse(e.timestamp) - 3600e3).toISOString() } : e)
   .concat([{ orderNumber:'60099', orderId:'99', timestamp:TODAY, employee:'Abo_Selim', otype:'S1', chan:'awb', count:0, result:'not_found' }]);
 // 🔴 بيحوّل الـ Worker الوهمي لنسخة **أقدم من v2.8.0** (مابترجّعش `machine`).
 //    بند §AWB-MACHINE بيتفحص بيه — والقياس الوحيد الممكن، لأن الفشل في
@@ -1067,7 +1068,19 @@ await freshQueue(); b0 = calls.length;
 await page.click('#tabReprint'); await page.waitForTimeout(900);
 const rpBody = await page.textContent('#printTableBody');
 check('🔴 مطبوعات النهارده بس، من غير `not_found`', rpBody.includes('#60021') && rpBody.includes('#60022') && rpBody.includes('#60023') && !rpBody.includes('#60099') && !rpBody.includes('#53404'), rpBody.slice(0,200));
-check('نفس أعمدة الطابور (١١ خلية)', (await page.$$('#printTableBody tr:first-child td')).length === 11);
+// §REPRINT-COLS (v1.115.0)
+const heads = () => page.$$eval('#tblBodyWrap-print thead th', t => t.map(x => x.textContent.replace(/[▲▼]/g,'').trim()));
+const rpCells = num => page.$eval(`#printTableBody tr:has-text("${num}")`, tr => [...tr.children].slice(2,5).map(td => td.textContent.replace(/\s+/g,' ').trim()));
+const hRp = await heads();
+check('🔴 أعمدة الإعادة بعد رقم الأوردر', hRp.length === 14 && hRp.slice(2,5).join('|') === 'تاريخ / وقت الطباعة|الموظف|نتيجة الطباعة', hRp.join('|'));
+check('الصفوف ١٤ خلية زي العناوين', (await page.$$('#printTableBody tr:first-child td')).length === 14);
+const c21 = await rpCells('60021'), c22 = await rpCells('60022');
+check('🔴 وقت الطباعة والموظف والنتيجة', /\d/.test(c21[0]) && c21[0].includes(':') && c21[1] === 'Abo_Selim' && c21[2] === '✓ تم', JSON.stringify(c21));
+check('🔴 «تم جزئيًا» ومعاه السبب', c22[1] === 'Ahmed_Ibraheem' && c22[2].includes('تم جزئيًا') && c22[2].includes('الحالة ما اتغيّرتش'), JSON.stringify(c22));
+const firstRp = () => page.$eval('#printTableBody tr:first-child', tr => tr.textContent);
+await page.click('#tblBodyWrap-print th[data-sort-key="rpAt"]'); await page.waitForTimeout(200);
+check('الترتيب بوقت الطباعة (الأقدم الأول)', (await firstRp()).includes('#60022'));
+check('فلتر العمود اتركّب على الأعمدة الجديدة', (await page.$$('#tblBodyWrap-print th.rp-col .eco-hf')).length === 3);
 const rowState = num => page.$eval(`#printTableBody tr:has-text("${num}")`, tr => ({ off: tr.querySelector('input').disabled, txt: tr.textContent }));
 const r21 = await rowState('60021'), r22 = await rowState('60022'), r23 = await rowState('60023');
 check('🔴 `Ready` متاح ومكتوب مين طبعه', !r21.off && r21.txt.includes('Abo_Selim'), r21.txt);
@@ -1081,6 +1094,8 @@ const rpT = tracksSince(b0);
 check('🔴 تسجيل الإعادة فيه reprint و expectedStatus=Ready', rpT.length === 1 && rpT[0].body.reprint === true && rpT[0].body.expectedStatus === 'Ready' && rpT[0].body.orderNumber === '#60021', JSON.stringify(rpT.map(t=>t.body)));
 await closeResult();
 await page.click('#tabPrint'); await page.waitForTimeout(400);
+await page.waitForTimeout(200);
+check('🔴 تاب الطباعة من غير أعمدة الإعادة (١١)', (await heads()).length === 11 && (await page.$$('#printTableBody tr:first-child td')).length === 11, (await heads()).join('|'));
 check('الرجوع لتاب الطباعة بيرجّع الطابور', (await page.textContent('#printTableBody')).includes('#53404') && !(await page.textContent('#printTableBody')).includes('#60021'));
 INVOICE_OK = false;
 
