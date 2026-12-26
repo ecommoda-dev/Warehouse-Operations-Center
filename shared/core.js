@@ -785,7 +785,10 @@ function diagRows(checks, labels = {}) {
     + `</span></div>`;
 
   if (Array.isArray(checks)) {
-    return checks.map(c => line(c.ok ? '✅' : '❌', c.label || c.name || '', c.detail || '', c.ok ? '' : (c.hint || '')));
+    return checks.map(c => line(
+      c?.ok == null ? 'ℹ️' : (c.ok ? '✅' : '❌'),
+      String(c?.label ?? c?.name ?? '—'), String(c?.detail ?? ''), c?.ok === false ? c.hint : ''
+    ));
   }
   if (typeof checks !== 'object') return [line('ℹ️', String(checks), '', '')];
 
