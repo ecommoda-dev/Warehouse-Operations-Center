@@ -1380,8 +1380,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.115.0</span>
+          <span class="cl-ver">v1.115.1</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">26-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag fix">إصلاح</span><span>زرار <b>إعادة الطباعة</b> في تاب الفاتورة ماكانش بيعمل أي حاجة أحيانًا لحد ما تغيّر النافذة. بقى يفتح الطباعة على طول.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.115.0</span>
           <span class="cl-date">24-12-2026</span>
         </div>
         <div class="cl-list">
@@ -2199,7 +2209,9 @@ async function writeDocTab(win, body, title) {
   docWaiting = false;
   d.querySelectorAll("[data-pc]").forEach(btn => btn.addEventListener("click", () => printDecision(btn.dataset.pc)));
   renderDocBarcodes(d);
-  await new Promise(r => setTimeout(r, 400));
+  // 🔴 **ممنوع أي `await`/تايمر قبل `print()`.** الصفحة دي بتبقى مستخبية ورا تاب
+  //    المستند، والمتصفح ممكن يعلّق تايمراتها لحد ما تظهر — فـ«إعادة الطباعة»
+  //    ماكانتش بتعمل أي حاجة (v1.115.1). المستند بلا موارد خارجية والباركود متزامن.
   try { win.focus(); win.print(); } catch {}
 }
 

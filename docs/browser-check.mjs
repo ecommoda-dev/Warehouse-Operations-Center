@@ -1099,6 +1099,16 @@ check('🔴 تاب الطباعة من غير أعمدة الإعادة (١١)',
 check('الرجوع لتاب الطباعة بيرجّع الطابور', (await page.textContent('#printTableBody')).includes('#53404') && !(await page.textContent('#printTableBody')).includes('#60021'));
 INVOICE_OK = false;
 
+// v1.115.1 — تايمرات الصفحة المستخبية ممكن تتعلّق، فـ`print()` لازم تتنادى من غيرها.
+check('🔴 طباعة تاب المستند مابتستناش تايمر', await page.evaluate(() => {
+  const real = window.setTimeout; let printed = false;
+  window.setTimeout = () => 0;
+  writeDocTab({ focus() {}, print() { printed = true; },
+    document: { open() {}, write() {}, close() {}, querySelectorAll: () => [] } }, '', 't');
+  window.setTimeout = real;
+  return printed;
+}));
+
 check('صفر أخطاء في الكونسول وصفر أخطاء صفحة', errs.length === 0, errs.join(' | '));
 
 console.log(fails ? `\n❌ ${fails} فحص فشل` : `\n✅ كل الفحوص عدّت`);
