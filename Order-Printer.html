@@ -696,7 +696,10 @@
 .pg-note { font-size:12.5px; font-weight:600; color:var(--text-secondary); padding:0 12px 10px; background:var(--surface); }
 .pg-ok   { font-size:13px; font-weight:700; color:var(--green-dark); padding:10px 12px; background:var(--green-light); border:1.5px solid var(--green-border); border-radius:var(--radius-sm); }
 .pg-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
-/* §PENDING — نافذة «حفظت الملف تمام؟» */
+/* §PENDING — نافذة «طبعت بنجاح؟» */
+.btn-orange { background: var(--orange); color: var(--on-accent); border: none; }
+.btn-orange:hover { background: var(--orange-dark); }
+#pcOkBtn:disabled, #pcAgainBtn:disabled { opacity: .5; cursor: not-allowed; }
 .pc-modal { width:540px; }
 .pc-sub  { font-size:12.5px; font-weight:700; color:var(--text-secondary); margin:-10px 0 10px; }
 .pc-old  { color:var(--amber-dark); }
@@ -1151,16 +1154,16 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
   </div>
 </div>
 
-<!-- ─── §PENDING — «حفظت الملف تمام؟» — مالهاش ✕ ولا قفل من برّه عن قصد ─── -->
+<!-- ─── §PENDING — «طبعت بنجاح؟» — مالهاش ✕ ولا قفل من برّه عن قصد ─── -->
 <div class="overlay" id="confirmOverlay">
   <div class="modal pc-modal" role="dialog" aria-modal="true" aria-labelledby="pcTitle">
-    <div class="modal-header"><span class="modal-title" id="pcTitle">حفظت الملف تمام؟</span></div>
+    <div class="modal-header"><span class="modal-title" id="pcTitle">طبعت بنجاح؟</span></div>
     <div class="pc-sub" id="pcSub"></div>
     <div class="pg-list pc-list" id="pcList"></div>
     <div class="pg-note">لسه ما اتسجّلش حاجة. اللي تشيل علامته يفضل زي ما هو.</div>
     <div class="pg-actions">
-      <button class="btn btn-primary" id="pcOkBtn"     onclick="printDecision('ok')">تمام</button>
-      <button class="btn btn-outline" id="pcAgainBtn"  onclick="printDecision('again')">إعادة الطباعة</button>
+      <button class="btn btn-green"   id="pcOkBtn"     onclick="printDecision('ok')">طبعت تمام</button>
+      <button class="btn btn-orange"  id="pcAgainBtn"  onclick="printDecision('again')">إعادة الطباعة</button>
       <button class="btn btn-red"     id="pcCancelBtn" onclick="printDecision('cancel')">إلغاء الطباعة</button>
     </div>
   </div>
@@ -1243,7 +1246,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li>مطبوعات <b>النهارده بتوقيت القاهرة</b> من السجل، بنفس جدول تاب الطباعة وفلاتره.</li>
             <li>أعمدة زيادة في التاب ده بس: <b>تاريخ / وقت الطباعة · الموظف · نتيجة الطباعة</b> (لآخر طباعة النهارده).</li>
             <li>⛔ ممنوع: المتغلّف بعد آخر طباعة، وأي حالة غير <code>Ready</code>، واللي على جهاز تاني — بيظهر مقفول والسبب جنبه.</li>
-            <li>الإعادة من التاب ورقة جديدة، <b>فبتتسجّل</b> طباعة (وقت طباعة جديد) بعد «تمام».</li>
+            <li>الإعادة من التاب ورقة جديدة، <b>فبتتسجّل</b> طباعة (وقت طباعة جديد) بعد «طبعت تمام».</li>
           </ul>
           <h4>🔁 كارت إعادة الطباعة (من طابور التغليف)</h4>
           <ul>
@@ -1283,7 +1286,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li>الموظف بيحدد الأوردرات ويضغط طباعة؛ لو فيه أوردر سبق طباعته بتظهر نافذة تأكيد.</li>
             <li>قبل الورق: <code>/lookup-many</code> بيتأكد من حالة كل أوردر دلوقتي، وحارس العهدة، وبعدين الأوردرات <b>بتتحجز</b> على السيرفر.</li>
             <li>المستند بيتفتح في <b>تاب لوحده</b> ونافذة الطباعة تطلع. <b>مفيش تسجيل لسه</b>.</li>
-            <li>«<b>حفظت الملف تمام؟</b>»: تمام ← <code>/track</code> لكل أوردر متعلّم ونافذة النتيجة · إعادة الطباعة ← نفس المستند من غير تسجيل · إلغاء الطباعة ← فك الحجز بس.</li>
+            <li>«<b>طبعت بنجاح؟</b>»: طبعت تمام ← <code>/track</code> لكل أوردر متعلّم ونافذة النتيجة · إعادة الطباعة ← نفس المستند من غير تسجيل · إلغاء الطباعة ← فك الحجز بس.</li>
           </ol>
 
           <h4>الـ Endpoints الرئيسية</h4>
@@ -1380,8 +1383,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.115.1</span>
+          <span class="cl-ver">v1.116.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">26-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>سؤال ما بعد الطباعة بقى «<b>طبعت بنجاح؟</b>»، وزراره «<b>طبعت تمام</b>» أخضر، و«إعادة الطباعة» برتقالي.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.115.1</span>
           <span class="cl-date">26-12-2026</span>
         </div>
         <div class="cl-list">
@@ -2161,7 +2174,7 @@ async function releaseHolds(holdId, orders) {
 // §DOC-TAB — التاب الخارجي للمستند
 // ══════════════════════════════════════════════════════════════
 // 🔴 التاب بيتحجز **جوّه ضغطة الموظف** (كروم بيمنع `window.open` بعد انتظار).
-//    تاب واحد بس، وبيتقفل مع «تمام» أو «إلغاء الطباعة».
+//    تاب واحد بس، وبيتقفل مع «طبعت تمام» أو «إلغاء الطباعة».
 let docWin = null;
 let docWaiting = false;          // لسه على شاشة الانتظار
 
@@ -2196,9 +2209,9 @@ window.addEventListener("pagehide", closeDocTab);
 // شريط السؤال فوق الفاتورة في التاب — **مخفي وقت الطباعة**.
 // ⚠️ ألوان حرفية: مستند منفصل بلا توكنز (استثناء #35).
 const DOC_BAR_HTML =
-  '<div class="pc-bar" dir="rtl"><b>حفظت الملف تمام؟</b>' +
-  '<button type="button" data-pc="ok" style="background:#2563eb;color:#fff">تمام</button>' +
-  '<button type="button" data-pc="again">إعادة الطباعة</button>' +
+  '<div class="pc-bar" dir="rtl"><b>طبعت بنجاح؟</b>' +
+  '<button type="button" data-pc="ok" style="background:#16a34a;border-color:#16a34a;color:#fff">طبعت تمام</button>' +
+  '<button type="button" data-pc="again" style="background:#ea580c;border-color:#ea580c;color:#fff">إعادة الطباعة</button>' +
   '<button type="button" data-pc="cancel" style="background:#dc2626;color:#fff">إلغاء الطباعة</button></div>';
 
 async function writeDocTab(win, body, title) {
@@ -2225,9 +2238,9 @@ async function openInvoiceDoc(ids) {
 }
 
 // ══════════════════════════════════════════════════════════════
-// §PENDING — دفعة اتطبعت ومستنية «حفظت الملف تمام؟»
+// §PENDING — دفعة اتطبعت ومستنية «طبعت بنجاح؟»
 // ══════════════════════════════════════════════════════════════
-// 🔴 التسجيل (`/track`) **بعد** «تمام» بس (قرار أحمد 24-12-2026).
+// 🔴 التسجيل (`/track`) **بعد** «طبعت تمام» بس (قرار أحمد 24-12-2026).
 // ⚠️ `localStorage` بأرقام الأوردرات بس — صفر بيانات عملاء — عشان السؤال يرجع
 //    لو التاب اتقفل. و`Web Locks` بيمنع تاب تاني من إنه ياخد نفس الدفعة.
 const PENDING_KEY  = "warehouse_ops_print_pending";
@@ -2289,7 +2302,7 @@ function openConfirm() {
   document.getElementById("pcList").innerHTML = pending.items.map(i =>
     `<label class="pg-row pc-row"><input type="checkbox" checked data-pc-id="${escHtml(i.id)}" onchange="pcSync()">
        <span class="pg-row-main"><span class="pg-row-top">${prtOrderLink(i.name, numId(i.orderId))} ${typeText(i.type)}</span>${
-         i.maybeSent ? '<span class="pg-meta">تعذّر التأكد إن التسجيل وصل — دوس «تمام» تاني</span>' : ""}</span></label>`
+         i.maybeSent ? '<span class="pg-meta">تعذّر التأكد إن التسجيل وصل — دوس «طبعت تمام» تاني</span>' : ""}</span></label>`
   ).join("");
   document.getElementById("confirmOverlay").classList.add("open");
   pcSync();
@@ -2408,7 +2421,7 @@ async function confirmPrint(checked) {
       else if (r.value.skipped) rejected.push(i);
     } else {
       keep.push({ ...i, maybeSent: true });
-      done.push({ ...blockedRow(i, `${r.error?.message || r.error} — دوس «تمام» تاني`), logged: false });
+      done.push({ ...blockedRow(i, `${r.error?.message || r.error} — دوس «طبعت تمام» تاني`), logged: false });
     }
   });
 
@@ -4219,7 +4232,7 @@ async function executePrint(selectedOrders, guards = {}, preBlocked = []) {
       return;
     }
 
-    // 🔴 **مفيش `/track` هنا** — التسجيل بعد «تمام» (§PENDING).
+    // 🔴 **مفيش `/track` هنا** — التسجيل بعد «طبعت تمام» (§PENDING).
     pendingDoc = { kind: "invoice", html: {} };
     invoices.forEach(inv => { pendingDoc.html[inv.id] = renderInvoice(inv); });
     // §JOB-TITLE — القناة من **صف الأوردر** مش من `activeChannel`: كارت إعادة
@@ -4455,7 +4468,7 @@ async function executePrintAWB(orders, guards = {}, byId = {}, blockedRows = [])
 
     for (const w of (res.warnings || [])) showToast(`⚠️ ${w}`, "warn", 9000);
 
-    // 🔴 **مفيش `/track` هنا** — التسجيل بعد «تمام» (§PENDING).
+    // 🔴 **مفيش `/track` هنا** — التسجيل بعد «طبعت تمام» (§PENDING).
     //    `type` = الماكينة (S1/S2 من الصف) · `doc` = المستند (AWB). الخلط بينهم
     //    بيكتب تاج `Printed(AWB)` و`printing_time_awb` في صمت.
     pending = {
@@ -4659,7 +4672,7 @@ function openAwbPdf(res, count) {
     return;
   }
 
-  // ① التاب المحجوز/المفتوح — المسار الطبيعي. ⚠️ بيفضل متمسوك لحد «تمام».
+  // ① التاب المحجوز/المفتوح — المسار الطبيعي. ⚠️ بيفضل متمسوك لحد «طبعت تمام».
   if (docWin && !docWin.closed) {
     try {
       docWin.location.replace(currentAwbUrl);
@@ -5347,7 +5360,7 @@ window.addEventListener("load", () => {
   //    فيه كاش. وهي **صفر نداء شبكة** فمالهاش تكلفة.
   prtRenderFreshness();
   prtStartTicker();
-  restorePending();                  // دفعة مستنية «حفظت الملف تمام؟»
+  restorePending();                  // دفعة مستنية «طبعت بنجاح؟»
 });
 </script>
 </body>

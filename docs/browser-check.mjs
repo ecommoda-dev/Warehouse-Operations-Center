@@ -315,7 +315,7 @@ await page.route('**order-printer-worker.ecommoda-dev.workers.dev/**', async (ro
   return route.fulfill(J({ ok:true }));
 });
 
-// نتيجة الطباعة: لو نافذة التأكيد طلعت بنضغط «تمام» الأول.
+// نتيجة الطباعة: لو نافذة التأكيد طلعت بنضغط «طبعت تمام» الأول.
 async function waitResult(timeout = 20000) {
   await page.waitForSelector('#confirmOverlay.open, #trackResultOverlay.open', { timeout });
   if (await page.isVisible('#confirmOverlay')) await page.click('#pcOkBtn');
@@ -997,9 +997,9 @@ await waitResult(); await page.waitForTimeout(400);
 WH_MODE = 'ok'; WH_BLOCK.clear();
 
 // ══════════════════════════════════════════════════════════════
-// ⑪ §PENDING + §REPRINT-TAB (v1.114.0) — التسجيل بعد «تمام»
+// ⑪ §PENDING + §REPRINT-TAB (v1.114.0) — التسجيل بعد «طبعت تمام»
 // ══════════════════════════════════════════════════════════════
-console.log('\n── ⑪ «حفظت الملف تمام؟» وتاب إعادة الطباعة ──');
+console.log('\n── ⑪ «طبعت بنجاح؟» وتاب إعادة الطباعة ──');
 const freshQueue = async () => { await page.evaluate(() => sessionStorage.removeItem('woc_queue_print')); await resetToQueue(); };
 INVOICE_OK = true;
 const tracksSince = b => calls.slice(b).filter(c => c.path === '/track');
@@ -1017,13 +1017,13 @@ printHits.length = 0;
 let b0 = calls.length;
 await printInvoiceChan();
 check('🔴 الفاتورة اتكتبت في تاب خارجي واتطبعت منه', printHits.includes('tabprint'), JSON.stringify(printHits));
-check('🔴 مفيش /track قبل «تمام»', tracksSince(b0).length === 0, String(tracksSince(b0).length));
+check('🔴 مفيش /track قبل «طبعت تمام»', tracksSince(b0).length === 0, String(tracksSince(b0).length));
 check('الأوردر اتحجز على السيرفر', acts(b0, 'hold_acquire').length === 1);
-check('العنوان «حفظت الملف تمام؟»', (await page.textContent('#pcTitle')).trim() === 'حفظت الملف تمام؟');
-check('الأزرار: تمام · إعادة الطباعة · إلغاء الطباعة',
-  (await page.$$eval('#confirmOverlay .pg-actions button', b => b.map(x => x.textContent.trim()).join('|'))) === 'تمام|إعادة الطباعة|إلغاء الطباعة');
+check('العنوان «طبعت بنجاح؟»', (await page.textContent('#pcTitle')).trim() === 'طبعت بنجاح؟');
+check('الأزرار: طبعت تمام · إعادة الطباعة · إلغاء الطباعة',
+  (await page.$$eval('#confirmOverlay .pg-actions button', b => b.map(x => x.textContent.trim()).join('|'))) === 'طبعت تمام|إعادة الطباعة|إلغاء الطباعة');
 check('نفس السؤال على تاب الفاتورة ومخفي في الطباعة',
-  await page.evaluate(() => { const h = window.__tabDocs.at(-1); return h.includes('حفظت الملف تمام؟') && h.includes('@media print { .pc-bar { display: none !important; } }'); }));
+  await page.evaluate(() => { const h = window.__tabDocs.at(-1); return h.includes('طبعت بنجاح؟') && h.includes('@media print { .pc-bar { display: none !important; } }'); }));
 check('🔴 localStorage بأرقام الأوردرات بس (بلا اسم عميل)', (await pendingLS()).includes('#53404') && !(await pendingLS()).includes('كريم'));
 // refresh → السؤال يرجع، وإعادة الطباعة بتجيب الفاتورة تاني من غير تسجيل
 await page.reload(); await page.waitForSelector('#confirmOverlay.open', { timeout:15000 }); await page.waitForTimeout(500);
@@ -1044,7 +1044,7 @@ b0 = calls.length;
 await printInvoiceChan();
 await page.evaluate(() => window.__bar.ok()); await page.waitForSelector('#trackResultOverlay.open', { timeout:15000 });
 const okT = tracksSince(b0);
-check('🔴 «تمام» من التاب سجّل بـ holdId و expectedStatus وقت الطباعة',
+check('🔴 «طبعت تمام» من التاب سجّل بـ holdId و expectedStatus وقت الطباعة',
       okT.length === 1 && okT[0].body.expectedStatus === 'Confirmed' && !!okT[0].body.holdId && !okT[0].body.reprint, JSON.stringify(okT.map(t=>t.body)));
 await closeResult();
 
