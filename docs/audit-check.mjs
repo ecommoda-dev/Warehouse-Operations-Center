@@ -1718,6 +1718,178 @@ console.log('\n㉗ قطع في المكتب — الجرد الجماعي (v1.10
   }
 }
 
+// ══════════════════════════════════════════════════════════════
+console.log('\n㉘ §ARCHIVE + §SUGG (v1.118.0) — أرشفة اللون الصفري واقتراح باقي ألوان الكود');
+{
+  const SHOTS = process.env.SHOTS || '';
+  const IMG = 'https://cdn.example.test/shoe.svg';
+  const SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#f3efe7"/><path d="M14 78c10-6 18-30 34-30 10 0 14 14 26 18 14 5 30 3 32 16v6H14z" fill="#a98c63"/></svg>');
+  let n = 0;
+  const V = (sku, pid, o = {}) => ({ variantId: 'gid://shopify/ProductVariant/' + (7000 + ++n), productId: 'gid://shopify/Product/' + pid,
+    inventoryItemId: 'gid://shopify/InventoryItem/' + n, sku, barcode: String(60000000 + n), variantTitle: sku.split('/').pop().trim(),
+    productTitle: sku.split('/').slice(0, 2).join('/'), productStatus: 'ACTIVE', vendor: 'Columbia', image: null, available: 0, committed: 0, onHand: 0,
+    lastAuditDate: '2026-12-20T13:46:00Z', lastAuditEmployee: 'Ahmed_Ibraheem', ...o });
+  const sizes = (color, pid, qty, o = {}) => qty.map((q, i) => V(`BL1 / ${color} / ${41 + i}`, pid, { available: q, onHand: q, image: IMG, ...o }));
+  const BEIGE = sizes('Beige', 81, [0, 0, 0, 0, 0], { productStatus: 'DRAFT' });
+  const BLACK = sizes('Black', 82, [1, 0, 2]);
+  const GREEN = sizes('Green', 83, [1, 3]);
+  const NAVY  = sizes('Navy', 84, [0, 0]);
+  const GONE  = sizes('Red', 85, [0, 0], { productStatus: 'ARCHIVED' });
+  const ALL = [...BEIGE, ...BLACK, ...GREEN, ...NAVY, ...GONE];
+
+  const open = async (opts) => {
+    const r = await makePage(opts);
+    await r.page.setViewportSize({ width: 1440, height: 1000 });
+    if (SHOTS && process.env.SHOT_FONTS) await r.page.route(/fonts\.googleapis\.com/, route => route.fulfill({ status: 200, contentType: 'text/css', body: fs.readFileSync(process.env.SHOT_FONTS, 'utf8') }));
+    await r.page.route(/cdn\.example\.test/, route => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: SVG }));
+    await r.page.goto(`${BASE}/${PAGE}`);
+    await r.page.waitForSelector('#mainTabColor');
+    return r;
+  };
+  const shot = async (page, name, sel) => {
+    if (!SHOTS) return;
+    await wait(600);
+    await page.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.remove()); colorSugClose(); });
+    if (sel) await page.locator(sel).first().screenshot({ path: path.join(SHOTS, name + '.png') });
+    else await page.screenshot({ path: path.join(SHOTS, name + '.png') });
+  };
+  const dialog = page => page.waitForSelector('#confirmOverlay.open', { timeout: 6000 });
+  const openColor = async (page, name = 'Beige') => {
+    await page.click('#mainTabColor');
+    await page.fill('#colorInput', 'BL1'); await page.press('#colorInput', 'Enter');
+    await page.click(`tr[data-ckey]:has-text("${name}")`);
+    await page.waitForFunction(() => !colorBusy && colorComparedAt, null, { timeout: 6000 });
+  };
+  const confirmColor = async page => { await page.click('#colorSelAllBtn'); await page.click('#colorConfirmBtn'); await dialog(page); };
+
+  // ── جرد لون كامل
+  {
+    const { ctx, page, calls, errors } = await open({ color: BEIGE });
+    await openColor(page);
+    await confirmColor(page);
+    const body = await page.locator('#confirmBody').innerText();
+    is(body.includes('سيتم تحويل المنتج للأرشيف'), 'لون كله صفر (Draft) → «سيتم تحويل المنتج للأرشيف»');
+    is(await page.isChecked('#colorArchChk'), 'العلامة متحددة افتراضيًا');
+    is((await page.locator('#confirmOkBtn').innerText()).includes('للأرشيف'), 'زرار التأكيد بيسمّي الأرشفة');
+    await shot(page, '01-color-confirm-archive');
+    await page.uncheck('#colorArchChk');
+    is(!(await page.locator('#confirmOkBtn').innerText()).includes('للأرشيف'), 'شيل العلامة → الزرار رجع تسجيل بس');
+    await page.check('#colorArchChk');
+    await page.click('#confirmOkBtn');
+    await page.waitForFunction(() => !colorBusy && !colorSel, null, { timeout: 8000 });
+    const order = calls.filter(c => ['bulk_adjust', 'archive_product'].includes(c.action)).map(c => c.action);
+    is(order.join() === 'bulk_adjust,archive_product', 'الجرد اتسجّل الأول وبعدين الأرشفة', order.join());
+    is(errors.length === 0, 'صفر أخطاء', errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, calls } = await open({ color: BEIGE });
+    await openColor(page); await confirmColor(page);
+    await page.uncheck('#colorArchChk'); await page.click('#confirmOkBtn');
+    await wait(900);
+    is(calls.some(c => c.action === 'bulk_adjust') && !calls.some(c => c.action === 'archive_product'), 'من غير العلامة: تسجيل بس، صفر أرشفة');
+    await ctx.close();
+  }
+  for (const [label, opts] of [
+    ['Committed مش صفر', { color: BEIGE.map((v, i) => i ? v : { ...v, committed: 1, onHand: 1, _packed: 1 }) }],
+    ['قطعة في المكتب', { color: BEIGE, office: { [BEIGE[0].variantId]: { sku: BEIGE[0].sku, delta: 0, inOffice: 1, addBack: 0, missing: 0, unknownQty: 0, lines: [] } } }],
+    ['فحص المكتب فشل', { color: BEIGE, officeMode: 'fail' }],
+    ['فحص المكتب ناقص', { color: BEIGE, officePartial: true }],
+  ]) {
+    const { ctx, page } = await open(opts);
+    await openColor(page); await confirmColor(page);
+    is(await page.locator('#colorArchChk').count() === 0, `${label}: مفيش أرشفة تلقائية`);
+    if (label === 'Committed مش صفر') {
+      await page.click('#confirmCancelBtn');
+      is(await page.locator('#colorArchiveBtn').isDisabled(), 'Committed: زرار «أرشفة المنتج» مقفول كمان');
+    }
+    if (label === 'فحص المكتب فشل') await shot(page, '08-color-office-check-failed');
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({ color: BEIGE });
+    await openColor(page);
+    await page.locator('#colorBody input[data-selvid]').first().check();
+    await page.click('#colorConfirmBtn'); await dialog(page);
+    is(await page.locator('#colorArchChk').count() === 0 && (await page.locator('#confirmBody').innerText()).includes('حدّد'), 'تحديد جزئي: مفيش أرشفة + سطر بيقول السبب');
+    await shot(page, '09-color-partial-selection');
+    await ctx.close();
+  }
+
+  // ── الجرد الجماعي
+  const bulk = async (opts = {}) => {
+    const r = await open({ color: ALL, bulkVariants: ALL, ...opts });
+    await r.page.click('#mainTabBulk');
+    await r.page.waitForFunction(() => !!bulkIndex, null, { timeout: 6000 });
+    await r.page.click('#bulkScanToggle');
+    await r.page.evaluate(codes => codes.forEach(processBulkScanCode), [BLACK[0].barcode, BLACK[2].barcode, BLACK[2].barcode]);
+    return r;
+  };
+  {
+    const { ctx, page, calls, errors } = await bulk();
+    is(await page.locator('#bulkSuggCard').isHidden() && !calls.some(c => c.action === 'get_color_variants'), 'أثناء المسح: مفيش اقتراحات ولا نداء');
+    await page.click('#bulkScanToggle');
+    await page.waitForFunction(() => document.getElementById('bulkSuggHdr').innerText.includes('(3)'), null, { timeout: 6000 });
+    is(true, '٣ ألوان مقترحة (المؤرشف مستبعد)');
+    is(await page.locator('#bulkSuggBody').isHidden(), 'الشريط مطوي افتراضيًا');
+    await shot(page, '02-bulk-suggestions-closed');
+    await page.click('#bulkSuggHdr');
+    const txt = await page.locator('#bulkSuggBody').innerText();
+    is(/Beige/.test(txt) && /Green/.test(txt) && /Navy/.test(txt) && !/Red/.test(txt), 'Beige · Green · Navy من غير Red المؤرشف');
+    await shot(page, '03-bulk-suggestions-open', '#bulkSuggCard');
+    const rowsBefore = await page.evaluate(() => bulkRows.length);
+    is(rowsBefore === 3, 'مفيش لون دخل الجرد لوحده', String(rowsBefore));
+
+    // لون عليه رصيد + «الرف فاضي»
+    await page.click('.sugg-row:has-text("Green") [data-sg="shelf"]'); await dialog(page);
+    await shot(page, '04-bulk-shelf-empty-confirm');
+    await page.click('#confirmOkBtn');
+    await page.click('#bulkCompareBtn');
+    await page.waitForFunction(() => !isUpdatingBulk && bulkRows.every(r => r.compared), null, { timeout: 8000 });
+    const green = await page.evaluate(() => bulkRows.filter(r => r.sku.includes('Green')).map(r => [r.state, isBulkSelected(r)]));
+    is(green.length === 2 && green.every(([st, sel]) => st === 'short' && !sel), 'صفوف عجز اللون المضاف غير متحددة', JSON.stringify(green));
+    await page.click('.sugg-chip:has-text("Green") button');
+    is(await page.evaluate(() => !bulkRows.some(r => r.sku.includes('Green'))), '«شيله» بيرجّع اللون للاقتراحات');
+
+    // لون صفر → يتضاف → أرشفة
+    await page.click('.sugg-row:has-text("Beige") [data-sg="zero"]');
+    await page.click('#bulkCompareBtn');
+    await page.waitForFunction(() => !isUpdatingBulk && bulkRows.every(r => r.compared), null, { timeout: 8000 });
+    await wait(500);
+    is(await page.locator('#bulkBody .bulk-added-tag').first().evaluate(e => e.getBoundingClientRect().width <= e.closest('td').getBoundingClientRect().width), 'عمود الحالة مش مقصوص بعد المقارنة');
+    await shot(page, '05-bulk-results-added-color', '#bulkResultsSection');
+    await page.click('#bulkExecBtn'); await dialog(page);
+    const body = await page.locator('#confirmBody').innerText();
+    is(body.includes('سيتم تحويل المنتج للأرشيف') && body.includes('BL1 / Beige'), 'نافذة التأكيد فيها أرشفة Beige');
+    is(!body.includes('BL1 / Black / ') && await page.locator('input[data-arch]').count() === 1, 'Black (عليه رصيد) مش في الأرشفة');
+    is(await page.locator('input[data-arch]').isChecked(), 'العلامة متحددة (Draft كمان)');
+    is(body.includes('من نفس الكود ما اتجردش'), 'سطر الألوان المتبقية');
+    await shot(page, '06-bulk-confirm-archive');
+    await page.click('#confirmOkBtn');
+    await page.waitForSelector('#confirmOverlay.open', { timeout: 8000 });
+    await page.waitForFunction(() => document.getElementById('confirmBody').innerText.includes('اتحوّل للأرشيف'), null, { timeout: 8000 });
+    await shot(page, '07-bulk-result-archived');
+    const arch = calls.filter(c => c.action === 'archive_product');
+    is(arch.length === 1 && arch[0].body.scope === 'bulk' && arch[0].body.productIds.join() === 'gid://shopify/Product/81', 'archive_product مرة واحدة لـ Beige بـ scope=bulk', JSON.stringify(arch.map(a => a.body)));
+    is(errors.length === 0, 'صفر أخطاء', errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    const { ctx, page, calls } = await bulk({ adjustStale: [BEIGE[2].variantId] });
+    await page.click('#bulkScanToggle');
+    await page.waitForFunction(() => bulkSuggList().length === 3, null, { timeout: 6000 });
+    await page.click('#bulkSuggHdr');
+    await page.click('.sugg-row:has-text("Beige") [data-sg="zero"]');
+    await page.click('#bulkCompareBtn');
+    await page.waitForFunction(() => !isUpdatingBulk && bulkRows.every(r => r.compared), null, { timeout: 8000 });
+    await page.click('#bulkExecBtn'); await dialog(page);
+    await page.click('#confirmOkBtn');
+    await page.waitForFunction(() => document.getElementById('confirmBody').innerText.includes('ما اتأرشفش'), null, { timeout: 8000 });
+    is(!calls.some(c => c.action === 'archive_product'), 'صف واحد فشل → مفيش أرشفة');
+    await ctx.close();
+  }
+}
+
 server.close();
 await browser.close().catch(() => {});
 console.log(`\n${fail ? '❌' : '✅'} ${pass} عدّى · ${fail} فشل`);
