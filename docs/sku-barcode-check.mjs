@@ -556,7 +556,7 @@ check('المتاح مش معروف «—» محايد (مش أحمر ولا أ�
 check('المتاح في آخر الصف (طرف الشمال)', pickInfo.every(r => r.qtyLeft < 40), JSON.stringify(pickInfo.map(r => r.qtyLeft)));
 // «مفيش Barcode» **لازم يفضل** — هو اللي بيقول إن الصنف مش هيتطبع خالص.
 check('«مفيش Barcode» لسه ظاهر في القايمة',
-  (await page.locator('#skuAcBox .bc-pick-row.no-bar').innerText()).includes('مفيش Barcode'));
+  (await page.locator('#skuAcBox .bc-pick-row.no-bar').innerText()).includes('لا يوجد باركود في هذا المقاس'));
 
 // ── ⑧أ التحديد المتعدد و«تحديد الكل» ──────────────────────────
 check('زرار «إضافة المحدد» متعطّل قبل أي تحديد',
@@ -617,9 +617,19 @@ const skuRows = await page.evaluate(() => {
 check('الكمية = المتاح على شوبيفاي',
   skuRows.find(r => r.sku.includes('Black / 45'))?.q === 4, JSON.stringify(skuRows));
 check('عدد الطباعة بيتبع الكمية', skuRows.find(r => r.sku.includes('Black / 45'))?.c === 4);
-check('المتاح صفر → الكمية صفر وعدد الطباعة 1',
+check('المتاح صفر → الكمية صفر وعدد الطباعة صفر',
   skuRows.find(r => r.sku.includes('Beige / 43'))?.q === 0 &&
-  skuRows.find(r => r.sku.includes('Beige / 43'))?.c === 1, JSON.stringify(skuRows));
+  skuRows.find(r => r.sku.includes('Beige / 43'))?.c === 0, JSON.stringify(skuRows));
+{
+  const i = skuRows.findIndex(r => r.sku.includes('Beige / 43'));
+  const row = page.locator('#bcBody .bc-stepper').nth(i);
+  const val = () => page.locator(`#bcQty_0_${i}`).inputValue();
+  await row.locator('.bc-step:not(.minus)').click();
+  check('+ بيزوّد عدد الطباعة', await val() === '1');
+  await row.locator('.bc-step.minus').click();
+  await row.locator('.bc-step.minus').click();
+  check('− بينقّص وأقل حاجة صفر', await val() === '0');
+}
 const skuLink = await page.evaluate(() => {
   const a = [...document.querySelectorAll('.bc-sku a.bc-sku-link')];
   return { n: a.length, href: a[0]?.getAttribute('href') || '', rel: a[0]?.getAttribute('rel') || '' };

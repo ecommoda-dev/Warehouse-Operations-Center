@@ -202,9 +202,15 @@ a.bc-sku-link:hover{border-bottom-color:var(--accent)}
    مش خطأ اتصال، ده صنف مالوش رقم مسجّل على شوبيفاي والحل هناك مش هنا. */
 .bc-nobar{display:block;margin-top:3px;color:var(--red);font-size:11.5px;
   font-family:var(--font-body);font-weight:700;direction:rtl;text-align:right}
-.bc-qty{width:74px;padding:7px 8px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:14px;font-weight:700;text-align:center;color:var(--text-primary);background:var(--surface);outline:none}
-.bc-qty:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring)}
+.bc-stepper{display:inline-flex;align-items:stretch;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface);direction:ltr}
+.bc-qty{width:56px;min-height:38px;padding:0 6px;border:none;font-family:var(--font-mono);font-size:15px;font-weight:800;text-align:center;color:var(--text-primary);background:var(--surface);outline:none;-moz-appearance:textfield;appearance:textfield}
+.bc-qty::-webkit-inner-spin-button,.bc-qty::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.bc-qty:focus{box-shadow:inset 0 0 0 2px var(--accent)}
 .bc-qty:disabled{background:var(--bg);color:var(--text-muted);cursor:not-allowed}
+.bc-step{width:32px;border:none;background:var(--accent-light);color:var(--accent);font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.bc-step.minus{background:var(--red-light);color:var(--red)}
+.bc-step:hover:not(:disabled){filter:brightness(.95)}
+.bc-step:disabled{opacity:.4;cursor:not-allowed}
 
 /* 🔴 **زرار الاستبعاد ✕ — بيشطب الصنف، مابيشيلوش من العرض** (v1.16.0 ·
    قرار أحمد 08-09-2026). لحد v1.15.0 كان بيحذف الصف من الجدول خالص.
@@ -768,7 +774,7 @@ a.bc-sku-link:hover{border-bottom-color:var(--accent)}
                 اللي فوق هو الـ SKU، والرقم اللي جوّه الخطوط هو الـ Barcode —
                 الاتنين مختلفين، وعكسهم بيخلّي السكانر يقرا رقم مالوش وجود.</li>
             <li>🔴 <b>صنف بلا باركود مابيتطبعش</b> — خانة النسخ بتتقفل على صفر
-                و«⚠️ مفيش Barcode» بيتكتب تحت الـ SKU. عمود الـ Barcode نفسه
+                و«⚠️ لا يوجد باركود في هذا المقاس» بيتكتب تحت الـ SKU. عمود الـ Barcode نفسه
                 اتشال في v1.15.0، بس <b>غيابه فضل بيتقال</b> — ده اللي بيقول
                 إن الصنف ده مش هيتطبع خالص. الحل على شوبيفاي مش هنا.</li>
             <li>🔴 <b>سطر رقم الأوردر اتشال من الملصق (v1.15.0).</b> الثمن:
@@ -834,7 +840,16 @@ a.bc-sku-link:hover{border-bottom-color:var(--accent)}
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.38.2</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.117.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>باركود SKU: عدد الطباعة بقى بزرارين − (أحمر) و+ (أزرق)، والصنف اللي المتاح منه صفر بيتضاف بعدد طباعة صفر، ورسالة «لا يوجد باركود في هذا المقاس».</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.38.2</span>
           <span class="cl-ver-date">13-10-2026</span>
         </div>
         <ul class="cl-items">
@@ -1437,12 +1452,9 @@ async function bcAddSkuTerm(term) {
 //       («عدد النسخ الافتراضي = كمية البند»). قاعدة تانية هنا كانت هتخلّي
 //       صف يقول «الكمية ٤ · الطباعة ١» جنب صف أوردر بيقول «٢ · ٢»،
 //       والموظف يقراها **باج مش قرار**.
-//    🔴 **الاستثناء الوحيد: صفر أو غير معروف → عدد الطباعة `1`.** الحالة
-//       اللي المدخل ده اتعمل عشانها أصلاً هي **باركود-SKU ضاع من على قطعة
-//       راجعة**، ومخزونها بيبقى صفر غالبًا. صفر في خانة الطباعة معناه إن
-//       الصف **مش هيتطبع خالص** — يعني الموظف بيدوّر على الصنف، يلاقيه،
-//       ويطلع بورق فاضي. وعمود «الكمية» بيفضل بيقول **الرقم الحقيقي**
-//       (صفر أو `—`)، فمفيش رقم بيكدب.
+//    🔴 **المتاح صفر (أو سالب) → عدد الطباعة `0`** (v1.117.0 · قرار أحمد)
+//       — الموظف بيزوّده بزرار `+` لو محتاج يطبع (ملصق ضاع من قطعة راجعة).
+//       **غير معروف (`null`) → `1`**: «مش معروف» ≠ «صفر».
 // ⚠️ **بترجّع `true/false`** — `bcAcAddSelected` بتعدّ اللي اتضاف فعلاً
 //    عشان التوست يقول رقم صحيح.
 function bcAddSkuVariant(v, opts = {}) {
@@ -1461,7 +1473,7 @@ function bcAddSkuVariant(v, opts = {}) {
     return false;
   }
   const avail  = (typeof v.available === 'number') ? v.available : null;
-  const copies = (avail && avail > 0) ? avail : 1;
+  const copies = avail === null ? 1 : Math.max(0, avail);
   // المجموعة بتطلع أول القايمة، والصنف الجديد أول صف فيها — §NEWEST-FIRST.
   const g = bcOrders[bcBumpToTop(bcSkuGroup(true))];
   g.rows.unshift({
@@ -1562,7 +1574,7 @@ function bcAcOpen(term, list, res = {}) {
                 : '<div class="bc-thumb-ph"></div>'}
       <span class="bc-pick-main">
         <span class="bc-pick-sku">${esc(v.sku || '—')}</span>
-        ${ok ? '' : '<span class="bc-pick-sub">⚠️ مفيش Barcode — مش هيتطبع</span>'}
+        ${ok ? '' : '<span class="bc-pick-sub">⚠️ لا يوجد باركود في هذا المقاس</span>'}
       </span>
       ${bcSizeBox(v)}
       ${bcAvailText(v.available)}
@@ -1857,13 +1869,15 @@ function bcRenderBody() {
                          class="bc-thumb" src="${esc(r.image)}" alt="" loading="lazy"></button>`
               : '<div class="bc-thumb-ph"></div>'}</td>
         <td class="bc-sku">${bcSkuCell(r)}${
-              r.barcode ? '' : '<span class="bc-nobar">⚠️ مفيش Barcode — مش هيتطبع</span>'}</td>
+              r.barcode ? '' : '<span class="bc-nobar">⚠️ لا يوجد باركود في هذا المقاس</span>'}</td>
         <td class="bc-qty-num">${bcQtyText(r.quantity)}</td>
         <td><span class="bc-qty-cell">
-              <input type="number" class="bc-qty" min="0" max="99" value="${r.copies}"
+              <span class="bc-stepper"><button type="button" class="bc-step minus" onclick="bcStepQty(${oi},${ri},-1)"
+                     ${(r.barcode && !r.excluded) ? '' : 'disabled'} aria-label="نقّص">−</button><input type="number" class="bc-qty" min="0" max="99" value="${r.copies}"
                      id="bcQty_${oi}_${ri}" onchange="bcOnQty(${oi},${ri})"
                      ${(r.barcode && !r.excluded) ? '' : 'disabled'}
-                     aria-label="عدد نسخ الطباعة">
+                     aria-label="عدد نسخ الطباعة"><button type="button" class="bc-step" onclick="bcStepQty(${oi},${ri},1)"
+                     ${(r.barcode && !r.excluded) ? '' : 'disabled'} aria-label="زوّد">+</button></span>
               <button class="bc-row-x${r.excluded ? ' is-back' : ''}"
                       onclick="bcToggleRow(${oi},${ri})"
                       aria-label="${r.excluded ? 'رجّع' : 'استبعد'} ${esc(r.sku || 'الصنف')} ${r.excluded ? 'للدفعة' : 'من الدفعة'}"
@@ -1931,6 +1945,15 @@ function bcOnQty(oi, ri) {
   el.value = v;
   row.copies = (row.barcode && !row.excluded) ? v : 0;
   bcRenderActions();
+}
+
+// ⚠️ بيعدّي على `bcOnQty` — مصدر واحد للحدود (0–99). ومن غير فوكس على
+//    مربع الإدخال (نفس سبب `bcToggleRow`).
+function bcStepQty(oi, ri, d) {
+  const el = document.getElementById(`bcQty_${oi}_${ri}`);
+  if (!el || el.disabled) return;
+  el.value = (parseInt(el.value, 10) || 0) + d;
+  bcOnQty(oi, ri);
 }
 
 // ⚠️ **«نسخة لكل صنف» و«بالكمية» اتشالوا في v1.15.0** (قرار أحمد
