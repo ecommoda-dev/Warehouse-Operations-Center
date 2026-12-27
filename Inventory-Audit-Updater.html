@@ -309,9 +309,9 @@ td.centered{text-align:center;}
 .adjust-current-val{font-size:24px;font-weight:700;color:var(--amber-dark);font-variant-numeric:tabular-nums;line-height:1.1;}
 .delta-wrap{display:flex;align-items:center;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);overflow:hidden;}
 .delta-wrap:focus-within{border-color:var(--accent);}
-.delta-btn{width:40px;height:42px;border:none;background:var(--surface-2);font-size:20px;font-weight:600;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;}
-.delta-btn:hover{background:var(--accent-light);color:var(--accent);}
-.delta-btn.minus:hover{background:var(--red-light);color:var(--red);}
+.delta-btn{width:40px;height:42px;border:none;background:var(--accent-light);font-size:20px;font-weight:600;color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.delta-btn.minus{background:var(--red-light);color:var(--red);}
+.delta-btn:hover{filter:brightness(.95);}
 #deltaInput{width:80px;border:none;outline:none;padding:8px 6px;font-family:var(--font-mono);font-size:18px;font-weight:700;color:var(--text-primary);text-align:center;background:transparent;}
 .preview-new{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;}
 .preview-new.positive{color:var(--green);}.preview-new.negative{color:var(--red);}.preview-new.zero{color:var(--text-muted);}
@@ -773,9 +773,9 @@ col.hl{background:var(--accent-light);}
 .color-head{border-radius:var(--radius) var(--radius) 0 0;}
 .color-stepper{display:inline-flex;align-items:stretch;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);overflow:hidden;background:var(--surface);direction:ltr;}
 .color-stepper .color-count{border:none;border-radius:0;width:56px;box-shadow:none;}
-.color-step{width:32px;border:none;background:var(--surface-2);font-size:18px;font-weight:700;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
-.color-step:hover:not(:disabled){background:var(--accent-light);color:var(--accent);}
-.color-step.minus:hover:not(:disabled){background:var(--red-light);color:var(--red);}
+.color-step{width:32px;border:none;background:var(--accent-light);font-size:18px;font-weight:700;color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.color-step.minus{background:var(--red-light);color:var(--red);}
+.color-step:hover:not(:disabled){filter:brightness(.95);}
 .color-step:disabled{opacity:.4;cursor:not-allowed;}
 .dropdown-item .status-badge{flex-shrink:0;font-size:14px;font-weight:800;padding:6px 16px;}
 .sug-qty{display:flex;gap:6px;margin-inline-start:auto;flex-shrink:0;}
@@ -1406,7 +1406,16 @@ img.cf-img{cursor:zoom-in;}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.102.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.117.0</span>
+          <span class="cl-ver-date">27-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>جرد المخزون: زرار + أزرق و− أحمر على طول، مش عند مرور الماوس بس.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.102.0</span>
           <span class="cl-ver-date">10-12-2026</span>
         </div>
         <ul class="cl-items">
