@@ -350,13 +350,13 @@ console.log('\n⑦ تاب السجل — فلتر الموظف بيتملّى م
   await page.waitForSelector('#mainTabLog');
   is(!calls.some(c => c.action === 'get_employees'), 'قبل فتح السجل: صفر get_employees');
   await page.click('#mainTabLog');
-  await page.waitForSelector('#logBody tr td', { timeout: 5000 });
+  await page.waitForSelector('[data-et-id="audit-log"] tbody tr:not(.et-state) td', { timeout: 5000 });
   await wait(400);
   is(calls.some(c => c.action === 'get_logs') && calls.some(c => c.action === 'get_logs_count'), 'اتنادى get_logs و get_logs_count');
   is(calls.some(c => c.action === 'get_employees'), 'اتنادى get_employees لفلتر الموظف');
-  const emp = await page.evaluate(() => LOG_OPTS.emp.map(o => o.t));
-  is(emp.length === 2 && emp.includes('Abo Selim'), 'LOG_OPTS.emp اتملّت بأسماء العرض', emp.join(','));
-  is(await page.locator('#logBody tr').count() === LOG_ROWS.length, 'صفوف السجل == اللي رجع');
+  const emp = await page.evaluate(() => EcoTable.instances.find(t => t.id === 'audit-log').items('emp').map(o => o.label));
+  is(emp.length === 2 && emp.includes('Abo Selim'), 'فلتر الموظف (EcoTable) اتملّى بأسماء العرض', emp.join(','));
+  is(await page.locator('[data-et-id="audit-log"] tbody tr').count() === LOG_ROWS.length, 'صفوف السجل == اللي رجع');
   is(await page.locator('#mainTabLog.active').count() === 1, 'تاب السجل active');
   is(errors.length === 0, 'صفر أخطاء', errors.join(' | '));
   await ctx.close();
@@ -491,12 +491,12 @@ console.log('\n⑬ فلاتر الجداول — محرّك واحد بس (v1.76
   await page.waitForSelector('#mainTabPriority');
   await page.click('#mainTabPriority');
   await page.waitForSelector('#priorityBody .priority-row', { timeout: 5000 });
-  // ① مفيش حقن من المكوّن العام (ecoTablesAuto) على الجداول التلاتة اللي ليها محرّكها (§TBL-JS)
-  const r = await page.evaluate(() => Object.fromEntries(['prioTbl', 'bulkTbl', 'logTbl'].map(id => {
+  // ① مفيش حقن من المكوّن العام (ecoTablesAuto) على الجدولين اللي ليهم محرّك الصفحة (§TBL-JS) — السجل على EcoTable من v1.119.0
+  const r = await page.evaluate(() => Object.fromEntries(['prioTbl', 'bulkTbl'].map(id => {
     const t = document.getElementById(id);
     return [id, { notable: t.hasAttribute('data-eco-notable'), eco: t.querySelectorAll('.eco-hf,.eco-rz').length, own: t.querySelectorAll('.th-flt').length }];
   })));
-  for (const id of ['prioTbl', 'bulkTbl', 'logTbl']) {
+  for (const id of ['prioTbl', 'bulkTbl']) {
     is(r[id].notable && r[id].eco === 0, `${id}: مفيش أزرار فلتر من المكوّن العام (eco-hf/eco-rz)`, JSON.stringify(r[id]));
     is(r[id].own > 0, `${id}: فلاتر المحرّك الأصلي موجودة`, JSON.stringify(r[id]));
   }
