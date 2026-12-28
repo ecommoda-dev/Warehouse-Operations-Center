@@ -81,6 +81,14 @@
 
 ## 🧱 تمريرة v1.119.0 — `ecommoda-html-builder` v10.7.0 على `index` · `stats` · التغليف · الطباعة · رفع بوسطة · `shared/` (جولة الواجهات 28-12-2026)
 
+> **باقي صفحات الهب في نفس التمريرة (فروع `-b` و`-c` اتدمجوا هنا):**
+> - سجل العمليات في `Bosta-Orders-Shipped-Scanner` · `Bosta-Orders-Returned-Scanner` · `Package-Transfer-To-Office` · `Package-Transfer-To-Warehouse` · `Order-Item-Remover` · `Order-SKU-Barcode-Printer` · `Inventory-Audit-Updater`، و«الديفوهات المسجّلة» + السجل في `Defect-Products` → `EcoTable` v1.0.0 (`server`) بنفس باراميترات `get_logs*` بالحرف وترتيب بمفاتيح `LOG_SORT_COLUMNS`. صفر Worker · صفر `min` · صفر قيمة D1.
+> - حدود رقم التتبّع في سكانرَي الشحن والمرتجع بقت 7–15 من `ecommoda-constants` §3 (كانت 8–13 بلا مصدر). حارس الباركود الملزوق (>15 رقم) اتنسخ لصفحة المكتب.
+> - لينك المقاس في Defect و Inventory بقى من `shopifyVariantUrl` بس (#20). `Order-Item-Remover` و`Defect-Products` و`Bosta-Orders-Returned-Scanner` و`Package-Transfer-To-Warehouse` مابقوش بيحمّلوا `shared/srv-filters.*` (لسه في `index.html`).
+> - `Inventory-Audit-Updater`: click handler بتاع `§TBL-JS` بيتجاهل `.et`/`.et-pop`/`.et-tip`/`.et-tp`. جداول الأولويات والجرد الجماعي لسه على `§TBL-JS` (🟡 — جداول شغل بتكتب مخزون، محتاجة اختبار في متصفح).
+> - 🟡 متساب: جداول التشغيل في السكانرات والمكتب والمخزن (صغيرة وبتاخد فلاتر/عرض من `ecoTablesAuto`) · retrofit مربع الإدخال الموحّد في `Order-SKU-Barcode-Printer` (توأم `Orders-Packing-Checker` — الاتنين مع بعض) · `onBeforeLogout` sync فـ Inventory لسه بـ `window.confirm`.
+> - ⚠️ فحوصات المتصفح اللي بتستهدف السجل القديم اتعدّلت أو محتاجة نقل لـ `checkTables`: `office-check` ⑤ · `scanners-check` ④ · `warehouse-check` ⑤⑦ (لسه على DOM القديم).
+
 > صفر Worker · صفر `min` · صفر قيمة D1 · صفر تغيير في أي payload كتابة (تغليف/مخزون · طباعة/`/track` · رفع).
 
 - 🔴 **`shared/core.js` اتعدّل → لازم يتنسخ بالبايت لـ `Delivery-COD-Operations-Center` و`Management-Center`** (`core-twin-check.sh` أحمر لحد كده): `shopifyVariantUrl` بقت `/products/<pid>?variantId=<vid>` (قاعدة #20 · v10.7.0). بتأثر على صفحات الجرد وحذف منتج وباركود SKU (اتحدّث عليها `audit-check` · `remover-log-check` · `sku-barcode-check`).
