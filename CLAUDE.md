@@ -2015,7 +2015,7 @@ Promote، صفر ترفيع لأي `min`، ومفيش قيمة `tool` جديدة
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-html-builder | **v6.6.0** |
-| ecommoda-worker-builder | **v2.1.0** |
+| ecommoda-worker-builder | **v4.6.1** (`index.js` بس — 28-12-2026) |
 | ecommoda-constants | **v1.10.0** |
 | ecommoda-order-lifecycle | v1.2.0 |
 | shopify-graphql-helper | **v1.1.0** |
@@ -2028,6 +2028,11 @@ Promote، صفر ترفيع لأي `min`، ومفيش قيمة `tool` جديدة
 > والجدول فيها اتحوّل للمعيار الموحّد §Data Tables في التمريرة دي). الخمس صفحات
 > التانية لسه على بصمتها القديمة (بند في المسائل المفتوحة فوق) —
 > **البصمة ادعاء عن الملف، مش عن الريبو**.
+
+> ✅ **28-12-2026 — Worker الدخول v1.1.0 (`worker-builder` v4.6.1):** `check-log-values.mjs` → v3.2 (exit 0 من غير تعديل في
+> `log-values.json`). البنود اتراجعت: حارس `WORKER_SECRET` والطبقة ٥ موجودين · مفيش شوبيفاي (فمفيش OAuth retry ولا
+> `queryCost` ولا سطرين التطبيق/الإصدار في `diag`) · مفيش `get_logs*` ولا `parseInt` ولا endpoint بياخد مصفوفة.
+> نفس التعديل في التوأمين (`Delivery-COD-Operations-Center` · `Management-Center`) و`docs/auth-worker-twin-check.sh` أخضر. `auth.min` في `hub-config.js` لسه `1.0.0` (فحص `>=`).
 
 آخر مطابقة: 25-09-2026 · الهب `v1.35.0`
 `Defect-Products.html` (v1.70.0): html-builder **v8.6.0** · constants **v4.4.0** — 02-11-2026
@@ -2056,6 +2061,8 @@ v3.5.0 وv3.6.0)** ·
 مراجعة `print`/`pack`/`remove`/`stats` على html-builder v6.6.0
 
 ---
+
+آخر تحديث: 28-12-2026 — Worker الدخول v1.1.0 (مراجعة `ecommoda-worker-builder` لحد v4.6.1 + `check-log-values.mjs` → v3.2 في الهبّات التلاتة · صفر تغيير منطق ولا endpoint · الهب `v1.118.0` ما اتغيّرش — التفاصيل في قسم «بصمة المهارات»)
 
 آخر تحديث: 26-12-2026 — v1.116.0 (🎨 «طبعت بنجاح؟» · «طبعت تمام» أخضر · «إعادة الطباعة» برتقالي)
 

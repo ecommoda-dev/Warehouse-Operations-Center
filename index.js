@@ -12,7 +12,7 @@ const HUB_CONFIG = {
   TOOL_NAME:      'warehouse_ops_center',      // قيمة `tool` في D1 — دخول/خروج بس
   SECRET_GROUP:   'warehouse_ops',     // مجموعة سر WORKER_SECRET
   PEERS_NOTE:     'باقي الثمانية Workers',     // نص بصمة السر في `diag`
-  WORKER_VERSION: '1.0.2',
+  WORKER_VERSION: '1.1.0',
 };
 // §HUB-CONFIG-END
 // ══════════════════════════════════════════════════════════════
@@ -22,7 +22,10 @@ const HUB_CONFIG = {
 // Worker الدخول لمركز العمليات (انظر `HUB_CONFIG` فوق) — EcomModa
 // Tool:   **الدخول والخروج وبس**
 //
-// skills: worker-builder v3.7.1 · constants v1.10.0 · html-builder v6.6.0
+// skills: worker-builder v4.6.1 · constants v1.10.0 · html-builder v6.6.0
+//
+// v1.1.0 (28-12-2026) — مراجعة `worker-builder` لحد v4.6.1 + `check-log-values.mjs` → v3.2. صفر تغيير منطق:
+//   حارس `WORKER_SECRET` والطبقة ٥ موجودين؛ مفيش شوبيفاي ولا `get_logs*` ولا endpoint بياخد مصفوفة.
 //
 // 🔴 **الملف ده نسختين متطابقتين خارج كتلة `HUB_CONFIG`** — واحدة في كل ريبو
 //    (`Warehouse-Operations-Center` · `Delivery-COD-Operations-Center`)،
