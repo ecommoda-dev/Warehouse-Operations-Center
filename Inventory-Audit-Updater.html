@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v9.1.1 · order-lifecycle v1.11.1 · worker-builder v3.8.0 · constants v3.1.0 — 26-11-2026 -->
+<!-- skills: html-builder v10.7.0 · order-lifecycle v1.11.1 · worker-builder v3.8.0 · constants v3.1.0 — 28-12-2026 -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>جرد المخزون — مركز عمليات المخزن</title>
@@ -416,7 +416,7 @@ td.centered{text-align:center;}
    ══════════════════════════════════════════════════════════════ */
 /* ⚠️ ممنوع overflow:hidden هنا — بيقص قوايم الفلاتر المنسدلة */
 .unified-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
-.section-divider{height:1px;background:var(--border);margin:0;}
+
 
 /* ─── مربع بحث نصي — بيتلوّن بمجرد وجود نص (Standards #13) ─── */
 
@@ -463,11 +463,11 @@ td.centered{text-align:center;}
 .col-num{font-variant-numeric:tabular-nums;direction:ltr;text-align:center;font-weight:700;}
 
 /* ─── الصفحات ─── */
-.pagination-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;flex-wrap:wrap;}
-.page-info{font-size:13px;color:var(--text-secondary);font-family:var(--font-mono);padding:0 8px;font-variant-numeric:tabular-nums;}
-.page-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);color:var(--text-primary);transition:background .15s,border-color .15s;}
-.page-btn:hover:not(:disabled){background:var(--accent-light);border-color:var(--accent-border);color:var(--accent);}
-.page-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+
+
+
+
 
 /* ═══════════════════════════════════════════════════════════
    §BULK-CSS — الجرد الجماعي (v6.0.0)
@@ -929,6 +929,8 @@ img.cf-img{cursor:zoom-in;}
 #colorTbl tbody tr.is-done td:nth-child(1),#colorTbl tbody tr.is-done td:nth-child(2){background:var(--green-light);}
 #colorTbl thead th:nth-child(1),#colorTbl thead th:nth-child(2){z-index:30;background:var(--surface-2);}
 </style>
+  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
+  <script src="shared/table.js?v=1.0.0"></script>
 </head>
 <body>
 <div class="container">
@@ -1349,42 +1351,7 @@ img.cf-img{cursor:zoom-in;}
 
 <!-- §LOG -->
 <div id="logTabContent" style="display:none;">
-  <div class="unified-section">
-
-    <!-- ─── §LOG::results — الفلاتر في رأس العمود (data-table-standard.md) ─── -->
-    <div class="tbl-bar" data-tbar="log">
-      <div class="tbl-bar-right">
-        <span class="tbl-toggle open" id="logTog">▲</span>
-        <div class="results-wrap"><span class="results-label">النتائج:</span><span class="results-count" id="logResultsCount">—</span></div>
-      </div>
-      <div class="tbl-bar-left">
-        <button class="log-refresh-btn" onclick="event.stopPropagation();fetchLog()">↺ تحديث</button>
-        <button class="log-export-btn" id="logExportBtn" onclick="event.stopPropagation();exportLogXLSX()">⬇ تصدير المعروض .xlsx</button>
-        <button class="clear-btn inactive" type="button" data-clearall="log">✕ مسح كل الفلاتر</button>
-      </div>
-    </div>
-
-    <!-- Standards #12/#23: سطر chips لكل فلتر، واسم الفلتر مرة واحدة في أوله -->
-    <div class="chips-zone pad" id="chipsZone"></div>
-
-    <div id="logExportWarn" class="export-warn" style="display:none;"></div>
-
-    <div class="tbl-body-wrap" id="logTableZone"><div>
-      <div class="tbl-scroll">
-        <table class="data-table auto measuring" id="logTbl" data-eco-notable>
-          <colgroup id="logCg"></colgroup>
-          <thead><tr id="logHeadRow"></tr></thead>
-          <tbody id="logBody"><tr><td colspan="12"><div class="log-empty">جاري التحميل...</div></td></tr></tbody>
-        </table>
-      </div>
-      <div class="pagination-row" id="paginationRow" style="display:none;">
-        <button class="page-btn" id="btnPrevPage" onclick="goPage(-1)">→ السابق</button>
-        <span class="page-info" id="pageInfo"></span>
-        <button class="page-btn" id="btnNextPage" onclick="goPage(1)">التالي ←</button>
-      </div>
-    </div></div>
-
-  </div>
+  <div id="logMount"></div>
 </div>
 </div>
 
@@ -1438,7 +1405,17 @@ img.cf-img{cursor:zoom-in;}
       <!-- 🔴 `#clLatestVerBadge` هو اللي `renderVersionUI()` بتحدّثه — مصدر واحد للنسخة. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.118.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.119.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🧩 تاب «سجل العمليات» على <b>محرّك الجدول الموحّد</b> — نفس الفلاتر في رأس العمود ونفس الترتيب من السيرفر، وبانر «التصدير اتقص» بقى جوّه الجدول. الجرد نفسه وأي كتابة على المخزون ما اتلمسوش.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>لينك الـ SKU في نافذة «الباركودات المتكررة» من الدالة الموحّدة في الهب.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.118.0</span>
           <span class="cl-ver-date">27-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -1860,7 +1837,7 @@ img.cf-img{cursor:zoom-in;}
             <li><code>§PRIORITY-JS</code> — إعداد جدول الأولويات (<code>PRIO_T</code>) · <code>applyPriorityFilters</code> · <code>sortPriorityRows</code></li>
             <li><code>§PROD-JS</code> — «أولويات المنتجات»: إعداد الجدول (<code>PROD_T</code>) · <code>prodBuildGroups</code> (تجميع بـ<code>productId</code>) · <code>applyProdFilters</code> · <code>prodAfterColor</code> (تحديث الطابور + «التالي»)</li>
             <li><code>§TBL-JS</code> — محرّك الجدول الموحّد: <code>tblReg</code> · <code>tblOpenPop</code> · <code>tblRefresh</code> · <code>tblEnsureW</code> (فلاتر رأس العمود + عرض الأعمدة)</li>
-            <li><code>§LOG-JS</code> — <code>logParams</code> · <code>fetchLog</code> · <code>renderLogTable</code> · <code>LOG_T</code> · <code>exportLogXLSX</code></li>
+            <li><code>§LOG-JS</code> — سجل العمليات على محرّك الجدول <code>EcoTable</code> (<code>shared/table.js</code> · <code>mode:'server'</code>): <code>logTable</code> · <code>fetchLog</code> · <code>exportLogXLSX</code> — الفلاتر والترتيب والصفحات والعدّ من السيرفر</li>
           </ul>
 
           <h4>الـ Workers اللي الصفحة دي بتناديهم</h4>
@@ -1873,7 +1850,7 @@ img.cf-img{cursor:zoom-in;}
             <li><code>TOOL_VERSION</code> (الـ shell) — نسخة <b>الهب كله</b>، مصدر واحد لكل الصفحات</li>
             <li><code>ECO_WORKERS.audit.min</code> (الـ shell) — أقل نسخة Worker مقبولة. <b>مالهاش أي علاقة بـ <code>TOOL_VERSION</code></b></li>
             <li><code>currentEmployee</code> — { username, displayName } جاي من <code>sessionStorage</code> عبر <code>requireSession()</code></li>
-            <li><code>LOG_PAGE_SIZE = 100</code> · <code>LOG_T</code> / <code>BULK_T</code> / <code>PRIO_T</code> — إعداد وحالة فلاتر كل جدول (قيم · بحث · تاريخ) لمحرّك <code>§TBL-JS</code></li>
+            <li><code>LOG_PAGE_SIZE = 100</code> · <code>logTable</code> (سجل العمليات على <code>EcoTable</code>) · <code>BULK_T</code> / <code>PRIO_T</code> / <code>PROD_T</code> — إعداد وحالة فلاتر الجداول التانية لمحرّك الصفحة <code>§TBL-JS</code></li>
             <li><code>bulkIndex</code> · <code>bulkScans</code> · <code>bulkLive</code> · <code>bulkDone</code> — حالة الجلسة الجماعية، كلها في الذاكرة بس</li>
             <li><code>bulkCaps</code> — السقوف <b>بتيجي من الـ Worker</b> (<code>chunkHint</code>/<code>maxBatch</code>/<code>compareChunkHint</code>...) عشان مايبقاش فيه مصدرين بيتعتّقوا</li>
             <li><code>bulkComparedAt</code> · <code>BULK_COMPARE_STALE_MS</code> — لحظة آخر مقارنة وعتبة التنبيه</li>
@@ -1890,7 +1867,7 @@ img.cf-img{cursor:zoom-in;}
             <li><b>الخروج:</b> من زرار الاسم في الهيدر، وممنوع أثناء تنفيذ دفعة جماعية. لو جلسة الجرد الجماعي فيها مسحات ما اتنفّذتش، الخروج وقفل التاب بيسألوك الأول (و«🏠 الرئيسية» كمان). <b>مفيش خروج تلقائي بالوقت</b> في الهب — الجلسة بتموت بقفل التاب أو بالخروج بس. النسخة المستقلة كانت بتخرّج بعد 60 دقيقة بدون نشاط، والجزء ده اتشال مع شاشة الدخول.</li>
             <li><b>الجرد والوقت:</b> التوقيت محسوب بـ <code>Intl</code> على <code>Africa/Cairo</code> — مفيش إزاحة ثابتة، فنهاية التوقيت الصيفي مش محتاجة أي تدخل.</li>
             <li><b>فلتر التاريخ</b> بيقارن <code>timestamp</code> المخزّن (UTC) والعرض بالقاهرة — فرق الساعتين/التلاتة ممكن يحط عملية بعد ٩ مساءً في يوم UTC اللي بعده.</li>
-            <li><b>فلاتر السجل كلها server-side</b> — العدّ والصفحات والتصدير من نفس <code>logParams()</code>، فالرقم المعروض هو رقم القاعدة مش رقم الصفحة.</li>
+            <li><b>فلاتر السجل كلها server-side</b> — العدّ والصفحات والتصدير من نفس <code>logTable.params()</code> (محرّك <code>EcoTable</code>)، فالرقم المعروض هو رقم القاعدة مش رقم الصفحة.</li>
             <li><b>التصدير بيقص عند 2000 صف</b> (<code>cap</code> من الـ Worker) — والبانر الأصفر بيقول الرقمين لو حصل.</li>
             <li><b>P0–P6</b> محسوبة من <code>available</code> و<code>committed</code> في الواجهة، والعتبة الزمنية للجرد قابلة للتغيير من التاب.</li>
             <li><b>الصفوف الأقدم من v5.0.0</b> مالهاش <code>extra.result</code> — بتتعرض «—» مش «✓»، لأننا فعليًا مش عارفين.</li>
@@ -2019,8 +1996,7 @@ function onSettingsSaved() {
 async function loadLogEmployees() {
   try {
     const data = await apiGet('get_employees');
-    LOG_OPTS.emp = (data.employees || []).map(e => ({ v: e.username, t: e.display_name || e.username }));
-    tblRefresh(LOG_T);
+    logTable.setItems('emp', (data.employees || []).map(e => ({ value: e.username, label: e.display_name || e.username })));
   } catch { /* السجل شغّال من غير الفلتر */ }
 }
 
@@ -2061,7 +2037,7 @@ function switchMainTab(tab){
     document.getElementById(MAIN_TAB_BTN[t]).classList.toggle('active', t === tab);
   });
   try { sessionStorage.setItem(MAIN_TAB_KEY, tab); } catch {}
-  if (tab === 'log' && !logLoaded) { logLoaded = true; initLogFilters(); fetchLog(); }
+  if (tab === 'log' && !logLoaded) { logLoaded = true; loadLogEmployees(); fetchLog(); }
   if ((tab === 'priority' || tab === 'prod') && priorityData === null) loadPriorityData();
   if (tab === 'bulk' && !bulkIndex && !isUpdatingBulk) openBulkStartPrompt();
   if (tab === 'audit' && window.matchMedia && matchMedia('(pointer:fine)').matches) setTimeout(() => entryInput.focus(), 0);
@@ -3313,15 +3289,13 @@ function officeColorNotes(rows) {   // لـ renderColorNotices — الدخول 
   return out;
 }
 // ══════════════════════════════════════════════════════
-// §LOG-JS — Log Filter Model v2 (كل الفلترة والعدّ والترتيب server-side)
+// §LOG-JS — Log Filter Model v2 (كل الفلترة والعدّ والترتيب server-side) — على `EcoTable` من v1.119.0
 // ══════════════════════════════════════════════════════
 // ⛔ الفلترة في المتصفح على صفحات جاية من السيرفر بتعطل في السكوت:
 //    صف "النتائج" بيعدّ الصفحة مش القاعدة · الصفحة التانية بتيجي بلا فلترة ·
 //    والتصدير بينزّل غير المفلتر. كله من غير أي رسالة.
 const LOG_PAGE_SIZE = 100;
-let logLoaded = false, logCurrentPage = 1, logTotalCount = 0;
-let logSortBy = null, logSortDir = null;   // null = ترتيب السيرفر الافتراضي (الأحدث أولًا)
-let logRows = [];
+let logLoaded = false;
 
 // ══════════════════════════════════════════════════════
 // §TBL-JS — محرّك الجدول الموحّد (data-table-standard.md · القسم 2–9ب)
@@ -3501,6 +3475,9 @@ document.addEventListener('click', (e) => {
   const t = e.target;
   // 🔴 الهدف اللي اتشال من الـ DOM بإعادة رسم القائمة: مفيش قرار قفل (من غيره القائمة بتتقفل بعد أول اختيار)
   if (!document.contains(t)) return;
+  // 🔴 سجل العمليات على محرّك `EcoTable` (v1.119.0) بنفس أسماء الـ data (data-flt · data-sort · data-rm · data-clearall)
+  //    — أحداثه بتاعته، ومحرّك الصفحة ده مايلمسهاش (من غيره ضغطة قمع السجل بترمي TypeError).
+  if (t.closest('.et, .et-pop, .et-tip, .et-tp')) { if (tPop) tblClosePop(); return; }
   const trg = t.closest('[data-flt]');
   if (trg){ e.stopPropagation(); tblOpenPop(TBL[trg.dataset.tb], trg.dataset.flt, trg); return; }
   if (tPop && tPop.contains(t)){ tblPopAction(t); return; }
@@ -3753,115 +3730,17 @@ const PROD_T = {
 };
 tblReg(PROD_T);
 
-// ─── §LOG-JS::filters — الحالة جوّه LOG_T (أسفل) والقوائم في رأس العمود ───
-// مصدر **واحد** لباراميترات الفلاتر — بتستخدمه التلات نداءات، فمفيش endpoint
-// بيفلتر بشكل مختلف عن اللي جنبه.
-function logParams(){
-  const p = {}, m = LOG_T.ms, q = LOG_T.q, d = LOG_T.date;
-  if (m.emp.size)  p.employees   = [...m.emp].join(',');
-  if (m.type.size) p.types       = [...m.type].join(',');
-  if (m.dir.size)  p.deltaDirs   = [...m.dir].join(',');
-  if (m.cnt.size)  p.auditCounts = [...m.cnt].join(',');
-  if (q.search.trim()) p.search      = q.search.trim();
-  if (q.notes.trim())  p.searchNotes = q.notes.trim();
-  if (d.from) p.dateFrom = d.from;
-  if (d.to)   p.dateTo   = d.to;
-  return p;
-}
-function clearExportWarn(){
-  const w = document.getElementById('logExportWarn');
-  if (w) { w.style.display = 'none'; w.innerHTML = ''; }
-}
-function onLogFilterChange(){ logCurrentPage = 1; clearExportWarn(); fetchLog(); }
-
+// ─── §LOG-JS::table — سجل العمليات على محرّك الجدول `EcoTable` (shared/table.js · mode:'server' · v1.119.0) ───
+// 🔴 الفلترة والترتيب والصفحات والعدّ من السيرفر — نفس باراميترات `logParamsFrom` في الـ Worker بالحرف
+//    (employees · types · deltaDirs · auditCounts · search · searchNotes · dateFrom/dateTo)، و`sort` = `LOG_SORT_COLUMNS`.
+//    العرض والعدّ والتصدير التلاتة من `logTable.params()` — مصدر واحد.
+// ⚠️ فلتر التاريخ: الـ Worker بيقارن بيوم UTC (`substr(timestamp,1,10)`) — فرق ساعتين/تلاتة حوالين نص الليل،
+//    مكتوب في الـ Worker وموجود من قبل المحرّك (ما اتغيّرش).
 const LOG_OPTS = {
-  emp:  [],
-  type: [{ v:'ok', t:'مظبوط' }, { v:'adjustment', t:'تعديل كمية' }],
-  dir:  [{ v:'pos', t:'زيادة ↑' }, { v:'neg', t:'نقصان ↓' }, { v:'zero', t:'بدون تغيير' }],
-  cnt:  [...Array.from({length:10}, (_, i) => ({ v:String(i + 1), t:`${i + 1} مرة` })), { v:'10+', t:'أكثر من 10' }],
+  type: [{ value:'ok', label:'مظبوط' }, { value:'adjustment', label:'تعديل كمية' }],
+  dir:  [{ value:'pos', label:'زيادة ↑' }, { value:'neg', label:'نقصان ↓' }, { value:'zero', label:'بدون تغيير' }],
+  cnt:  [...Array.from({length:10}, (_, i) => ({ value:String(i + 1), label:`${i + 1} مرة` })), { value:'10+', label:'أكثر من 10' }],
 };
-// مفيش فترة افتراضية في الجداول التشغيلية — الحالة المحايدة = بلا فلتر تاريخ، وأي فترة (حتى «اليوم») فلتر مفعّل
-const LOG_PRESETS = { today:'اليوم', yesterday:'أمس', last7:'آخر 7 أيام', last30:'آخر 30 يوم', thisMonth:'الشهر الحالي', thisYear:'العام الحالي' };
-function logPresetRange(preset){
-  const now = new Date(), cd = cairoDateStr(now);
-  const [Y, M] = cd.split('-').map(Number);
-  const shift = (days) => cairoDateStr(new Date(now.getTime() - days * 86400000));
-  let from = cd, to = cd;
-  if (preset === 'yesterday') { from = to = shift(1); }
-  else if (preset === 'last7')  { from = shift(6); }
-  else if (preset === 'last30') { from = shift(29); }
-  else if (preset === 'thisMonth') { from = `${Y}-${String(M).padStart(2,'0')}-01`; }
-  else if (preset === 'thisYear')  { from = `${Y}-01-01`; }
-  return { from, to };
-}
-
-function initLogFilters(){
-  tblRefresh(LOG_T);
-  loadLogEmployees();          // فلتر الموظف — من Worker الأداة، وفشله مايوقّفش السجل
-}
-
-// ─── §LOG-JS::table ───
-const LOG_COLS = [
-  { k:'date',         l:'التاريخ',         flt:'date' },
-  { k:'time',         l:'الوقت' },
-  { k:'employee',     l:'الموظف',          flt:'emp' },
-  { k:'sku',          l:'SKU',             flt:'search' },
-  { k:'type',         l:'نوع العملية',     flt:'type' },
-  { k:'valueBefore',  l:'قبل' },
-  { k:'valueAfter',   l:'بعد' },
-  { k:'delta',        l:'التغيير',         flt:'dir' },
-  { k:'cnt',          l:'عدد مرات الجرد',  flt:'cnt',   sort:false },
-  { k:'result',       l:'النتيجة',         sort:false },
-  { k:'notes',        l:'الملاحظات',       flt:'notes', sort:false },
-];
-const LOG_T = {
-  id:'log', tblId:'logTbl', cgId:'logCg', headId:'logHeadRow', chipsId:'chipsZone', zoneId:'logTableZone', togId:'logTog',
-  lsKey:'stockaudit_col_widths_log_v2',          // ⚠️ ارفع _v2 → _v3 لو الأعمدة اتغيّرت
-  cols: LOG_COLS,
-  FL: { emp:'الموظف', type:'نوع العملية', dir:'اتجاه التعديل', cnt:'عدد مرات الجرد',
-        search:'بحث SKU / اسم المنتج', notes:'بحث في الملاحظات', date:'التاريخ' },
-  ms: { emp:new Set(), type:new Set(), dir:new Set(), cnt:new Set() },
-  q:  { search:'', notes:'' },
-  date: { preset:'', from:'', to:'' },
-  presets: LOG_PRESETS,
-  debounce: 400,
-  items: (k) => LOG_OPTS[k],
-  applyPreset: (p) => { const r = logPresetRange(p); LOG_T.date.preset = p; LOG_T.date.from = r.from; LOG_T.date.to = r.to; },
-  // ٣ حالات: تصاعدي → تنازلي → بلا ترتيب. server-side — الترتيب على القاعدة كلها مش على الصفحة
-  sort: () => ({ key: logSortBy, dir: logSortDir }),
-  toggleSort: (key) => {
-    if (logSortBy !== key)         { logSortBy = key; logSortDir = 'asc'; }
-    else if (logSortDir === 'asc') { logSortDir = 'desc'; }
-    else                           { logSortBy = null; logSortDir = null; }
-    tblRefresh(LOG_T); logCurrentPage = 1; fetchLog();      // أي تغيير في الترتيب بيرجّع لصفحة ١
-  },
-  onChange: () => onLogFilterChange(),
-  hasRows: () => logRows.length > 0,
-};
-tblReg(LOG_T);
-
-async function fetchLog(){
-  const body = document.getElementById('logBody');
-  body.innerHTML = `<tr><td colspan="${LOG_COLS.length}"><div class="log-empty"><div class="loading-spinner"></div></div></td></tr>`;
-  const offset = (logCurrentPage - 1) * LOG_PAGE_SIZE;
-  const base   = logParams();
-  try {
-    const [pageData, countData] = await Promise.all([
-      apiGet('get_logs',       { ...base, limit: LOG_PAGE_SIZE, offset, ...(logSortBy ? { sortBy: logSortBy, sortDir: logSortDir } : {}) }),
-      apiGet('get_logs_count', base),
-    ]);
-    logTotalCount = countData.total || 0;
-    logRows = pageData.entries || [];
-    document.getElementById('logResultsCount').textContent = logTotalCount.toLocaleString('en-US');
-    renderLogTable(logRows);
-    renderPagination();
-    tblEnsureW(LOG_T);
-  } catch (e) {
-    body.innerHTML = `<tr><td colspan="${LOG_COLS.length}"><div class="log-empty">⚠️ ${esc(e.message)}</div></td></tr>`;
-    document.getElementById('logResultsCount').textContent = '—';
-    document.getElementById('paginationRow').style.display = 'none';
-  }
-}
 
 // الصفوف الأقدم من v5.0.0 مالهاش extra.result → "—" مش "✓"
 function safeExtra(raw){
@@ -3882,61 +3761,55 @@ function typeCell(e){
   }
   return `<span class="log-type-badge">${esc(t)}</span>`;
 }
-
-function renderLogTable(entries){
-  const body = document.getElementById('logBody');
-  if (!entries.length) {
-    body.innerHTML = `<tr><td colspan="${LOG_COLS.length}"><div class="log-empty">لا توجد نتائج تطابق الفلاتر المحددة</div></td></tr>`;
-    return;
-  }
-  body.innerHTML = entries.map(e => {
-    const x   = safeExtra(e.extra);
-    const res = x.result;
-    const resCell = res
-      ? `<span class="log-res-badge res-${esc(res)}">${esc(resultLabel(res))}</span>`
-      : '<span class="res-none">—</span>';
-    const warn = (x.warnings && x.warnings.length) ? x.warnings.join(' · ') : (x.error || '');
-    const note = [e.notes, warn].filter(Boolean).join(' — ');
-    const cnt  = e.sku_audit_count ?? null;
-    return `<tr>
-      <td>${esc(formatDate(e.timestamp))}</td>
-      <td>${esc(formatTimeOnly(e.timestamp))}</td>
-      <td>${esc((e.employee || '—').replace(/_/g, ' '))}</td>
-      <td>${e.sku ? `<span class="sku-wrap"><span class="log-sku-badge">${esc(e.sku)}</span>${skuCopyBtn(e.sku)}</span>` : '—'}</td>
-      <td>${typeCell(e)}</td>
-      <td class="col-num">${e.value_before ?? '—'}</td>
-      <td class="col-num">${e.value_after ?? '—'}</td>
-      <td class="col-num">${(e.delta ?? 0) !== 0 ? esc(((e.delta > 0 ? '+' : '') + e.delta)) : '—'}</td>
-      <td>${cnt != null ? `<span class="log-count-badge">× ${Number(cnt).toLocaleString('en-US')}</span>` : '—'}</td>
-      <td>${resCell}</td>
-      <td title="${esc(note)}">${esc(note || '—')}</td>
-    </tr>`;
-  }).join('');
+function logNote(e){
+  const x = safeExtra(e.extra);
+  const warn = (x.warnings && x.warnings.length) ? x.warnings.join(' · ') : (x.error || '');
+  return [e.notes, warn].filter(Boolean).join(' — ');
 }
 
-function renderPagination(){
-  const totalPages = Math.max(1, Math.ceil(logTotalCount / LOG_PAGE_SIZE));
-  const row = document.getElementById('paginationRow');
-  row.style.display = logTotalCount > LOG_PAGE_SIZE ? '' : 'none';
-  document.getElementById('pageInfo').textContent =
-    `صفحة ${logCurrentPage.toLocaleString('en-US')} من ${totalPages.toLocaleString('en-US')}`;
-  document.getElementById('btnPrevPage').disabled = logCurrentPage <= 1;
-  document.getElementById('btnNextPage').disabled = logCurrentPage >= totalPages;
-}
-function goPage(dir){
-  const totalPages = Math.max(1, Math.ceil(logTotalCount / LOG_PAGE_SIZE));
-  const next = logCurrentPage + dir;
-  if (next < 1 || next > totalPages) return;
-  logCurrentPage = next; clearExportWarn(); fetchLog();
-}
+const logTable = EcoTable({
+  mount: '#logMount', id: 'audit-log', mode: 'server', pageSize: LOG_PAGE_SIZE, rowKey: r => r.id,
+  emptyText: 'مفيش عمليات مسجّلة',
+  actionsHtml: '<button class="log-refresh-btn" type="button" onclick="fetchLog()">↺ تحديث</button>'
+             + '<button class="log-export-btn" type="button" id="logExportBtn" onclick="exportLogXLSX()">⬇ تصدير المعروض .xlsx</button>',
+  columns: [
+    { key:'date',     label:'التاريخ', type:'date', param:['dateFrom', 'dateTo'], sort:'date', value: e => e.timestamp, html: e => esc(formatDate(e.timestamp)) },
+    { key:'time',     label:'الوقت', sort:'time', html: e => esc(formatTimeOnly(e.timestamp)) },
+    { key:'emp',      label:'الموظف', type:'list', param:'employees', sort:'employee', items: [], value: e => e.employee,
+      html: e => esc((e.employee || '—').replace(/_/g, ' ')) },
+    { key:'sku',      label:'SKU', filterLabel:'بحث SKU / اسم المنتج', type:'text', param:'search', sort:'sku', value: e => e.sku,
+      html: e => e.sku ? `<span class="sku-wrap"><span class="log-sku-badge">${esc(e.sku)}</span>${skuCopyBtn(e.sku)}</span>` : '—' },
+    { key:'type',     label:'نوع العملية', type:'list', param:'types', sort:'type', items: LOG_OPTS.type, html: typeCell },
+    { key:'before',   label:'قبل', sort:'valueBefore', cls:'col-num', html: e => e.value_before ?? '—' },
+    { key:'after',    label:'بعد', sort:'valueAfter', cls:'col-num', html: e => e.value_after ?? '—' },
+    { key:'dir',      label:'التغيير', filterLabel:'اتجاه التعديل', type:'list', param:'deltaDirs', sort:'delta', items: LOG_OPTS.dir, cls:'col-num',
+      value: e => (e.delta ?? 0) > 0 ? 'pos' : (e.delta ?? 0) < 0 ? 'neg' : 'zero',
+      html: e => (e.delta ?? 0) !== 0 ? esc(((e.delta > 0 ? '+' : '') + e.delta)) : '—' },
+    { key:'cnt',      label:'عدد مرات الجرد', type:'list', param:'auditCounts', items: LOG_OPTS.cnt, value: e => e.sku_audit_count == null ? '' : String(e.sku_audit_count),
+      html: e => e.sku_audit_count != null ? `<span class="log-count-badge">× ${Number(e.sku_audit_count).toLocaleString('en-US')}</span>` : '—' },
+    { key:'result',   label:'النتيجة', html: e => { const res = safeExtra(e.extra).result;
+        return res ? `<span class="log-res-badge res-${esc(res)}">${esc(resultLabel(res))}</span>` : '<span class="res-none">—</span>'; } },
+    { key:'notes',    label:'الملاحظات', filterLabel:'بحث في الملاحظات', type:'text', param:'searchNotes', value: e => e.notes,
+      html: e => { const n = logNote(e); return `<span title="${esc(n)}">${esc(n || '—')}</span>`; } },
+  ],
+  onFilterChange: () => logTable.banner(''),
+  async fetch({ params, sort, limit, offset }) {
+    const [pageData, countData] = await Promise.all([
+      apiGet('get_logs',       { ...params, ...sort, limit, offset }),
+      apiGet('get_logs_count', params),
+    ]);
+    return { rows: pageData.entries || [], total: countData.total || 0 };
+  },
+});
+function fetchLog(){ logLoaded = true; logTable.banner(''); logTable.reload(); }
 
 // ─── §LOG-JS::export — التصدير بيقرا get_logs_export والتقصّ **لازم يبان** ───
 async function exportLogXLSX(){
-  clearExportWarn();
+  logTable.banner('');
   const btn = document.getElementById('logExportBtn');
   btn.disabled = true; const old = btn.textContent; btn.textContent = '⏳ جاري التصدير...';
   try {
-    const data    = await apiGet('get_logs_export', logParams());
+    const data    = await apiGet('get_logs_export', logTable.params());
     const entries = data.entries || [];
     if (!entries.length) { showToast('مفيش صفوف مطابقة للفلاتر', 'warning'); return; }
 
@@ -3983,12 +3856,10 @@ async function exportLogXLSX(){
 
     // ⬇️ الحقيقة بتيجي من الـ Worker — ممنوع الواجهة تكتب السقف عندها
     const truncated = data.truncated === true || (data.cap && entries.length >= data.cap);
-    const warnBox = document.getElementById('logExportWarn');
     if (truncated) {
-      warnBox.innerHTML = `⚠️ <b>التصدير اتقص</b> — الملف فيه ${entries.length.toLocaleString('en-US')} صف`
+      logTable.banner(`<div class="export-warn">⚠️ <b>التصدير اتقص</b> — الملف فيه ${entries.length.toLocaleString('en-US')} صف`
         + (data.total != null ? ` من أصل <b>${Number(data.total).toLocaleString('en-US')}</b> مطابقين للفلاتر` : '')
-        + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.`;
-      warnBox.style.display = '';
+        + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.</div>`);
       showToast(`⚠️ التصدير اتقص عند ${entries.length.toLocaleString('en-US')} صف — الملف مش كامل`, 'error', 7000);
     } else {
       showToast(`تم تصدير ${entries.length.toLocaleString('en-US')} عملية ✓`, 'success');
@@ -4805,8 +4676,9 @@ function showBulkDupDetails(){
       const v   = bulkIndex.byId.get(c.variantId) || {};
       const pid = gidTail(v.productId), vid = gidTail(c.variantId);
       if (!c.sku) return '<span class="dup-sku">—</span>';
+      // لينك المقاس من `shopifyVariantUrl` (shared/core.js · قاعدة #20) — مصدر واحد لشكل الرابط في الهب
       const lnk = pid && vid
-        ? `<a class="dup-sku" href="https://admin.shopify.com/store/${SHOP_HANDLE}/products/${esc(pid)}/variants/${esc(vid)}" target="_blank" rel="noopener">${skuHtml(c.sku)}</a>`
+        ? `<a class="dup-sku" href="${esc(shopifyVariantUrl(pid, vid))}" target="_blank" rel="noopener">${skuHtml(c.sku)}</a>`
         : `<span class="dup-sku">${skuHtml(c.sku)}</span>`;
       return `<span class="sku-wrap">${lnk}${skuCopyBtn(c.sku)}</span>`;
     }).join('');
