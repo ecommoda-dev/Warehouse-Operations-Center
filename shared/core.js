@@ -505,8 +505,9 @@ function shopifyOrderUrl(orderId) {
 }
 
 // 🔴 **رابط صفحة المتغيّر في الأدمن مركّب من الاتنين** (v1.17.0):
-//    `/products/<productId>/variants/<variantId>`. `variantId` لوحده
-//    **مايبنيش رابط صالح** — الأدمن بيرد صفحة خطأ، مش بيحوّل للمنتج.
+//    `/products/<productId>?variantId=<variantId>` (قاعدة #20 · html-builder v10.7.0 —
+//    صفحة المقاس بقت جوّه صفحة المنتج؛ الشكل القديم `/variants/<id>` شغّال بالتحويل بس).
+//    `variantId` لوحده **مايبنيش رابط صالح** — الأدمن بيرد صفحة خطأ، مش بيحوّل للمنتج.
 //    عشان كده الدالة بترجّع `null` لو أي واحد فيهم ناقص، والمستدعي بيعرض
 //    نص عادي — نفس منطق `orderLink` تحت بالحرف.
 // ⚠️ **مكانها الـ shell مش الصفحة** — `Order-SKU-Barcode-Printer.html` بتستخدمها في
@@ -514,7 +515,7 @@ function shopifyOrderUrl(orderId) {
 //    نسخة تانية معناها إن شكل الرابط يفترق مع أول تغيير في الأدمن (درس R1).
 function shopifyVariantUrl(productId, variantId) {
   if (!productId || !variantId) return null;
-  return `https://admin.shopify.com/store/${SHOP_HANDLE}/products/${productId}/variants/${variantId}`;
+  return `https://admin.shopify.com/store/${SHOP_HANDLE}/products/${productId}?variantId=${variantId}`;
 }
 // ⚠️ أوردر من غير `id` بيرجع **نص عادي** مش لينك بلا هدف — لينك رايح لـ
 //    `orders/undefined` أسوأ من نص: الموظف بيفتحه ويلاقي صفحة خطأ

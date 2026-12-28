@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v10.6.0 · worker-builder v4.5.0 · order-lifecycle v1.2.0 — 24-12-2026 -->
+<!-- skills: html-builder v10.7.0 (28-12-2026) · worker-builder v4.5.0 · order-lifecycle v1.2.0 — 24-12-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>قسم الطباعة — مركز عمليات المخزن</title>
@@ -303,8 +303,12 @@
 .act-btn.danger { background: var(--red-light); border: 1px solid var(--red-border); color: var(--red); }
 .act-btn.danger:hover { background: var(--red); color: var(--on-accent); }
 
-.tbl-body-wrap { max-height: 4000px; overflow: hidden; transition: max-height .3s ease; border-radius: 0 0 var(--radius) var(--radius); }
-.tbl-body-wrap.collapsed { max-height: 0; }
+/* 🔴 html-builder v8.0.0 (Standards #46): مفيش سقف رقمي — `max-height:4000px` كان بيقص أي صف بعده بصمت.
+   الطي بـ grid `1fr`/`0fr` فالارتفاع `auto` فعليًا. */
+.tbl-body-wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; transition: grid-template-rows .3s ease; border-radius: 0 0 var(--radius) var(--radius); }
+.tbl-body-wrap > * { min-height: 0; min-width: 0; }
+.tbl-body-wrap.collapsed { grid-template-rows: 0fr; overflow: hidden; }
+.tbl-body-wrap.collapsed > * { overflow: hidden; }
 .tbl-scroll { overflow-x: auto; border-radius: 0 0 var(--radius) var(--radius); }
 
 .data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -550,10 +554,10 @@
 .pg-checks { display: flex; flex-direction: column; gap: 5px; }
 .pg-check  { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-/* ── §RESULTS — نتيجة الطباعة: ٣ حالات مش اتنين ── */
+/* ── §RESULTS — نتيجة الطباعة: ٤ حالات مش اتنين (Step 3C · `already` محايد بعدّاد مستقل) ── */
 /* ── نتيجة تسجيل الطباعة — Popup: عدّادات دايمًا، والتفاصيل بس لو فيه تحذير أو فشل ── */
 .result-modal { width: 620px; }
-.trk-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.trk-counts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 .trk-count  { border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); padding: 14px 8px; text-align: center; }
 .trk-count-n { font-size: 28px; font-weight: 800; line-height: 1.15; color: var(--text-muted); }
 .trk-count-l { font-size: 12px; font-weight: 700; color: var(--text-secondary); margin-top: 4px; }
@@ -563,6 +567,8 @@
 .trk-count.on.warn .trk-count-n { color: var(--amber-dark); }
 .trk-count.on.bad  { border-color: var(--red-border);   background: var(--red-light); }
 .trk-count.on.bad  .trk-count-n { color: var(--red-dark); }
+.trk-count.on.neutral { border-color: var(--border-strong); background: var(--surface-2); }
+.trk-count.on.neutral .trk-count-n { color: var(--text-mid); }
 .trk-allok {
   margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-sm);
   background: var(--green-light); border: 1px solid var(--green-border);
@@ -574,11 +580,13 @@
 .result-row.success { border-color: var(--green-border); background: var(--green-light); }
 .result-row.warning { border-color: var(--amber-border); background: var(--amber-light); }
 .result-row.error   { border-color: var(--red-border);   background: var(--red-light);   }
+.result-row.already { border-color: var(--border-strong); background: var(--surface-2); }
 .result-badge { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-left: 8px; }
 .badge-success { background: var(--green); color: var(--on-accent); }
 .badge-warn    { background: var(--amber); color: var(--on-accent); }
 .badge-danger  { background: var(--red);   color: var(--on-accent); }
 .badge-nf      { background: var(--purple); color: var(--on-accent); }
+.badge-neutral { background: var(--neutral-dark); color: var(--on-accent); }
 .log-result .result-badge { margin-left: 0; white-space: nowrap; }
 .log-reason { font-size: 11.5px; font-weight: 600; line-height: 1.7; color: var(--text-secondary); white-space: normal; max-width: 300px; margin: 3px auto 0; }
 .log-kpi-note { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: -8px 0 14px; }
@@ -971,8 +979,8 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
                 <div class="ms-mode-panel" id="msPanel-pCount-range">
                   <div class="ms-range-body">
                     <div class="ms-range-row">
-                      <div class="ms-range-g"><span class="ms-range-lbl">من</span><input type="number" class="ms-range-input" id="msRangeFrom-pCount" oninput="msRangeChanged('pCount')" placeholder="0"></div>
-                      <div class="ms-range-g"><span class="ms-range-lbl">إلى</span><input type="number" class="ms-range-input" id="msRangeTo-pCount" oninput="msRangeChanged('pCount')" placeholder="∞"></div>
+                      <div class="ms-range-g"><span class="ms-range-lbl">من</span><input type="number" class="ms-range-input" id="msRangeFrom-pCount" oninput="msRangeChanged('pCount')"></div>
+                      <div class="ms-range-g"><span class="ms-range-lbl">إلى</span><input type="number" class="ms-range-input" id="msRangeTo-pCount" oninput="msRangeChanged('pCount')"></div>
                     </div>
                     <div class="ms-range-hint">النطاق يُلغي أي قيم مختارة من القائمة تلقائيًا (واحد بس شغال في نفس الوقت).</div>
                     <button class="ms-range-clear" onclick="msRangeClear('pCount')">✕ مسح النطاق</button>
@@ -1383,8 +1391,20 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.116.0</span>
+          <span class="cl-ver">v1.119.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">28-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag fix">إصلاح</span><span>جدول الطابور ماعادش بيقص الصفوف بعد طول معيّن — الطي والفتح من غير سقف ارتفاع.</span></div>
+          <div class="cl-item"><span class="cl-tag fix">إصلاح</span><span>أوقات الفاتورة والبوليصة واسم مستند الطباعة ونافذة «طبعت بنجاح؟» وفترات «اليوم/أمس/آخر 7 أيام» بتوقيت القاهرة المحسوب.</span></div>
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>نافذة نتيجة التسجيل بتعرض حالة رابعة «متعمل خلاص» بلون محايد وعدّاد لوحده لو ظهرت، ورسايل التنبيه بالألوان الأربعة الموحّدة.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.116.0</span>
           <span class="cl-date">26-12-2026</span>
         </div>
         <div class="cl-list">
@@ -1915,7 +1935,7 @@ async function applyOrderParam() {
   if (!el) return;
   el.value = num;
   onSearchInput('print', el);
-  showToast(`الجدول مفلتر على الأوردر ${num}`, 'info', 4000);
+  showToast(`الجدول مفلتر على الأوردر ${num}`, 'neutral', 4000);
 
   // الأوردر في الطابور خلاص → الفلترة كفاية ومفيش كارت. المقارنة **تامة**
   // بعد شيل الـ `#` — `includes` كان هيطابق `#5362` مع `#53621`.
@@ -1984,7 +2004,7 @@ async function openReprintFor(cleanNum, oid) {
 
   const o = res.order;
   try { applyPrintSummary(await fetchPrintSummary([o.name]), [o.name]); }
-  catch { showToast('تعذّر قراءة سجل الطباعة للأوردر — المراجعة بالبيانات المتاحة', 'warn', 5000); }
+  catch { showToast('تعذّر قراءة سجل الطباعة للأوردر — المراجعة بالبيانات المتاحة', 'warning', 5000); }
 
   // الصف **مطابق لصف الطابور** + حقلين زيادة بس (`reprint` · `forceType`).
   const row = { ...o, count: getPrintCount(o), reprint: true, forceType: o.type };
@@ -2158,7 +2178,7 @@ async function acquireHolds(orders, holdId) {
     return { allowed: orders.filter(o => !isBusy(o)),
              blockedRows: orders.filter(isBusy).map(o => blockedRow(o, `اتوقف قبل الطباعة — ${HELD_TEXT}`)) };
   } catch (err) {
-    showToast(`⚠️ تعذّر حجز الأوردرات (${err.message}) — ممكن جهاز تاني يطبعها في نفس الوقت`, "warn", 7000);
+    showToast(`⚠️ تعذّر حجز الأوردرات (${err.message}) — ممكن جهاز تاني يطبعها في نفس الوقت`, "warning", 7000);
     return { allowed: orders, blockedRows: [] };
   }
 }
@@ -2233,7 +2253,7 @@ async function openInvoiceDoc(ids) {
   const title = printJobTitle(ids.length, pending.chan);
   preopenDocTab("invoice");               // بلا أثر لو التاب مفتوح
   if (docWin && !docWin.closed) { await writeDocTab(docWin, body, title); return; }
-  showToast("المتصفح منع فتح تاب جديد — بنطبع من نفس الصفحة", "warn", 6000);
+  showToast("المتصفح منع فتح تاب جديد — بنطبع من نفس الصفحة", "warning", 6000);
   await printViaIframe(body, title);
 }
 
@@ -2278,9 +2298,9 @@ function finishPending() {
 // دفعة واحدة مستنية في المرة.
 function pendingBlocks() {
   if (!pending && !readStoredPending()) return false;
-  if (pending) { openConfirm(); showToast("جاوب على الدفعة اللي فاتت الأول", "warn", 5000); }
+  if (pending) { openConfirm(); showToast("جاوب على الدفعة اللي فاتت الأول", "warning", 5000); }
   // التاب صاحبها ممكن يكون اتقفل — بنحاول ناخدها، وإلا يبقى لسه مفتوح.
-  else restorePending().then(() => { if (!pending) showToast("فيه طباعة مستنية تأكيد في تاب تاني على الجهاز ده", "warn", 6000); });
+  else restorePending().then(() => { if (!pending) showToast("فيه طباعة مستنية تأكيد في تاب تاني على الجهاز ده", "warning", 6000); });
   return true;
 }
 async function restorePending() {
@@ -2292,11 +2312,11 @@ async function restorePending() {
 }
 
 function openConfirm() {
-  const time = toCairo(pending.createdAt), p = n => String(n).padStart(2, "0");
+  const tp   = cairoParts(pending.createdAt);   // ساعة القاهرة (html-builder v9.0.0 — مش toCairo + getUTC*)
   const old  = Date.now() - new Date(pending.createdAt).getTime() > 30 * 60000;
   document.getElementById("pcSub").innerHTML =
     `${pending.items.length.toLocaleString("en-US")} أوردر · ${escHtml(chanLabel(pending.chan) || "")} · ` +
-    `الساعة ${p(time.getUTCHours())}:${p(time.getUTCMinutes())}` +
+    `الساعة ${tp ? `${tp.hour}:${tp.minute}` : "—"}` +
     (pending.employee !== currentEmployee.username ? ` · بحساب ${escHtml(pending.employee)}` : "") +
     (old ? ' · <b class="pc-old">عدّى أكتر من 30 دقيقة</b>' : "");
   document.getElementById("pcList").innerHTML = pending.items.map(i =>
@@ -2334,7 +2354,7 @@ async function cancelPrint() {
   closeDocTab();
   await releaseHolds(holdId);
   finishPending();
-  showToast("اتلغت الطباعة — مفيش أي تسجيل. لو فيه ورق طلع قطّعه", "warn", 8000);
+  showToast("اتلغت الطباعة — مفيش أي تسجيل. لو فيه ورق طلع قطّعه", "warning", 8000);
   if (rows.length) renderTrackResults(rows);
   await reloadViews();
 }
@@ -2637,7 +2657,6 @@ document.addEventListener("click", (e) => {
 // ══════════════════════════════════════════════════════════════
 // §HELPERS-JS — التاريخ والوقت وأرقام الأوردرات
 // ══════════════════════════════════════════════════════════════
-const pad2 = n => String(n).padStart(2, "0");
 
 // الصيغة الموحّدة — datetime-format.md § 3/§ 4/§ 4b
 // أعمدة XLSX — بدون إيموجي (بتكسر الفرز/الفلترة جوّه الشيت)
@@ -2648,10 +2667,9 @@ function cairoToday() { return cairoDayStr(new Date().toISOString()); }
 const INVOICE_MONTHS = ["January","February","March","April","May","June",
                         "July","August","September","October","November","December"];
 function formatInvoiceDate(iso) {
-  if (!iso) return "—";
-  const d = toCairo(iso);
-  if (isNaN(d.getTime())) return "—";
-  return `${INVOICE_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  const p = iso ? cairoParts(iso) : null;
+  if (!p) return "—";
+  return `${INVOICE_MONTHS[Number(p.month) - 1]} ${Number(p.day)}, ${p.year}`;
 }
 
 // ─── Order number → hyperlink (design-system § Order Number Display) ───
@@ -2975,15 +2993,15 @@ document.addEventListener("click", (e) => {
   });
 });
 // ⚠️ الفترات بتتحسب بيوم القاهرة — نفس المرجع اللي بتتفلتر بيه الصفوف
+//    (html-builder v9.0.0) حساب على نصوص `YYYY-MM-DD` من `cairoDayStr` + `ecoAddDays` — مش toCairo + getUTC*.
 function presetRange(preset) {
-  const now = toCairo(new Date().toISOString());
-  const ymd = d => `${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}-${pad2(d.getUTCDate())}`;
-  const from = new Date(now.getTime()), to = new Date(now.getTime());
-  if      (preset === "yesterday") { from.setUTCDate(now.getUTCDate()-1); to.setUTCDate(now.getUTCDate()-1); }
-  else if (preset === "last7")     { from.setUTCDate(now.getUTCDate()-6); }
-  else if (preset === "last30")    { from.setUTCDate(now.getUTCDate()-29); }
-  else if (preset === "thisMonth") { from.setUTCDate(1); }
-  return { from: ymd(from), to: ymd(to) };
+  const today = cairoDayStr(new Date());
+  let from = today, to = today;
+  if      (preset === "yesterday") { from = to = ecoAddDays(today, -1); }
+  else if (preset === "last7")     { from = ecoAddDays(today, -6); }
+  else if (preset === "last30")    { from = ecoAddDays(today, -29); }
+  else if (preset === "thisMonth") { from = today.slice(0, 8) + "01"; }
+  return { from, to };
 }
 function applyRangePreset(section, preset) {
   const s = sec[section], r = presetRange(preset);
@@ -3235,7 +3253,7 @@ async function loadOrders(forceRefresh = false) {
     //    فحارس الفاتورة اللاغية بيرجع لسجل D1 لوحده (محدود بالسقف ومن
     //    v2.0.0 وطالع). ممنوع الأداة تبان طبيعية وهي شايفة نص الصورة.
     if (allOrders.length && !("printingTimeS1" in allOrders[0])) {
-      showToast("⚠️ فحص الفاتورة اللاغية شغّال بالسجل بس — الـ Worker نسخة قديمة (محتاج 2.3.0)", "warn", 9000);
+      showToast("⚠️ فحص الفاتورة اللاغية شغّال بالسجل بس — الـ Worker نسخة قديمة (محتاج 2.3.0)", "warning", 9000);
     }
 
     queueMeta = ordersData;
@@ -3369,7 +3387,7 @@ const CHANNELS = {
   none:     { label: "المنطقة غير محددة",   short: "المنطقة غير محددة", action: null      },
 };
 
-// القناة النشطة — **في الذاكرة بس** زي `lastEntryMode` في `Orders-Packing-Checker.html`:
+// القناة النشطة — **في الذاكرة بس** زي `curMode` في `Orders-Packing-Checker.html`:
 // موظف جديد على نفس الجهاز بيبدأ من نفس الحالة.
 //
 // 🔴 **`null` = مفيش قناة مختارة، والصفحة بتفتح كده** (قرار أحمد 07-09-2026،
@@ -3586,7 +3604,7 @@ async function showOrderItems(id) {
     }
     row.items = data.order.items || [];
   } catch (err) {
-    showToast(`⚠️ تعذّر جلب أصناف ${row.name}: ${err.message}`, "warn", 6000);
+    showToast(`⚠️ تعذّر جلب أصناف ${row.name}: ${err.message}`, "warning", 6000);
   } finally {
     row.itemsBusy = false;
     applyPrintFilters();
@@ -3778,10 +3796,10 @@ function updatePrintBar() {
 
 function printAll() {
   // حزام أمان تاني جنب `disabled` — نفس نمط `toggleRow`.
-  if (activeChannel === null) { showToast("اختر قناة الأول — الورق والطابعة بيختلفوا من قناة لقناة", "warn"); return; }
+  if (activeChannel === null) { showToast("اختر قناة الأول — الورق والطابعة بيختلفوا من قناة لقناة", "warning"); return; }
   if (pendingBlocks()) return;
   const printable = filteredOrders.filter(o => o.printable);
-  if (!printable.length) { showToast("لا توجد أوردرات قابلة للطباعة في القناة دي", "warn"); return; }
+  if (!printable.length) { showToast("لا توجد أوردرات قابلة للطباعة في القناة دي", "warning"); return; }
   selectedIds = new Set(printable.map(o => o.id));
   applyPrintFilters();
   startPrint();
@@ -3794,10 +3812,10 @@ async function startPrint() {
   //    ممكن توصل لـ `executePrint` لو حد نادى الدالة من الكونسول أو من
   //    مسار جديد اتضاف بعدين. القناة هي اللي بتفرّق بين `/invoice`
   //    و`bosta_awb` — بلا قناة مفيش مسار أصلاً.
-  if (activeChannel === null) { showToast("اختر قناة الأول — الورق والطابعة بيختلفوا من قناة لقناة", "warn"); return; }
+  if (activeChannel === null) { showToast("اختر قناة الأول — الورق والطابعة بيختلفوا من قناة لقناة", "warning"); return; }
   if (pendingBlocks()) return;
   const selected = filteredOrders.filter(o => selectedIds.has(o.id) && o.printable);
-  if (!selected.length) { showToast("لم يتم تحديد أي أوردر", "warn"); return; }
+  if (!selected.length) { showToast("لم يتم تحديد أي أوردر", "warning"); return; }
 
   // القناة النشطة هي اللي بتحدد المسار — والتحديد اتمسح وقت التبديل،
   // فالدفعة **مستحيل** تبقى مختلطة.
@@ -3835,8 +3853,8 @@ async function printInvoiceFlow(selected) {
     onConfirm: () => preopenDocTab("invoice"),
   });
   // الموظف لغى أو مفيش باقي: الأوردرات الموقوفة لازم تفضل باينة بتفاصيلها.
-  if (!gate) { showToast("اتلغت الطباعة", "info"); if (blocked.length) renderTrackResults(blocked); return; }
-  if (!gate.orders.length) { showToast("مفيش أوردرات باقية للطباعة", "warn"); if (blocked.length) renderTrackResults(blocked); return; }
+  if (!gate) { showToast("اتلغت الطباعة", "neutral"); if (blocked.length) renderTrackResults(blocked); return; }
+  if (!gate.orders.length) { showToast("مفيش أوردرات باقية للطباعة", "warning"); if (blocked.length) renderTrackResults(blocked); return; }
   await executePrint(gate.orders, gate.guards, blocked);
 }
 
@@ -3955,7 +3973,7 @@ async function runPreprintGate(selected, lookupById = null, hooks = {}) {
     fresh = await fetchPrintSummary(selected.map(o => o.name));   // من السجل كله، وقت الطباعة نفسها
   } catch (err) {
     // 🔴 الفشل مايمنعش الطباعة أبدًا — حارس بيمنع الشغل بيتشال بعد أسبوع.
-    showToast("تعذّر فحص الطباعة المتكررة — المراجعة مكمّلة بالبيانات المحمّلة", "warn", 5000);
+    showToast("تعذّر فحص الطباعة المتكررة — المراجعة مكمّلة بالبيانات المحمّلة", "warning", 5000);
   }
 
   const cutoff = Date.now() - REPRINT_WARN_MINUTES * 60000;
@@ -4191,7 +4209,7 @@ async function executePrint(selectedOrders, guards = {}, preBlocked = []) {
       showPrintLoading(`جاري تحضير الفواتير... ${fetched.toLocaleString("en-US")}/${total.toLocaleString("en-US")}`);
 
       if (d.truncatedLineItems) {
-        showToast(`⚠️ ${d.invoice.name}: الفاتورة فيها أكتر من ٥٠ بند — البنود الزيادة مش هتتطبع`, "warn", 8000);
+        showToast(`⚠️ ${d.invoice.name}: الفاتورة فيها أكتر من ٥٠ بند — البنود الزيادة مش هتتطبع`, "warning", 8000);
       }
       // R8 — دورات إرجاع/استبدال اتقصّت. نفس فلسفة truncatedLineItems:
       //      القصّ لازم يبان، مايعدّيش صامت.
@@ -4388,10 +4406,10 @@ async function runPrintAWB(selectedAll) {
     onOpen:    closeWaitingTab,
     onConfirm: () => preopenDocTab("awb"),
   });
-  if (!gate) { showToast("اتلغت الطباعة", "info"); if (wh.blockedRows.length) renderTrackResults(wh.blockedRows); return; }
+  if (!gate) { showToast("اتلغت الطباعة", "neutral"); if (wh.blockedRows.length) renderTrackResults(wh.blockedRows); return; }
   if (!gate.orders.length) {
     if (blocked.length) renderTrackResults(blocked);
-    showToast("مفيش أوردرات باقية للطباعة", "warn");
+    showToast("مفيش أوردرات باقية للطباعة", "warning");
     return;
   }
 
@@ -4466,7 +4484,7 @@ async function executePrintAWB(orders, guards = {}, byId = {}, blockedRows = [])
       return;
     }
 
-    for (const w of (res.warnings || [])) showToast(`⚠️ ${w}`, "warn", 9000);
+    for (const w of (res.warnings || [])) showToast(`⚠️ ${w}`, "warning", 9000);
 
     // 🔴 **مفيش `/track` هنا** — التسجيل بعد «طبعت تمام» (§PENDING).
     //    `type` = الماكينة (S1/S2 من الصف) · `doc` = المستند (AWB). الخلط بينهم
@@ -4685,29 +4703,34 @@ function openAwbPdf(res, count) {
   docWin = window.open(currentAwbUrl, "_blank");
   if (docWin) { docWaiting = false; return; }
   // ③ اتمنع: «إعادة الطباعة» في النافذة بتفتحه بضغطة الموظف.
-  showToast("المتصفح منع فتح تاب البوليصة — دوس «إعادة الطباعة»", "warn", 12000);
+  showToast("المتصفح منع فتح تاب البوليصة — دوس «إعادة الطباعة»", "warning", 12000);
 }
 
 // ─── §TOOL-JS::renderTrackResults ───
-// ٣ حالات مش اتنين — والحالة جاية من الـ Worker كما هي، مش مشتقّة من success.
+// ٤ حالات مش اتنين (Step 3C) — والحالة جاية من الـ Worker كما هي، مش مشتقّة من success.
+// `already` (الحالة المستهدفة موجودة أصلاً) محايد: عدّاد لوحده بيظهر بس لو فيه، ومالوش صوت تنبيه.
+// قيمة مش معروفة = فشل معلن (مش «تم»).
+const TRACK_STATES = ["success", "warning", "error", "already"];
+const trackState = r => TRACK_STATES.includes(r.status) ? r.status : "error";
 // الشكل Popup: عدّادات بس لو كله نجح، وتفاصيل كل أوردر لو فيه تحذير أو فشل.
 function renderTrackResults(rows) {
   const body = document.getElementById("trackResultBody");
   if (!rows || !rows.length) { closeTrackResult(); return; }
 
-  const n  = t => rows.filter(r => (r.status || "error") === t).length;
-  const ok = n("success"), warn = n("warning"), bad = n("error");
-  if (bad) playBeep("error"); else if (warn) playBeep("warn"); else playBeep("success");
+  const n  = t => rows.filter(r => trackState(r) === t).length;
+  const ok = n("success"), warn = n("warning"), bad = n("error"), already = n("already");
+  if (bad) playBeep("error"); else if (warn) playBeep("warn"); else if (ok) playBeep("success");
 
   const counts =
     '<div class="trk-counts">' +
       `<div class="trk-count bad ${bad  ? "on" : ""}"><div class="trk-count-n">${bad}</div><div class="trk-count-l">✗ فشل</div></div>` +
       `<div class="trk-count warn ${warn ? "on" : ""}"><div class="trk-count-n">${warn}</div><div class="trk-count-l">⚠ تحذير</div></div>` +
       `<div class="trk-count ok ${ok   ? "on" : ""}"><div class="trk-count-n">${ok}</div><div class="trk-count-l">✓ تم</div></div>` +
+      (already ? `<div class="trk-count neutral on"><div class="trk-count-n">${already}</div><div class="trk-count-l">ℹ️ متعمل خلاص</div></div>` : "") +
     '</div>';
 
   // التفاصيل بتظهر بس لما يكون فيه تحذير أو فشل — النجاح الكامل عدد بس
-  if (!warn && !bad) {
+  if (!warn && !bad && !already) {
     body.innerHTML = counts +
       `<div class="trk-allok">كل الأوردرات (${ok}) اتسجّلت وحالتها اتحدّثت ✓</div>`;
     openTrackResult();
@@ -4717,17 +4740,18 @@ function renderTrackResults(rows) {
   const whRank = r => r.blockedBy === "whereabouts";
   const badge = (st, r) => r && whRank(r) ? '<span class="result-badge badge-danger">🚫 اتوقف قبل الطباعة</span>' : st === "success" ? '<span class="result-badge badge-success">✓ تم</span>'
                     : st === "warning" ? '<span class="result-badge badge-warn">⚠ تم جزئيًا</span>'
+                    : st === "already" ? '<span class="result-badge badge-neutral">ℹ️ متعمل خلاص</span>'
                                        : '<span class="result-badge badge-danger">✗ فشل</span>';
 
   // المشاكل الأول — الموظف يشوف اللي محتاج تدخّل من غير ما يدوّر
-  const rank = { error: 0, warning: 1, success: 2 };
-  const sorted = [...rows].sort((a, b) => (rank[a.status] ?? 0) - (rank[b.status] ?? 0));
+  const rank = { error: 0, warning: 1, already: 2, success: 3 };
+  const sorted = [...rows].sort((a, b) => rank[trackState(a)] - rank[trackState(b)]);
 
   body.innerHTML = counts +
     '<div class="trk-details-hdr">تفاصيل الأوردرات</div>' +
     '<div class="results-list">' +
     sorted.map(r => {
-      const st = r.status || "error";
+      const st = trackState(r);
       const parts = [
         `<div>${badge(st, r)} ${prtOrderLink(r.orderNumber || "", r.orderId)} <span style="color:var(--text-secondary)">[${escHtml(typeLabel(r.type))}]</span>` +
            // المستند اللي اتطبع — النافذة الواحدة ممكن تجمع صفوف بوليصة
@@ -4747,11 +4771,9 @@ function renderTrackResults(rows) {
 }
 
 function whCheckedTime(iso) {
-  if (!iso) return "";
-  const d = toCairo(iso);                       // بتوقيت القاهرة (UTC getters)
-  if (isNaN(d.getTime())) return "";
-  const p = n => String(n).padStart(2, "0");
-  return `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
+  const p = iso ? cairoParts(iso) : null;       // بتوقيت القاهرة (cairoParts — html-builder v9.0.0)
+  if (!p) return "";
+  return `${p.hour}:${p.minute}:${p.second}`;
 }
 
 // تفاصيل إيقاف حارس عهدة الطرد — الميتافيلد وقيمته والحالة (§WHEREABOUTS-GUARD).
@@ -4831,7 +4853,7 @@ async function loadLogMeta() {
     Object.entries(ids).forEach(([k, id]) => { document.getElementById(id).textContent = Number(d.kpis[k] || 0).toLocaleString("en-US"); });
     logTable.setItems('emp', (d.employees || []).map(v => ({ value: v, label: v })));
   } catch (err) {
-    showToast(`تعذّر تحميل ملخّص السجل — ${err.message}`, "warn", 6000);
+    showToast(`تعذّر تحميل ملخّص السجل — ${err.message}`, "warning", 6000);
   }
 }
 
@@ -4865,7 +4887,7 @@ async function refreshQueueSummary() {
     rebuildPrintFilterItems();
     applyPrintFilters();
   } catch (err) {
-    showToast(`تعذّر قراءة سجل الطباعة — ${err.message}`, "warn", 6000);
+    showToast(`تعذّر قراءة سجل الطباعة — ${err.message}`, "warning", 6000);
   }
 }
 
@@ -4898,7 +4920,7 @@ async function exportLogsXLSX() {
   try {
     const data = await apiGet('get_print_log_export', { ...logTable.params(), ...logTable.sortParams() });
     const entries = data.entries || [];
-    if (!entries.length) { showToast("لا توجد بيانات للتصدير", "warn"); return; }
+    if (!entries.length) { showToast("لا توجد بيانات للتصدير", "warning"); return; }
     const wb = new ExcelJS.Workbook();
     wb.views = [{ rightToLeft: true }];
     const ws = wb.addWorksheet("سجل الطباعة");
@@ -4970,13 +4992,13 @@ async function exportLogsXLSX() {
 // الاسم ده بيبان في اسم التاب وفي خانة اسم الملف لما الموظف يحفظ PDF،
 // والقناة في آخره لأن الموظف بيطبع من التلاتة في نفس الوردية — ومن غيرها
 // ملفين اتحفظوا في نفس الدقيقة بنفس العدد **مايتفرّقوش**.
-// ⚠️ الوقت **بتوقيت القاهرة محسوب** (`toCairo`) مش ساعة الجهاز — لابتوب
+// ⚠️ الوقت **بتوقيت القاهرة محسوب** (`cairoParts`) مش ساعة الجهاز — لابتوب
 //    بتوقيت غلط كان هيسمّي الملفات غلط في صمت، ودي أسماء بتتراجع بعدين.
 function printJobTitle(count, chan) {
-  const d = toCairo(new Date().toISOString()), pad = n => String(n).padStart(2, "0");
+  const d = cairoParts(new Date());
   const chanName = CHANNELS[chan] ? CHANNELS[chan].short : "";
-  return `${pad(d.getUTCDate())}-${pad(d.getUTCMonth() + 1)}-${d.getUTCFullYear()}` +
-         ` - ${pad(d.getUTCHours())}.${pad(d.getUTCMinutes())}` +
+  return `${d.day}-${d.month}-${d.year}` +
+         ` - ${d.hour}.${d.minute}` +
          ` - عدد ${count.toLocaleString("en-US")}` +
          (chanName ? ` - ${chanName}` : "");
 }
@@ -5016,7 +5038,7 @@ function invoiceDocHTML(invoiceHTML, suggestedName, bar = "") {
 
 function renderDocBarcodes(doc) {
   try {
-    if (!window.JsBarcode) { showToast("⚠️ مكتبة الباركود ما اتحمّلتش — الفاتورة من غير باركود", "warn", 8000); return; }
+    if (!window.JsBarcode) { showToast("⚠️ مكتبة الباركود ما اتحمّلتش — الفاتورة من غير باركود", "warning", 8000); return; }
     doc.querySelectorAll("svg[data-barcode-value]").forEach(el => {
       try {
         window.JsBarcode(el, el.getAttribute("data-barcode-value"), {
@@ -5281,9 +5303,8 @@ function renderNotesSection(inv) {
 // ⚠️ ألوان حرفية: مستند الـ iframe مالوش وصول للتوكنز — استثناء موثّق من
 //    Standards #35، زي باقي ألوان الفاتورة.
 function invoicePrintStamp() {
-  const d = toCairo(new Date().toISOString());
-  const ts = `${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth()+1)}/${d.getUTCFullYear()} ` +
-             `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
+  const d = cairoParts(new Date());
+  const ts = `${d.day}/${d.month}/${d.year} ${d.hour}:${d.minute}:${d.second}`;
   const who = (typeof currentEmployee !== "undefined" && currentEmployee) ? currentEmployee.username : "";
   return `<div style="margin-top:10px;text-align:left;font-size:7px;font-weight:400;color:#c9c9c9;letter-spacing:.2px;">`
        + `${escHtml(ts)}${who ? " · " + escHtml(who) : ""}</div>`;

@@ -66,7 +66,7 @@ is(!body.includes('بدون استرجاع مخزون'), 'ملاحظة النج�
 is(body.includes('Value does not exist in provided choices'), 'سبب التحذير ظاهر');
 is(body.includes('فشل الحذف — Shopify timeout') && body.includes('قيم الحالة/السبب مرفوضة'), 'سبب الفشل ظاهر بلا اسم منتج (الشكلين)');
 const link = await page.$eval('#logBody tr:first-child a.sku-link', a => ({ h: a.href, t: a.textContent, rel: a.rel, tg: a.target }));
-is(link.h === 'https://admin.shopify.com/store/6c7e1a-53/products/9920989954370/variants/50433530528066' && link.t === 'HG1 / Grey x navy / 42', 'SKU لينك لصفحة الـ variant بالشكل المطلوب', JSON.stringify(link));
+is(link.h === 'https://admin.shopify.com/store/6c7e1a-53/products/9920989954370?variantId=50433530528066' && link.t === 'HG1 / Grey x navy / 42', 'SKU لينك لصفحة الـ variant بالشكل المطلوب', JSON.stringify(link));
 is(link.tg === '_blank' && /noopener/.test(link.rel), 'اللينك target=_blank + noopener');
 const old = await page.$eval('#logBody tr:nth-child(2)', r => ({ a: r.querySelectorAll('a.sku-link').length, t: r.innerText }));
 is(old.a === 0 && old.t.includes('NF1 / Grey / 45'), 'صف قديم بلا معرّفات = SKU نص عادي (مفيش لينك مكسور)');

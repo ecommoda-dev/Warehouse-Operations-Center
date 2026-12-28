@@ -628,7 +628,7 @@ console.log('\n⑮ أولويات: عمود «إجراءات» · نافذتا �
   is(await row.locator('.prio-act').count() === 3, '٣ أزرار في الصف (فردي + لون كامل + سجل الحركة)');
   is(await row.locator('button:has-text("جرد جماعي")').count() === 0 && await row.locator('.prio-act:has-text("داشبورد")').count() === 0, 'زرارا الجماعي والداشبورد اتشالوا');
   const href = await row.locator('a.priority-sku').getAttribute('href');
-  is(/\/products\/2001\/variants\/1001$/.test(href || ''), 'الـ SKU نفسه لينك لصفحة المقاس على شوبيفاي', href);
+  is(/\/products\/2001\?variantId=1001$/.test(href || ''), 'الـ SKU نفسه لينك لصفحة المقاس على شوبيفاي', href);
   // نسخ الـ SKU
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await row.locator('.prio-copy').click();

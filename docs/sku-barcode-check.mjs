@@ -635,7 +635,7 @@ const skuLink = await page.evaluate(() => {
   return { n: a.length, href: a[0]?.getAttribute('href') || '', rel: a[0]?.getAttribute('rel') || '' };
 });
 check('الـ SKU بقى لينك لصفحة المتغيّر',
-  /\/products\/\d+\/variants\/\d+$/.test(skuLink.href), skuLink.href);
+  /\/products\/\d+\?variantId=\d+$/.test(skuLink.href), skuLink.href);
 check('اللينك على كل الصفوف اللي ليها variant', skuLink.n >= 3, String(skuLink.n));
 check('اللينك عليه rel="noopener"', skuLink.rel.includes('noopener'));
 
