@@ -63,6 +63,19 @@
   الاسم والملف والثيم كلهم واجهة بحتة.
 
 
-آخر تحديث: 23-12-2026
+#### 🧩 html-builder v10.7.0 (28-12-2026)
+
+- 🔴 **تاب السجل على `EcoTable` (`shared/table.js` · وضع server · `id: 'returned-log'`).** فلاتر رأس العمود
+  وترتيب ٣ حالات وصفحات وعرض أعمدة بالسحب من المحرّك. الباراميترات المبعوتة **نفسها بالحرف**
+  (`employees` · `transitions` · `machines` · `results` · `search` · `dateFrom`/`dateTo` · `sortBy`/`sortDir`) ومفاتيح `sort` = `LOG_SORT_COLUMNS` في الـ Worker. ⛔ متعملش جدول سجل بالإيد تاني،
+  وممنوع تعديل `shared/table.js` هنا (التعديل في المهارة + `sync.mjs`).
+- ماب واحد للنتيجة (`LOG_RESULT_LABELS` للجدول · `LOG_RESULT_EXPORT` للتصدير) و`—` للصف اللي مالوش نتيجة بس (Step 3C).
+- اسم ملف التصدير بـ`cairoDayStr()` من `core.js` (مش `toISOString`) · `safeExtra()` على `extra`.
+- الصفحة مابقتش بتحمّل `shared/srv-filters.*`.
+- 🔴 **حارس طول رقم التتبع بقى ٧–١٥ (`ecommoda-constants` §3)** بدل ٨–١٣. `cleanTrackingInput` ما اتأثرش (البادئة `05` لسه أقصر من الحد).
+- ⚠️ `docs/scanners-check.mjs` لسه بيستهدف عناصر السجل القديم (`srvLog`) — محتاج يتحدّث (أو `checkTables()` من `suite.mjs`) أول ما يبقى فيه متصفح.
+
+
+آخر تحديث: 28-12-2026
 
 </div>
