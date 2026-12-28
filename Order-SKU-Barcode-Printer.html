@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v6.6.0 · worker-builder v2.1.0 · constants v1.10.0 · shopify-graphql-helper v1.1.0 — 08-09-2026 -->
+<!-- skills: html-builder v10.7.0 · worker-builder v2.1.0 · constants v1.10.0 · shopify-graphql-helper v1.1.0 — 28-12-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>باركود SKU — مركز عمليات المخزن</title>
@@ -357,42 +357,17 @@ a.bc-sku-link:hover{border-bottom-color:var(--accent)}
 .bc-state{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:14px;line-height:1.9}
 
 /* ══════════════════════════════════════════════════════════════
-   §STYLES::log — تاب سجل العمليات (v1.15.0)
+   §STYLES::log — تاب سجل العمليات على محرّك EcoTable (shared/table.css · v1.119.0)
    ══════════════════════════════════════════════════════════════
-   ⚠️ **نسخة من `Order-Item-Remover.html` §LOG** — وده **مقصود** بقاعدة الأسبقية
-      (`CLAUDE.md`): CSS الجداول والفلاتر بيفضل في صفحته، والـ shell فيه
-      الـ chrome بس. توحيد جداول الصفحات تمريرة منفصلة (بند مفتوح قايم).
-   ══════════════════════════════════════════════════════════════ */
-.log-tab-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-.log-filters-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
-.log-fg{display:flex;flex-direction:column;gap:3px}
-.log-flabel{font-size:10px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
-.log-fsel,.log-finput{border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:6px 10px;font-family:inherit;font-size:12px;color:var(--text-primary);background:var(--surface);outline:none;height:34px}
-.log-fsel:focus,.log-finput:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--focus-ring)}
-.log-finput.has-value{border-color:var(--accent);background:var(--accent-light)}
-.log-clear-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border:1px solid var(--red-border);border-radius:var(--radius-sm);font-family:inherit;font-size:12px;font-weight:600;color:var(--red);background:var(--red-light);cursor:pointer;height:34px}
-.log-clear-btn:hover{background:var(--red);color:var(--on-accent)}
-.log-stats-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface-2);flex-wrap:wrap}
-.log-refresh-btn{display:flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid var(--green-border);border-radius:var(--radius-sm);font-family:inherit;font-size:11px;font-weight:600;color:var(--green);background:var(--green-light);cursor:pointer}
-.log-refresh-btn:hover{background:var(--green);color:var(--on-accent)}
-.log-stat-chip{font-size:11px;font-weight:600;color:var(--text-secondary);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 10px}
-.log-stat-chip strong{color:var(--text-primary)}
-.log-export-btn{display:flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid var(--green-border);border-radius:var(--radius-sm);font-family:inherit;font-size:11px;font-weight:600;color:var(--green);background:var(--green-light);cursor:pointer;margin-right:auto}
-.log-export-btn:hover{background:var(--green);color:var(--on-accent)}
-.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.data-table thead th,.data-table tbody td{text-align:center;padding:8px 10px;border-bottom:1px solid var(--border);border-inline-start:1px solid var(--border)}
-.data-table thead th:first-child,.data-table tbody td:first-child{border-inline-start:none}
-.data-table thead th{background:var(--surface-2);font-size:11px;font-weight:700;color:var(--text-secondary)}
-.data-table .col-num{font-family:var(--font-mono);direction:ltr;white-space:nowrap}
+   ⚠️ الجدول نفسه (الهيكل · الفلاتر · الترتيب · الصفحات) من المحرّك — هنا محتوى الخلايا والأكشنز بس. */
+.log-act{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border:1px solid var(--green-border);border-radius:var(--radius-sm);font-family:inherit;font-size:11.5px;font-weight:700;color:var(--green-dark);background:var(--green-light);cursor:pointer}
+.log-act:hover{background:var(--green);color:var(--on-accent)}
+.log-act:disabled{opacity:.5;cursor:not-allowed}
 .log-type-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
 .log-type-badge.order{background:var(--accent-light);color:var(--accent-dark)}
 .log-type-badge.sku{background:var(--green-light);color:var(--green-dark)}
-.empty-row td{padding:30px;color:var(--text-muted)}
-.pagination-row{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px}
-.page-info{font-size:13px;color:var(--text-secondary);font-family:var(--font-mono);padding:0 8px}
-.page-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);color:var(--text-primary)}
-.page-btn:hover:not(:disabled){background:var(--accent-light);border-color:var(--accent);color:var(--accent)}
-.page-btn:disabled{opacity:.4;cursor:not-allowed}
+.log-num{font-family:var(--font-mono);direction:ltr;white-space:nowrap}
+.export-warn{margin:8px 12px;padding:10px 14px;border-radius:9px;background:var(--amber-light);border:1px solid var(--amber);color:var(--amber-dark);font-size:13px;font-weight:600;line-height:1.7}
 /* ⚠️ `@keyframes spin` **مش هنا** — معرّفة في `shared/core.css` مرة واحدة. */
 .loading-spinner{width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
 
@@ -493,6 +468,8 @@ a.bc-sku-link:hover{border-bottom-color:var(--accent)}
 }
 /* ══ §LABEL-END — آخر ماكينة الليبل ══ */
 </style>
+  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
+  <script src="shared/table.js?v=1.0.0"></script>
 </head>
 <body>
 
@@ -614,49 +591,10 @@ a.bc-sku-link:hover{border-bottom-color:var(--accent)}
      🔴 **الأداة كانت مالهاش أي أثر لمين طبع إيه** — انحراف موثّق عن
         `ecommoda-worker-builder` Rule 2 اتقفل في Worker v1.2.0.
      ⚠️ فلتر الموظف بيتعبّى من **Worker التغليف** (`get_employees`)، مش من
-        Worker الباركود — الأخير مالوش §SHARED ومالوش نقطة دخول بقرار. -->
+        Worker الباركود — الأخير مالوش §SHARED ومالوش نقطة دخول بقرار.
+     🧩 v1.119.0: الجدول على محرّك `EcoTable` (`mode:'server'`) — `#logMount` فاضي والمحرّك بيرسم الكارت كله. -->
 <div id="logTabContent" class="tab-panel" style="display:none">
-  <div class="log-tab-wrap">
-    <div class="log-filters-row">
-      <div class="log-fg">
-        <span class="log-flabel">الموظف</span>
-        <select class="log-fsel" id="logFilterEmployee" onchange="onLogFilterChange()"><option value="">كل الموظفين</option></select>
-      </div>
-      <div class="log-fg">
-        <span class="log-flabel">النوع</span>
-        <select class="log-fsel" id="logFilterType" onchange="onLogFilterChange()">
-          <option value="">الكل</option>
-          <option value="print">باركود-SKU لأوردر</option>
-          <option value="print_sku">باركود-SKU بدون أوردر</option>
-        </select>
-      </div>
-      <div class="log-fg" style="flex:1;min-width:180px">
-        <span class="log-flabel">بحث برقم الأوردر أو ملاحظات</span>
-        <input type="text" class="log-finput" id="logSearch" style="width:100%"
-               oninput="onLogSearchInput(); toggleSearchActiveState(this);">
-      </div>
-      <button class="log-clear-btn" onclick="clearLogFilters()">✕ مسح كل الفلاتر</button>
-    </div>
-    <div class="log-stats-bar">
-      <button class="log-refresh-btn" onclick="fetchLog()">↺ تحديث</button>
-      <div class="log-stat-chip">النتائج: <strong id="logTotalCount">—</strong></div>
-      <button class="log-export-btn" onclick="exportLogXLSX()">⬇ تصدير الكل .xlsx</button>
-    </div>
-    <div style="overflow-x:auto">
-      <table class="data-table">
-        <thead><tr>
-          <th>التاريخ والوقت</th><th>الموظف</th><th>النوع</th><th>الأوردر</th>
-          <th>SKU</th><th>عدد باركود-SKU</th><th>ملاحظات</th>
-        </tr></thead>
-        <tbody id="logBody"><tr class="empty-row"><td colspan="7">اضغط تحديث لتحميل السجل</td></tr></tbody>
-      </table>
-    </div>
-    <div class="pagination-row" id="paginationRow" style="display:none">
-      <button class="page-btn" id="btnPrevPage" onclick="goPage(-1)">→ السابق</button>
-      <span class="page-info" id="pageInfo"></span>
-      <button class="page-btn" id="btnNextPage" onclick="goPage(1)">التالي ←</button>
-    </div>
-  </div>
+  <div id="logMount"></div>
 </div>
 </div>
 
@@ -753,7 +691,7 @@ a.bc-sku-link:hover{border-bottom-color:var(--accent)}
             <li><code>§LIGHTBOX</code> — صورة المنتج بالحجم الكامل</li>
             <li><code>§LABEL-MACHINE</code> (CSS + JS · فيها <code>§LABEL-JS</code>) — ماكينة الليبل: بناء عنصر الباركود-SKU + ضبط حجم خط الـ SKU + <code>bcRenderLabels</code> + <code>bcFirePrint</code>. 🔴 <b>نسخة مكرّرة عن قصد</b> — التوأم في <code>Orders-Packing-Checker.html</code> (زرار «باركود المنتجات» في شاشة التغليف)، والكتلتان <b>متطابقتان بايت ببايت</b>؛ أي تعديل يتعمل في الاتنين في نفس التمريرة، والتحقق بـ<code>bash docs/label-twin-check.sh</code></li>
             <li><code>§PRINT-JS</code> — بناء الدفعة والمعاينة و<code>window.print()</code> + التسجيل + المسح التلقائي</li>
-            <li><code>§LOG-JS</code> — سجل العمليات (فلاتر · جدول · تصفيح · تصدير XLSX)</li>
+            <li><code>§LOG-JS</code> — سجل العمليات على محرّك الجدول <code>EcoTable</code> (<code>mode:'server'</code>): فلاتر رأس العمود (الموظف · النوع · بحث الأوردر/الملاحظات) + ترتيب وصفحات من السيرفر + تصدير XLSX ببانر التقصّ</li>
           </ul>
 
           <h4>KEY VARIABLES</h4>
@@ -840,7 +778,17 @@ a.bc-sku-link:hover{border-bottom-color:var(--accent)}
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.117.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.119.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🧩 تاب «سجل العمليات» على <b>محرّك الجدول الموحّد</b>: الفلاتر في رأس العمود بدل القوايم اللي فوق الجدول، والترتيب بضغطة على رأس العمود من السيرفر، وسحب عرض الأعمدة.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>ملف تصدير السجل بقى باسم يوم القاهرة (كان بياخد تاريخ إمبارح قبل الفجر)، وعمود «الوقت» بيتكتب صح، و«التصدير اتقص» بقى بانر ثابت جوّه الجدول بدل توست بيختفي.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.117.0</span>
           <span class="cl-ver-date">27-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -1114,7 +1062,6 @@ function onSettingsSaved() { checkWorkerVersion(PAGE_WORKERS); }
 
 function showBackToQueue() { document.getElementById('backToQueueBar')?.classList.add('visible'); }
 
-function toggleSearchActiveState(el) { el.classList.toggle('has-value', el.value.trim().length > 0); }
 
 // ⚠️ `switchMainTab` **في القايمة السودا** بتاعة الـ shell — منطقها بيفرق
 //    من صفحة للتانية (أسماء التابات والبانلات وأول تحميل). بتفضل هنا.
@@ -2403,99 +2350,28 @@ window.addEventListener('afterprint', () => {
 });
 
 // ══════════════════════════════════════════════════════════════
-// §LOG-JS — سجل العمليات (server pagination · v1.15.0)
+// §LOG-JS — سجل العمليات على محرّك الجدول `EcoTable` (shared/table.js · mode:'server' · v1.119.0)
 // ══════════════════════════════════════════════════════════════
 //
-// ⚠️ `fetchLog` · `renderLogTable` · `renderPagination` · `goPage` كلهم
-//    **في القايمة السودا** بتاعة `shared/core.js` — منطقهم بيفرق فعلاً
-//    من صفحة للتانية (أعمدة مختلفة · فلاتر مختلفة · شكل `type` مختلف).
-//    بيفضلوا هنا، ونسخة `Order-Item-Remover.html` بتفضل هناك.
+// ⚠️ `fetchLog` **في القايمة السودا** بتاعة `shared/core.js` — الأعمدة والفلاتر وشكل `type`
+//    بيفرقوا من صفحة للتانية، فالإعداد بيفضل هنا. الرسم والفلاتر والصفحات من المحرّك.
 const LOG_PAGE_SIZE = 100;
-let logCurrentPage = 1, logTotalCount = 0, logSearchTimer = null, logLoaded = false;
+let logLoaded = false;
+const LOG_TYPE_ITEMS = [{ value: 'print', label: 'باركود-SKU لأوردر' }, { value: 'print_sku', label: 'باركود-SKU بدون أوردر' }];
+const logEmpName = (u) => u ? String(u).replace(/_/g, ' ') : '';
 
 // 🔴 **فلتر الموظف بيتعبّى من Worker التغليف** — Worker الباركود مالوش
 //    `get_employees` بقرار (مفيش §SHARED ومفيش نقطة دخول فيه).
-// ⚠️ والفشل **مايوقّفش** السجل: الجدول بيتجاب عادي والفلتر بيفضل بخيار
-//    واحد. سجل شغّال بفلتر ناقص أنفع من شاشة فاضية.
+// ⚠️ والفشل **مايوقّفش** السجل: الجدول بيتجاب عادي والفلتر بيفضل فاضي.
+//    سجل شغّال بفلتر ناقص أنفع من شاشة فاضية.
 let logEmployeesLoaded = false;
 async function loadLogEmployees() {
   if (logEmployeesLoaded) return;
-  const sel = document.getElementById('logFilterEmployee');
-  if (!sel) return;
   try {
     const data = await bcPackApi().apiGet('get_employees');
-    const keep = sel.value;
-    sel.innerHTML = '<option value="">كل الموظفين</option>';
-    (data.employees || []).forEach(e => {
-      const o = document.createElement('option');
-      o.value = e.username; o.textContent = e.display_name || e.username;
-      sel.appendChild(o);
-    });
-    sel.value = keep;
+    logTable.setItems('emp', (data.employees || []).map(e => ({ value: e.username, label: e.display_name || logEmpName(e.username) })));
     logEmployeesLoaded = true;
-  } catch { /* الفلتر يفضل بخيار واحد — السجل نفسه شغّال */ }
-}
-
-// 🔴 **مصدر واحد لقراءة الفلاتر** — العرض والعدّ والتصدير التلاتة بيعدّوا
-//    منه. فلاتر مختلفة بين التصدير والعرض = ملف بينزّل غير اللي على
-//    الشاشة، ونسبة «٢٠٠٠ من ٥٠٠٠» كذّابة (عقد `get_logs_export`).
-function logFilterParams() {
-  const p = {};
-  const emp    = document.getElementById('logFilterEmployee').value;
-  const type   = document.getElementById('logFilterType').value;
-  const search = document.getElementById('logSearch').value.trim();
-  if (emp)    p.employee = emp;
-  if (type)   p.type     = type;
-  if (search) p.search   = search;
-  return p;
-}
-
-function onLogFilterChange() { logCurrentPage = 1; fetchLog(); }
-function onLogSearchInput() {
-  clearTimeout(logSearchTimer);
-  logSearchTimer = setTimeout(() => { logCurrentPage = 1; fetchLog(); }, 400);
-}
-function clearLogFilters() {
-  document.getElementById('logFilterEmployee').value = '';
-  document.getElementById('logFilterType').value = '';
-  const s = document.getElementById('logSearch'); s.value = ''; toggleSearchActiveState(s);
-  logCurrentPage = 1; fetchLog();
-}
-
-async function fetchLog() {
-  logLoaded = true;
-  const body = document.getElementById('logBody');
-  body.innerHTML = '<tr class="empty-row"><td colspan="7">' + ecoLoadingHTML('⏳ جاري تحميل السجل برجاء الانتظار ...', true) + '</td></tr>';
-  const p = logFilterParams();
-  const offset = (logCurrentPage - 1) * LOG_PAGE_SIZE;
-  try {
-    const [pageData, countData] = await Promise.all([
-      bcApi().apiGet('get_logs', { ...p, limit: LOG_PAGE_SIZE, offset }),
-      bcApi().apiGet('get_logs_count', p),
-    ]);
-    logTotalCount = countData.total || 0;
-    document.getElementById('logTotalCount').textContent = logTotalCount.toLocaleString('en-US');
-    renderLogTable(pageData.entries || []);
-    renderPagination();
-  } catch (err) {
-    body.innerHTML = `<tr class="empty-row"><td colspan="7">⚠️ ${esc(err.message)}</td></tr>`;
-    document.getElementById('logTotalCount').textContent = '—';
-  }
-}
-
-function renderPagination() {
-  const totalPages = Math.max(1, Math.ceil(logTotalCount / LOG_PAGE_SIZE));
-  const row = document.getElementById('paginationRow');
-  row.style.display = totalPages > 1 ? 'flex' : 'none';
-  document.getElementById('pageInfo').textContent = `صفحة ${logCurrentPage} من ${totalPages}`;
-  document.getElementById('btnPrevPage').disabled = logCurrentPage <= 1;
-  document.getElementById('btnNextPage').disabled = logCurrentPage >= totalPages;
-}
-function goPage(dir) {
-  const totalPages = Math.ceil(logTotalCount / LOG_PAGE_SIZE);
-  const next = logCurrentPage + dir;
-  if (next < 1 || next > totalPages) return;
-  logCurrentPage = next; fetchLog();
+  } catch { /* الفلتر يفضل فاضي — السجل نفسه شغّال */ }
 }
 
 // ⚠️ **`type` هنا نص بسيط** (`print` / `print_sku`) — مش كائن زي
@@ -2507,34 +2383,50 @@ function logTypeLabel(t) {
     : '<span class="log-type-badge order">📦 باركود-SKU لأوردر</span>';
 }
 
-function renderLogTable(entries) {
-  const body = document.getElementById('logBody');
-  if (!entries.length) { body.innerHTML = '<tr class="empty-row"><td colspan="7">لا توجد نتائج</td></tr>'; return; }
-  body.innerHTML = entries.map(e => `
-    <tr>
-      <td>${e.timestamp ? formatDateTime(e.timestamp) : '—'}</td>
-      <td>${e.employee ? esc(e.employee.replace(/_/g, ' ')) : '—'}</td>
-      <td>${logTypeLabel(e.type)}</td>
-      <td>${e.order_name ? orderLink(e.order_name, e.order_id) : '—'}</td>
-      <td class="col-num">${e.sku ? esc(e.sku) : '—'}</td>
-      <td class="col-num">${e.delta === null || e.delta === undefined ? '—' : Number(e.delta).toLocaleString('en-US')}</td>
-      <td style="text-align:right">${e.notes ? esc(e.notes) : '—'}</td>
-    </tr>`).join('');
-}
+// 🔴 **مصدر واحد للفلاتر** — العرض والعدّ والتصدير التلاتة بيعدّوا من `logTable.params()`.
+//    فلاتر مختلفة بين التصدير والعرض = ملف بينزّل غير اللي على الشاشة (عقد `get_logs_export`).
+// ⚠️ `param` = `logParamsFrom` في الـ Worker · `sort` = `LOG_SORT_COLUMNS` حرفيًا.
+// ⛔ **مفيش فلتر تاريخ** عن قصد: الـ Worker بيقارن `dateFrom`/`dateTo` بيوم UTC
+//    (`substr(timestamp,1,10)`) والعرض بيوم القاهرة — فلتر بالأيام كان هيرجّع صفوف غلط
+//    حوالين نص الليل من غير أي إشارة. بيتضاف بعد ما الـ Worker يحسب يوم القاهرة.
+// ⚠️ البحث في الـ Worker على `order_name` أو `notes` (قيمة واحدة) — مش على الـ SKU.
+const logTable = EcoTable({
+  mount: '#logMount', id: 'sku-barcode-log', mode: 'server', pageSize: LOG_PAGE_SIZE, rowKey: r => r.id,
+  emptyText: 'مفيش عمليات مسجّلة',
+  actionsHtml: '<button type="button" class="log-act" onclick="fetchLog()">↺ تحديث</button>'
+             + '<button type="button" class="log-act" id="logExportBtn" onclick="exportLogXLSX()">⬇ تصدير الكل .xlsx</button>',
+  columns: [
+    { key: 'date',  label: 'التاريخ والوقت', sort: 'date', html: e => e.timestamp ? formatDateTime(e.timestamp) : '—' },
+    { key: 'emp',   label: 'الموظف', type: 'list', param: 'employees', sort: 'employee', items: [], value: e => e.employee,
+      html: e => e.employee ? esc(logEmpName(e.employee)) : '—' },
+    { key: 'type',  label: 'النوع', type: 'list', param: 'types', sort: 'type', items: LOG_TYPE_ITEMS, html: e => logTypeLabel(e.type) },
+    { key: 'order', label: 'الأوردر', filterLabel: 'بحث برقم الأوردر أو ملاحظات', type: 'text', param: 'search', sort: 'orderName',
+      value: e => e.order_name, html: e => e.order_name ? orderLink(e.order_name, e.order_id) : '—' },
+    { key: 'sku',   label: 'SKU', sort: 'sku', cls: 'log-num', html: e => e.sku ? esc(e.sku) : '—' },
+    { key: 'delta', label: 'عدد باركود-SKU', sort: 'delta', cls: 'log-num',
+      html: e => e.delta === null || e.delta === undefined ? '—' : Number(e.delta).toLocaleString('en-US') },
+    { key: 'notes', label: 'ملاحظات', cls: 'et-start', html: e => e.notes ? esc(e.notes) : '—' },
+  ],
+  onFilterChange: () => logTable.banner(''),
+  async fetch({ params, sort, limit, offset }) {
+    logLoaded = true;
+    const [pageData, countData] = await Promise.all([
+      bcApi().apiGet('get_logs', { ...params, ...sort, limit, offset }),
+      bcApi().apiGet('get_logs_count', params),
+    ]);
+    return { rows: pageData.entries || [], total: countData.total || 0 };
+  },
+});
+function fetchLog() { logLoaded = true; logTable.banner(''); logTable.reload(); }
 
-// 🔴 **بانر الاقتطاع إلزامي.** `get_logs_export` بيقص عند السقف، والسقف
-//    بييجي من الـ Worker (`cap`) مش مكتوب هنا — رقم مكتوب في الواجهة
-//    بيتغيّر في مكان ويفضل قديم في التاني.
+// 🔴 **بانر الاقتطاع إلزامي وثابت** (Standards #30) — `get_logs_export` بيقص عند السقف، والسقف
+//    بييجي من الـ Worker (`cap`) مش مكتوب هنا. البانر جوّه الجدول وبيتمسح مع أي تغيير فلتر.
+// ⚠️ التصدير بالفلاتر بس — الـ Worker بيتجاهل الترتيب في التصدير عن قصد.
 async function exportLogXLSX() {
+  logTable.banner('');
   try {
-    const data = await bcApi().apiGet('get_logs_export', logFilterParams());
+    const data = await bcApi().apiGet('get_logs_export', logTable.params());
     const entries = data.entries || [];
-    if (data.truncated) {
-      showToast(
-        `⚠️ التصدير اتقص عند ${Number(data.cap).toLocaleString('en-US')} صف من إجمالي ` +
-        `${Number(data.total).toLocaleString('en-US')} — ضيّق الفلاتر عشان تصدّر الباقي`,
-        'warning', 8000);
-    }
     if (!entries.length) { showToast('لا توجد بيانات للتصدير', 'error'); return; }
 
     const wb = new ExcelJS.Workbook(); wb.views = [{ rightToLeft: true }];
@@ -2547,8 +2439,8 @@ async function exportLogXLSX() {
     ];
     entries.forEach(e => ws.addRow({
       d: e.timestamp ? formatDateForExport(e.timestamp) : null,
-      t: e.timestamp ? formatDateTime(e.timestamp).split('🕐 ')[1] : null,
-      e: e.employee ? e.employee.replace(/_/g, ' ') : null,
+      t: e.timestamp ? formatTimeForExport(e.timestamp) : null,
+      e: e.employee ? logEmpName(e.employee) : null,
       r: e.type === 'print_sku' ? 'بدون أوردر' : 'باركود-SKU لأوردر',
       o: e.order_name || null, s: e.sku || null,
       n: e.delta ?? null, x: e.notes || null,
@@ -2556,9 +2448,18 @@ async function exportLogXLSX() {
     const buf = await wb.xlsx.writeBuffer();
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = `sku-barcode-log-${new Date().toISOString().substring(0, 10)}.xlsx`;
+    // اسم الملف بيوم القاهرة — `toISOString()` كان بيدّي تاريخ إمبارح لأي تصدير قبل ٢/٣ الفجر
+    a.href = url; a.download = `sku-barcode-log-${cairoDayStr(new Date())}.xlsx`;
     a.click(); URL.revokeObjectURL(url);
-    showToast(`تم تصدير ${entries.length} عملية ✓`, 'success');
+    const truncated = data.truncated === true || (data.cap && entries.length >= data.cap && data.total > entries.length);
+    if (truncated) {
+      logTable.banner(`<div class="export-warn">⚠️ <b>التصدير اتقص</b> — الملف فيه ${entries.length.toLocaleString('en-US')} صف`
+        + (data.total != null ? ` من أصل <b>${Number(data.total).toLocaleString('en-US')}</b> مطابقين للفلاتر` : '')
+        + `. ضيّق الفلاتر وصدّر على دفعات.</div>`);
+      showToast(`⚠️ التصدير اتقص عند ${entries.length.toLocaleString('en-US')} صف — الملف مش كامل`, 'warning', 8000);
+    } else {
+      showToast(`تم تصدير ${entries.length.toLocaleString('en-US')} عملية ✓`, 'success');
+    }
   } catch (err) { showToast('خطأ في التصدير: ' + err.message, 'error'); }
 }
 
