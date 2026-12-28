@@ -153,6 +153,9 @@
 /* ── Table ── */
 .table-wrap { overflow-x: auto; direction: ltr; }
 table { width: 100%; border-collapse: collapse; direction: ltr; }
+/* ⚠️ جدول السجل على EcoTable (RTL زي باقي الهب) — الـ `direction: ltr` العام فوق كان بيقلب ترتيب الأعمدة
+   وبيعكس سحب عرض العمود (#51). المحرّك بيرسم من اليمين لليسار؛ ممنوع يترث LTR. */
+table.et-data-table { direction: rtl; }
 thead th { text-align: center; padding: 10px 14px; background: var(--surface-2); border-bottom: 2px solid var(--border); font-size: 12px; font-weight: 700; color: var(--amber); white-space: nowrap; }
 thead th.col-check { width: 38px; }
 thead th, tbody td { border-inline-start: 1px solid var(--border); }
@@ -1626,7 +1629,8 @@ function transitionHtml(row) {
     return `<span class="tracking-num" style="font-size:12px;">${esc(e.value_before || '—')}</span>`
       + `<span style="color:${row.result === 'already' ? 'var(--text-secondary)' : 'var(--amber)'};font-weight:700;"> · ما اتنفّذش</span>`;
   }
-  if (e.value_before || e.value_after) return `<span class="tracking-num" style="font-size:12px;">${esc(e.value_before || '—')} → ${esc(e.value_after || '—')}</span>`;
+  // ⚠️ `dir="ltr"`: الجدول بقى RTL (EcoTable) — من غيره «قبل → بعد» ممكن يتقرا معكوس بالـ bidi.
+  if (e.value_before || e.value_after) return `<span class="tracking-num" dir="ltr" style="font-size:12px;">${esc(e.value_before || '—')} → ${esc(e.value_after || '—')}</span>`;
   if (e.notes) return `<span class="reject-reason" style="color:${e.notes.startsWith('فشل') ? 'var(--red)' : 'var(--text-secondary)'};">${esc(e.notes)}</span>`;
   return '<span class="tracking-num" style="font-size:12px;">—</span>';
 }
