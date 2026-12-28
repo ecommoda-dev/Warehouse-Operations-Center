@@ -37,7 +37,7 @@ const VARIANT = { variantId: '49745809473858', inventoryItemId: '51', productId:
   suspended: false, tracked: true, hasLevel: true, available: 5, committed: 1, onHand: 6, ineligibleReason: null };
 const SUSP = { ...VARIANT, variantId: '2', sku: 'OLD / 40', barcode: '11112222', ineligibleReason: 'المنتج ده موقوف' };
 
-const mk = (id, over = {}) => ({ id, requestId: 'req-' + id, variantId: VARIANT.variantId, sku: VARIANT.sku, barcode: VARIANT.barcode, productTitle: 'GT1', variantTitle: 'White / 41',
+const mk = (id, over = {}) => ({ id, requestId: 'req-' + id, variantId: VARIANT.variantId, productId: VARIANT.productId, sku: VARIANT.sku, barcode: VARIANT.barcode, productTitle: 'GT1', variantTitle: 'White / 41',
   defectTypeId: 1, defectTypeName: 'خياطة مفتوحة', repairable: true, side: 'right', origin: 'new', notes: 'ملاحظة ' + id, status: 'awaiting_repair',
   deductState: 'done', restockState: 'none', pendingOp: null, createdAt: '2026-11-02T08:30:00.000Z', createdBy: 'Test_Emp', imageCount: 0,
   availableBefore: 5, availableAfter: 4, ...over });

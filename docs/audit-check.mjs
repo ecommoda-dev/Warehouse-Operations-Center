@@ -500,6 +500,11 @@ console.log('\n⑬ فلاتر الجداول — محرّك واحد بس (v1.76
     is(r[id].notable && r[id].eco === 0, `${id}: مفيش أزرار فلتر من المكوّن العام (eco-hf/eco-rz)`, JSON.stringify(r[id]));
     is(r[id].own > 0, `${id}: فلاتر المحرّك الأصلي موجودة`, JSON.stringify(r[id]));
   }
+  // …والسجل (EcoTable): نفس البندين — مستثنى من المكوّن العام وفلاتره من المحرّك نفسه
+  const lg = await page.evaluate(() => { const t = document.querySelector('[data-et-id="audit-log"] table');
+    return t && { notable: t.hasAttribute('data-eco-notable'), eco: t.querySelectorAll('.eco-hf,.eco-rz').length, own: t.querySelectorAll('.et-th-flt').length }; });
+  is(!!lg && lg.notable && lg.eco === 0, 'audit-log: مفيش أزرار فلتر من المكوّن العام (eco-hf/eco-rz)', JSON.stringify(lg));
+  is(!!lg && lg.own > 0, 'audit-log: فلاتر EcoTable موجودة', JSON.stringify(lg));
   // ② تنبيه الاقتصاص ظاهر وفيه السقف
   const w = await page.evaluate(() => { const b = document.getElementById('priorityTruncWarn'); return { shown: b.style.display !== 'none', txt: b.textContent }; });
   is(w.shown && w.txt.includes('10,000'), 'تنبيه «القايمة اتقصّت» ظاهر وفيه السقف', w.txt);
@@ -552,7 +557,8 @@ const ORDER_PACKED = { ...ORDER_UNPACKED, packedBy: 'Mona' };
   // كارت الصنف
   is((await page.locator('#productSizeVal').innerText()).trim() === '41', 'المقاس ظاهر 41 في المربع');
   const lnk = await page.locator('#productSkuLink').getAttribute('href');
-  is(/\/products\/2001\/variants\/1001/.test(lnk || ''), 'الـ SKU نفسه لينك لصفحة المتغيّر', lnk);
+  // v1.119.0 — قاعدة #20 (html-builder v10.7.0): صفحة المقاس بقت `/products/<p>?variantId=<v>`
+  is(/\/products\/2001\?variantId=1001$/.test(lnk || ''), 'الـ SKU نفسه لينك لصفحة المتغيّر', lnk);
   is(await page.locator('a.nav-link-btn:has-text("صفحة الـ SKU")').count() === 0, 'زرار «صفحة الـ SKU» اتشال');
   is((await page.locator('#refreshBtn').innerText()).includes('تحديث') && (await page.locator('#historyLink').innerText()).includes('سجل حركة المخزون'), 'أسماء الأزرار: تحديث · سجل حركة المخزون');
   is(await page.locator('.eq-row .stat-card').count() === 5 && (await page.locator('.eq-row').innerText()).includes('إجمالي المخزن'), 'خمس مربعات للأرقام (On Hand زيهم) بتوضيحها العربي');

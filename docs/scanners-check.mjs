@@ -248,10 +248,25 @@ for (const [file, title, tabLog, panelLog, rows, diag] of [
   console.log('④ تاب السجل — فلتر الموظف بيتملّى من `get_employees`');
   await page.click(tabLog); await page.waitForTimeout(600);
   is(await page.locator(panelLog).evaluate(el => el.classList.contains('active')), 'بانل السجل اتفتح');
-  is(await page.evaluate(() => typeof srvLog !== 'undefined' ? srvLog.label('emp','tester') !== 'tester' : msState.emp.items.length > 0),
-     '🔴 فلتر الموظف اتملّى — كان **أثر جانبي لشاشة الدخول** اللي اتشالت');
-  is(await page.evaluate(() => typeof srvLog !== 'undefined' ? srvLog.label('emp','tester') : msState.emp.items[0].label) === 'الموظف التجريبي',
-     'وبالاسم المعروض مش الـ username');
+  // ⚠️ v1.119.0 — السجل بقى على `EcoTable` (وضع server): قيم فلتر الموظف بقت في
+  //    `t.items('employee'|'emp')` بدل `msState`/`srvLog` — والبند نفسه زي ما هو.
+  const empItems = () => page.evaluate(() => {
+    if (typeof EcoTable !== 'undefined') {
+      const t = EcoTable.instances.find(x => /-log$/.test(x.id));
+      if (t) { for (const k of ['employee', 'emp']) { try { return t.items(k); } catch {} } }
+    }
+    if (typeof srvLog !== 'undefined') return [{ value:'tester', label: srvLog.label('emp','tester') }].filter(i => i.label !== 'tester');
+    return (msState.emp.items || []).map(i => ({ value: i.value, label: i.label }));
+  });
+  const emps = await empItems();
+  is(emps.length > 0,
+     '🔴 فلتر الموظف اتملّى — كان **أثر جانبي لشاشة الدخول** اللي اتشالت', JSON.stringify(emps));
+  is((emps.find(i => i.value === 'tester') || emps[0] || {}).label === 'الموظف التجريبي',
+     'وبالاسم المعروض مش الـ username', JSON.stringify(emps));
+  // 🔴 جدول EcoTable لازم يفضل RTL — `table { direction: ltr }` العام في صفحة المرتجعات
+  //    كان بيقلب ترتيب الأعمدة وبيعكس سحب عرض العمود (اتمسك بـ checkTables · v1.119.0).
+  is(await page.evaluate(() => [...document.querySelectorAll('table.et-data-table')].every(t => getComputedStyle(t).direction === 'rtl')),
+     '🔴 جدول السجل (EcoTable) RTL — مش واخد `direction: ltr` من CSS الصفحة');
 
   console.log('— الكونسول —');
   is(errors.length === 0, 'صفر خطأ JS', errors.join(' | ').slice(0,300));

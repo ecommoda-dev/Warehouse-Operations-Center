@@ -76,6 +76,8 @@ is((await page.$$eval(`${B} tr td:nth-child(5) a.order-link`, a => a.length)) ==
 const dt = await page.$eval(`${B} tr:first-child`, r => [r.children[0].innerText, r.children[1].innerText]);
 is(/\d\d\/\d\d\/\d{4}/.test(dt[0]) && /\d\d:\d\d/.test(dt[1]), 'التاريخ والوقت عمودين منفصلين', dt.join(' | '));
 is((await page.$eval(`${T} .et-results-count`, e => e.textContent)) === '250', 'النتائج = العدّ من الـ Worker');
+is((await page.$eval(`${T} .et-tbl-scroll`, e => getComputedStyle(e).overflowY)) === 'auto', 'سكرول داخلي للجدول');
+is((await page.$eval(`${T} thead th`, e => getComputedStyle(e).position)) === 'sticky', 'العناوين sticky');
 is(await page.$$eval(`${T} thead th .et-th-flt`, e => e.length) === 5, 'قمع فلتر في رأس الأعمدة الخمسة القابلة للفلترة');
 is(await page.$$eval(`${T} thead th`, t => t.every(h => h.querySelectorAll('.et-th-flt').length <= 1)), 'مفيش قمعين على نفس العمود');
 
