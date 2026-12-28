@@ -456,22 +456,28 @@ console.log('⑤ السجل والفحص الذاتي');
   await page.click('#tabLog');
   await page.waitForTimeout(700);
 
+  // ⚠️ v1.119.0 — السجل بقى على `EcoTable` (وضع server): الفلاتر في رأس العمود
+  //    بدل قوايم `ms-*` اللي فوق الجدول، فبقى فيه عمود «نوع العملية» (٩ أعمدة) عشان
+  //    فلتر النوع يبقى ليه رأس. البنود نفسها زي ما هي: فلتر الموظف من `get_employees`،
+  //    قيم النوع بتاعة الأداة، و`types=update` على السلك.
   const heads = await page.$$eval('#panelLog thead th', th => th.map(t => t.textContent.replace(/[^؀-ۿ →]/g,'').trim()));
-  is(heads.length === 8, 'جدول السجل ٨ أعمدة', heads.join(' · '));
-  const empOpts = await page.locator('#msList-emp .ms-item').count();
+  is(heads.length === 9 && heads.includes('نوع العملية'), 'جدول السجل ٩ أعمدة (فيها «نوع العملية» — فلتر النوع في رأسه)', heads.join(' · '));
+  const T = (expr) => page.evaluate(e => new Function('t', `return (${e})`)(EcoTable.instances.find(x => x.id === 'office-log')), expr);
+  const empOpts = await T('t.items("employee").length');
   is(empOpts >= 1, 'فلتر الموظف اتملّى من `get_employees`', String(empOpts));
-  const typeOpts = await page.locator('#msList-type').textContent() || '';
+  const typeOpts = JSON.stringify(await T('t.items("type").map(i => i.label)'));
   is(typeOpts.includes('تسجيل للمكتب') && typeOpts.includes('مرفوض'),
-     'فلتر «نوع العملية» بقيم الأداة دي');
+     'فلتر «نوع العملية» بقيم الأداة دي', typeOpts);
 
   // 🔴 **القيمة المبعوتة هي البند مش الليبل.** الأداة بتكتب تحت سجل
   //    `metafields_change` المشترك بـ`type = 'update'`؛ لو الواجهة فضلت
   //    بتبعت `transfer` (القيمة القديمة) الفلتر بيرجّع **صفر صف** —
   //    والجدول بيقول «لا توجد نتائج» على سجل مليان، **بلا أي خطأ**.
   logCalls.length = 0;
-  await page.click('#msBtn-type');
-  await page.click('#msList-type .ms-item:has-text("تسجيل للمكتب")');
-  await page.waitForTimeout(800);
+  await page.click('[data-et-id="office-log"] [data-flt="type"]');
+  await page.click('.et-pop [data-ms="update"]');
+  await page.waitForTimeout(900);
+  await page.keyboard.press('Escape');
   const sent = logCalls.map(u => new URL(u).searchParams.get('types')).filter(Boolean);
   is(sent.length > 0 && sent.every(v => v === 'update'),
      '🔴 فلتر «تسجيل للمكتب» بيبعت `types=update` (القيمة المسجّلة) مش `transfer`',

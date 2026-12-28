@@ -6,13 +6,13 @@
 
 > 🗑️ **18-11-2026 — تنضيف الإشارات للواجهات المستقلة للتلات أدوات (`Order-Printer` · `Order-Item-Remover` · `Orders-Packing-Checker`):** واجهاتها `index.html` اتحذفت من ريبوهاتها (Worker فقط)، والهب الواجهة الوحيدة، بلا إعادة توجيه. أي ذكر متبقّي لـ«النسخة المستقلة» لأحدهم بيوصف الوضع قبل الحذف. ✅ فحوصات التوأمة (`docs/*-twin-check.sh`) كانت بين الهب وهب الشحن بس، فما اتأثرتش. `TOOL_VERSION` ما اتغيّرش (توثيق بحت).
 
-![version](https://img.shields.io/badge/version-v1.118.0-blue)
+![version](https://img.shields.io/badge/version-v1.119.0-blue)
 
 **بتعمل إيه:** هب واحد لمحطة المخزن. الموظف بيدخل **مرة واحدة**، وبعدين
 بيتنقّل بين الطباعة والتغليف وحذف المنتج وتسليمات بوسطة وسكانر المرتجعات
 ورحلة الأوردر من غير ما يدخل تاني ومن غير ما يفتح تبويبات متفرقة.
 **مين بيستخدمها:** المخزن
-**الإصدار:** `v1.118.0` — **واحد للهب كله** (`TOOL_VERSION` في `shared/hub-config.js`)
+**الإصدار:** `v1.119.0` — **واحد للهب كله** (`TOOL_VERSION` في `shared/hub-config.js`)
 
 > 🔴 **الهب واجهة + Worker دخول بس — من v1.32.0.** الريبو ده بقى فيه
 > `index.js` و`wrangler.toml`، **بس نطاقهم محصور في الدخول والخروج بس**
@@ -78,6 +78,27 @@
 
 > 🔄 **أسماء قديمة في الملف ده (تاريخية):** قبل المرحلة ٣/٤ (هب المخزن v1.45.0 · هب الشحن v1.49.0) كان فيه `shared/shell.js` و`shared/shell.css` والبادئات `woc*`/`dco*`. دلوقتي:
 > `shell.js` ← **`core.js`** (المشترك) + **`hub-config.js`** (`ECO_WORKERS` · `TOOL_VERSION` · مفاتيح الجلسة والسر) + **`gates.js`**، و`shell.css` ← **`core.css`** (المشترك) + **`hub.css`** (ألوان الهب)، والبادئات ← **`eco*`** / `eco-` (`wocApi`←`ecoApi` · `WOC_WORKERS`/`DCO_WORKERS`←`ECO_WORKERS` · `.woc-*`/`.dco-*`←`.eco-*`). **قيم مفاتيح التخزين ما اتغيّرتش** (`woc_session` · `dco_session` · `*_worker_secret`). أي نص تحت بيقول «في الـ shell» معناه الملف المناسب من دول.
+
+## 🧱 تمريرة v1.119.0 — `ecommoda-html-builder` v10.7.0 على `index` · `stats` · التغليف · الطباعة · رفع بوسطة · `shared/` (جولة الواجهات 28-12-2026)
+
+> **باقي صفحات الهب في نفس التمريرة (فروع `-b` و`-c` اتدمجوا هنا):**
+> - سجل العمليات في `Bosta-Orders-Shipped-Scanner` · `Bosta-Orders-Returned-Scanner` · `Package-Transfer-To-Office` · `Package-Transfer-To-Warehouse` · `Order-Item-Remover` · `Order-SKU-Barcode-Printer` · `Inventory-Audit-Updater`، و«الديفوهات المسجّلة» + السجل في `Defect-Products` → `EcoTable` v1.0.0 (`server`) بنفس باراميترات `get_logs*` بالحرف وترتيب بمفاتيح `LOG_SORT_COLUMNS`. صفر Worker · صفر `min` · صفر قيمة D1.
+> - حدود رقم التتبّع في سكانرَي الشحن والمرتجع بقت 7–15 من `ecommoda-constants` §3 (كانت 8–13 بلا مصدر). حارس الباركود الملزوق (>15 رقم) اتنسخ لصفحة المكتب.
+> - لينك المقاس في Defect و Inventory بقى من `shopifyVariantUrl` بس (#20). `Order-Item-Remover` و`Defect-Products` و`Bosta-Orders-Returned-Scanner` و`Package-Transfer-To-Warehouse` مابقوش بيحمّلوا `shared/srv-filters.*` (لسه في `index.html`).
+> - `Inventory-Audit-Updater`: click handler بتاع `§TBL-JS` بيتجاهل `.et`/`.et-pop`/`.et-tip`/`.et-tp`. جداول الأولويات والجرد الجماعي لسه على `§TBL-JS` (🟡 — جداول شغل بتكتب مخزون، محتاجة اختبار في متصفح).
+> - 🟡 متساب: جداول التشغيل في السكانرات والمكتب والمخزن (صغيرة وبتاخد فلاتر/عرض من `ecoTablesAuto`) · retrofit مربع الإدخال الموحّد في `Order-SKU-Barcode-Printer` (توأم `Orders-Packing-Checker` — الاتنين مع بعض) · `onBeforeLogout` sync فـ Inventory لسه بـ `window.confirm`.
+> - ⚠️ فحوصات المتصفح اللي بتستهدف السجل القديم اتعدّلت أو محتاجة نقل لـ `checkTables`: `office-check` ⑤ · `scanners-check` ④ · `warehouse-check` ⑤⑦ (لسه على DOM القديم).
+
+> صفر Worker · صفر `min` · صفر قيمة D1 · صفر تغيير في أي payload كتابة (تغليف/مخزون · طباعة/`/track` · رفع).
+
+- 🔴 **`shared/core.js` اتعدّل → لازم يتنسخ بالبايت لـ `Delivery-COD-Operations-Center` و`Management-Center`** (`core-twin-check.sh` أحمر لحد كده): `shopifyVariantUrl` بقت `/products/<pid>?variantId=<vid>` (قاعدة #20 · v10.7.0). بتأثر على صفحات الجرد وحذف منتج وباركود SKU (اتحدّث عليها `audit-check` · `remover-log-check` · `sku-barcode-check`).
+- ⏱️ **v9.0.0:** مفيش `toCairo()` + `getUTC*()` في `Order-Printer.html` (٦ أماكن) · `Orders-Packing-Checker.html` · `stats.html` — كله `cairoParts`/`cairoDayStr`/`ecoAddDays`. ⚠️ `toCairo` لسه معرّفة في `core.js` عشان صفحات تانية (السكانرين · المكتب · المرتجعات).
+- 🔴 **v8.0.0:** `.tbl-body-wrap` في طابور الطباعة كان `max-height:4000px` (قصّ صامت) → grid `1fr`/`0fr`.
+- **Step 3C:** نتيجة التغليف و«نتيجة التسجيل» في الطباعة ٤ حالات (`already` محايد بعدّاد لوحده · قيمة مش معروفة = فشل). تصدير سجل التغليف بقى بنص البادج (`PACK_RESULT_LABELS`) مش الكود.
+- اسم ملف تصدير سجل التغليف بيوم القاهرة · التوست بالأنواع الأربعة الرسمية (`warn`→`warning` · `info`→`neutral`) · بلا placeholder في مربع سكان المنتج وفلتر «مرات الطباعة».
+- ⚠️ **مرشّحات الجرد اللي اتسابت عن قصد (اتفتحت واتراجعت):** `H1` في التغليف (`gap` هنا **فرق وقت حقيقي** بين الحروف مش الثابت الميت — وتوأمه في باركود SKU، `entry-twin-check.sh`) · `UEB-entry-timer-multi` (المؤقّت على مربع سكان المنتج أحادي الغرض؛ المربع الموحّد Enter بس) · `S52` (الخروج التلقائي في `core.js`؛ `log_logout` في نص «عن الأداة» بس) · `S51` في رفع بوسطة (جدول تفاصيل نافذة النتيجة؛ الجداول الرئيسية `EcoTable`).
+- 🟡 **مؤجّل بمانع:** طابور الطباعة لسه على القسم القديم (`flt-header` + `applySort` client) — هو مصدر اختيار الأوردرات اللي بتتحجز وتتطبع وتتسجّل (`viewMode` إعادة الطباعة · `syncReprintCols` · بوابات القنوات · ١٩٥ بند في `browser-check.mjs` على الـ DOM القديم)، فترقيته لـ `EcoTable` جلسة لوحدها بفحص حيّ. فلاتر رأس العمود وعرض الأعمدة عليه أصلاً من `ecoTablesAuto()`. ونفس الشيء: عرض الفحص الموحّد (#55) في `ecoRunDiag` محتاج تعديل في `core.js` للهبّات التلاتة.
+- ✅ فحوصات: `css-check` · `js-undef-check` (نفس عدد المرشّحات قبل وبعد) · `node --check` · `api-layer-check` 16/16 · `entry-twin`/`label-twin`/`bosta-upload-twin` · اختبار vm لدوال الوقت و`renderTrackResults`. ⚠️ فحوصات Playwright (`browser-check` · `pack-check` · …) **ما اتشغّلتش** — مفيش Chromium في بيئة الجولة.
 
 ## 🗄️ تمريرة v1.118.0 — جرد المخزون: أرشفة اللون الصفري واقتراح باقي ألوان الكود (قرار أحمد 27-12-2026)
 
@@ -1926,7 +1947,8 @@ bash docs/label-twin-check.sh   # Orders-Packing-Checker.html ⟷ Order-SKU-Barc
 - 🟢 **مفيش `metafields_change` في رحلة الأوردر** — محتاج مصدر رابع.
 - 🟢 **مفيش توحيد لـ CSS الجداول بين الصفحات** — قاعدة الأسبقية بتخلّي كل
   صفحة بجدولها. توحيدها تمريرة منفصلة لو التكرار كبر.
-- 🟡 **خمس صفحات لسه مبصومة بإصدارات مهارات قديمة** (`print` · `pack` ·
+- ✅ (28-12-2026 · v1.119.0) `print` · `pack` · `stats` اتراجعوا على html-builder v10.7.0 — `remove` على فرعه في نفس الجولة. النص تحت تاريخي:
+  🟡 **خمس صفحات لسه مبصومة بإصدارات مهارات قديمة** (`print` · `pack` ·
   `remove` · `stats` → html-builder `v6.3.0`). تعديل v1.9.0 على
   `Order-Printer.html` كان **كبير** (قناة بوسطة)، بس البصمة **ما اترفعتش** لأن
   تمريرة المراجعة الكاملة على html-builder v6.6.0 ما اتعملتش — والبصمة
@@ -2014,7 +2036,7 @@ Promote، صفر ترفيع لأي `min`، ومفيش قيمة `tool` جديدة
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-html-builder | **v6.6.0** |
+| ecommoda-html-builder | **v10.7.0** (28-12-2026 — راجع تحت) |
 | ecommoda-worker-builder | **v4.6.1** (`index.js` بس — 28-12-2026) |
 | ecommoda-constants | **v1.10.0** |
 | ecommoda-order-lifecycle | v1.2.0 |
@@ -2028,6 +2050,8 @@ Promote، صفر ترفيع لأي `min`، ومفيش قيمة `tool` جديدة
 > والجدول فيها اتحوّل للمعيار الموحّد §Data Tables في التمريرة دي). الخمس صفحات
 > التانية لسه على بصمتها القديمة (بند في المسائل المفتوحة فوق) —
 > **البصمة ادعاء عن الملف، مش عن الريبو**.
+
+> ✅ **28-12-2026 — جولة الواجهات (html-builder v10.7.0):** `shared/` · `index.html` · `stats.html` · `Orders-Packing-Checker.html` · `Order-Printer.html` · `Bosta-Orders-Upload.html` اتراجعوا على v10.7.0 (تمريرة v1.119.0 فوق). باقي الصفحات بتتراجع في نفس الجولة على فروعها — الصف ده يفضل v10.7.0 بس لو كلهم خلصوا، وإلا يتكتب هنا اسم الصفحة المتأخرة.
 
 > ✅ **28-12-2026 — Worker الدخول v1.1.0 (`worker-builder` v4.6.1):** `check-log-values.mjs` → v3.2 (exit 0 من غير تعديل في
 > `log-values.json`). البنود اتراجعت: حارس `WORKER_SECRET` والطبقة ٥ موجودين · مفيش شوبيفاي (فمفيش OAuth retry ولا
@@ -2058,9 +2082,12 @@ v3.5.0 وv3.6.0)** ·
 `Package-Transfer-To-Office` v1.2.0 (§٨+§٩ — راجع v1.31.0 تحت)** ·
 **شبكة الأمان (تقرير دوري) للنافذة المتحرّكة الجديدة في أداتَي العهدة** ·
 تسجيل `order_sku_barcode_printer` و`rejected` في `ecommoda-constants` §7 ·
-مراجعة `print`/`pack`/`remove`/`stats` على html-builder v6.6.0
+مراجعة `remove` على html-builder (`print`/`pack`/`stats` اتراجعوا على v10.7.0 — 28-12-2026) ·
+**نسخ `shared/core.js` (v1.119.0) بالبايت لهب الشحن وهب الإدارة** · ترقية طابور الطباعة لـ `EcoTable` (🟡 — مانع مكتوب في تمريرة v1.119.0)
 
 ---
+
+آخر تحديث: 28-12-2026 — v1.119.0 (🧱 html-builder v10.7.0 على `shared/` · `index` · `stats` · التغليف · الطباعة · رفع بوسطة — `core.js` محتاج يتنسخ للهبّين التانيين)
 
 آخر تحديث: 28-12-2026 — Worker الدخول v1.1.0 (مراجعة `ecommoda-worker-builder` لحد v4.6.1 + `check-log-values.mjs` → v3.2 في الهبّات التلاتة · صفر تغيير منطق ولا endpoint · الهب `v1.118.0` ما اتغيّرش — التفاصيل في قسم «بصمة المهارات»)
 

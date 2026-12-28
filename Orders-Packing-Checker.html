@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v8.7.0 · worker-builder v2.0.0 · constants v1.6.0 · order-lifecycle v1.2.0 · shopify-graphql-helper v1.0.0 · bosta-api-helper — 05-11-2026 -->
+<!-- skills: html-builder v10.7.0 (28-12-2026) · worker-builder v2.0.0 · constants v1.6.0 · order-lifecycle v1.2.0 · shopify-graphql-helper v1.0.0 · bosta-api-helper — 05-11-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>قسم التغليف — مركز عمليات المخزن</title>
@@ -501,6 +501,7 @@
 .res-pill.warning{background:var(--amber-light);color:var(--amber-dark);border:1px solid var(--amber-border)}
 .res-pill.error{background:var(--red-light);color:var(--red);border:1px solid var(--red-border)}
 .res-pill.unknown{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border)}
+.res-pill.already{background:var(--surface-2);color:var(--text-mid);border:1px solid var(--border-strong)}
 .edit-reason-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;background:var(--orange-light);color:var(--orange);border:1px solid var(--orange-border)}
 
 
@@ -873,7 +874,18 @@
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.104.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.119.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>نتيجة التغليف بقت ٤ حالات (تم · تم جزئيًا · فشل · متعمل خلاص)، وعمود «النتيجة» في ملف تصدير السجل بقى نفس نص البادج اللي في الشاشة بدل الكود الإنجليزي.</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>اسم ملف تصدير السجل بتاريخ القاهرة مش UTC، وتاريخ فلتر الطابور بيتحسب بتوقيت القاهرة المحسوب.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>مربع سكان باركود المنتج من غير نص رمادي جوّاه.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.104.0</span>
           <span class="cl-ver-date">23-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -1282,7 +1294,7 @@
             <li><code>§SCAN</code> (HTML) — مربع الإدخال الموحّد (chips + حقل واحد + pill) · <code>§SCAN::entryMode</code> — <code>ENTRY_CFG</code> + <code>entryClassify</code> (الكشف بالطول) + <code>renderEntryBar</code> · <code>::entryFails</code> — الصندوق الأحمر · <code>::entryFire</code> — Enter/«بحث» بس</li>
             <li><code>§MANIFEST-JS</code> — مانفست التجهيز: <code>pmOpen</code> (جلب بدفعات ٢٠) · <code>pmAggregate</code> (التجميع بالـ SKU) · <code>pmSheetHTML</code> (ورقة A4 كمستند كامل) · <code>pmPrint</code> (الطباعة من الـ iframe). 🔴 الطباعة في <code>iframe</code> مستقل — <b>مش <code>#printArea</code></b> (ماكينة الليبل ليها <code>@page 2in×1in</code>)</li>
             <li><code>§BOSTA</code> (Worker) — <code>bostaSearch</code> · <code>cleanOrderName</code> · <code>resolveTrackingToOrderName</code> — تحويل تراكينج بوسطة لرقم أوردر (قراءة بحتة)</li>
-            <li><code>§TOOL-JS</code> (HTML) — شاشة الفحص · النوافذ · نتيجة التغليف بـ ٣ حالات</li>
+            <li><code>§TOOL-JS</code> (HTML) — شاشة الفحص · النوافذ · نتيجة التغليف بـ ٤ حالات (<code>PACK_RESULT_LABELS</code> — مصدر واحد للنتيجة والسجل والتصدير)</li>
             <li><code>§LOG-JS</code> (HTML) — جدول السجل · الفلاتر · الترتيب · الصفحات · تصدير XLSX</li>
             <li><code>§READY</code> (Worker) — طابور «جاهز للتغليف»: <code>get_ready_orders</code> · <code>isPrintedNotPacked</code> · <code>classifyS2Subtype</code> · <code>classifyS2Batch</code> · <code>shapeReadyOrder</code></li>
             <li><code>§TOOL::readyQueue</code> (HTML) — الطابور تحت مربعات الإدخال · <code>§READY-JS</code> — الفلاتر · الترتيب · الجدول · تصدير XLSX</li>
@@ -1323,7 +1335,7 @@
             <li><code>edit_count</code> لسه في schema الـ D1 للتوافق بس — مابيتكتبش من v1.3.0+.</li>
             <li><b>v2.2.0</b> — أداة «أوردرات جاهزة للتغليف» اتدمجت هنا. الطابور بيظهر <b>تحت مربعات الإدخال في نفس تاب التغليف</b> — مش تاب منفصلة — و<b>الضغط على صف مابيفتحش شاشة التشييك</b> (قرار أحمد 05-09-2026). الدخول للتغليف من السكانر أو الإدخال اليدوي زي ما هو.</li>
             <li><b>v2.3.0</b> — الطابور بيتحدّث لوحده في تلات لحظات: بعد الدخول · بالضغط على «تحديث» · <b>عند الرجوع لشاشة الطابور بعد أي تغليف ناجح أو جزئي</b> (تحديث صامت). التحديث بقى عند الرجوع مش في لحظة الحفظ — استعلام واحد بدل اتنين، والقايمة بتتجاب بعد ما الكتابة على شوبيفاي خلصت. <b>مفيش polling</b>.</li>
-            <li><b>v2.3.0</b> — «الوقت منذ الطباعة» و«عمر الأوردر» بيتحسبوا بـ<b>فرق الأيام التقويمية بتوقيت القاهرة</b> مش بـ(الآن − الوقت)/٢٤ ساعة. أوردر اتطبع ١١ مساءً بيبقى «متأخر يوم» الساعة ١ صباحًا — وده الصح للمخزن. الحساب من <code>toCairo</code>، لأن <code>iso.slice(0,10)</code> كان هيقفل اليوم الساعة ٣ صباحًا بتوقيتنا.</li>
+            <li><b>v2.3.0</b> — «الوقت منذ الطباعة» و«عمر الأوردر» بيتحسبوا بـ<b>فرق الأيام التقويمية بتوقيت القاهرة</b> مش بـ(الآن − الوقت)/٢٤ ساعة. أوردر اتطبع ١١ مساءً بيبقى «متأخر يوم» الساعة ١ صباحًا — وده الصح للمخزن. الحساب بتوقيت القاهرة المحسوب (<code>cairoParts</code>)، لأن <code>iso.slice(0,10)</code> كان هيقفل اليوم الساعة ٣ صباحًا بتوقيتنا.</li>
             <li><b>v2.3.0</b> — الأرقام النسبية بتتحدّث <b>في مكانها</b> (<code>data-rdy-since</code> · <code>data-rdy-age</code>) مش بإعادة رسم الجدول — إعادة الرسم بتصفّر تمرير الجدول تحت إيد الموظف. النبضة بتقف عند الخروج (<code>rdyStopTicker</code>).</li>
             <li><b>v2.3.0</b> — الترتيب الافتراضي للطابور بقى <b>تاريخ الأوردر تصاعديًا</b> في الواجهة (<code>rdyDefaultSort</code>). الـ Worker لسه بيرجّع الأحدث أولاً — الترتيب الافتراضي قرار واجهة عشان يتغيّر من غير deploy للـ Worker.</li>
             <li><b>v2.4.0</b> — <b>تحديث تلقائي كل ١٥ دقيقة</b> — النداء الدوري الوحيد في الأداة، وقرار مقصود. مابيستعلمش والطابور مش معروض: بيعلّم <code>rdyDirty</code> والجلب بيحصل أول ما الموظف يرجع، فمافيش استعلام على قايمة محدش شايفها ولا إعادة رسم تحت إيد موظف بيغلّف. العدّاد بيتسلّح من جديد بعد كل جلب ناجح — «١٥ دقيقة من آخر تحديث» مش من الدخول.</li>
@@ -1633,8 +1645,9 @@
 
       <section class="packing-main" id="packingContent">
         <div class="scan-banner" id="scanBanner"></div>
+        <!-- بلا placeholder (Standards #7 · html-builder v8.4.0): النص الرمادي جوّه المربع بيتقري قيمة -->
         <input type="text" class="barcode-input" id="barcodeScanInput"
-               placeholder="سكان باركود المنتج..." autocomplete="off" inputmode="text">
+               aria-label="سكان باركود المنتج" autocomplete="off" inputmode="text">
         <div class="progress-card" id="scanProgressCard">
           <div class="progress-stats" aria-label="ملخص تقدم التغليف">
             <div class="progress-stat total">
@@ -2412,7 +2425,7 @@ async function lookupOrder(raw, opts = {}) {
       const nc = data.newS2Cycle;
       if (nc) {
         const when = nc.packingDateTime ? ` يوم ${formatDateTime(nc.packingDateTime)}` : '';
-        showToast(`🔁 دورة استبدال جديدة — التغليف السابق${nc.packedBy ? ` (${nc.packedBy})` : ''}${when} كان لدورة قديمة`, 'info', 7000);
+        showToast(`🔁 دورة استبدال جديدة — التغليف السابق${nc.packedBy ? ` (${nc.packedBy})` : ''}${when} كان لدورة قديمة`, 'neutral', 7000);
       }
     };
 
@@ -2827,7 +2840,13 @@ function playBeep(type) {
   } catch {}
 }
 
-// ─── §TOOL-JS::packResult — عرض النتيجة ٣ حالات (Step 3C) ───
+// ─── §RESULT::labels — مصدر واحد للبادج في النتيجة وتاب السجل والتصدير (Step 3C · ٤ حالات) ───
+// ⛔ '—' بتاعت «مفيش نتيجة مسجّلة» بس (صف قديم من غير `extra.result`) — مش بتاعت «تم جزئيًا».
+// `already` محايد (مش أحمر ولا أصفر) — الـ Worker مابيكتبهاش النهارده، بس لو رجعت تتعرض صح.
+const PACK_RESULT_LABELS = { success: '✓ تم', warning: '⚠ تم جزئيًا', error: '✗ فشل', already: 'ℹ️ متعمل خلاص' };
+const packResultLabel = v => PACK_RESULT_LABELS[v] || '—';
+
+// ─── §TOOL-JS::packResult — عرض النتيجة ٤ حالات (Step 3C) ───
 function renderTruncWarn(show) {
   const el = document.getElementById('orderTruncWarn');
   if (!el) return;
@@ -2844,20 +2863,21 @@ function renderPackResult(res) {
   const el = document.getElementById('packResultPanel');
   if (!el) return;
   // ⚠️ الحالة جاية من السيرفر كما هي — مش مشتقّة من success ? … : …
-  const status = res.status || (res.ok ? 'success' : 'error');
-  const label  = status === 'success' ? '✓ تم' : status === 'warning' ? '⚠ تم جزئيًا' : '✗ فشل';
-  const actions = (res.actions || []);
-  const warns   = (res.warnings || []);
+  const raw    = res.status || (res.ok ? 'success' : 'error');
+  const status = PACK_RESULT_LABELS[raw] ? raw : 'error';   // قيمة مش معروفة = فشل معلن، مش «تم»
+  const label  = packResultLabel(status);
+  const actions = (res.actions || []).map(a => esc(a));
+  const warns   = (res.warnings || []).map(w => esc(w));
   el.innerHTML = `
     <div class="card" style="margin-top:12px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
         <span class="res-pill ${status}">${label}</span>
-        <span style="font-size:13px;font-weight:700">${currentOrder ? currentOrder.name : ''}</span>
+        <span style="font-size:13px;font-weight:700">${currentOrder ? esc(currentOrder.name) : ''}</span>
       </div>
       <div style="font-size:12.5px;line-height:1.8">
         <div><b>ما تم فعليًا:</b> ${actions.length ? actions.join(' · ') : '— لا شيء'}</div>
         ${warns.length ? `<div style="color:var(--amber-dark);margin-top:6px"><b>تحذيرات:</b><br>${warns.map(w => `• ${w}`).join('<br>')}</div>` : ''}
-        ${res.logged === false ? `<div style="color:var(--red);margin-top:6px">⚠️ العملية تمت لكن ما اتسجلتش في السجل${res.logError ? ` — ${res.logError}` : ''}</div>` : ''}
+        ${res.logged === false ? `<div style="color:var(--red);margin-top:6px">⚠️ العملية تمت لكن ما اتسجلتش في السجل${res.logError ? ` — ${esc(res.logError)}` : ''}</div>` : ''}
       </div>
     </div>`;
   el.style.display = '';
@@ -3049,15 +3069,11 @@ const RDY_ATTEMPT_LABELS = { repeat: 'محاولة مكرّرة', first: 'أول
 const rdyEsc = esc;
 
 // اليوم بتوقيت القاهرة كـ YYYY-MM-DD — فلتر التاريخ بيقارن بيه.
-// ⚠️ لازم يتحسب من `toCairo` مش من `iso.slice(0,10)` — التانية بتفلتر
+// ⚠️ لازم يتحسب من `cairoParts` (عبر `cairoDayStr` في الـ shell) مش من `iso.slice(0,10)` — التانية بتفلتر
 //    بتاريخ UTC، فأوردر اتعمل 11 مساءً بتوقيت القاهرة بيتحسب على اليوم اللي بعده.
+// 🔴 (html-builder v9.0.0) مفيش `toCairo()` + `getUTC*()` — تاريخ باظ بيرجّع '' مش «NaN-NaN-NaN».
 function rdyCairoDateStr(iso) {
-  const d = toCairo(iso), pad = n => String(n).padStart(2, '0');
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-}
-function rdyYmd(d) {
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return cairoDayStr(iso) || '';
 }
 
 // ─── §READY-JS::courier — القيمة زي ما هي (بند ٦، v2.4.0) ───
@@ -3184,7 +3200,7 @@ const RDY_OPT_LINKS = {
 // ⚠️ الوحدة هنا **اليوم التقويمي** مش (الآن − الوقت)/٢٤ ساعة.
 //    «عدّى اليوم» في المخزن معناها التاريخ اتغيّر: أوردر اتطبع ١١ مساءً
 //    بيبقى «متأخر يوم» الساعة ١ صباحًا، مش بعد ٢٤ ساعة. الحساب بيتم على
-//    توقيت القاهرة (toCairo) لأن الـ ISO الجاي من شوبيفاي بتوقيت UTC،
+//    توقيت القاهرة (`cairoParts`) لأن الـ ISO الجاي من شوبيفاي بتوقيت UTC،
 //    و`iso.slice(0,10)` كان هيقفل اليوم الساعة ٣ صباحًا بتوقيتنا.
 // 🔴 **تفويض للـ shell §HELPERS من v1.14.0** — `Order-Printer.html` بقت بتعرض نفس
 //    بادج عمر الأوردر، فالقاعدة نزلت مصدر واحد (`ecoDayDiff`). نسخة هنا
@@ -3503,7 +3519,7 @@ function rdyResetAll() {
 // ══════════════════════════════════════════════════════════════
 // §LOG-JS — القسم الموحّد (فلاتر server-side + جدول + ترتيب + صفحات)
 // ══════════════════════════════════════════════════════════════
-const LOG_RESULT_LABELS = { success: '✓ تم', warning: '⚠ تم جزئيًا', error: '✗ فشل' };
+const LOG_RESULT_LABELS = PACK_RESULT_LABELS;   // نفس الماب — §RESULT::labels
 
 function normalizeLogRow(e) {
   let extra = {};
@@ -3601,7 +3617,7 @@ async function exportLogXLSX() {
       packedBy:   r.packedBy,
       itemCount:  r.itemCount ?? '',
       items:      r.items,
-      result:     r.result || '—',
+      result:     packResultLabel(r.result),   // نفس نص البادج في الجدول (Step 3C على التصدير)
       editReason: r.editReason,
       notes:      r.notes,
     }));
@@ -3610,7 +3626,7 @@ async function exportLogXLSX() {
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const link = document.createElement('a');
     link.href  = URL.createObjectURL(blob);
-    link.download = `pack-log-${new Date().toISOString().slice(0,10)}.xlsx`;
+    link.download = `pack-log-${cairoDayStr(new Date())}.xlsx`;   // يوم القاهرة مش UTC (html-builder v7.0.0)
     link.click();
     URL.revokeObjectURL(link.href);
 

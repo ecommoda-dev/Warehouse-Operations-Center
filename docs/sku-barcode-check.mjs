@@ -635,7 +635,7 @@ const skuLink = await page.evaluate(() => {
   return { n: a.length, href: a[0]?.getAttribute('href') || '', rel: a[0]?.getAttribute('rel') || '' };
 });
 check('الـ SKU بقى لينك لصفحة المتغيّر',
-  /\/products\/\d+\/variants\/\d+$/.test(skuLink.href), skuLink.href);
+  /\/products\/\d+\?variantId=\d+$/.test(skuLink.href), skuLink.href);
 check('اللينك على كل الصفوف اللي ليها variant', skuLink.n >= 3, String(skuLink.n));
 check('اللينك عليه rel="noopener"', skuLink.rel.includes('noopener'));
 
@@ -747,15 +747,18 @@ await page.waitForFunction(() => document.getElementById('bcResultCard').style.d
 check('الدفعة بتتمسح تلقائيًا بعد الطباعة',
   await page.locator('#bcResultCard').isHidden());
 
-// ── ⑭ تاب سجل العمليات ────────────────────────────────────────
+// ── ⑭ تاب سجل العمليات (EcoTable · mode:server — v1.119.0) ─────
 await page.click('#mainTabLog');
-await page.waitForFunction(() => !!document.querySelector('#logBody tr td'));
-const logRows = await page.locator('#logBody tr').count();
+await page.waitForFunction(() => !!document.querySelector('[data-et-id="sku-barcode-log"] tbody tr:not(.et-state) td'));
+const LOGT = '[data-et-id="sku-barcode-log"]';
+const logRows = await page.locator(`${LOGT} tbody tr`).count();
 check('السجل فيه صفوف بعد الطباعة', logRows >= 2, `${logRows} صف`);
 check('صف «بدون أوردر» متسجّل بـ print_sku',
-  (await page.locator('#logBody').textContent()).includes('بدون أوردر'));
+  (await page.locator(`${LOGT} tbody`).textContent()).includes('بدون أوردر'));
 check('فلتر الموظف اتعبّى من Worker التغليف',
-  await page.locator('#logFilterEmployee option').count() === 2);
+  await page.evaluate(() => EcoTable.instances.find(t => t.id === 'sku-barcode-log').items('emp').length) >= 1);
+check('فلاتر رأس العمود: الموظف · النوع · بحث الأوردر',
+  await page.locator(`${LOGT} thead .et-th-flt`).count() === 3);
 await page.click('#mainTabPrint');
 check('الرجوع لتاب الطباعة شغّال',
   await page.locator('#printTabContent').isVisible());

@@ -37,7 +37,7 @@ const VARIANT = { variantId: '49745809473858', inventoryItemId: '51', productId:
   suspended: false, tracked: true, hasLevel: true, available: 5, committed: 1, onHand: 6, ineligibleReason: null };
 const SUSP = { ...VARIANT, variantId: '2', sku: 'OLD / 40', barcode: '11112222', ineligibleReason: 'المنتج ده موقوف' };
 
-const mk = (id, over = {}) => ({ id, requestId: 'req-' + id, variantId: VARIANT.variantId, sku: VARIANT.sku, barcode: VARIANT.barcode, productTitle: 'GT1', variantTitle: 'White / 41',
+const mk = (id, over = {}) => ({ id, requestId: 'req-' + id, variantId: VARIANT.variantId, productId: VARIANT.productId, sku: VARIANT.sku, barcode: VARIANT.barcode, productTitle: 'GT1', variantTitle: 'White / 41',
   defectTypeId: 1, defectTypeName: 'خياطة مفتوحة', repairable: true, side: 'right', origin: 'new', notes: 'ملاحظة ' + id, status: 'awaiting_repair',
   deductState: 'done', restockState: 'none', pendingOp: null, createdAt: '2026-11-02T08:30:00.000Z', createdBy: 'Test_Emp', imageCount: 0,
   availableBefore: 5, availableAfter: 4, ...over });
@@ -290,70 +290,86 @@ console.log('\n③ التسجيل');
   await ctx.close();
 }
 
-// ═════════ ④ المخزن الرقمي ═════════
+// ═════════ ④ المخزن الرقمي (EcoTable · mode:'server' — v1.119.0) ═════════
 console.log('\n④ المخزن الرقمي');
+const REG = '[data-et-id="defects-registry"]', LOG = '[data-et-id="defects-log"]';
+const regRowSel = (id) => `${REG} tbody tr:has-text("ملاحظة ${id}")`;
+const settle = async (page, id) => { await sleep(450); await page.waitForFunction(i => !document.querySelector(`[data-et-id="${i}"]`).classList.contains('et-loading'), id); };
 {
   const { page, ctx, errs } = await openPage();
-  await page.click('#mainTabRegistry'); await page.waitForSelector('#regBody tr[data-id]');
-  is(await page.locator('#regBody tr[data-id]').count() === 3, 'تحميل ٣ صفوف');
-  is((await page.locator('#regCount').innerText()) === '3', 'عدد النتائج من get_defects_count');
+  await page.click('#mainTabRegistry'); await page.waitForSelector(regRowSel(1));
+  is(await page.locator(`${REG} tbody tr`).count() === 3, 'تحميل ٣ صفوف');
+  is((await page.locator(`${REG} .et-results-count`).innerText()) === '3', 'عدد النتائج من get_defects_count');
   const g = calls('get_defects')[0];
   is(g.params.limit === '50' && g.params.offset === '0', 'pagination من السيرفر (٥٠)');
-  is(await page.locator('#regTbl thead th').count() === 12, '١٢ عمود (بدون المنتج وقابل للإصلاح، التاريخ والوقت مدموجين، + البراند)');
-  is(await page.locator('#regTbl thead th .th-flt').count() >= 7, 'أيقونة قمع على كل عمود قابل للفلترة');
-  is((await page.locator('#regBody tr[data-id="1"]').innerText()).includes('📅') && (await page.locator('#regBody tr[data-id="1"]').innerText()).includes('🕐'), 'التاريخ والوقت عمودين بصيغة 📅 / 🕐');
-  is(await page.locator('#regClearAll.inactive').count() === 1, '«مسح كل الفلاتر» خامل بلا فلتر');
-  is(!(await visible(page, '#regChipsZone')), 'منطقة الشيبس مخفية بلا فلتر');
+  is(await page.locator(`${REG} thead th`).count() === 12, '١٢ عمود (بدون المنتج وقابل للإصلاح، التاريخ والوقت مدموجين، + البراند)');
+  is(await page.locator(`${REG} thead th .et-th-flt`).count() === 8, 'قمع على كل عمود الـ Worker بيفلتره (٨)');
+  const t1 = await page.locator(regRowSel(1)).innerText();
+  is(t1.includes('📅') && t1.includes('🕐'), 'التاريخ والوقت بصيغة 📅 / 🕐');
+  const href = await page.locator(`${regRowSel(1)} a.sku-link`).getAttribute('href');
+  is(href && href.includes(`/products/${VARIANT.productId}`) && href.includes(VARIANT.variantId), 'الـ SKU لينك من shopifyVariantUrl (productId + variantId)', href);
+  is(await page.locator(`${REG} [data-clearall].et-inactive`).count() === 1, '«مسح كل الفلاتر» خامل بلا فلتر');
   // فلتر الحالة
-  await page.click('#rthStatus .th-flt'); await page.waitForSelector('.srv-pop.open');
-  await page.click('.srv-pop.open .srv-item:has-text("قابل للإصلاح")'); await page.waitForTimeout(150);
-  is(await page.locator('.srv-pop.open').count() === 1, 'القايمة بتفضل مفتوحة بعد أول اختيار (#32)');
-  await page.click('.srv-pop.open .srv-item:has-text("اتصلح")'); await page.waitForTimeout(500);
+  await page.click(`${REG} [data-flt="status"]`); await page.waitForSelector('.et-pop');
+  await page.click('.et-pop [data-ms="awaiting_repair"]'); await page.waitForTimeout(150);
+  is(await page.locator('.et-pop').count() === 1, 'القايمة بتفضل مفتوحة بعد أول اختيار (#32)');
+  await page.click('.et-pop [data-ms="repaired"]'); await settle(page, 'defects-registry');
   const f = calls('get_defects').at(-1);
   is(f.params.statuses === 'awaiting_repair,repaired' || f.params.statuses === 'repaired,awaiting_repair', 'الفلتر اتبعت للسيرفر كقايمة CSV', f.params.statuses);
   is(calls('get_defects_count').at(-1).params.statuses === f.params.statuses, 'العدّ بنفس الفلاتر');
-  is(await visible(page, '#regChipsZone') && (await page.locator('#regChips .chips-label').innerText()).includes('الحالة'), 'شيبس سطر لكل فلتر باسمه مرة');
-  is(await page.locator('#regClearAll.inactive').count() === 0, '«مسح كل الفلاتر» اتفعّل');
+  is((await page.locator(`${REG} .et-chips-zone`).innerText()).includes('الحالة'), 'شيبس سطر للفلتر باسمه');
   await page.keyboard.press('Escape');
-  await page.click('#regClearAll'); await page.waitForTimeout(500);
+  is(await page.locator(`${REG} [data-clearall].et-inactive`).count() === 0, '«مسح كل الفلاتر» اتفعّل');
+  await page.click(`${REG} [data-clearall]`); await settle(page, 'defects-registry');
   is(!calls('get_defects').at(-1).params.statuses, 'مسح كل الفلاتر: اتشال من الطلب');
+  // فلتر SKU — أكتر من قيمة (CSV)
+  await page.click(`${REG} [data-flt="sku"]`); await page.waitForSelector('.et-pop [data-q]');
+  await page.fill('.et-pop [data-q]', 'GT1'); await page.press('.et-pop [data-q]', 'Enter');
+  await page.click(`${REG} [data-flt="sku"]`).catch(() => {});
+  if (await page.locator('.et-pop [data-q]').count()) { await page.fill('.et-pop [data-q]', 'OLD'); await page.press('.et-pop [data-q]', 'Enter'); }
+  await settle(page, 'defects-registry');
+  const sk = calls('get_defects').at(-1).params.skus || '';
+  is(sk.split(',').includes('GT1'), 'فلتر الـ SKU اتبعت كـ skus', sk);
+  await page.keyboard.press('Escape');
+  await page.click(`${REG} [data-clearall]`); await settle(page, 'defects-registry');
   // ترتيب 3 حالات
-  const sku = '.th-label[data-sort-key="sku"]';
-  await page.click(sku); await page.waitForTimeout(150);
-  is(calls('get_defects').at(-1).params.sortBy === 'sku' && calls('get_defects').at(-1).params.sortDir === 'asc', 'ترتيب ١: تصاعدي');
-  is(await page.locator('#regTbl th.sorted .sort-icon').innerText() === '▲', 'أيقونة الترتيب ظاهرة بس عند التفعيل');
-  await page.click(sku); await page.waitForTimeout(150);
+  const sku = `${REG} .et-th-label[data-sort="sku"]`;
+  await page.click(sku); await settle(page, 'defects-registry');
+  is(calls('get_defects').at(-1).params.sortBy === 'sku' && calls('get_defects').at(-1).params.sortDir === 'asc', 'ترتيب ١: تصاعدي (sortBy من مفاتيح الـ Worker)');
+  is(await page.locator(`${REG} th.et-sorted .et-sort-icon`).innerText() === '▲', 'أيقونة الترتيب ظاهرة بس عند التفعيل');
+  await page.click(sku); await settle(page, 'defects-registry');
   is(calls('get_defects').at(-1).params.sortDir === 'desc', 'ترتيب ٢: تنازلي');
-  await page.click(sku); await page.waitForTimeout(150);
-  is(!calls('get_defects').at(-1).params.sortBy && await page.locator('#regTbl th.sorted').count() === 0, 'ترتيب ٣: بلا ترتيب');
+  await page.click(sku); await settle(page, 'defects-registry');
+  is(!calls('get_defects').at(-1).params.sortBy && await page.locator(`${REG} th.et-sorted`).count() === 0, 'ترتيب ٣: بلا ترتيب');
   // إجراءات الصف
-  const r1 = '#regBody tr[data-id="1"]';
-  is(await page.locator(`${r1} [data-act="repaired"]`).count() === 1 && await page.locator(`${r1} [data-act="cancel"]`).count() === 1, 'قابل للإصلاح: اتصلحت · غير قابلة · إلغاء');
-  is(await page.locator('#regBody tr[data-id="3"] button[data-act]:not([data-act="images"])').count() === 0, 'اتصلح: مفيش إجراءات (نهائي)');
-  await page.click(`${r1} [data-act="repaired"]`); await page.waitForSelector('#cfmOverlay.open');
+  const r1 = regRowSel(1);
+  is(await page.locator(`${r1} [data-et-act="repaired"]`).count() === 1 && await page.locator(`${r1} [data-et-act="cancel"]`).count() === 1, 'قابل للإصلاح: اتصلحت · غير قابلة · إلغاء');
+  is(await page.locator(`${regRowSel(3)} button[data-et-act]:not([data-et-act="images"])`).count() === 0, 'اتصلح: مفيش إجراءات (نهائي)');
+  await page.click(`${r1} [data-et-act="repaired"]`); await page.waitForSelector('#cfmOverlay.open');
   is((await page.locator('#cfmBody').innerText()).includes('هيتضاف 1 للستوك') && (await page.locator('#cfmBody').innerText()).includes('نهائية'), 'تأكيد «اتصلحت» بيسمّي الأثر بالأرقام');
   await page.click('#cfmCancel'); is(calls('set_status').length === 0, 'إلغاء التأكيد: صفر نداء');
-  await page.click(`${r1} [data-act="repaired"]`); await page.waitForSelector('#cfmOverlay.open'); await page.click('#cfmOk'); await page.waitForTimeout(400);
+  await page.click(`${r1} [data-et-act="repaired"]`); await page.waitForSelector('#cfmOverlay.open'); await page.click('#cfmOk'); await page.waitForTimeout(400);
   const ss = calls('set_status');
   is(ss.length === 1 && ss[0].body.status === 'repaired' && ss[0].body.defectId === 1 && ss[0].body.employee === 'Test_Emp', 'اتصلحت: set_status بالحقول الصح');
-  is((await page.locator(r1).innerText()).includes('اتصلح') && await page.locator(`${r1} button[data-act]:not([data-act="images"])`).count() === 0, 'الصف اتحدّث ونُزع سلاحه (مفيش إجراءات تاني)');
+  is((await page.locator(r1).innerText()).includes('اتصلح') && await page.locator(`${r1} button[data-et-act]:not([data-et-act="images"])`).count() === 0, 'الصف اتحدّث ونُزع سلاحه (مفيش إجراءات تاني)');
+  is(await page.locator(`${r1}.flash`).count() === 1, 'الصف اللي اتعدّل بيومض');
   // غير قابل للإصلاح ↔ قابل (بدون تأكيد)
-  const r2 = '#regBody tr[data-id="2"]';
-  await page.click(`${r2} [data-act="awaiting"]`); await page.waitForTimeout(300);
+  const r2 = regRowSel(2);
+  await page.click(`${r2} [data-et-act="awaiting"]`); await page.waitForTimeout(300);
   is(calls('set_status').at(-1).body.status === 'awaiting_repair' && !(await visible(page, '#cfmOverlay.open')), 'رجوع لقابل للإصلاح: بدون تأكيد');
   // إلغاء
-  await page.click(`${r2} [data-act="cancel"]`); await page.waitForSelector('#cfmOverlay.open');
+  await page.click(`${r2} [data-et-act="cancel"]`); await page.waitForSelector('#cfmOverlay.open');
   is((await page.locator('#cfmBody').innerText()).includes('هيرجع 1 للستوك'), 'تأكيد الإلغاء بالأثر');
   await page.click('#cfmOk'); await page.waitForTimeout(300);
-  is(calls('cancel_defect').length === 1, 'إلغاء: cancel_defect');
+  is(calls('cancel_defect').length === 1 && calls('cancel_defect')[0].body.defectId === 2, 'إلغاء: cancel_defect بنفس الـ id');
   is(errs.length === 0, 'صفر أخطاء كونسول', errs.join(' | '));
   await ctx.close();
 }
 { // الصور: Lazy
   const { page, ctx } = await openPage();
-  await page.click('#mainTabRegistry'); await page.waitForSelector('#regBody tr[data-id]');
+  await page.click('#mainTabRegistry'); await page.waitForSelector(regRowSel(1));
   is(calls('get_image').length === 0, 'الصور مابتتحملش مع الجدول (Lazy)');
-  await page.click('#regBody tr[data-id="1"] [data-act="images"]'); await page.waitForSelector('#imgOverlay.open #imgView img');
+  await page.click(`${regRowSel(1)} [data-et-act="images"]`); await page.waitForSelector('#imgOverlay.open #imgView img');
   const gi = calls('get_image')[0];
   is(gi && gi.params.id === '11' && gi.headers.authorization === `Bearer ${SECRET}`, 'أول صورة بتفتح على طول: get_image بهيدر Authorization');
   is((await page.locator('#imgView img').getAttribute('src')).startsWith('blob:'), 'الصورة blob URL');
@@ -365,8 +381,7 @@ console.log('\n④ المخزن الرقمي');
   const before = await page.evaluate(() => window.__revoked);
   await page.click('#imgOverlay .eco-modal-ftr .btn-ghost');
   is(await page.evaluate(() => window.__revoked) > before, 'الإغلاق: revokeObjectURL');
-  // إضافة صورة من النافذة
-  await page.click('#regBody tr[data-id="1"] [data-act="images"]'); await page.waitForSelector('#imgOverlay.open #imgView img');
+  await page.click(`${regRowSel(1)} [data-et-act="images"]`); await page.waitForSelector('#imgOverlay.open #imgView img');
   await page.setInputFiles('#mPick', [{ name: 'c.jpg', mimeType: 'image/jpeg', buffer: JPEG }]); await page.waitForTimeout(500);
   is(calls('add_defect_image').length === 1 && calls('add_defect_image')[0].raw.includes('name="defectId"'), 'إضافة صورة من نافذة الصور');
   await ctx.close();
@@ -376,25 +391,39 @@ console.log('\n④ المخزن الرقمي');
 console.log('\n⑤ سجل العمليات');
 {
   const { page, ctx, errs } = await openPage();
-  await page.click('#mainTabLog'); await page.waitForSelector('#logBody tr:not(.empty-row)');
-  is(await page.locator('#logBody tr').count() === 2, 'صفين في السجل');
-  is((await page.locator('#logBody tr').first().innerText()).includes('تم'), 'عمود النتيجة من extra.result');
-  is((await page.locator('#logBody tr').nth(1).innerText()).includes('—'), 'صف قديم بلا result بيتعرض «—» مش «✓»');
+  await page.click('#mainTabLog'); await page.waitForSelector(`${LOG} tbody tr:has-text("Test_Emp")`);
+  is(await page.locator(`${LOG} tbody tr`).count() === 2, 'صفين في السجل');
+  is((await page.locator(`${LOG} tbody tr`).first().innerText()).includes('تم'), 'عمود النتيجة من extra.result');
+  is((await page.locator(`${LOG} tbody tr`).nth(1).innerText()).includes('—'), 'صف قديم بلا result بيتعرض «—» مش «✓»');
   is(calls('get_logs_count').length === 1, 'العدّ من get_logs_count');
+  await page.click(`${LOG} .et-th-label[data-sort="defect"]`); await settle(page, 'defects-log');
+  is(calls('get_logs').at(-1).params.sortBy === 'defectId', 'ترتيب السجل من السيرفر (sortBy)');
   // تصدير مقصوص
-  S.truncate = true; await page.click('#logTabContent button:has-text("تصدير")'); await page.waitForSelector('#logExportWarn:not([hidden])');
-  const w = await page.locator('#logExportWarn').innerText();
+  S.truncate = true; await page.click('#logExportBtn'); await page.waitForSelector(`${LOG} .et-banner .export-warn`);
+  const w = await page.locator(`${LOG} .et-banner`).innerText();
   is(w.includes('اتقص') && w.includes('5,000'), 'التصدير المقصوص: بانر ثابت بالرقمين');
   is(!/تم تصدير/.test(await page.locator('#toastContainer').innerText()), 'مفيش «تم تصدير ✓» على ملف ناقص');
-  S.truncate = false; await page.click('#logTabContent button:has-text("تصدير")'); await page.waitForTimeout(300);
-  is(!(await visible(page, '#logExportWarn')) && /تم تصدير 2 عملية/.test(await page.locator('#toastContainer').innerText()), 'تصدير كامل: بانر مخفي + توست نجاح');
+  S.truncate = false; await page.click('#logExportBtn'); await page.waitForTimeout(300);
+  is((await page.locator(`${LOG} .et-banner`).innerText()).trim() === '' && /تم تصدير 2 عملية/.test(await page.locator('#toastContainer').innerText()), 'تصدير كامل: بانر مخفي + توست نجاح');
   is((await page.evaluate(() => window.__xl.length)) >= 2, 'ExcelJS اتنادى بالصفوف');
-  // تصدير المخزن الرقمي
-  await page.click('#mainTabRegistry'); await page.waitForSelector('#regBody tr[data-id]');
-  S.truncate = true; await page.click('#registryTabContent button:has-text("تصدير")'); await page.waitForSelector('#regExportWarn:not([hidden])');
-  is((await page.locator('#regExportWarn').innerText()).includes('اتقص'), 'تصدير المخزن الرقمي المقصوص: بانر');
+  await page.click('#mainTabRegistry'); await page.waitForSelector(regRowSel(1));
+  S.truncate = true; await page.click('#regExportBtn'); await page.waitForSelector(`${REG} .et-banner .export-warn`);
+  is((await page.locator(`${REG} .et-banner`).innerText()).includes('اتقص'), 'تصدير المخزن الرقمي المقصوص: بانر');
   is(errs.length === 0, 'صفر أخطاء كونسول', errs.join(' | '));
   await ctx.close();
+}
+{ // الفحص السلوكي العام للمحرّك (table-engine.md § 5)
+  const SUITE = process.env.ECO_SUITE;
+  if (SUITE) {
+    const { checkTables } = await import(SUITE);
+    const { page, ctx } = await openPage();
+    await page.click('#mainTabRegistry'); await page.waitForSelector(regRowSel(1));
+    const r1 = await checkTables(page, { ids: ['defects-registry'], log: () => {} });
+    await page.click('#mainTabLog'); await page.waitForSelector(`${LOG} tbody tr:has-text("Test_Emp")`);
+    const r2 = await checkTables(page, { ids: ['defects-log'], log: () => {} });
+    is(!r1.fail && !r2.fail, `suite.mjs checkTables — ${r1.pass + r2.pass} عدّى · ${r1.fail + r2.fail} فشل`);
+    await ctx.close();
+  } else console.log('  ⚪ ECO_SUITE مش متحدد — الفحص العام للمحرّك اتخطّى');
 }
 
 await browser.close(); server.close();

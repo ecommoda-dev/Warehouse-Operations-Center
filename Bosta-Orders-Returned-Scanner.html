@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v6.6.0 · worker-builder v2.1.0 · constants v1.10.0 · order-lifecycle v1.2.0 — 10-09-2026 -->
+<!-- skills: html-builder v10.7.0 (28-12-2026) · worker-builder v2.1.0 · constants v1.10.0 · order-lifecycle v1.2.0 — 10-09-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>قسم مرتجعات بوسطة — مركز عمليات المخزن</title>
@@ -11,7 +11,6 @@
   <!-- 🔴 قاعدة الأسبقية: الـ shell أولاً، وستايل الصفحة بعده وبيغلب -->
   <link rel="stylesheet" href="shared/core.css">
   <link rel="stylesheet" href="shared/hub.css">
-  <link rel="stylesheet" href="shared/srv-filters.css">
 <style>
 /* ⚠️ الاستثناء الوحيد المسموح لكتلة توكنز في صفحة: `--container-max` لوحدها.
    الصفحة دي Tier M — تاب السجل جدول حقيقي، فمايجوزش تفضل Tier S. */
@@ -76,7 +75,6 @@
 .card-header { padding: 12px 18px; border-bottom: 1.5px solid var(--border); background: var(--surface-2); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .card-header h2 { font-size: 14px; font-weight: 700; color: var(--amber); }
 .card-body { padding: 18px; }
-
 
 /* ── Freeze on Scroll — الهيدر + شريط التابات (tabs-and-modals.md § 1b) ── */
 .sticky-header-wrap { position: sticky; top: 0; z-index: 300; background: var(--bg); padding-top: 2px; margin: 0 -2px; }
@@ -155,6 +153,9 @@
 /* ── Table ── */
 .table-wrap { overflow-x: auto; direction: ltr; }
 table { width: 100%; border-collapse: collapse; direction: ltr; }
+/* ⚠️ جدول السجل على EcoTable (RTL زي باقي الهب) — الـ `direction: ltr` العام فوق كان بيقلب ترتيب الأعمدة
+   وبيعكس سحب عرض العمود (#51). المحرّك بيرسم من اليمين لليسار؛ ممنوع يترث LTR. */
+table.et-data-table { direction: rtl; }
 thead th { text-align: center; padding: 10px 14px; background: var(--surface-2); border-bottom: 2px solid var(--border); font-size: 12px; font-weight: 700; color: var(--amber); white-space: nowrap; }
 thead th.col-check { width: 38px; }
 thead th, tbody td { border-inline-start: 1px solid var(--border); }
@@ -204,89 +205,32 @@ input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-colo
 .action-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .select-all-label { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
-/* ── Empty state ── */
-.empty-state { text-align: center; padding: 36px; color: var(--text-muted); font-size: 13px; }
-.empty-state .icon { font-size: 32px; margin-bottom: 10px; }
-
-/* ══ القسم الموحّد (فلاتر + جدول) — data-table-standard.md ══
-   ⚠️ ممنوع overflow:hidden على .unified-section أو أي أب لقوايم الفلاتر —
-   بيقص أي .ms-menu بيفتح ويطلع بره حدود الكارت. */
-.unified-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
-.section-divider { border-top: 1px solid var(--border); }
-
-/* الفلاتر في رأس العمود — shared/srv-filters.css (§SRV-FILTERS) */
-.data-table th .th-lbl { vertical-align: middle; }
-
-/* ── صف الجدول: النتائج + الأكشنز + الطي ── */
-.tbl-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px;
-  background: var(--surface-2); cursor: pointer; user-select: none; transition: background .12s; flex-wrap: wrap; }
-.tbl-bar:hover { background: var(--surface-hover); }
-.tbl-bar-right, .tbl-bar-left { display: flex; align-items: center; gap: 8px; }
-.tbl-toggle { font-size: 13px; color: var(--text-muted); transition: transform .25s; }
-.tbl-toggle.open { transform: rotate(180deg); }
-.results-wrap { display: flex; align-items: center; gap: 8px; }
-.results-label { font-size: 14px; font-weight: 800; color: var(--text-primary); white-space: nowrap; }
-.results-count { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 34px;
-  padding: 0 10px; font-family: var(--font-mono); font-size: 17px; font-weight: 800;
-  color: var(--purple); background: var(--purple-light); border: 1.5px solid var(--purple-border); border-radius: var(--radius-sm); }
-/* ⚠️ العيّنة في المرجع بتحط max-height:1000px — بيقص صفحة سجل من ١٠٠ صف
-   (≈٣٦٠٠px). الرقم هنا أوسع من أي صفحة ممكنة عشان الطي يشتغل بلا قص. */
-.tbl-body-wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; transition: grid-template-rows .3s ease; border-radius: 0 0 var(--radius) var(--radius); }
-.tbl-body-wrap > * { min-height: 0; }
-.tbl-body-wrap.collapsed { grid-template-rows: 0fr; overflow: hidden; }
-.tbl-body-wrap.collapsed > * { overflow: hidden; }
-
+/* ══ سجل العمليات — الجدول نفسه من `shared/table.css` (EcoTable)؛ هنا أزرار الشريط وبانر التصدير وخلايا السجل ══ */
 /* ── بانر التصدير المقصوص — ثابت فوق الجدول، مش توست بيختفي (Standards #30) ── */
 .export-warn { margin: 0 0 12px; padding: 10px 14px; border-radius: 9px;
   background: var(--amber-light); border: 1px solid var(--amber);
   color: var(--amber); font-size: 13px; font-weight: 600; line-height: 1.7; }
 
-/* ── جدول السجل — المعيار الموحّد (Standards #49): خط th/td من التوكنز + عناوين ثابتة بسكرول داخلي ── */
-.tbl-scroll { max-height: 68vh; overflow: auto; border-radius: 0 0 var(--radius) var(--radius); }
-.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.data-table thead th { position: sticky; top: 0; z-index: 20; padding: 10px 12px; background: var(--surface-2);
-  box-shadow: inset 0 -2px 0 var(--border-strong);
-  font-size: var(--th-size); font-weight: var(--th-weight); color: var(--th-color); white-space: nowrap; text-align: center; }
-.data-table tbody tr { border-bottom: 1px solid var(--border); }
-.data-table tbody tr:last-child { border-bottom: none; }
-.data-table tbody tr:hover { background: var(--surface-2); }
-.data-table tbody td { padding: 10px 12px; font-size: var(--td-size); font-weight: var(--td-weight); color: var(--text-primary); text-align: center; white-space: nowrap; }
-.data-table thead th, .data-table tbody td { border-inline-start: 1px solid var(--border); }
-.data-table thead th:first-child, .data-table tbody td:first-child { border-inline-start: none; }
 .log-ts { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); direction: ltr; }
 .log-emp { font-size: 12px; font-weight: 600; }
 .log-order { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--amber); }
-
-/* ── الترتيب — الأيقونة تظهر بس عند التفعيل ── */
-.sortable-th { cursor: pointer; user-select: none; transition: background .12s, color .12s; }
-.sortable-th:hover  { background: var(--amber-light); color: var(--amber-dark); }
-.sortable-th.sorted { background: var(--amber-light); color: var(--amber-dark); }
-.sort-icon { display: inline-block; font-size: 10px; color: var(--amber); font-weight: 900; }
-.sort-icon.active { margin-inline-start: 4px; }
 
 .act-btn { padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
   background: var(--surface); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
   color: var(--text-primary); transition: all .15s; white-space: nowrap; }
 .act-btn:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-light); }
-
-.pagination-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
-.page-info { font-size: 13px; color: var(--text-secondary); font-family: var(--font-mono); padding: 0 8px; }
-.page-btn { padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body); color: var(--text-primary); transition: background .15s, border-color .15s; }
-.page-btn:hover:not(:disabled) { background: var(--amber-light); border-color: var(--amber-border); color: var(--amber); }
-.page-btn:disabled { opacity: .4; cursor: not-allowed; }
+.act-btn:disabled { opacity: .5; cursor: not-allowed; }
 
 /* ── Spinner ── */
 .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.3); border-top-color: var(--on-accent); border-radius: 50%; animation: spin .6s linear infinite; flex-shrink: 0; }
 .spinner-dark { border-color: rgba(217,119,6,.2); border-top-color: var(--amber); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-
 /* ── v3.4 — زرار الخطر (html-builder Standards #38) ──
    الزرار الرئيسي في نافذة بحالة سلبية/نهائية. مش بديل لـ .modal-close-x
    (ده الـ ✕ الصغير في الهيدر). */
 .btn-red        { background: var(--red); color: var(--on-accent); border: 1.5px solid var(--red); }
 .btn-red:not(:disabled):hover { background: var(--red-dark); border-color: var(--red-dark); }
-
 
 /* ── v3.4 — بادج "خلاص اتعمل" وسطر "ما تم فعليًا" ── */
 .pill.neutral .pill-val { color: var(--text-secondary); }
@@ -296,7 +240,7 @@ input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-colo
 .rq-tools { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .rq-ready-badge { background: var(--green); }
 #rqTableBody tr.rq-ready { background: #bbf7d0; }
-#rqTableBody tr.rq-ready .badge-success { background: #fff; }
+#rqTableBody tr.rq-ready .badge-success { background: var(--surface); }
 /* ٧ أعمدة: حشو أضيق وبادج العمر تحت التاريخ — عشان عمود «إجراء» مايتقصّش برّه الشاشة (سكرول أفقي من غير إشارة) */
 #rqTableWrap thead th, #rqTableWrap tbody td { padding-inline: 8px; }
 /* جدول «راجع من بوسطة» RTL: رقم الأوردر أقصى اليمين وإجراء أقصى اليسار (باقي الجداول لسه ltr) */
@@ -362,6 +306,8 @@ input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-colo
                 color: var(--amber-dark); font-size: 12.5px; font-weight: 600; line-height: 1.8; }
 
 </style>
+  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
+  <script src="shared/table.js?v=1.0.0"></script>
 </head>
 <body>
 <div class="container">
@@ -458,65 +404,11 @@ input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-colo
   </div><!-- /tab-scanner -->
 
   <!-- ══════════════════════════════════════════════════════
-       §LOG — تاب السجل: القسم الموحّد (فلاتر + جدول) بمعيار
-       `data-table-standard.md` — كارت واحد، كل الفلاتر multi-select
+       §LOG — سجل العمليات على محرّك الجدول `EcoTable` (shared/table.js · وضع server)
+       الفلاتر في رأس العمود · عرض الأعمدة بالسحب · الصفحات والعدّ والترتيب من الـ Worker
        ══════════════════════════════════════════════════════ -->
   <div id="tab-log" class="tab-panel">
-    <div class="unified-section">
-
-      <!-- §SRV-FILTERS: الفلاتر في رأس كل عمود (shared/srv-filters.js · Standards #47) — هنا بس الشيبس وزرار المسح -->
-      <div class="chips-zone" id="srvChipsZone" hidden>
-        <div class="chips-rows" id="srvChips"></div>
-        <button type="button" class="clear-btn" id="clearAllBtn">✕ مسح كل الفلاتر</button>
-      </div>
-
-      <!-- صف الجدول — النتائج + الأكشنز + الطي -->
-      <div class="tbl-bar" onclick="toggleTable()">
-        <div class="tbl-bar-right">
-          <span class="tbl-toggle open" id="tblToggleIcon">▲</span>
-          <div class="results-wrap">
-            <span class="results-label">النتائج:</span>
-            <span class="results-count" id="filteredCount">—</span>
-          </div>
-        </div>
-        <div class="tbl-bar-left">
-          <button class="act-btn" onclick="event.stopPropagation(); fetchLog();">↺ تحديث</button>
-          <button class="act-btn" onclick="event.stopPropagation(); exportLogXLSX();">⬇ تصدير XLSX</button>
-        </div>
-      </div>
-
-      <div class="tbl-body-wrap" id="tblBodyWrap">
-        <div style="padding:14px 16px 0;">
-          <!-- بانر ثابت — مش توست: التوست بيختفي والملف بيفضل ناقص على الديسك -->
-          <div id="logExportWarn" class="export-warn" style="display:none;"></div>
-        </div>
-        <div class="tbl-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th id="thDate" class="sortable-th" data-sort-key="date" onclick="toggleSort('date')"><span class="th-lbl">التاريخ</span><span class="sort-icon" data-sort-key="date"></span></th>
-                <th class="sortable-th" data-eco-nofilter data-sort-key="time" onclick="toggleSort('time')">الوقت<span class="sort-icon" data-sort-key="time"></span></th>
-                <th id="thEmp" class="sortable-th" data-sort-key="emp" onclick="toggleSort('emp')"><span class="th-lbl">الموظف</span><span class="sort-icon" data-sort-key="emp"></span></th>
-                <th id="thOrder" class="sortable-th" data-sort-key="order" onclick="toggleSort('order')"><span class="th-lbl">الأوردر</span><span class="sort-icon" data-sort-key="order"></span></th>
-                <th id="thMachine" class="sortable-th" data-sort-key="machine" onclick="toggleSort('machine')"><span class="th-lbl">الماكينة</span><span class="sort-icon" data-sort-key="machine"></span></th>
-                <th id="thTrans"><span class="th-lbl">التحديث</span></th>
-                <th id="thResult" class="sortable-th" data-sort-key="result" onclick="toggleSort('result')"><span class="th-lbl">النتيجة</span><span class="sort-icon" data-sort-key="result"></span></th>
-                <th class="sortable-th" data-eco-nofilter data-sort-key="tn" onclick="toggleSort('tn')">التتبع<span class="sort-icon" data-sort-key="tn"></span></th>
-              </tr>
-            </thead>
-            <tbody id="logBody">
-              <tr><td colspan="8"><div class="empty-state"><div class="icon">📋</div><div>لا يوجد سجل</div></div></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="pagination-row" id="paginationRow" style="display:none;">
-          <button class="page-btn" id="btnPrevPage" onclick="goPage(-1)">→ السابق</button>
-          <span class="page-info" id="pageInfo"></span>
-          <button class="page-btn" id="btnNextPage" onclick="goPage(1)">التالي ←</button>
-        </div>
-      </div>
-
-    </div>
+    <div id="logTableMount"></div>
   </div><!-- /tab-log -->
 
 </div><!-- /container -->
@@ -614,7 +506,7 @@ input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-colo
             <li><code>PAGE_DIAG_LABELS</code> — أسماء عربية لفحوصات <code>?action=diag</code> (الـ Worker ده بيرجّع <code>checks</code> ككائن بمفاتيح إنجليزية)</li>
             <li><code>§SCAN</code> — سكانر جن + إضافة يدوية لأرقام التتبع</li>
             <li><code>§TOOL-JS</code> — <code>startUpdate</code> (٣ حالات) · تصدير النتائج · <code>§RQ-JS</code> الجدول</li>
-            <li><code>§LOG-JS</code> — تاب السجل: القسم الموحّد (فلاتر في رأس العمود <code>srvLog</code> من <code>shared/srv-filters.js</code> + ترتيب ٣ حالات + صف النتائج) و pagination وتصدير XLSX ببانر التقصّ</li>
+            <li><code>§LOG-JS</code> — تاب السجل على محرّك الجدول <code>EcoTable</code> (<code>shared/table.js</code> · وضع server): فلاتر في رأس العمود + ترتيب ٣ حالات من الـ Worker + عرض الأعمدة بالسحب + صف النتائج وصفحات، وتصدير XLSX ببانر التقصّ</li>
           </ul>
 
           <h4>KEY VARIABLES</h4>
@@ -626,7 +518,7 @@ input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-colo
             <li><code>rqDone</code> (<code>sessionStorage</code>) — الأوردرات اللي اتنفّذت؛ بتمنع ظهورها تاني في الجدول وإعادة إرسالها (١٠ دقايق)</li>
             <li><code>extra.result</code> — <code>success</code> / <code>warning</code> / <code>error</code> / <code>rejected</code> / <code>already</code></li>
             <li><code>extra.stage</code> — للصف المرفوض: <code>lookup</code> أو <code>write</code> (كان متوافق واتوقف وقت التنفيذ — سباق بين موظفين)</li>
-            <li><code>TN_MIN_LEN</code> / <code>TN_MAX_LEN</code> — حدود طول رقم التتبع (٨–١٣)</li>
+            <li><code>TN_MIN_LEN</code> / <code>TN_MAX_LEN</code> — حدود طول رقم التتبع (٧–١٥ من <code>ecommoda-constants</code> §3)</li>
             <li><code>ECO_API_TIMEOUT_MS</code> (shell) — مهلة ٩٠ ثانية على كل نداء (AbortController)</li>
             <li><code>ECO_WORKERS.returned.min</code> (shell) — أقل نسخة Worker الواجهة بتشتغل معاها. <b>مالهاش أي علاقة بـ <code>TOOL_VERSION</code></b></li>
             <li><code>ECO_WORKERS.returned.url</code> (shell) — ثابت في الكود، مش حقل إعدادات ولا <code>localStorage</code></li>
@@ -716,7 +608,18 @@ input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-colo
            واحد للنسخة (Standards #24). الرقم هنا **مش** مكتوب بإيد. -->
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.68.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.119.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>تاب السجل على الجدول الموحّد:</b> نفس الفلاتر في رأس العمود، ومعاها توسيع أو تضييق أي عمود بالسحب، وعدّاد النتايج والصفحات وحالة «تعذّر التحميل» بزرار إعادة المحاولة. الترتيب لسه على السجل كله من السيرفر.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>حدود طول رقم التتبع بقت ٧–١٥ رقم</b> (الحدود الموحّدة للستاك) بدل ٨–١٣.</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v1.68.0</span>
           <span class="cl-ver-date">27-10-2026</span>
         </div>
         <ul class="cl-items">
@@ -924,7 +827,6 @@ input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-colo
 <script src="shared/core.js"></script>
 <script>document.addEventListener("DOMContentLoaded", ecoTablesAuto);</script>
 <script src="shared/gates.js"></script>
-<script src="shared/srv-filters.js"></script>
 <script>document.getElementById('sharedMount').innerHTML = ecoSharedModals();</script>
 <script>
 
@@ -983,7 +885,7 @@ async function renderAboutWorkers() {
 //    اتشالت من الصفحة.
 function onSettingsSaved() {
   checkWorkerVersion(PAGE_WORKERS);
-  if (currentTab === 'log') { logEmployeesLoaded = false; loadLogEmployees(); }
+  if (currentTab === 'log') { logEmployeesLoaded = false; loadLogEmployees(); logTable.reload(); }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -1024,22 +926,7 @@ function switchMainTab(tab) {
   document.getElementById('tab-log').classList.toggle('active', tab === 'log');
   updateTabChip();
   closeTabChipMenu();
-  if (tab === 'log') { loadLogEmployees(); fetchLog(); }
-}
-
-// ⚠️ فلتر الموظف في السجل كان بيتملّى **كأثر جانبي** لـ `loadEmployeesList()`
-//    بتاعة شاشة الدخول — والشاشة دي اتشالت من الصفحة (الدخول في `index.html`).
-//    من غير النداء ده الفلتر بيفضل فاضي **بلا أي خطأ**، والفشل هنا
-//    **مايوقّفش** السجل: الجدول بيتجاب عادي والفلتر بيفضل بخيار واحد.
-//    (نفس البند بالحرف في `Order-Item-Remover.html`.)
-let logEmployeesLoaded = false;
-async function loadLogEmployees() {
-  if (logEmployeesLoaded) return;
-  try {
-    const data = await apiGet('get_employees');
-    srvLog.setItems('emp', (data.employees || []).map(e => ({ value: e.username, label: e.display_name })));
-    logEmployeesLoaded = true;
-  } catch { /* الفلتر بيفضل فاضي — مش سبب لتعطيل السجل */ }
+  if (tab === 'log') openLog();
 }
 
 // ── Chip التاب الحالي — بديل شريط التابات المقفول وقت الـ Sticky ──
@@ -1126,10 +1013,9 @@ window.addEventListener('resize', () => {
 // Pattern: listener sets timeout only; handleScan reads + clears value
 let scanTimer;
 const scanInputEl = document.getElementById('scanInput');
-// ⚠️ v3.4 — المنطق القديم كان: `const gap = len > 3 ? 80 : 400;`
-//    ثم `setTimeout(handleScan, gap < 80 ? 150 : 400)`.
-//    `gap` قيمته ٨٠ أو ٤٠٠، فـ `gap < 80` **عمرها ما بتتحقق** — التأخير كان
-//    **دايمًا ٤٠٠ms** والمسار السريع ما اشتغلش ولا مرة. أثرين: انتظار ميت في
+// ⚠️ v3.4 — المنطق القديم كان بمتغيّر وسيط (`gap` = ٨٠ أو ٤٠٠) والشرط بتاعه على
+//    «أقل من ٨٠» **عمره ما بيتحقق** (Step 5 · H1) — التأخير كان **دايمًا ٤٠٠ms**
+//    والمسار السريع ما اشتغلش ولا مرة. ⛔ متعيدهوش لشكل بمتغيّر وسيط. أثرين: انتظار ميت في
 //    كل سكان، ولو الموظف سكن أسرع من ٤٠٠ms الباركودين بيتلزقوا في رقم واحد
 //    (الـ input مابيتمسحش غير جوّه handleScan). حارس الطول تحت بيمسك ده.
 scanInputEl.addEventListener('input', () => {
@@ -1158,10 +1044,12 @@ function handleScan() {
 // Standards #43 — قفل أثناء تنفيذ الدفعة (بيتقري كمان في `shellIsBusy` تحت).
 let isUpdating = false;
 
-// ─── §SCAN::TN_LEN — حارس الطول ───
-// أرقام تتبع بوسطة بين ٨ و١٣ رقم. بيمسك الحالتين اللي بيحصلوا فعلاً: باركودين
-// اتلزقوا في رقم واحد، وباركود اتقرا نص قراية.
-const TN_MIN_LEN = 8, TN_MAX_LEN = 13;
+// ─── §SCAN::plausibility — حارس الطول (SKILL.md Step 5) ───
+// بيمسك الحالتين الصامتتين: باركودين اتلزقوا في رقم واحد، وباركود اتقرا نص قراية.
+// ⚠️ الحدود مصدرها `ecommoda-constants` §3 (طول رقم التتبع ٧–١٥ — استثناء مؤقت، بند ٢٢)
+//    — ممنوع أداة تخترع رقم تاني. كانت ٨–١٣ هنا من غير مصدر. البادئة `05` (رقمين) لسه
+//    أقصر من الحد الأدنى، فتنظيف `cleanTrackingInput` تحت ما اتأثرش.
+const TN_MIN_LEN = 7, TN_MAX_LEN = 15;
 
 // تنظيف مدخل السكانر: بعض الملصقات بتطلّع بادئة قبل الرقم (`آ-05-7718739964` · `n-05-7718739964`)
 // والباركود الصحيح هو `7718739964` بس. بناخد **آخر مجموعة أرقام** (البادئة `05` أقصر من TN_MIN_LEN).
@@ -1670,140 +1558,46 @@ function startNewBatch() {
 
 
 // ══════════════════════════════════════════════════════════════
-// §LOG-JS — تاب السجل: فلاتر multi-select + مدى تاريخ + ترتيب + تصدير
+// §LOG-JS — سجل العمليات على محرّك الجدول `EcoTable` (وضع server · html-builder v10.7.0)
 // ══════════════════════════════════════════════════════════════
-// كل الفلترة server-side (`data-table-standard` + Log Filter Model v2).
-// الفلترة في المتصفح ممنوعة هنا: "النتائج" كانت هتعدّ الصفحة مش القاعدة،
-// والصفحة التانية كانت هتيجي بلا فلترة، والتصدير كان هينزّل غير المفلتر —
-// كله من غير أي رسالة.
-
-const LOG_PAGE_SIZE = 100;
-let logCurrentPage  = 1;
-let logTotalCount   = 0;
-// ─── §LOG-JS::filters — فلاتر رأس العمود (shared/srv-filters.js · §SRV-FILTERS · Standards #47) ───
-// الفلترة لسه server-side بالكامل: النتايج والعدّ والصفحات والتصدير بنفس `srvLog.params()`.
-// ⛔ ممنوع فلترة في المتصفح — "النتائج" كانت هتعدّ الصفحة مش القاعدة، والتصدير كان هينزّل غير المفلتر.
-const srvLog = ecoSrvFilters({
-  chips: '#srvChips', zone: '#srvChipsZone', clearBtn: '#clearAllBtn',
-  onChange: () => onLogFilterChange(),
-  columns: [
-    { key: 'date',    th: '#thDate',    type: 'date', label: 'التاريخ' },
-    { key: 'emp',     th: '#thEmp',     type: 'list', label: 'الموظف', param: 'employees', items: [] },
-    { key: 'search',  th: '#thOrder',   type: 'text', label: 'بحث برقم أوردر أو ملاحظة', param: 'search' },
-    { key: 'trans',   th: '#thTrans',   type: 'list', label: 'التحديث', param: 'transitions', items: [
-        { value: 'In-Return', label: 'In-Return → Returned' },
-        { value: 'Shipped',   label: 'Shipped → Returned' },
-        { value: '__rejected__', label: '— · ما اتنفّذش' } ] },
-    { key: 'machine', th: '#thMachine', type: 'list', label: 'الماكينة', param: 'machines', items: [
-        { value: 'S1', label: 'S1 — مسار RTO' },
-        { value: 'S2', label: '[S-2] — مرتجع بعد التسليم' } ] },
-    { key: 'result',  th: '#thResult',  type: 'list', label: 'النتيجة', param: 'results', items: [
-        { value: 'success',  label: '✓ تم' },
-        { value: 'warning',  label: '⚠ جزئي' },
-        { value: 'error',    label: '✗ فشل' },
-        { value: 'rejected', label: '⛔ مرفوض' },
-        { value: 'already',  label: '⏭ خلاص متعمل' } ] },
-  ],
-});
-
-function toggleTable() {
-  const wrap = document.getElementById('tblBodyWrap');
-  const icon = document.getElementById('tblToggleIcon');
-  const collapsed = wrap.classList.toggle('collapsed');
-  icon.classList.toggle('open', !collapsed);
-}
-
-function onLogFilterChange() { logCurrentPage = 1; clearExportWarn(); fetchLog(); }
-
-// ─── §LOG-JS::logParams — مصدر واحد للفلاتر في التلات نداءات ───
-// endpoint بيفلتر غير اللي جنبه = تصدير مش مطابق للمعروض.
+// 🔴 الفلترة والعدّ والترتيب والصفحات **كلها server-side** — نفس الباراميترات اللي
+//    الصفحة كانت بتبعتها بالحرف (`employees` · `transitions` · `machines` · `results` ·
+//    `search` · `dateFrom`/`dateTo` · `sortBy`/`sortDir`). مفاتيح `sort` تحت **لازم**
+//    تطابق `LOG_SORT_COLUMNS` في `bosta-orders-returned-scanner` حرفيًا (v3.4.0+).
+// ⚠️ الفلاتر في رأس العمود (Standards #47) — كانت على `shared/srv-filters.js`، والمحرّك
+//    الموحّد (`shared/table.js`) بيضيف عرض الأعمدة بالسحب (#51) والصفحات والحالات.
+// ⚠️ ماب واحد للنتيجة بيتقري من الجدول **والتصدير** (Step 3C) — `—` للصف اللي مالوش نتيجة بس.
 // ⚠️ dateFrom/dateTo بيتقارنوا في الـ Worker بـ `timestamp` المخزّن (**UTC**) والعرض بتوقيت القاهرة —
 //    فرق الساعات ممكن يحط عملية بعد ١٢ بالليل في يوم UTC اللي بعده. مقبول لفلتر بالأيام، بس موثّق.
-function logParams() { return srvLog.params(); }
 
-// ─── §LOG-JS::الترتيب — مستقل تمامًا عن الفلاتر ───
-const sortConfig = {
-  date: { type: 'date' }, time: { type: 'date' }, emp: { type: 'string' },
-  order: { type: 'string' }, machine: { type: 'string' },
-  result: { type: 'string' }, tn: { type: 'string' },
-};
-let sortState = { key: null, dir: null };
-let logRows   = [];   // صفوف الصفحة الحالية بعد التطبيع
-
-// ⚠️ v3.4 — الترتيب بقى **server-side**. قبل كده كان بيرتّب `logRows` (١٠٠ صف
-// الصفحة الحالية) بينما الـ pagination بترتيب `timestamp DESC` من السيرفر —
-// يعني "رتّب بالموظف" على سجل فيه ٦١٥ صف كان بيرتّب ١٠٠ ويسيب الباقي، والسهم
-// في الترويسة شكله ترتيب عام. جدول بيوعد بحاجة وبينفّذ غيرها.
-// المفاتيح هنا **لازم تطابق `LOG_SORT_COLUMNS` في الـ Worker حرفيًا**.
-function toggleSort(key) {
-  if (sortState.key !== key)          { sortState.key = key; sortState.dir = 'asc'; }
-  else if (sortState.dir === 'asc')   { sortState.dir = 'desc'; }
-  else                                { sortState.key = null; sortState.dir = null; }
-  updateSortHeaderUI();
-  logCurrentPage = 1;      // ترتيب جديد = صفحة جديدة، وإلا الصفحة ٣ بترتيب تاني
-  fetchLog();
-}
-
-// الترتيب بيتبعت لـ `get_logs` **بس** — العدّ مالوش ترتيب، والتصدير بياخد
-// ترتيب السيرفر. نداء بباراميترات مختلفة عن اللي جنبه هو أصل باج "التصدير
-// مش مطابق للمعروض".
-function logSortParams() {
-  return sortState.key ? { sortBy: sortState.key, sortDir: sortState.dir } : {};
-}
-function updateSortHeaderUI() {
-  document.querySelectorAll('.sort-icon').forEach(el => {
-    const isActive = sortState.key === el.dataset.sortKey;
-    el.textContent = isActive ? (sortState.dir === 'asc' ? '▲' : '▼') : '';
-    el.classList.toggle('active', isActive);
-  });
-  document.querySelectorAll('.sortable-th').forEach(th => {
-    th.classList.toggle('sorted', th.dataset.sortKey === sortState.key);
-  });
-}
-// ⚠️ الترتيب بيتعمل في السيرفر — الدالة دي بقت تمرير مباشر. متحوّلهاش لترتيب
-// client-side تاني: ده بيرجّع باج "الجدول بيرتّب الصفحة ويقول إنه رتّب الكل".
-function applySort(rows) { return rows; }
-
-async function fetchLog() {
-  const offset = (logCurrentPage - 1) * LOG_PAGE_SIZE;
-  const base   = logParams();
-
-  document.getElementById('logBody').innerHTML =
-    `<tr><td colspan="8">${ecoLoadingHTML('⏳ جاري تحميل السجل برجاء الانتظار ...', true)}</td></tr>`;
-
-  try {
-    const [pageData, countData] = await Promise.all([
-      apiGet('get_logs',       { ...base, ...logSortParams(), limit: LOG_PAGE_SIZE, offset }),
-      apiGet('get_logs_count', base),
-    ]);
-    logTotalCount = countData.total || 0;
-    logRows = (pageData.entries || []).map(normalizeLogRow);
-    renderLogTable();
-    renderPagination();
-  } catch (err) {
-    logRows = [];
-    document.getElementById('logBody').innerHTML =
-      `<tr><td colspan="8"><div class="empty-state"><div class="icon">❌</div><div>فشل التحميل: ${esc(err.message)}</div></div></td></tr>`;
-    document.getElementById('filteredCount').textContent = '—';
-  }
-}
+const LOG_TRANS_LABELS   = { 'In-Return': 'In-Return → Returned', 'Shipped': 'Shipped → Returned', '__rejected__': '— · ما اتنفّذش' };
+const LOG_MACHINE_LABELS = { S1: 'S1 — مسار RTO', S2: '[S-2] — مرتجع بعد التسليم' };
+const LOG_RESULT_LABELS  = { success: '✓ تم', warning: '⚠ جزئي', error: '✗ فشل', rejected: '⛔ مرفوض', already: '⏭ خلاص متعمل' };
+const LOG_RESULT_EXPORT  = { success: 'تم', warning: 'جزئي', error: 'فشل', rejected: 'مرفوض', already: 'خلاص متعمل' };
+const labelItems = m => Object.entries(m).map(([value, label]) => ({ value, label }));
 
 // ⚠️ v3.4 — `JSON.parse` كانت **من غير try/catch** جوّه `.map()`. صف واحد بـ
-// `extra` تالف كان الاستثناء بتاعه بيطلع لـ `fetchLog` فـ**تاب السجل كله**
-// يبان "❌ فشل التحميل: Unexpected token…" ومفيش أي إشارة لأنهي صف. صف واحد
-// كان بيوقّع ٦١٥ صف. (أداة الشحن محوّطاها من قبل كده.)
+// `extra` تالف كان الاستثناء بتاعه بيوقّع **تاب السجل كله**. الحارس هنا وفي التصدير.
+function safeExtra(e) {
+  try { return e.extra ? (typeof e.extra === 'string' ? JSON.parse(e.extra) : e.extra) || {} : {}; }
+  catch { return { _corrupt: true }; }
+}
+
+// السجل بيخزّن `username` — بيتعرض بالاسم المعروض من `get_employees` لو اتحمّل، وإلا زي ما هو.
+const logEmpNames = new Map();
+function employeeDisplayName(username) {
+  if (!username) return '';
+  return logEmpNames.get(username) || username;
+}
+
 function normalizeLogRow(e) {
-  let extra = {};
-  try { extra = e.extra ? (typeof e.extra === 'string' ? JSON.parse(e.extra) : e.extra) : {}; }
-  catch { extra = { _corrupt: true }; }
-  const d = new Date(e.timestamp);
+  const extra = safeExtra(e);
   // السجلات القديمة (قبل v3.0.0) كانت type='returned' وبتخزّن التاج في notes
   const isLegacy = e.type === 'returned';
   return {
-    raw: e, extra, isLegacy,
-    date: d, time: d,                                 // نفس المرجع — عمودين عرض من نفس الـ timestamp
-    // ⚠️ السجل بيخزّن `username` — بيتعرض بالاسم المعروض لو الماب متاح (من
-    //    get_employees)، وإلا بالـ username زي ما هو. ممنوع أي قايمة أسماء في الكود.
+    raw: e, extra, isLegacy, id: e.id,
+    iso: e.timestamp || null,
+    empUser: e.employee || '',
     emp: employeeDisplayName(e.employee), order: e.order_name || '',
     machine: extra.machine || '', result: extra.result || '',
     tn: extra.trackingNumber || '',
@@ -1818,119 +1612,115 @@ function bostaTrackLink(tn) {
   return `<a class="trk-link" href="https://business.bosta.co/orders/${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`;
 }
 
-// ─── §LOG-JS::employeeDisplayName ───
-function employeeDisplayName(username) {
-  if (!username) return '';
-  return srvLog.label('emp', username);
+function machineBadge(row) {
+  return row.isLegacy
+    ? '<span class="badge badge-neutral" title="سجل قديم — نظام التاجات قبل v3.0.0">🏷️ تاج (قديم)</span>'
+    : row.machine === 'S1' ? '<span class="badge badge-blue" style="font-family:var(--font-mono);">S1</span>'
+    : row.machine === 'S2' ? '<span class="badge badge-warn" style="font-family:var(--font-mono);">[S-2]</span>'
+    : '<span class="badge badge-neutral">—</span>';
 }
 
-function renderLogTable() {
-  const tbody = document.getElementById('logBody');
-  document.getElementById('filteredCount').textContent = logTotalCount.toLocaleString('en-US');
-
-  if (!logRows.length) {
-    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="icon">📋</div><div>لا يوجد سجل</div></div></td></tr>`;
-    return;
+// ⚠️ ملاحظات الفشل/النجاح (`e.notes`) ممكن تبقى نص طويل — بتتلف (`.reject-reason`) مش
+//    `.tracking-num` (مصمّمة لنص قصير)، وإلا العمود لوحده بيوسّع الجدول.
+// ⚠️ صف الرفض مالوش "إلى" — لو اتعرض `Shipped → —` كان هيتقرا "اتكتب فاضي".
+function transitionHtml(row) {
+  const e = row.raw;
+  if (e.type === 'rejected') {
+    return `<span class="tracking-num" style="font-size:12px;">${esc(e.value_before || '—')}</span>`
+      + `<span style="color:${row.result === 'already' ? 'var(--text-secondary)' : 'var(--amber)'};font-weight:700;"> · ما اتنفّذش</span>`;
   }
-
-  tbody.innerHTML = applySort(logRows).map(row => {
-    const e = row.raw, extra = row.extra;
-
-    const machineBadge = row.isLegacy
-      ? `<span class="badge badge-neutral" title="سجل قديم — نظام التاجات قبل v3.0.0">🏷️ تاج (قديم)</span>`
-      : row.machine === 'S1'
-        ? `<span class="badge badge-blue" style="font-family:var(--font-mono);">S1</span>`
-        : row.machine === 'S2'
-          ? `<span class="badge badge-warn" style="font-family:var(--font-mono);">[S-2]</span>`
-          : `<span class="badge badge-neutral">—</span>`;
-
-    // ⚠️ ملاحظات الفشل/النجاح (`e.notes`) ممكن تبقى نص طويل (سبب الرفض كامل).
-    // لازم تتلف (`.reject-reason` — wrap + max-width) مش `.tracking-num`
-    // (مصمّمة لنص قصير أحادي السطر)، وإلا العمود ده لوحده بيوسّع الجدول
-    // كله لعرض هائل ويرجّع مشكلة السكرول الأفقي اللي اتصلحت في v3.3.1.
-    // ⚠️ صف الرفض مالوش "إلى" — العمود بتاعه بيقول الحالة اللي وقف عندها
-    //    صراحةً. لو اتعرض `Shipped → —` كان هيتقرا "اتكتب فاضي".
-    const transition = e.type === 'rejected'
-      ? `<span class="tracking-num" style="font-size:12px;">${esc(e.value_before || '—')}</span>`
-        + `<span style="color:${row.result === 'already' ? 'var(--text-secondary)' : 'var(--amber)'};font-weight:700;"> · ما اتنفّذش</span>`
-      : (e.value_before || e.value_after)
-      ? `<span class="tracking-num" style="font-size:12px;">${esc(e.value_before || '—')} → ${esc(e.value_after || '—')}</span>`
-      : e.notes
-        ? `<span class="reject-reason" style="color:${e.notes.startsWith('فشل') ? 'var(--red)' : 'var(--text-secondary)'};">${esc(e.notes)}</span>`
-        : `<span class="tracking-num" style="font-size:12px;">—</span>`;
-
-    // السجلات الأقدم من v3.2.0 مالهاش extra.result — بتتعرض "—" مش "✓"،
-    // لأننا مش عارفين إن كان الفعل تم وقتها.
-    const restockA = (extra.actions || []).find(a => String(a).startsWith('restock×') || String(a).startsWith('reverseDispose×'));
-    const units    = restockA ? String(restockA).split('×')[1] : null;
-    const warn     = (extra.warnings || []).join(' · ');
-
-    const resultBadge = row.isLegacy
-      ? `<span class="badge badge-neutral">—</span>`
-      : row.result === 'success' ? `<span class="badge badge-success">✓ تم</span>`
-      : row.result === 'warning' ? `<span class="badge badge-warn" title="${esc(warn)}">⚠ جزئي</span>`
-      : row.result === 'error'   ? `<span class="badge badge-danger" title="${esc(extra.error || '')}">✗ فشل</span>`
-      // ⏭ "خلاص اتعمل" — لا نجاح ولا فشل ولا رفض. الحالة اللي كانت بتتقال بلغة
-      //    تقنية وبلون فشل، وهي أكتر واحدة بتتكرر (٥٩ من ٦١ صف فشل).
-      : row.result === 'already' ? `<span class="badge badge-neutral" title="الحالة المستهدفة كانت موجودة أصلاً — مفيش حاجة كانت مطلوبة">⏭ خلاص متعمل</span>`
-      : row.result === 'rejected'? `<span class="badge badge-warn" title="الانتقال مكانش مسموح — ما اتنفّذ أي حاجة على شوبيفاي">⛔ مرفوض</span>`
-      : `<span class="badge badge-neutral" title="سجل قبل v3.2.0 — النتيجة ماكانتش بتتسجل">—</span>`;
-
-    // السبب هو كل قيمة صف الرفض — من غيره الصف بيقول "حصل رفض" وبس
-    const why = (e.type === 'rejected' && extra.reason)
-      ? `<br><span class="reject-reason" style="color:${row.result === 'already' ? 'var(--text-secondary)' : 'var(--amber-dark)'};">${esc(extra.reason)}</span>` : '';
-    const resultCell = `${resultBadge}` +
-      (units ? `<br><span class="reject-reason" style="color:var(--text-secondary);">${units} قطعة للمخزن</span>` : '') +
-      (warn  ? `<br><span class="reject-reason" style="color:var(--amber);">${esc(warn)}</span>` : '') + why;
-
-    return `
-      <tr>
-        <td class="log-ts">${formatDate(e.timestamp)}</td>
-        <td class="log-ts">${formatTimeOnly(e.timestamp)}</td>
-        <td class="log-emp">${esc(row.emp || '—')}</td>
-        <td class="log-order">${e.order_name ? orderLink(e.order_name, e.order_id) : '—'}</td>
-        <td>${machineBadge}</td>
-        <td>${transition}</td>
-        <td>${resultCell}</td>
-        <td class="log-ts">${bostaTrackLink(row.tn)}</td>
-      </tr>`;
-  }).join('');
+  // ⚠️ `dir="ltr"`: الجدول بقى RTL (EcoTable) — من غيره «قبل → بعد» ممكن يتقرا معكوس بالـ bidi.
+  if (e.value_before || e.value_after) return `<span class="tracking-num" dir="ltr" style="font-size:12px;">${esc(e.value_before || '—')} → ${esc(e.value_after || '—')}</span>`;
+  if (e.notes) return `<span class="reject-reason" style="color:${e.notes.startsWith('فشل') ? 'var(--red)' : 'var(--text-secondary)'};">${esc(e.notes)}</span>`;
+  return '<span class="tracking-num" style="font-size:12px;">—</span>';
 }
 
-function renderPagination() {
-  const totalPages = Math.ceil(logTotalCount / LOG_PAGE_SIZE);
-  const row        = document.getElementById('paginationRow');
-  if (totalPages <= 1) { row.style.display = 'none'; return; }
-  row.style.display = 'flex';
-  document.getElementById('pageInfo').textContent = `${logCurrentPage} / ${totalPages}`;
-  document.getElementById('btnPrevPage').disabled = logCurrentPage <= 1;
-  document.getElementById('btnNextPage').disabled = logCurrentPage >= totalPages;
+function resultCellHtml(row) {
+  const e = row.raw, extra = row.extra;
+  // السجلات الأقدم من v3.2.0 مالهاش extra.result — بتتعرض "—" مش "✓"،
+  // لأننا مش عارفين إن كان الفعل تم وقتها.
+  const restockA = (extra.actions || []).find(a => String(a).startsWith('restock×') || String(a).startsWith('reverseDispose×'));
+  const units    = restockA ? String(restockA).split('×')[1] : null;
+  const warn     = (extra.warnings || []).join(' · ');
+  const badge = row.isLegacy
+    ? '<span class="badge badge-neutral">—</span>'
+    : row.result === 'success' ? '<span class="badge badge-success">✓ تم</span>'
+    : row.result === 'warning' ? `<span class="badge badge-warn" title="${esc(warn)}">⚠ جزئي</span>`
+    : row.result === 'error'   ? `<span class="badge badge-danger" title="${esc(extra.error || '')}">✗ فشل</span>`
+    // ⏭ "خلاص اتعمل" — لا نجاح ولا فشل ولا رفض (٥٩ من ٦١ صف فشل كانوا هي).
+    : row.result === 'already' ? '<span class="badge badge-neutral" title="الحالة المستهدفة كانت موجودة أصلاً — مفيش حاجة كانت مطلوبة">⏭ خلاص متعمل</span>'
+    : row.result === 'rejected'? '<span class="badge badge-warn" title="الانتقال مكانش مسموح — ما اتنفّذ أي حاجة على شوبيفاي">⛔ مرفوض</span>'
+    : '<span class="badge badge-neutral" title="سجل قبل v3.2.0 — النتيجة ماكانتش بتتسجل">—</span>';
+  // السبب هو كل قيمة صف الرفض — من غيره الصف بيقول "حصل رفض" وبس
+  const why = (e.type === 'rejected' && extra.reason)
+    ? `<br><span class="reject-reason" style="color:${row.result === 'already' ? 'var(--text-secondary)' : 'var(--amber-dark)'};">${esc(extra.reason)}</span>` : '';
+  return badge
+    + (units ? `<br><span class="reject-reason" style="color:var(--text-secondary);">${esc(units)} قطعة للمخزن</span>` : '')
+    + (warn  ? `<br><span class="reject-reason" style="color:var(--amber);">${esc(warn)}</span>` : '') + why;
 }
 
-function goPage(dir) {
-  const totalPages = Math.ceil(logTotalCount / LOG_PAGE_SIZE);
-  const next = logCurrentPage + dir;
-  if (next < 1 || next > totalPages) return;
-  logCurrentPage = next;
-  fetchLog();
+const logTable = EcoTable({
+  mount: '#logTableMount', id: 'returned-log', mode: 'server', pageSize: 100, rowKey: r => r.id,
+  emptyText: 'لا يوجد سجل',
+  actionsHtml: '<button type="button" class="act-btn" onclick="logTable.reload()">↺ تحديث</button>'
+             + '<button type="button" class="act-btn" id="logExportBtn" onclick="exportLogXLSX()">⬇ تصدير XLSX</button>',
+  columns: [
+    { key: 'date', label: 'التاريخ', type: 'date', param: ['dateFrom', 'dateTo'], sort: 'date', cls: 'log-ts',
+      value: r => r.iso, html: r => formatDate(r.iso) },
+    { key: 'time', label: 'الوقت', sort: 'time', cls: 'log-ts', html: r => formatTimeOnly(r.iso) },
+    { key: 'emp', label: 'الموظف', type: 'list', param: 'employees', sort: 'emp', cls: 'log-emp',
+      value: r => r.empUser, html: r => esc(r.emp || '—') },
+    { key: 'order', label: 'الأوردر', filterLabel: 'بحث برقم أوردر أو ملاحظة', type: 'text', param: 'search', sort: 'order', cls: 'log-order',
+      html: r => r.order ? orderLink(r.order, r.raw.order_id) : '—' },
+    { key: 'machine', label: 'الماكينة', type: 'list', param: 'machines', sort: 'machine', labels: LOG_MACHINE_LABELS,
+      items: labelItems(LOG_MACHINE_LABELS), html: r => machineBadge(r) },
+    { key: 'trans', label: 'التحديث', type: 'list', param: 'transitions', labels: LOG_TRANS_LABELS,
+      items: labelItems(LOG_TRANS_LABELS), html: r => transitionHtml(r) },
+    { key: 'result', label: 'النتيجة', type: 'list', param: 'results', sort: 'result', labels: LOG_RESULT_LABELS,
+      items: labelItems(LOG_RESULT_LABELS), html: r => resultCellHtml(r) },
+    { key: 'tn', label: 'التتبع', sort: 'tn', cls: 'log-ts', html: r => bostaTrackLink(r.tn) },
+  ],
+  onFilterChange: () => logTable.banner(''),          // تحذير تصدير قديم مايفضلش على فلتر جديد
+  async fetch({ params, sort, limit, offset }) {
+    // الترتيب بيتبعت لـ `get_logs` **بس** — العدّ مالوش ترتيب، والتصدير بياخد ترتيب السيرفر.
+    const [pageData, countData] = await Promise.all([
+      apiGet('get_logs',       { ...params, ...sort, limit, offset }),
+      apiGet('get_logs_count', params),
+    ]);
+    return { rows: (pageData.entries || []).map(normalizeLogRow), total: countData.total || 0 };
+  },
+});
+
+// ⚠️ فلتر الموظف في السجل كان بيتملّى **كأثر جانبي** لـ `loadEmployeesList()` بتاعة شاشة
+//    الدخول — والشاشة دي اتشالت من الصفحة. الفشل هنا **مايوقّفش** السجل.
+let logEmployeesLoaded = false;
+async function loadLogEmployees() {
+  if (logEmployeesLoaded) return;
+  try {
+    const data = await apiGet('get_employees');
+    const emps = data.employees || [];
+    emps.forEach(e => logEmpNames.set(e.username, e.display_name || e.username));
+    logTable.setItems('emp', emps.map(e => ({ value: e.username, label: e.display_name || e.username })));
+    logEmployeesLoaded = true;
+  } catch { /* الفلتر بيفضل فاضي — مش سبب لتعطيل السجل */ }
+}
+
+async function openLog() {
+  await loadLogEmployees();
+  logTable.reload();
 }
 
 // ─── §LOG-JS::exportLogXLSX ───
-// ⚠️ الـ Worker بيقص التصدير عند سقف (`cap`). لو الواجهة قالت "تم التصدير ✓"
-// على ملف مقصوص، الموظف بياخده على إنه كامل — ولو راح لتقرير أو مراجعة مالية
-// الفرق مابيبانش. عشان كده: بانر **ثابت** فوق الجدول بالرقمين صراحةً + توست
-// خطأ، ورسالة النجاح في فرع `else` بس، والسقف بيرجع من الـ Worker مش مكتوب هنا.
-function clearExportWarn() {
-  const w = document.getElementById('logExportWarn');
-  if (w) { w.style.display = 'none'; w.innerHTML = ''; }
-}
-
+// ⚠️ الـ Worker بيقص التصدير عند سقف (`cap`). بانر **ثابت** فوق الجدول بالرقمين صراحةً +
+//    توست، ورسالة النجاح في فرع `else` بس، والسقف بيرجع من الـ Worker مش مكتوب هنا.
 async function exportLogXLSX() {
-  clearExportWarn();
+  logTable.banner('');
+  const btn = document.getElementById('logExportBtn');
+  if (btn) btn.disabled = true;
   try {
-    const data    = await apiGet('get_logs_export', logParams());   // نفس مصدر الفلاتر
+    const data    = await apiGet('get_logs_export', logTable.params());   // نفس مصدر الفلاتر
     const entries = data.entries || [];
-    if (!entries.length) { showToast('السجل فارغ', 'error'); return; }
+    if (!entries.length) { showToast('السجل فارغ', 'warning'); return; }
 
     const wb = new ExcelJS.Workbook();
     wb.views = [{ rightToLeft: true }];
@@ -1951,10 +1741,7 @@ async function exportLogXLSX() {
       { header: 'ملاحظات/تحذيرات',  key: 'warn',      width: 44 },
     ];
     entries.forEach(e => {
-      // ⚠️ نفس حارس `normalizeLogRow` — صف واحد بـ extra تالف كان بيوقّع التصدير كله
-      let extra = {};
-      try { extra = e.extra ? (typeof e.extra === 'string' ? JSON.parse(e.extra) : e.extra) : {}; }
-      catch { extra = { _corrupt: true }; }
+      const extra = safeExtra(e);   // صف واحد بـ extra تالف كان بيوقّع التصدير كله
       const restockA = (extra.actions || []).find(a => String(a).startsWith('restock×') || String(a).startsWith('reverseDispose×'));
       ws.addRow({
         // ⚠️ بدون إيموجي في خلايا Excel — بتكسر الفرز والفلترة جوّه الشيت
@@ -1967,14 +1754,9 @@ async function exportLogXLSX() {
         after:     e.value_after  || e.notes || '—',
         tn:        extra.trackingNumber || '—',
         orderType: extra.orderType      || '—',
-        result:    extra.result === 'success'  ? 'تم'
-                 : extra.result === 'warning'  ? 'جزئي'
-                 : extra.result === 'error'    ? 'فشل'
-                 : extra.result === 'rejected' ? 'مرفوض'
-                 : extra.result === 'already'  ? 'خلاص متعمل' : '—',
+        result:    LOG_RESULT_EXPORT[extra.result] || '—',
         units:     restockA ? String(restockA).split('×')[1] : '—',
-        // ⚠️ عمود السبب مش زينة: صف الرفض كل قيمته فيه — من غيره التصدير بيطلع
-        //    صفوف "مرفوض" من غير أي سبب، وهي أكتر صفوف بيتسأل عنها.
+        // ⚠️ عمود السبب مش زينة: صف الرفض كل قيمته فيه — وهو «ملاحظة النتيجة» (Step 3C).
         warn:      (extra.warnings || []).join(' · ') || extra.error || extra.reason || e.notes || '—',
       });
     });
@@ -1983,25 +1765,24 @@ async function exportLogXLSX() {
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
-    // ⚠️ بتوقيت القاهرة زي باقي الأداة — `toISOString()` بيدّي UTC، فتصدير
-    //    الساعة ١ صباحًا كان بيتسمّى بتاريخ إمبارح.
+    // ⚠️ بتوقيت القاهرة (`cairoDayStr` من core.js) — `toISOString()` بيدّي UTC.
     a.href = url; a.download = `bosta-returned-log-${cairoDayStr(new Date())}.xlsx`;
     a.click(); URL.revokeObjectURL(url);
 
     // ⬇️ الحقيقة بتيجي من الـ Worker — ممنوع الواجهة تكتب السقف عندها
-    const truncated = data.truncated === true || (data.cap && entries.length >= data.cap);
-    const warn = document.getElementById('logExportWarn');
-    if (truncated) {
-      warn.innerHTML = `⚠️ <b>التصدير اتقص</b> — الملف فيه ${entries.length.toLocaleString('en-US')} صف`
-        + (data.total != null ? ` من أصل <b>${data.total.toLocaleString('en-US')}</b> مطابقين للفلاتر` : '')
-        + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.`;
-      warn.style.display = '';
-      showToast(`⚠️ التصدير اتقص عند ${entries.length.toLocaleString('en-US')} صف — الملف مش كامل`, 'warning', 7000);
+    const n = entries.length.toLocaleString('en-US');
+    if (data.truncated === true || (data.cap && entries.length >= data.cap)) {
+      logTable.banner(`<div class="export-warn">⚠️ <b>التصدير اتقص</b> — الملف فيه ${n} صف`
+        + (data.total != null ? ` من أصل <b>${Number(data.total).toLocaleString('en-US')}</b> مطابقين للفلاتر` : '')
+        + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.</div>`);
+      showToast(`⚠️ التصدير اتقص عند ${n} صف — الملف مش كامل`, 'warning', 7000);
     } else {
-      showToast(`تم تصدير ${entries.length.toLocaleString('en-US')} عملية ✓`, 'success');
+      showToast(`تم تصدير ${n} عملية ✓`, 'success');
     }
   } catch (err) {
-    showToast(`خطأ: ${err.message}`, 'error');
+    showToast(`خطأ: ${err.message}`, 'error', 7000);
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -2171,10 +1952,6 @@ document.getElementById('headerMount').innerHTML = ecoHeader({
 renderVersionUI();                  // بعد ما الهيدر يتحقن — زرار النسخة جوّاه
 checkWorkerVersion(PAGE_WORKERS);   // حارس حد أدنى، مش تطابق
 renderAboutWorkers();
-
-// فلاتر السجل — القوايم الثابتة تترسم فورًا، وقائمة الموظفين بتتملي
-// من `get_employees` أول ما تاب السجل يتفتح
-updateSortHeaderUI();
 
 buildTabChipMenu();
 updateTabChip();

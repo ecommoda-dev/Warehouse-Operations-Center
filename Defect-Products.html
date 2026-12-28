@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v8.6.0 · constants v4.4.0 — 02-11-2026 -->
+<!-- skills: html-builder v10.7.0 · constants v4.4.0 — 28-12-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ديفوهات — مركز عمليات المخزن</title>
@@ -11,7 +11,6 @@
   <!-- 🔴 قاعدة الأسبقية: الـ shell أولاً، وستايل الصفحة بعده وبيغلب -->
   <link rel="stylesheet" href="shared/core.css">
   <link rel="stylesheet" href="shared/hub.css">
-  <link rel="stylesheet" href="shared/srv-filters.css">
 <style>
 /* Tier L — جدول الديفوهات المسجّلة فيه ١٢ عمود. الاستثناء الوحيد المسموح لكتلة توكنز في صفحة: --container-max لوحدها. */
 :root { --container-max: 1400px; }
@@ -100,39 +99,10 @@
 .sku-link { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .status-badge.neutral { background: var(--surface-2); color: var(--text-mid); border: 1px solid var(--border-strong); }
 
-/* ═══ §TABLE — القسم الموحّد (كارت واحد بدون overflow:hidden) ═══ */
-.unified-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 16px; min-width: 0; }
-.clear-btn.inactive { border-color: var(--border); color: var(--text-muted); background: var(--surface-2); cursor: not-allowed; opacity: .6; }
-.clear-btn.inactive:hover { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
-.tbl-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: var(--surface-2); cursor: pointer; user-select: none; flex-wrap: wrap; border-radius: var(--radius) var(--radius) 0 0; }
-.tbl-bar:hover { background: var(--surface-hover); }
-.tbl-bar-right, .tbl-bar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.tbl-toggle { font-size: 13px; color: var(--text-muted); transition: transform .25s; }
-.tbl-toggle.open { transform: rotate(180deg); }
-.results-wrap { display: flex; align-items: center; gap: 8px; }
-.results-label { font-size: 14px; font-weight: 800; white-space: nowrap; }
-.results-count { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 34px; padding: 0 10px; font-family: var(--font-mono); font-size: 17px; font-weight: 800; color: var(--purple); background: var(--purple-light); border: 1px solid var(--purple-border); border-radius: var(--radius-sm); }
-.upd { font-size: 12px; font-weight: 600; color: var(--text-mid); }
-.tbl-body-wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; transition: grid-template-rows .3s ease; }
-.tbl-body-wrap > * { min-height: 0; min-width: 0; }
-.tbl-body-wrap.collapsed { grid-template-rows: 0fr; overflow: hidden; }
-.tbl-body-wrap.collapsed > * { overflow: hidden; }
-.tbl-scroll { max-height: 68vh; overflow: auto; }
-.data-table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: var(--td-size); }
-.data-table thead th { position: sticky; top: 0; z-index: 20; background: var(--surface-2); color: var(--th-color); font-weight: var(--th-weight); font-size: var(--th-size); padding: 10px 6px; text-align: center; box-shadow: 0 1px 0 var(--border); white-space: nowrap; }
-.data-table tbody td { text-align: center; padding: 9px 6px; border-bottom: 1px solid var(--border); white-space: normal; overflow-wrap: anywhere; font-size: var(--td-size); font-weight: var(--td-weight); vertical-align: middle; }
-.data-table thead th, .data-table tbody td { border-inline-start: 1px solid var(--border); }
-.data-table thead th:first-child, .data-table tbody td:first-child { border-inline-start: none; }
-.data-table tbody tr:hover { background: var(--surface-2); }
-.data-table tbody tr.flash { animation: rowflash 1.4s ease; }
+/* ═══ §TABLE — الجدولين على محرّك EcoTable (shared/table.css) — هنا محتوى الخلايا بس ═══ */
+.et tr.flash > td { animation: rowflash 1.4s ease; }
 @keyframes rowflash { 0% { background: var(--amber-light); } 100% { background: transparent; } }
 .col-num { font-family: var(--font-mono); direction: ltr; white-space: nowrap; }
-.th-in { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; max-width: 100%; }
-.th-label { cursor: pointer; user-select: none; padding: 2px 4px; border-radius: 5px; transition: background .12s, color .12s; }
-.th-label:hover { background: var(--accent-light); color: var(--accent-dark); }
-th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark); }
-.sort-icon { display: inline-block; font-size: 10px; color: var(--accent); font-weight: 900; }
-.sort-icon.active { margin-inline-start: 4px; }
 .sub { font-size: 11px; font-weight: 600; color: var(--text-mid); margin-top: 3px; line-height: 1.6; }
 .log-btn { border: 1px solid var(--accent-border); background: var(--accent-light); color: var(--accent-dark); border-radius: var(--radius-sm); padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
 .log-btn:hover { background: var(--accent-border); }
@@ -141,17 +111,9 @@ th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark)
 .log-btn.warn { border-color: var(--amber-border); background: var(--amber-light); color: var(--amber-dark); }
 .log-btn.danger { border-color: var(--red-border); background: var(--red-light); color: var(--red-dark); }
 .row-acts { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
-.empty-row td { padding: 40px; color: var(--text-mid); font-weight: 700; }
 .count-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-.pagination-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 16px; flex-wrap: wrap; }
-.page-info { font-size: 13px; color: var(--text-secondary); font-family: var(--font-mono); padding: 0 8px; }
-.page-btn { padding: 6px 14px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--font-body); color: var(--text-primary); transition: background .15s, border-color .15s; }
-.page-btn:hover:not(:disabled) { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
-.page-btn:disabled { opacity: .4; cursor: not-allowed; }
-.pagination-row[hidden] { display: none; }
 .toast-dup { background: var(--amber); }
-.export-warn { margin: 0 0 12px; padding: 10px 14px; border-radius: 9px; background: var(--amber-light); border: 1px solid var(--amber); color: var(--amber-dark); font-size: 13px; font-weight: 600; line-height: 1.7; }
-.export-warn[hidden] { display: none; }
+.export-warn { margin: 8px 12px; padding: 10px 14px; border-radius: 9px; background: var(--amber-light); border: 1px solid var(--amber); color: var(--amber-dark); font-size: 13px; font-weight: 600; line-height: 1.7; }
 
 /* ═══ نوافذ الصفحة (على شِل eco-modal) ═══ */
 .sum-badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 800; }
@@ -167,17 +129,19 @@ th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark)
 .img-stage { position: relative; display: flex; align-items: stretch; touch-action: pan-y; }
 .img-view { flex: 1; min-height: 260px; height: 56vh; display: flex; align-items: center; justify-content: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px; font-size: 13px; color: var(--text-mid); }
 .img-view img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; user-select: none; -webkit-user-drag: none; }
-.img-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 56px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,.88); font-size: 28px; line-height: 1; cursor: pointer; color: var(--text); z-index: 2; }
-.img-nav:hover { background: #fff; }
+.img-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 56px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,.88); font-size: 28px; line-height: 1; cursor: pointer; color: var(--text-primary); z-index: 2; }
+.img-nav:hover { background: var(--surface); }
 .img-nav[hidden] { display: none; }
 .img-prev { right: 8px; } .img-next { left: 8px; }
 .img-meta { text-align: center; font-size: 12.5px; font-weight: 600; color: var(--text-mid); }
 .img-dots { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
 .img-dots button { min-width: 32px; height: 32px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); font-weight: 700; cursor: pointer; }
-.img-dots button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.img-dots button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .img-actions { justify-content: center; }
 .btn-outline.danger { color: var(--red-dark); border-color: var(--red-border); }
 </style>
+  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
+  <script src="shared/table.js?v=1.0.0"></script>
 </head>
 <body>
 
@@ -239,9 +203,9 @@ th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark)
             <li><code>§ENTRY</code> — مربع الإدخال الموحّد (Enter فقط، تنضيف الأرقام العربي، اقتراحات SKU، الصندوق الأحمر)</li>
             <li><code>§FORM</code> — نموذج الديفو + أنواع العيب + الصور المعلّقة (camera/ملف)</li>
             <li><code>§SUBMIT</code> — التسجيل بحالاته الخمس + قرار «الرصيد 0» + رفع الصور بالتسلسل</li>
-            <li><code>§REGISTRY</code> — المخزن الرقمي: <code>ecoSrvFilters</code> + ترتيب 3 حالات + صفحات + إجراءات الصف</li>
+            <li><code>§REGISTRY</code> — الديفوهات المسجّلة على محرّك الجدول <code>EcoTable</code> (<code>shared/table.js</code> · <code>mode:'server'</code>): فلاتر في رأس العمود وترتيب وصفحات من السيرفر + إجراءات الصف (<code>data-et-act</code>)</li>
             <li><code>§IMAGES</code> — نافذة الصور: عرض Lazy بـ <code>apiGetBlob</code> و<code>revokeObjectURL</code></li>
-            <li><code>§LOG</code> — سجل العمليات + تصدير بـ <code>cap/total/truncated</code></li>
+            <li><code>§LOG</code> — سجل العمليات على <code>EcoTable</code> (<code>mode:'server'</code>) + تصدير بـ <code>cap/total/truncated</code> وبانر التقصّ جوّه الجدول</li>
           </ul>
           <h4>KEY VARIABLES</h4>
           <ul>
@@ -253,7 +217,8 @@ th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark)
           <ul>
             <li>الصور مابتتحملش مع الجدول — بتتجاب فقط لما تضغط «عرض» (<code>get_image</code> بهيدر Authorization).</li>
             <li>فلتر الوقت (ساعة/دقيقة) مش مدعوم — الـ Worker بيفلتر بالتاريخ (يوم القاهرة) بس.</li>
-            <li>فلتر النص في الجدول (المنتج/SKU) مكوّن الهب المشترك: كلمة واحدة، من غير توكنز واقتراحات لايف.</li>
+            <li>فلتر الـ SKU في «الديفوهات المسجّلة» بيقبل أكتر من قيمة (Enter بين كل واحدة — OR)، وفلتر البحث في السجل قيمة واحدة (الـ Worker مابيقسّمهاش).</li>
+            <li>لينك الـ SKU من <code>shopifyVariantUrl</code> في <code>shared/core.js</code> (قاعدة #20) — مصدر واحد للهب.</li>
           </ul>
         </div>
       </details>
@@ -268,7 +233,17 @@ th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark)
     <div class="eco-modal-body">
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestVerBadge">v1.71.0</span>
+          <span class="cl-ver-badge" id="clLatestVerBadge">v1.119.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>🧩 جدولا «الديفوهات المسجّلة» و«سجل العمليات» على <b>محرّك الجدول الموحّد</b>: الفلاتر في رأس العمود، الترتيب والصفحات من السيرفر، وعرض الأعمدة بالسحب. فلتر الـ SKU بقى بيقبل أكتر من قيمة، وبانر «التصدير اتقص» بقى جوّه الجدول.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>اسم ملف التصدير بيوم القاهرة، ولينك الـ SKU من الدالة الموحّدة في الهب. أسهم نافذة الصور بقت بلون النص الصحيح.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.71.0</span>
           <span class="cl-ver-date">02-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -380,88 +355,12 @@ th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark)
 <!-- ══ §REGISTRY — تاب المخزن الرقمي ══ -->
 <div id="registryTabContent" class="tab-panel">
   <div class="count-strip" id="regCounts"></div>
-  <div class="export-warn" id="regExportWarn" hidden></div>
-  <div class="unified-section">
-    <div class="tbl-bar" id="regBar" tabindex="0" role="button" aria-expanded="true" onclick="toggleTbl('reg')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTbl('reg')}">
-      <div class="tbl-bar-right">
-        <span class="tbl-toggle open" id="regToggle">▼</span>
-        <div class="results-wrap"><span class="results-label">النتائج</span><span class="results-count" id="regCount">—</span></div>
-      </div>
-      <div class="tbl-bar-left">
-        <span class="upd" id="regUpd"></span>
-        <button class="clear-btn inactive" id="regClearAll" type="button" onclick="event.stopPropagation()">✕ مسح كل الفلاتر</button>
-        <button class="log-btn" type="button" onclick="event.stopPropagation();loadRegistry()">↺ تحديث</button>
-        <button class="log-btn" type="button" onclick="event.stopPropagation();exportRegistryXLSX()">⬇ تصدير .xlsx</button>
-      </div>
-    </div>
-    <div class="chips-zone" id="regChipsZone" hidden><div class="chips-rows" id="regChips"></div></div>
-    <div class="tbl-body-wrap" id="regWrap"><div><div class="tbl-scroll">
-      <table class="data-table" id="regTbl">
-        <thead><tr>
-          <th id="rthDate" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="reg" data-sort-key="date" role="button" tabindex="0">التاريخ والوقت</span><span class="sort-icon"></span></span></th>
-          <th id="rthSku" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="reg" data-sort-key="sku" role="button" tabindex="0">SKU</span><span class="sort-icon"></span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label">البراند</span></span></th>
-          <th id="rthType" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="reg" data-sort-key="type" role="button" tabindex="0">نوع العيب</span><span class="sort-icon"></span></span></th>
-          <th id="rthSide" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="reg" data-sort-key="side" role="button" tabindex="0">أي فردة</span><span class="sort-icon"></span></span></th>
-          <th id="rthOrigin" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="reg" data-sort-key="origin" role="button" tabindex="0">جديد/مرتجع</span><span class="sort-icon"></span></span></th>
-          <th id="rthStatus" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="reg" data-sort-key="status" role="button" tabindex="0">الحالة</span><span class="sort-icon"></span></span></th>
-          <th id="rthDed" data-eco-nofilter><span class="th-in"><span class="th-label">المخزون</span></span></th>
-          <th id="rthEmp" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="reg" data-sort-key="employee" role="button" tabindex="0">الموظف</span><span class="sort-icon"></span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label" data-table="reg" data-sort-key="images" role="button" tabindex="0">الصور</span><span class="sort-icon"></span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label">ملاحظات</span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label">الإجراءات</span></span></th>
-        </tr></thead>
-        <tbody id="regBody"><tr class="empty-row"><td colspan="12">اضغط تحديث لتحميل الديفوهات المسجّلة</td></tr></tbody>
-      </table>
-    </div></div></div>
-  </div>
-  <div class="pagination-row" id="regPager" hidden>
-    <button class="page-btn" id="regPrev" onclick="regGoPage(-1)">→ السابق</button>
-    <span class="page-info" id="regPageInfo"></span>
-    <button class="page-btn" id="regNext" onclick="regGoPage(1)">التالي ←</button>
-  </div>
+  <div id="regMount"></div>
 </div>
 
 <!-- ══ §LOG — تاب سجل العمليات ══ -->
 <div id="logTabContent" class="tab-panel">
-  <div class="export-warn" id="logExportWarn" hidden></div>
-  <div class="unified-section">
-    <div class="tbl-bar" id="logBar" tabindex="0" role="button" aria-expanded="true" onclick="toggleTbl('log')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTbl('log')}">
-      <div class="tbl-bar-right">
-        <span class="tbl-toggle open" id="logToggle">▼</span>
-        <div class="results-wrap"><span class="results-label">النتائج</span><span class="results-count" id="logCount">—</span></div>
-      </div>
-      <div class="tbl-bar-left">
-        <span class="upd" id="logUpd"></span>
-        <button class="clear-btn inactive" id="logClearAll" type="button" onclick="event.stopPropagation()">✕ مسح كل الفلاتر</button>
-        <button class="log-btn" type="button" onclick="event.stopPropagation();fetchLog()">↺ تحديث</button>
-        <button class="log-btn" type="button" onclick="event.stopPropagation();exportLogXLSX()">⬇ تصدير الكل .xlsx</button>
-      </div>
-    </div>
-    <div class="chips-zone" id="logChipsZone" hidden><div class="chips-rows" id="logChips"></div></div>
-    <div class="tbl-body-wrap" id="logWrap"><div><div class="tbl-scroll">
-      <table class="data-table" id="logTbl">
-        <thead><tr>
-          <th id="lthDate" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="log" data-sort-key="date" role="button" tabindex="0">التاريخ</span><span class="sort-icon"></span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label" data-table="log" data-sort-key="time" role="button" tabindex="0">الوقت</span><span class="sort-icon"></span></span></th>
-          <th id="lthEmp" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="log" data-sort-key="employee" role="button" tabindex="0">الموظف</span><span class="sort-icon"></span></span></th>
-          <th id="lthType" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="log" data-sort-key="type" role="button" tabindex="0">نوع العملية</span><span class="sort-icon"></span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label" data-table="log" data-sort-key="result" role="button" tabindex="0">النتيجة</span><span class="sort-icon"></span></span></th>
-          <th id="lthSku" data-eco-nofilter><span class="th-in"><span class="th-label" data-table="log" data-sort-key="sku" role="button" tabindex="0">SKU / المنتج</span><span class="sort-icon"></span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label" data-table="log" data-sort-key="defectId" role="button" tabindex="0">رقم الديفو</span><span class="sort-icon"></span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label" data-table="log" data-sort-key="delta" role="button" tabindex="0">الكمية</span><span class="sort-icon"></span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label">المخزون قبل ← بعد</span></span></th>
-          <th data-eco-nofilter><span class="th-in"><span class="th-label">ملاحظات</span></span></th>
-        </tr></thead>
-        <tbody id="logBody"><tr class="empty-row"><td colspan="10">اضغط تحديث لتحميل السجل</td></tr></tbody>
-      </table>
-    </div></div></div>
-  </div>
-  <div class="pagination-row" id="logPager" hidden>
-    <button class="page-btn" id="logPrev" onclick="logGoPage(-1)">→ السابق</button>
-    <span class="page-info" id="logPageInfo"></span>
-    <button class="page-btn" id="logNext" onclick="logGoPage(1)">التالي ←</button>
-  </div>
+  <div id="logMount"></div>
 </div>
 
 <!-- ══ §MODALS — ملخص النتيجة · تأكيد · الصور ══ -->
@@ -514,7 +413,6 @@ th.sorted .th-label { background: var(--accent-light); color: var(--accent-dark)
 <!-- 🔴 نسخة واحدة مضمّنة — ممنوع محتوى الملفين دول يتنسخ هنا -->
 <script src="shared/hub-config.js"></script>
 <script src="shared/core.js"></script>
-<script src="shared/srv-filters.js"></script>
 <script>document.addEventListener("DOMContentLoaded", ecoTablesAuto);</script>
 <script>document.getElementById('sharedMount').innerHTML = ecoSharedModals();</script>
 <script>
@@ -561,8 +459,8 @@ let uploadingNow = false;
 // الـ shell بيسأل: ممنوع خروج تلقائي طول ما فيه كتابة شغّالة
 window.shellIsBusy = () => isUpdating || rowBusy.size > 0 || uploadingNow;
 
-function pad2(n) { return String(n).padStart(2, '0'); }
-function dayStamp() { const p = new Date(); return `${p.getFullYear()}${pad2(p.getMonth() + 1)}${pad2(p.getDate())}`; }
+// اسم ملف التصدير بيوم القاهرة (مش UTC ولا ساعة الجهاز) — §CONFIG::time في shared/core.js
+function dayStamp() { return cairoDayStr(new Date()).replace(/-/g, ''); }
 function toast(msg, type) { showToast(msg, type || 'neutral', CFG.TOAST_MS[type || 'neutral'] || 3200); }
 
 async function renderAboutWorkers() {
@@ -840,7 +738,7 @@ async function loadTypes(selectId) {
   if (selectId) draft.typeId = String(selectId);
   fillTypeSelect();
   const items = defectTypes.map(t => ({ value: String(t.id), label: t.name }));
-  regFlt.setItems('type', items);
+  regTable.setItems('type', items);
 }
 function fillTypeSelect() {
   const sel = document.getElementById('fType');
@@ -1017,41 +915,11 @@ function paintSession() {
     + `</div>`).join('');
 }
 
-// ═══ §TABLE-COMMON — ترتيب 3 حالات + صفحات ═══
-const sortState = { reg: { key: null, dir: null }, log: { key: null, dir: null } };
-function sortParams(which) { const s = sortState[which]; return s.key ? { sortBy: s.key, sortDir: s.dir } : {}; }
-function paintSort(which) {
-  const s = sortState[which];
-  document.querySelectorAll(`.th-label[data-table="${which}"]`).forEach(l => {
-    const th = l.closest('th'), ic = th.querySelector('.sort-icon'), on = s.key === l.dataset.sortKey;
-    th.classList.toggle('sorted', on);
-    ic.className = 'sort-icon' + (on ? ' active' : ''); ic.textContent = on ? (s.dir === 'asc' ? '▲' : '▼') : '';
-  });
-}
-function cycleSort(which, key) {
-  const s = sortState[which];
-  if (s.key !== key) { s.key = key; s.dir = 'asc'; }
-  else if (s.dir === 'asc') s.dir = 'desc';
-  else { s.key = null; s.dir = null; }          // الحالة التالتة: بلا ترتيب
-  paintSort(which);
-  if (which === 'reg') { regState.page = 1; loadRegistry(); } else { logState.page = 1; fetchLog(); }
-}
-document.addEventListener('click', e => {
-  if (!document.contains(e.target)) return;
-  const l = e.target.closest('.th-label[data-sort-key]'); if (l) cycleSort(l.dataset.table, l.dataset.sortKey);
-});
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.th-label[data-sort-key]')) { e.preventDefault(); cycleSort(e.target.dataset.table, e.target.dataset.sortKey); }
-});
-function paintPager(which, st, total) {
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  document.getElementById(which + 'Pager').hidden = total <= PAGE_SIZE;
-  document.getElementById(which + 'PageInfo').textContent = `صفحة ${st.page} من ${pages} · ${total.toLocaleString('en-US')} صف`;
-  document.getElementById(which + 'Prev').disabled = st.page <= 1;
-  document.getElementById(which + 'Next').disabled = st.page >= pages;
-}
+// ═══ §TABLE-COMMON — الجدولين على محرّك `EcoTable` (shared/table.js · mode:'server') ═══
+// 🔴 الفلترة والترتيب والصفحات على السيرفر — نفس الباراميترات اللي الـ Worker بيقبلها بالحرف
+//    (`defectFiltersFrom` · `DEFECT_SORT_COLUMNS` · `logParamsFrom` · `LOG_SORT_COLUMNS`).
+//    العدّ من `get_*_count` بنفس الفلاتر — مصدرين = رقمين مايتفقوش (Step 6).
 function stamp() { return `آخر تحديث ${formatTimeOnly(new Date().toISOString())}`; }
-function paintClear(btnId, flt) { document.getElementById(btnId).classList.toggle('inactive', !flt.active()); }
 
 // قايمة فلتر «الموظف» — لو فشلت بنقول، ولو رجعت فاضية بنكمّلها من الصفوف المعروضة (مش بنسيبها فاضية بصمت)
 let empListOk = false;
@@ -1059,58 +927,19 @@ async function loadEmployeeFilter() {
   try {
     const d = await apiGet('get_employees');
     const items = (d.employees || []).map(x => ({ value: x.username, label: x.display_name || x.username }));
-    if (items.length) { empListOk = true; regFlt.setItems('emp', items); logFlt.setItems('emp', items); }
+    if (items.length) { empListOk = true; regTable.setItems('emp', items); logTable.setItems('emp', items); }
   } catch (e) { toast(`تعذّر تحميل قايمة الموظفين للفلتر: ${e.message}`, 'error'); }
 }
-function fillEmployeeFromRows() {
+function fillEmployeeFromRows(rows) {
   if (empListOk) return;
-  const seen = new Map(); regRows.forEach(r => { if (r.createdBy) seen.set(r.createdBy, r.createdBy); });
-  if (seen.size) regFlt.setItems('emp', [...seen].map(([value, label]) => ({ value, label })));
+  const seen = new Map(); rows.forEach(r => { if (r.createdBy) seen.set(r.createdBy, r.createdBy); });
+  if (seen.size) regTable.setItems('emp', [...seen].map(([value, label]) => ({ value, label })));
 }
+const listItems = (map) => Object.entries(map).map(([value, label]) => ({ value, label }));
+
 // ═══ §REGISTRY — الديفوهات المسجّلة ═══
-const regState = { page: 1, total: 0, seq: 0 };
-let regRows = [];
-let shopHandle = '';   // من get_defects — لبناء رابط الفاريانت
-const regFlt = ecoSrvFilters({
-  onChange: () => { regState.page = 1; paintClear('regClearAll', regFlt); loadRegistry(); },
-  chips: '#regChips', zone: '#regChipsZone', clearBtn: '#regClearAll',
-  columns: [
-    { key: 'date',   th: '#rthDate',   type: 'date', label: 'التاريخ' },
-    { key: 'sku',    th: '#rthSku',    type: 'text', label: 'SKU', param: 'skus' },
-    { key: 'type',   th: '#rthType',   type: 'list', label: 'نوع العيب', param: 'types', items: [] },
-    { key: 'side',   th: '#rthSide',   type: 'list', label: 'أي فردة', param: 'sides', items: Object.entries(SIDE_LABEL).map(([value, label]) => ({ value, label })) },
-    { key: 'origin', th: '#rthOrigin', type: 'list', label: 'جديد/مرتجع', param: 'origins', items: Object.entries(ORIGIN_LABEL).map(([value, label]) => ({ value, label })) },
-    { key: 'status', th: '#rthStatus', type: 'list', label: 'الحالة', param: 'statuses', items: Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label })) },
-    { key: 'ded',    th: '#rthDed',    type: 'list', label: 'المخزون', param: 'deductStates', items: Object.entries(DEDUCT_LABEL).map(([value, label]) => ({ value, label })) },
-    { key: 'emp',    th: '#rthEmp',    type: 'list', label: 'الموظف', param: 'employees', items: [] },
-  ],
-});
-
-function regParams() { return { ...regFlt.params(), ...sortParams('reg') }; }
-
-async function loadRegistry() {
-  const seq = ++regState.seq;
-  const body = document.getElementById('regBody');
-  body.innerHTML = `<tr class="empty-row"><td colspan="12">${ecoLoadingHTML('⏳ جاري تحميل الديفوهات…', true)}</td></tr>`;
-  try {
-    const base = regParams();
-    const [list, cnt, sc] = await Promise.all([
-      apiGet('get_defects', { ...base, limit: PAGE_SIZE, offset: (regState.page - 1) * PAGE_SIZE }),
-      apiGet('get_defects_count', regFlt.params()),
-      apiGet('get_status_counts'),
-    ]);
-    if (seq !== regState.seq) return;   // رد قديم
-    regRows = list.defects || []; shopHandle = list.shopHandle || shopHandle; regState.total = cnt.total || 0;
-    document.getElementById('regCount').textContent = regState.total.toLocaleString('en-US');
-    document.getElementById('regUpd').textContent = stamp();
-    paintCounts(sc); renderRegistry(); fillEmployeeFromRows(); paintPager('reg', regState, regState.total);
-  } catch (e) {
-    if (seq !== regState.seq) return;
-    body.innerHTML = `<tr class="empty-row"><td colspan="12">❌ ${esc(e.message)}</td></tr>`;
-    document.getElementById('regCount').textContent = '—';
-  }
-}
-function regGoPage(d) { const pages = Math.ceil(regState.total / PAGE_SIZE); const n = regState.page + d; if (n < 1 || n > pages) return; regState.page = n; loadRegistry(); }
+const regRow = (id) => regTable.allRows().find(r => r.id === id);
+const flashIds = new Set();   // صف اتعدّل للتو — وميض مرة واحدة
 
 function paintCounts(sc) {
   const c = sc.counts || {};
@@ -1123,12 +952,12 @@ function paintCounts(sc) {
 function needsRetry(d) { return d.deductState === 'pending' || d.deductState === 'unconfirmed' || d.restockState === 'pending' || d.restockState === 'unconfirmed'; }
 function imagesCell(d) {
   const editable = d.status === 'awaiting_repair' || d.status === 'unrepairable';
-  if (d.imageCount > 0) return `<button class="log-btn" type="button" data-act="images" data-id="${d.id}" aria-label="عرض الصور">${d.imageCount}</button>`;
-  return editable ? `<button class="log-btn" type="button" data-act="images" data-id="${d.id}">➕ صور</button>` : '—';
+  if (d.imageCount > 0) return `<button class="log-btn" type="button" data-et-act="images" aria-label="عرض الصور">${d.imageCount}</button>`;
+  return editable ? `<button class="log-btn" type="button" data-et-act="images">➕ صور</button>` : '—';
 }
 function actionsCell(d) {
   const busy = rowBusy.has(d.id) ? ' disabled' : '';
-  const b = (act, cls, txt) => `<button class="log-btn ${cls}" type="button" data-act="${act}" data-id="${d.id}"${busy}>${txt}</button>`;
+  const b = (act, cls, txt) => `<button class="log-btn ${cls}" type="button" data-et-act="${act}"${busy}>${txt}</button>`;
   if (needsRetry(d)) return `<div class="row-acts">${b('retry', 'warn', '🔁 إعادة المحاولة')}</div>`;
   if (d.status === 'awaiting_repair') return `<div class="row-acts">${b('repaired', 'ok', '✅ اتصلحت')}${b('unrepairable', 'warn', '🚫 غير قابلة للإصلاح')}${b('cancel', 'danger', '✕ إلغاء')}</div>`;
   if (d.status === 'unrepairable') return `<div class="row-acts">${b('awaiting', 'ok', '↩ قابلة للإصلاح')}${b('cancel', 'danger', '✕ إلغاء')}</div>`;
@@ -1140,50 +969,64 @@ function dedBadge(d) {
   const rs = d.restockState === 'done' ? '<div class="sub">رجع 1 للستوك</div>' : (d.restockState === 'pending' || d.restockState === 'unconfirmed') ? '<div class="sub">إرجاع الكمية غير مؤكد</div>' : '';
   return `<span class="ded-txt ${cls}">${esc(txt)}</span>${rs}`;
 }
-// رابط صفحة الفاريانت في أدمن شوبيفاي — مش بيتبني لو ناقص product_id أو الـ handle
+// رابط صفحة المقاس في الأدمن — `shopifyVariantUrl` في shared/core.js (قاعدة #20 · مصدر واحد للهب).
+// من غير product_id أو variant_id = نص عادي (ممنوع تخمين رابط).
 function skuCell(d) {
-  if (!d.productId || !shopHandle) return esc(d.sku);
-  const href = `https://admin.shopify.com/store/${encodeURIComponent(shopHandle)}/products/${encodeURIComponent(d.productId)}/variants/${encodeURIComponent(d.variantId)}`;
+  const href = shopifyVariantUrl(d.productId, d.variantId);
+  if (!href) return esc(d.sku);
   return `<a class="sku-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(d.sku)}</a>`;
 }
-function regRowHtml(d) {
-  return `<tr data-id="${d.id}">
-    <td class="col-num">${formatDate(d.createdAt)}<div class="sub">${formatTimeOnly(d.createdAt)}</div></td>
-    <td class="col-num">${skuCell(d)}</td>
-    <td>${esc(d.vendor || '—')}</td>
-    <td>${esc(d.defectTypeName || '—')}</td>
-    <td>${esc(SIDE_LABEL[d.side] || d.side)}</td>
-    <td>${esc(ORIGIN_LABEL[d.origin] || d.origin)}</td>
-    <td><span class="status-badge ${STATUS_CLS[d.status] || 'neutral'}">${esc(STATUS_LABEL[d.status] || d.status)}</span></td>
-    <td>${dedBadge(d)}</td>
-    <td>${esc(d.createdBy)}</td>
-    <td>${imagesCell(d)}</td>
-    <td>${d.notes ? esc(d.notes) : '—'}</td>
-    <td>${actionsCell(d)}</td>
-  </tr>`;
-}
-function renderRegistry() {
-  const body = document.getElementById('regBody');
-  body.innerHTML = regRows.length ? regRows.map(regRowHtml).join('') : `<tr class="empty-row"><td colspan="12">مفيش ديفوهات مطابقة</td></tr>`;
-}
+
+const regTable = EcoTable({
+  mount: '#regMount', id: 'defects-registry', mode: 'server', pageSize: PAGE_SIZE, rowKey: r => r.id,
+  emptyText: 'مفيش ديفوهات مسجّلة',
+  rowClass: r => flashIds.has(r.id) ? 'flash' : '',
+  actionsHtml: '<button class="log-btn" type="button" onclick="loadRegistry()">↺ تحديث</button>'
+             + '<button class="log-btn" type="button" id="regExportBtn" onclick="exportRegistryXLSX()">⬇ تصدير .xlsx</button>',
+  columns: [
+    { key: 'date',   label: 'التاريخ والوقت', type: 'date', param: ['dateFrom', 'dateTo'], sort: 'date', value: r => r.createdAt, cls: 'col-num',
+      html: r => `${formatDate(r.createdAt)}<div class="sub">${formatTimeOnly(r.createdAt)}</div>` },
+    { key: 'sku',    label: 'SKU', type: 'text', multi: true, param: 'skus', sort: 'sku', cls: 'col-num', html: skuCell },
+    { key: 'vendor', label: 'البراند', html: r => esc(r.vendor || '—') },
+    { key: 'type',   label: 'نوع العيب', type: 'list', param: 'types', sort: 'type', items: [], value: r => String(r.defectTypeId ?? ''), html: r => esc(r.defectTypeName || '—') },
+    { key: 'side',   label: 'أي فردة', type: 'list', param: 'sides', sort: 'side', items: listItems(SIDE_LABEL), html: r => esc(SIDE_LABEL[r.side] || r.side) },
+    { key: 'origin', label: 'جديد/مرتجع', type: 'list', param: 'origins', sort: 'origin', items: listItems(ORIGIN_LABEL), html: r => esc(ORIGIN_LABEL[r.origin] || r.origin) },
+    { key: 'status', label: 'الحالة', type: 'list', param: 'statuses', sort: 'status', items: listItems(STATUS_LABEL),
+      html: r => `<span class="status-badge ${STATUS_CLS[r.status] || 'neutral'}">${esc(STATUS_LABEL[r.status] || r.status)}</span>` },
+    { key: 'ded',    label: 'المخزون', type: 'list', param: 'deductStates', items: listItems(DEDUCT_LABEL), value: r => r.deductState, html: dedBadge },
+    { key: 'emp',    label: 'الموظف', type: 'list', param: 'employees', sort: 'employee', items: [], value: r => r.createdBy, html: r => esc(r.createdBy) },
+    { key: 'images', label: 'الصور', sort: 'images', html: imagesCell },
+    { key: 'notes',  label: 'ملاحظات', html: r => r.notes ? esc(r.notes) : '—' },
+    { key: 'acts',   label: 'الإجراءات', html: actionsCell },
+  ],
+  onFilterChange: () => regTable.banner(''),
+  async fetch({ params, sort, limit, offset }) {
+    const [list, cnt] = await Promise.all([
+      apiGet('get_defects', { ...params, ...sort, limit, offset }),
+      apiGet('get_defects_count', params),
+    ]);
+    const rows = list.defects || [];
+    regTable.setUpdated(stamp()); fillEmployeeFromRows(rows);
+    return { rows, total: cnt.total || 0 };
+  },
+  onAction: (act, row) => {
+    if (!row) return;
+    if (act === 'images') openImages(row.id); else rowAction(row.id, act);
+  },
+});
+function loadRegistry() { regTable.banner(''); regTable.reload(); loadRegistryCounts(); }
+
+// صف اتعدّل في مكانه (نتيجة إجراء · عدد الصور) — نفس الكائن جوّه المحرّك، والوميض لو اتطلب
 function repaintRow(d, flash) {
-  const i = regRows.findIndex(r => r.id === d.id);
-  if (i >= 0) regRows[i] = d;
-  const tr = document.querySelector(`#regBody tr[data-id="${d.id}"]`);
-  if (tr) { tr.outerHTML = regRowHtml(d); if (flash) { const n = document.querySelector(`#regBody tr[data-id="${d.id}"]`); if (n) n.classList.add('flash'); } }
+  const cur = regRow(d.id);
+  if (cur && cur !== d) Object.assign(cur, d);
+  if (flash) { flashIds.add(d.id); setTimeout(() => { flashIds.delete(d.id); regTable.refresh(); }, 1500); }
+  regTable.refresh();
 }
 
 // إجراءات الصف — تأكيد بالأثر للأفعال اللي مالهاش رجعة · الصف بيتنزع سلاحه أثناء التنفيذ
-document.getElementById('regBody').addEventListener('click', e => {
-  if (!document.contains(e.target)) return;
-  const b = e.target.closest('button[data-act]'); if (!b) return;
-  e.stopPropagation();
-  const id = Number(b.dataset.id);
-  if (b.dataset.act === 'images') openImages(id); else rowAction(id, b.dataset.act);
-});
-
 async function rowAction(id, act) {
-  const d = regRows.find(r => r.id === id);
+  const d = regRow(id);
   if (!d || rowBusy.has(id) || isUpdating) return;
   let call;
   if (act === 'repaired') {
@@ -1225,7 +1068,7 @@ async function rowAction(id, act) {
     loadRegistryCounts();
   } catch (e) {
     showSummary({ status: 'warning', message: `${e.message} — ما عرفناش النتيجة. حدّث الصفحة وراجع الحالة، و«إعادة المحاولة» آمنة.` }, { title: 'نتيجة العملية' });
-  } finally { rowBusy.delete(id); const cur = regRows.find(r => r.id === id); if (cur) repaintRow(cur); }
+  } finally { rowBusy.delete(id); const cur = regRow(id); if (cur) repaintRow(cur); }
 }
 async function loadRegistryCounts() { try { paintCounts(await apiGet('get_status_counts')); } catch {} }
 
@@ -1233,7 +1076,7 @@ async function loadRegistryCounts() { try { paintCounts(await apiGet('get_status
 let imgCtx = { defectId: null, editable: false, images: [], idx: 0, cache: new Map(), seq: 0 };
 function revokeAll() { imgCtx.cache.forEach(u => URL.revokeObjectURL(u)); imgCtx.cache = new Map(); }
 async function openImages(id) {
-  const d = regRows.find(r => r.id === id); if (!d) return;
+  const d = regRow(id); if (!d) return;
   revokeAll();
   imgCtx = { defectId: id, editable: d.status === 'awaiting_repair' || d.status === 'unrepairable', images: [], idx: 0, cache: new Map(), seq: imgCtx.seq + 1 };
   document.getElementById('imgTitle').textContent = `صور الديفو #${d.id} — ${d.sku}`;
@@ -1248,7 +1091,7 @@ async function refreshImageList(keepIdx) {
   try {
     const d = await apiGet('get_defect_images', { defectId: imgCtx.defectId });
     imgCtx.images = d.images || [];
-    const row = regRows.find(r => r.id === imgCtx.defectId);
+    const row = regRow(imgCtx.defectId);
     if (row && row.imageCount !== imgCtx.images.length) { row.imageCount = imgCtx.images.length; repaintRow(row); }
     await showImage(typeof keepIdx === 'number' ? keepIdx : imgCtx.idx);
   } catch (e) { document.getElementById('imgView').innerHTML = `❌ ${esc(e.message)}`; }
@@ -1326,64 +1169,40 @@ async function onModalFiles(inp) {
 }
 
 // ═══ §LOG — سجل العمليات ═══
-const logState = { page: 1, total: 0, seq: 0 };
-const logFlt = ecoSrvFilters({
-  onChange: () => { logState.page = 1; clearLogWarn(); paintClear('logClearAll', logFlt); fetchLog(); },
-  chips: '#logChips', zone: '#logChipsZone', clearBtn: '#logClearAll',
+function logResultBadge(e) {
+  const res = safeExtra(e).result;
+  return res ? `<span class="status-badge ${RESULT_CLS[res] || 'neutral'}">${esc(resultLabel(res))}</span>` : '—';   // صف قديم بلا result = «—» مش «✓»
+}
+const logTable = EcoTable({
+  mount: '#logMount', id: 'defects-log', mode: 'server', pageSize: PAGE_SIZE, rowKey: r => r.id,
+  emptyText: 'مفيش عمليات مسجّلة',
+  actionsHtml: '<button class="log-btn" type="button" onclick="fetchLog()">↺ تحديث</button>'
+             + '<button class="log-btn" type="button" id="logExportBtn" onclick="exportLogXLSX()">⬇ تصدير الكل .xlsx</button>',
   columns: [
-    { key: 'date', th: '#lthDate', type: 'date', label: 'التاريخ' },
-    { key: 'emp',  th: '#lthEmp',  type: 'list', label: 'الموظف', param: 'employees', items: [] },
-    { key: 'type', th: '#lthType', type: 'list', label: 'نوع العملية', param: 'types', items: Object.entries(LOG_TYPE_LABEL).map(([value, label]) => ({ value, label })) },
-    { key: 'q',    th: '#lthSku',  type: 'text', label: 'بحث (SKU / ملاحظة)', param: 'search' },
+    { key: 'date',   label: 'التاريخ', type: 'date', param: ['dateFrom', 'dateTo'], sort: 'date', value: r => r.timestamp, cls: 'col-num', html: r => formatDate(r.timestamp) },
+    { key: 'time',   label: 'الوقت', sort: 'time', cls: 'col-num', html: r => formatTimeOnly(r.timestamp) },
+    { key: 'emp',    label: 'الموظف', type: 'list', param: 'employees', sort: 'employee', items: [], value: r => r.employee, html: r => esc(r.employee || '—') },
+    { key: 'type',   label: 'نوع العملية', type: 'list', param: 'types', sort: 'type', items: listItems(LOG_TYPE_LABEL), html: r => esc(LOG_TYPE_LABEL[r.type] || r.type) },
+    { key: 'result', label: 'النتيجة', sort: 'result', html: logResultBadge },
+    { key: 'q',      label: 'SKU / المنتج', type: 'text', param: 'search', filterLabel: 'بحث (SKU / ملاحظة)', sort: 'sku', cls: 'col-num',
+      value: r => r.sku, html: r => `${esc(r.sku || '—')}${r.product_title ? `<div class="sub">${esc(r.product_title)}</div>` : ''}` },
+    { key: 'defect', label: 'رقم الديفو', sort: 'defectId', cls: 'col-num', html: r => { const x = safeExtra(r); return x.defectId != null ? '#' + esc(String(x.defectId)) : '—'; } },
+    { key: 'delta',  label: 'الكمية', sort: 'delta', cls: 'col-num', html: r => r.delta != null ? esc(String(r.delta)) : '—' },
+    { key: 'ba',     label: 'المخزون قبل ← بعد', cls: 'col-num',
+      html: r => esc((r.value_before != null || r.value_after != null) ? `${r.value_before ?? '—'} ← ${r.value_after ?? '—'}` : '—') },
+    { key: 'notes',  label: 'ملاحظات', html: r => { const x = safeExtra(r); return `${esc(r.notes || '—')}${x.error ? `<div class="sub">${esc(String(x.error).slice(0, 160))}</div>` : ''}`; } },
   ],
-});
-// مصدر واحد لباراميترات الفلاتر — بتستخدمه التلات نداءات (عرض · عدّ · تصدير)
-function logParams() { return logFlt.params(); }
-function clearLogWarn() { const w = document.getElementById('logExportWarn'); w.hidden = true; w.innerHTML = ''; }
-
-async function fetchLog() {
-  const seq = ++logState.seq;
-  const body = document.getElementById('logBody');
-  body.innerHTML = `<tr class="empty-row"><td colspan="10">${ecoLoadingHTML('⏳ جاري تحميل السجل…', true)}</td></tr>`;
-  try {
-    const base = logParams();
+  onFilterChange: () => logTable.banner(''),
+  async fetch({ params, sort, limit, offset }) {
     const [page, cnt] = await Promise.all([
-      apiGet('get_logs', { ...base, ...sortParams('log'), limit: PAGE_SIZE, offset: (logState.page - 1) * PAGE_SIZE }),
-      apiGet('get_logs_count', base),
+      apiGet('get_logs', { ...params, ...sort, limit, offset }),
+      apiGet('get_logs_count', params),
     ]);
-    if (seq !== logState.seq) return;
-    logState.total = cnt.total || 0;
-    document.getElementById('logCount').textContent = logState.total.toLocaleString('en-US');
-    document.getElementById('logUpd').textContent = stamp();
-    renderLog(page.entries || []); paintPager('log', logState, logState.total);
-  } catch (e) {
-    if (seq !== logState.seq) return;
-    body.innerHTML = `<tr class="empty-row"><td colspan="10">❌ ${esc(e.message)}</td></tr>`;
-    document.getElementById('logCount').textContent = '—';
-  }
-}
-function logGoPage(d) { const pages = Math.ceil(logState.total / PAGE_SIZE); const n = logState.page + d; if (n < 1 || n > pages) return; logState.page = n; fetchLog(); }
-
-function renderLog(entries) {
-  const body = document.getElementById('logBody');
-  if (!entries.length) { body.innerHTML = `<tr class="empty-row"><td colspan="10">مفيش عمليات مطابقة</td></tr>`; return; }
-  body.innerHTML = entries.map(e => {
-    const x = safeExtra(e), res = x.result;
-    const badge = res ? `<span class="status-badge ${RESULT_CLS[res] || 'neutral'}">${esc(resultLabel(res))}</span>` : '—';   // صف قديم بلا result = «—» مش «✓»
-    const ba = (e.value_before != null || e.value_after != null) ? `${e.value_before ?? '—'} ← ${e.value_after ?? '—'}` : '—';
-    return `<tr>
-      <td class="col-num">${formatDate(e.timestamp)}</td><td class="col-num">${formatTimeOnly(e.timestamp)}</td>
-      <td>${esc(e.employee || '—')}</td>
-      <td>${esc(LOG_TYPE_LABEL[e.type] || e.type)}</td>
-      <td>${badge}</td>
-      <td class="col-num">${esc(e.sku || '—')}${e.product_title ? `<div class="sub">${esc(e.product_title)}</div>` : ''}</td>
-      <td class="col-num">${x.defectId != null ? '#' + esc(String(x.defectId)) : '—'}</td>
-      <td class="col-num">${e.delta != null ? esc(String(e.delta)) : '—'}</td>
-      <td class="col-num">${esc(ba)}</td>
-      <td>${esc(e.notes || '—')}${x.error ? `<div class="sub">${esc(String(x.error).slice(0, 160))}</div>` : ''}</td>
-    </tr>`;
-  }).join('');
-}
+    logTable.setUpdated(stamp());
+    return { rows: page.entries || [], total: cnt.total || 0 };
+  },
+});
+function fetchLog() { logTable.banner(''); logTable.reload(); }
 
 // ═══ §EXPORT — XLSX (ExcelJS) + بانر التقصّ ═══
 async function saveWorkbook(wb, name) {
@@ -1392,17 +1211,16 @@ async function saveWorkbook(wb, name) {
   a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-function showTruncWarn(id, shown, data) {
-  const w = document.getElementById(id);
-  w.innerHTML = `⚠️ <b>التصدير اتقص</b> — الملف فيه ${shown.toLocaleString('en-US')} صف`
-    + (data.total != null ? ` من أصل <b>${data.total.toLocaleString('en-US')}</b> مطابقين للفلاتر` : '') + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.`;
-  w.hidden = false;
+// بانر التقصّ جوّه الجدول نفسه (`banner`) — بيتمسح مع أي تغيير فلتر أو تحديث
+function showTruncWarn(table, shown, data) {
+  table.banner(`<div class="export-warn">⚠️ <b>التصدير اتقص</b> — الملف فيه ${shown.toLocaleString('en-US')} صف`
+    + (data.total != null ? ` من أصل <b>${Number(data.total).toLocaleString('en-US')}</b> مطابقين للفلاتر` : '') + `. ضيّق الفترة أو الفلاتر وصدّر على دفعات.</div>`);
   toast(`⚠️ التصدير اتقص عند ${shown.toLocaleString('en-US')} صف — الملف مش كامل`, 'error');
 }
 async function exportRegistryXLSX() {
-  const w = document.getElementById('regExportWarn'); w.hidden = true;
+  regTable.banner('');
   try {
-    const data = await apiGet('get_defects_export', regFlt.params());
+    const data = await apiGet('get_defects_export', regTable.params());
     const rows = data.defects || [];
     const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('الديفوهات', { views: [{ rightToLeft: true }] });
     ws.columns = ['#', 'التاريخ', 'الوقت', 'المنتج', 'البراند', 'SKU', 'نوع العيب', 'قابل للإصلاح', 'أي فردة', 'جديد/مرتجع', 'الحالة', 'المخزون', 'الموظف', 'عدد الصور', 'ملاحظات']
@@ -1413,14 +1231,14 @@ async function exportRegistryXLSX() {
     ws.getRow(1).font = { bold: true };
     await saveWorkbook(wb, `defects-${dayStamp()}.xlsx`);
     const truncated = data.truncated === true || (data.cap && rows.length >= data.cap && data.total > rows.length);
-    if (truncated) showTruncWarn('regExportWarn', rows.length, data);
+    if (truncated) showTruncWarn(regTable, rows.length, data);
     else toast(`تم تصدير ${rows.length.toLocaleString('en-US')} ديفو ✓`, 'success');
   } catch (e) { toast(`فشل التصدير: ${e.message}`, 'error'); }
 }
 async function exportLogXLSX() {
-  clearLogWarn();
+  logTable.banner('');
   try {
-    const data = await apiGet('get_logs_export', logParams());
+    const data = await apiGet('get_logs_export', logTable.params());
     const rows = data.entries || [];
     const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('سجل الديفوهات', { views: [{ rightToLeft: true }] });
     ws.columns = ['التاريخ', 'الوقت', 'الموظف', 'نوع العملية', 'النتيجة', 'ملاحظة النتيجة', 'SKU', 'المنتج', 'رقم الديفو', 'الكمية', 'المخزون قبل', 'المخزون بعد', 'ملاحظات']
@@ -1433,7 +1251,7 @@ async function exportLogXLSX() {
     ws.getRow(1).font = { bold: true };
     await saveWorkbook(wb, `defects-log-${dayStamp()}.xlsx`);
     const truncated = data.truncated === true || (data.cap && rows.length >= data.cap);
-    if (truncated) showTruncWarn('logExportWarn', rows.length, data);
+    if (truncated) showTruncWarn(logTable, rows.length, data);
     else toast(`تم تصدير ${rows.length.toLocaleString('en-US')} عملية ✓`, 'success');
   } catch (e) { toast(`فشل التصدير: ${e.message}`, 'error'); }
 }
@@ -1446,7 +1264,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderVersionUI();
   checkWorkerVersion(PAGE_WORKERS);
   renderAboutWorkers();
-  paintEntry(); paintSort('reg'); paintSort('log');
+  paintEntry();
   document.getElementById('submitBtn').disabled = true;
   entryEl.focus();
   // قوايم الفلاتر والنموذج — فشلها ماوقفش الصفحة

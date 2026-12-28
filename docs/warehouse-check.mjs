@@ -1024,14 +1024,18 @@ console.log('⑤ السجل والفحص الذاتي');
 
   const heads = await page.$$eval('#panelLog thead th', th => th.map(t => t.textContent.replace(/[^؀-ۿ →]/g,'').trim()));
   is(heads.length === 9 && !heads.some(h => h.includes('من →')) && heads.some(h => h.includes('المنتجات')) && heads.some(h => h.includes('نوع العملية')), 'جدول السجل ٩ أعمدة (فيها «نوع العملية»): بلا «من → إلى» وبعمود «المنتجات (SKU × العدد)»', heads.join(' · '));
-  const logTxt = await page.locator('#logTableBody').innerText();
+  // ⚠️ v1.119.0 — السجل بقى على `EcoTable` (وضع server): نفس البنود، بس على DOM
+  //    المحرّك (`[data-et-id="warehouse-log"]` · `[data-flt]` · `.et-pop [data-ms]`).
+  const LOG = '[data-et-id="warehouse-log"]';
+  const logTxt = await page.locator(`${LOG} tbody`).innerText();
   is(logTxt.includes('SKU-A') && logTxt.includes('2') && logTxt.includes('SKU-B') && logTxt.includes('ناقصة') && !logTxt.includes('→'),
      '🔴 السجل بيعرض SKU × العدد (والناقص) وبلا «من → إلى»', logTxt.slice(0,120));
-  await page.click('#thEmp .th-flt');
-  const empOpts = await page.locator('.srv-pop input[data-v]').count();
+  await page.click(`${LOG} [data-flt="employee"]`);
+  const empOpts = await page.locator('.et-pop [data-ms]').count();
   is(empOpts >= 1, 'فلتر الموظف اتملّى من `get_employees`', String(empOpts));
-  await page.click('#thType .th-flt');
-  const typeOpts = await page.locator('.srv-pop').textContent() || '';
+  await page.keyboard.press('Escape');
+  await page.click(`${LOG} [data-flt="type"]`);
+  const typeOpts = await page.locator('.et-pop').textContent() || '';
   is(typeOpts.includes('تسجيل رجوع للمخزن') && typeOpts.includes('مرفوض'),
      'فلتر «نوع العملية» بقيم الأداة دي');
 
@@ -1039,8 +1043,9 @@ console.log('⑤ السجل والفحص الذاتي');
   //    `metafields_change` المشترك بـ`type = 'update'`؛ أي قيمة تانية بترجّع
   //    **صفر صف** والجدول بيقول «لا توجد نتائج» على سجل مليان، بلا أي خطأ.
   logCalls.length = 0;
-  await page.click('.srv-pop label:has-text("تسجيل رجوع للمخزن")');
-  await page.waitForTimeout(800);
+  await page.click('.et-pop [data-ms="update"]');
+  await page.waitForTimeout(900);
+  await page.keyboard.press('Escape');
   const sent = logCalls.map(u => new URL(u).searchParams.get('types')).filter(Boolean);
   is(sent.length > 0 && sent.every(v => v === 'update'),
      '🔴 فلتر «تسجيل رجوع للمخزن» بيبعت `types=update` (القيمة المسجّلة)',
@@ -1111,24 +1116,27 @@ console.log('⑥ مراجعة المعيار — v1.60.0');
   await page.click('#tabLog');
   await page.waitForTimeout(700);
   logCalls.length = 0;
-  await page.click('#thEmp .th-flt');
-  const empHtml = await page.locator('.srv-pop').innerHTML();
+  const LOG6 = '[data-et-id="warehouse-log"]';   // v1.119.0 — EcoTable
+  await page.click(`${LOG6} [data-flt="employee"]`);
+  const empHtml = await page.locator('.et-pop').innerHTML();
   is(!empHtml.includes('<i>') && empHtml.includes('&lt;i&gt;'), '🔴 اسم الموظف بيتهرّب قبل `innerHTML`');
-  await page.click('.srv-pop label:has-text("O\'Neil")');
-  await page.waitForTimeout(800);
+  await page.click('.et-pop .et-ms-item:has-text("O\'Neil")');
+  await page.waitForTimeout(900);
+  await page.keyboard.press('Escape');
   const empSent = logCalls.map(u => new URL(u).searchParams.get('employees')).filter(Boolean);
   is(empSent.length > 0 && empSent.every(v => v === "o'neil"), '🔴 موظف باسم فيه `\'` بيتبعت للـ Worker سليم', JSON.stringify(empSent));
-  is(await page.locator('#srvChips .ms-chip').count() === 1 && !(await page.locator('#srvChips').innerHTML()).includes('<i>'),
+  is(await page.locator(`${LOG6} .et-chips-zone .et-ms-chip`).count() === 1 && !(await page.locator(`${LOG6} .et-chips-zone`).innerHTML()).includes('<i>'),
      'chip الموظف اتعرض متهرّب');
-  await page.click('#srvChips .ms-chip button');
-  await page.waitForTimeout(600);
-  is(await page.locator('#srvChips .ms-chip').count() === 0, '✕ على الـ chip بيشيل الفلتر برضه');
+  await page.click(`${LOG6} .et-chips-zone .et-ms-chip button`);
+  await page.waitForTimeout(700);
+  is(await page.locator(`${LOG6} .et-chips-zone .et-ms-chip`).count() === 0, '✕ على الـ chip بيشيل الفلتر برضه');
 
   // فترة سريعة: «آخر 7 أيام» = ٧ أيام شاملة اليوم (بعد ما الحساب اتحوّل لـ `ecoAddDays`)
   logCalls.length = 0;
-  await page.click('#thDate .th-flt');
-  await page.click('.srv-preset[data-preset="last7"]');
-  await page.waitForTimeout(800);
+  await page.click(`${LOG6} [data-flt="date"]`);
+  await page.click('.et-pop [data-preset="last7"]');
+  await page.waitForTimeout(900);
+  await page.keyboard.press('Escape');
   const lastU = new URL(logCalls[logCalls.length - 1]);
   const [df, dt] = [lastU.searchParams.get('dateFrom'), lastU.searchParams.get('dateTo')];
   is(!!df && !!dt && Math.round((Date.parse(dt) - Date.parse(df)) / 86400000) === 6, 'فترة «آخر 7 أيام» = ٦ أيام فرق (٧ شاملة اليوم)', `${df} → ${dt}`);
@@ -1148,78 +1156,89 @@ console.log('⑦ فلاتر رأس العمود (server-side)');
   await page.waitForTimeout(700);
   const q = (u) => new URL(u).searchParams;
 
+  // ⚠️ v1.119.0 — فلاتر رأس العمود بقت من محرّك الجدول `EcoTable` (وضع server) بدل
+  //    مكوّن `§SRV-FILTERS` بتاع الصفحة. البنود نفسها: ٦ أقماع · multi-select ·
+  //    Esc/برّه · نفس الفلاتر للصفحة وللعدّ · search · dateFrom/dateTo · شهر · ترتيب
+  //    server-side · مسح الكل.
+  const LOG = '[data-et-id="warehouse-log"]';
+  const pop = '.et-pop';
   is(await page.evaluate(() => document.querySelectorAll('#panelLog .flt-header, #panelLog .flt-body, #panelLog .ms-btn').length) === 0,
      'قسم الفلاتر القديم فوق الجدول اتشال');
-  is(await page.locator('#panelLog thead .th-flt').count() === 6, 'قمع في ٦ أعمدة (تاريخ · موظف · أوردر · نوع · طرد · نتيجة)');
+  const flts = await page.$$eval(`${LOG} thead [data-flt]`, a => a.map(b => b.dataset.flt));
+  is(flts.length === 6 && ['date','employee','orderName','type','machine','result'].every(k => flts.includes(k)),
+     'قمع في ٦ أعمدة (تاريخ · موظف · أوردر · نوع · طرد · نتيجة)', flts.join(','));
   is(await page.locator('#panelLog thead .eco-hf').count() === 0, '🔴 مفيش قمع client-side (`eco-hf`) على نفس العمود');
-  is(await page.locator('#srvChipsZone').isHidden(), 'منطقة الشيبس مخفية لما مفيش فلتر');
-  is(await page.evaluate(() => [...document.querySelectorAll('#panelLog .th-flt')].every(b => b.getAttribute('aria-label') && b.classList.contains('eco-tbl-skip'))),
-     'كل قمع ليه `aria-label` و`eco-tbl-skip`');
+  is(await page.locator(`${LOG} .et-chips-zone`).isHidden(), 'منطقة الشيبس مخفية لما مفيش فلتر');
+  is(await page.evaluate(() => [...document.querySelectorAll('#panelLog .et-th-flt')].every(b => b.getAttribute('aria-label'))
+       && !!document.querySelector('#panelLog table[data-eco-notable]')),
+     'كل قمع ليه `aria-label` والجدول مستثنى من القمع العام (`data-eco-notable`)');
 
   // النافذة بتفضل مفتوحة بعد الاختيار (multi-select) وبتتقفل بـ Esc وبالضغط برّه
-  await page.click('#thResult .th-flt');
-  await page.click('.srv-pop label:has-text("✓ تم")');
-  await page.click('.srv-pop label:has-text("⛔ مرفوض")');
-  is(await page.locator('.srv-pop.open').count() === 1 && await page.locator('.srv-pop input[data-v]:checked').count() === 2,
-     'النافذة بتفضل مفتوحة بعد أول اختيار (multi-select) — حارس `document.contains`');
-  is(await page.locator('#thResult .th-cnt').textContent() === '2', 'عدّاد الاختيارات على القمع');
+  await page.click(`${LOG} [data-flt="result"]`);
+  await page.click(`${pop} [data-ms="success"]`);
+  await page.click(`${pop} [data-ms="rejected"]`);
+  is(await page.locator(pop).count() === 1 && await page.locator(`${pop} [data-ms][aria-checked="true"]`).count() === 2,
+     'النافذة بتفضل مفتوحة بعد أول اختيار (multi-select)');
+  is((await page.locator(`${LOG} [data-flt="result"] .et-th-cnt`).textContent()).trim() === '2', 'عدّاد الاختيارات على القمع');
   await page.keyboard.press('Escape');
-  is(await page.locator('.srv-pop.open').count() === 0, 'Esc بيقفل النافذة');
-  await page.waitForTimeout(500);
+  is(await page.locator(pop).count() === 0, 'Esc بيقفل النافذة');
+  await page.waitForTimeout(600);
   logCalls.length = 0;
-  await page.click('#thMachine .th-flt');
-  await page.click('.srv-pop label:has-text("(S2)")');
-  await page.waitForTimeout(700);
-  await page.click('#panelLog .tbl-bar-right');   // ضغطة برّه النافذة
-  is(await page.locator('.srv-pop.open').count() === 0, 'الضغط برّه بيقفل النافذة');
+  await page.click(`${LOG} [data-flt="machine"]`);
+  await page.click(`${pop} [data-ms="S2"]`);
+  await page.waitForTimeout(900);
+  await page.mouse.click(8, 700);                 // ضغطة برّه النافذة (مش على شريط الجدول — ده بيطوي الجدول)
+  is(await page.locator(pop).count() === 0, 'الضغط برّه بيقفل النافذة');
   const sp = q(logCalls[logCalls.length - 1]);
   is(sp.get('results') === 'success,rejected' && sp.get('machines') === 'S2',
      '🔴 الفلاتر المتعددة بتتبعت مجمّعة للـ Worker', `${sp.get('results')} | ${sp.get('machines')}`);
   const cntCall = countCalls[countCalls.length - 1];
   is(cntCall && q(cntCall).get('results') === 'success,rejected', 'نفس الفلاتر للعدّ (`get_logs_count`)');
-  is(await page.locator('#srvChipsZone').isVisible() && await page.locator('#srvChips .ms-chips-row').count() === 2,
+  is(await page.locator(`${LOG} .et-chips-zone`).isVisible() && await page.locator(`${LOG} .et-chips-zone .et-ms-chips-row`).count() === 2,
      'سطر شيبس لكل فلتر شغّال، واسم الفلتر مرة واحدة');
 
   // بحث نصي (رقم أوردر / ملاحظة)
   logCalls.length = 0;
-  await page.click('#thOrder .th-flt');
-  await page.fill('.srv-pop input[data-act="text"]', '53764');
-  await page.waitForTimeout(800);
+  await page.click(`${LOG} [data-flt="orderName"]`);
+  await page.fill(`${pop} [data-q]`, '53764');
+  await page.waitForTimeout(1000);
   is(logCalls.some(u => q(u).get('search') === '53764'), 'بحث الأوردر بيتبعت `search`');
   await page.keyboard.press('Escape');
 
   // تاريخ: من/إلى + شهر محدد
   logCalls.length = 0;
-  await page.click('#thDate .th-flt');
-  await page.fill('.srv-pop input[data-act="from"]', '2026-10-01');
-  await page.fill('.srv-pop input[data-act="to"]', '2026-10-15');
-  await page.waitForTimeout(800);
+  await page.click(`${LOG} [data-flt="date"]`);
+  await page.fill(`${pop} [data-d="from"]`, '2026-10-01');
+  await page.fill(`${pop} [data-d="to"]`, '2026-10-15');
+  await page.waitForTimeout(1000);
   const dl = q(logCalls[logCalls.length - 1]);
-  is(dl.get('dateFrom') === '2026-10-01' && dl.get('dateTo') === '2026-10-15', 'من/إلى بيتبعتوا `dateFrom`/`dateTo`');
-  is(await page.locator('.srv-pop.wide').count() === 1, 'نافذة التاريخ عريضة (٣٤٠px)');
-  await page.fill('.srv-pop input[data-act="month"]', '2026-02');
-  await page.waitForTimeout(800);
+  is(dl.get('dateFrom') === '2026-10-01' && dl.get('dateTo') === '2026-10-15', 'من/إلى بيتبعتوا `dateFrom`/`dateTo`', `${dl.get('dateFrom')} → ${dl.get('dateTo')}`);
+  is(await page.locator(`${pop}.et-wide`).count() === 1, 'نافذة التاريخ عريضة');
+  const mon = await page.locator(`${pop} [data-mon$="-02"]`).getAttribute('data-mon');
+  await page.click(`${pop} [data-mon$="-02"]`);
+  await page.waitForTimeout(1000);
   const ml = q(logCalls[logCalls.length - 1]);
-  is(ml.get('dateFrom') === '2026-02-01' && ml.get('dateTo') === '2026-02-28', 'شهر محدد = أول الشهر وآخره', `${ml.get('dateFrom')} → ${ml.get('dateTo')}`);
+  const yr = +mon.slice(0, 4), feb = (yr % 4 === 0 && (yr % 100 !== 0 || yr % 400 === 0)) ? 29 : 28;
+  is(ml.get('dateFrom') === `${mon}-01` && ml.get('dateTo') === `${mon}-${feb}`, 'شهر محدد = أول الشهر وآخره', `${ml.get('dateFrom')} → ${ml.get('dateTo')}`);
   await page.keyboard.press('Escape');
 
   // الترتيب لسه شغّال من نفس الترويسة، والقمع مابيرتّبش
   logCalls.length = 0;
-  await page.click('#thEmp .th-lbl');
-  await page.waitForTimeout(600);
+  await page.click(`${LOG} th [data-sort="employee"]`);
+  await page.waitForTimeout(800);
   is(logCalls.some(u => q(u).get('sortBy') === 'employee'), 'الضغط على اسم العمود بيرتّب (server-side)');
   logCalls.length = 0;
-  await page.click('#thEmp .th-flt');
-  await page.waitForTimeout(300);
+  await page.click(`${LOG} [data-flt="employee"]`);
+  await page.waitForTimeout(500);
   is(!logCalls.some(u => q(u).get('sortBy') === 'employee' && q(u).get('sortDir') === 'desc'), 'ضغطة القمع ما بترتّبش');
   await page.keyboard.press('Escape');
 
   // مسح الكل
   logCalls.length = 0;
-  await page.click('#clearAllBtn');
-  await page.waitForTimeout(700);
+  await page.click(`${LOG} [data-clearall]`);
+  await page.waitForTimeout(900);
   const cl = q(logCalls[logCalls.length - 1]);
-  is(!cl.get('results') && !cl.get('machines') && !cl.get('search') && !cl.get('dateFrom') && await page.locator('#srvChipsZone').isHidden(),
+  is(!cl.get('results') && !cl.get('machines') && !cl.get('search') && !cl.get('dateFrom') && await page.locator(`${LOG} .et-chips-zone`).isHidden(),
      '«مسح كل الفلاتر» بيصفّر الباراميترات ويخفي الشيبس');
   is(errors.length === 0, 'صفر أخطاء في الكونسول', errors.join(' | '));
   await ctx.close();

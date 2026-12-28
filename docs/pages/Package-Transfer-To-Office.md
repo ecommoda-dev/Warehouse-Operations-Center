@@ -116,6 +116,19 @@ metafields.custom.package_whereabouts_s1:'Warehouse'  →  ١٠٬٠٠٠ صف (15
   بين «تأخير في التغليف» هنا و«تأخير في الطباعة» في `Orders-Packing-Checker.html` (درس R1).
 
 
-آخر تحديث: 23-12-2026
+#### 🧩 html-builder v10.7.0 (28-12-2026)
+
+- 🔴 **تاب السجل على `EcoTable` (`shared/table.js` · وضع server · `id: 'office-log'`).** فلاتر رأس العمود
+  وترتيب ٣ حالات وصفحات وعرض أعمدة بالسحب من المحرّك. الباراميترات المبعوتة **نفسها بالحرف**
+  (`employees` · `types` · `results` · `machines` · `search` · `dateFrom`/`dateTo` · `sortBy`/`sortDir`) ومفاتيح `sort` = `LOG_SORT_COLUMNS` في الـ Worker. ⛔ متعملش جدول سجل بالإيد تاني،
+  وممنوع تعديل `shared/table.js` هنا (التعديل في المهارة + `sync.mjs`).
+- ماب واحد للنتيجة (`LOG_RESULT_LABELS` للجدول · `LOG_RESULT_EXPORT` للتصدير) و`—` للصف اللي مالوش نتيجة بس (Step 3C).
+- اسم ملف التصدير بـ`cairoDayStr()` من `core.js` (مش `toISOString`) · `safeExtra()` على `extra`.
+- عمود «نوع العملية» جديد (عشان فلتر `types` يبقى ليه ترويسة) — وفي التصدير.
+- `§SCAN::plausibility` اتضاف (`scanImplausible` · أكتر من ١٥ رقم = باركودين ملزوقين، صفر نداء) — **نسخة حارس `Package-Transfer-To-Warehouse.html` بالحرف**.
+- ⚠️ `docs/office-check.mjs` لسه بيستهدف عناصر السجل القديم (`#msList-*` · ٨ أعمدة) — محتاج يتحدّث (أو `checkTables()` من `suite.mjs`) أول ما يبقى فيه متصفح.
+
+
+آخر تحديث: 28-12-2026
 
 </div>
