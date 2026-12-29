@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v10.7.0 (28-12-2026) · worker-builder v4.5.0 · order-lifecycle v1.2.0 — 24-12-2026 -->
+<!-- skills: html-builder v10.10.0 (29-12-2026 — طابور الطباعة على EcoTable v1.1.0) · worker-builder v4.5.0 · order-lifecycle v1.2.0 — 29-12-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>قسم الطباعة — مركز عمليات المخزن</title>
@@ -12,8 +12,6 @@
   <!-- 🔴 قاعدة الأسبقية: الـ shell أولاً، وستايل الصفحة بعده وبيغلب -->
   <link rel="stylesheet" href="shared/core.css">
   <link rel="stylesheet" href="shared/hub.css">
-  <link rel="stylesheet" href="shared/table.css?v=1.0.0">
-  <script src="shared/table.js?v=1.0.0"></script>
 <style>
 .main { padding: 0 20px 24px; }
 
@@ -127,168 +125,107 @@
 
 /* ══ Unified Section — filters + table together, one card, one divider ══ */
 /* ⚠️ ممنوع overflow:hidden هنا أو على أي أب لقوائم الفلاتر — بيقص الـ .ms-menu */
-.unified-section {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 16px;
-}
-.section-divider { border-top: 1px solid var(--border); }
 
-.flt-header {
-  display: flex; align-items: center; justify-content: space-between; padding: 10px 16px;
-  background: var(--surface-2); cursor: pointer; user-select: none; transition: background .12s;
-  border-radius: var(--radius) var(--radius) 0 0;
-}
-.flt-header:hover { background: var(--surface-hover); }
-.flt-header-right { display: flex; align-items: center; gap: 10px; }
-.flt-icon { width: 34px; height: 22.5px; color: var(--text-muted); transition: color .2s; flex-shrink: 0; }
-.flt-icon.active { color: var(--accent); }
-.flt-toggle { font-size: 13px; color: var(--text-muted); transition: transform .25s; }
-.flt-toggle.open { transform: rotate(180deg); }
-.flt-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
-.flt-body.collapsed { display: none; }
-.flt-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
-.flt-g { display: flex; flex-direction: column; gap: 3px; }
-.flt-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
 
-.clear-btn {
-  display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: var(--radius-sm);
-  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s;
-  white-space: nowrap; height: 34px;
-  border: 1px solid var(--red-border); color: var(--red); background: var(--red-light);
-}
-.clear-btn:hover { background: var(--red); color: var(--on-accent); border-color: var(--red); }
-.clear-btn.inactive { border-color: var(--border); color: var(--text-muted); background: var(--surface-2); cursor: not-allowed; opacity: .6; }
-.clear-btn.inactive:hover { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* search box — icon left, no overlap */
-.search-wrap { position: relative; max-width: 280px; flex: 1; min-width: 200px; }
-.search-input {
-  width: 100%; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  padding: 8px 12px 8px 34px; font-family: inherit; font-size: 13px; height: 36px;
-  box-sizing: border-box; outline: none; transition: border-color .15s, background .15s; background: var(--surface);
-}
-.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,.08); }
-.search-input.has-value { border-color: var(--accent); background: var(--accent-light); }
-.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); pointer-events: none; }
+
+
+
+
+
 
 /* multi-select */
-.ms-wrap { position: relative; }
-.ms-btn {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 170px; height: 34px;
-  padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);
-  font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text-primary); cursor: pointer;
-  transition: all .15s; white-space: nowrap;
-}
-.ms-btn:hover { border-color: var(--accent); }
-.ms-btn.has-selection { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-light); }
-.ms-btn.open { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,.08); }
-.ms-btn .ms-count {
-  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--on-accent);
-  background: var(--accent); border-radius: 20px; padding: 1px 7px; min-width: 18px; text-align: center;
-}
-.ms-btn .ms-arrow { font-size: 9px; color: var(--text-muted); transition: transform .2s; flex-shrink: 0; }
-.ms-btn.open .ms-arrow { transform: rotate(180deg); }
-.ms-menu {
-  position: absolute; top: calc(100% + 4px); right: 0; z-index: 200; width: 250px; max-width: 85vw;
-  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  box-shadow: 0 8px 28px rgba(0,0,0,.14); display: none; flex-direction: column; overflow: hidden;
-}
-.ms-menu.open { display: flex; }
-.ms-ftr-top {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  padding: 7px 10px; border-bottom: 1px solid var(--border); background: var(--surface-2);
-}
-.ms-ftr-clear { font-size: 11.5px; font-weight: 700; color: var(--red); background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 5px; }
-.ms-ftr-clear:hover { background: var(--red-light); }
-.ms-ftr-count { font-size: 11px; color: var(--text-muted); }
-.ms-modes { display: flex; border-bottom: 1px solid var(--border); }
-.ms-mode-btn {
-  flex: 1; padding: 7px 4px; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--text-secondary);
-  background: var(--surface-2); border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: all .15s;
-}
-.ms-mode-btn.active { color: var(--accent-dark); background: var(--surface); border-bottom-color: var(--accent); }
-.ms-mode-panel { display: none; }
-.ms-mode-panel.active { display: block; }
-.ms-search-wrap { padding: 8px; border-bottom: 1px solid var(--border); }
-.ms-search { width: 100%; height: 32px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 10px; font-family: inherit; font-size: 12px; outline: none; background: var(--surface-2); }
-.ms-search:focus { border-color: var(--accent); background: var(--surface); }
-.ms-selectall-row {
-  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--border);
-  background: var(--surface-2); font-size: 12px; font-weight: 700; cursor: pointer; user-select: none;
-}
-.ms-selectall-row:hover { background: var(--surface-hover); }
-.ms-list { max-height: 200px; overflow-y: auto; padding: 4px; }
-.ms-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 6px; font-size: 12.5px; cursor: pointer; user-select: none; transition: background .1s; }
-.ms-item:hover { background: var(--surface-2); }
-.ms-item.checked { background: var(--accent-light); }
-.ms-item input[type=checkbox], .ms-selectall-row input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
-.ms-item .ms-item-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ms-empty { padding: 16px; text-align: center; font-size: 12px; color: var(--text-muted); }
-.ms-range-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.ms-range-row { display: flex; gap: 8px; align-items: center; }
-.ms-range-g { display: flex; flex-direction: column; gap: 3px; flex: 1; }
-.ms-range-lbl { font-size: 10px; font-weight: 600; color: var(--text-secondary); }
-.ms-range-input { width: 100%; height: 32px; border: 1px solid var(--border-strong); border-radius: 6px; padding: 0 8px; font-family: var(--font-mono); direction: ltr; text-align: center; font-size: 12.5px; outline: none; }
-.ms-range-input:focus { border-color: var(--accent); }
-.ms-range-hint { font-size: 10.5px; color: var(--text-muted); line-height: 1.5; }
-.ms-range-clear { align-self: flex-start; font-size: 11px; font-weight: 700; color: var(--red); background: none; border: none; cursor: pointer; padding: 2px 4px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* chips */
-.ms-chips-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ms-chips-row:empty { display: none; }
-.chips-label { font-size: 11.5px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
-.ms-chip {
-  display: flex; align-items: center; gap: 5px; background: var(--accent-light); color: var(--accent-dark);
-  border: 1px solid var(--accent-border); border-radius: 20px; padding: 3px 6px 3px 10px; font-size: 11.5px; font-weight: 600;
-}
-.ms-chip button { border: none; background: rgba(37,99,235,.15); color: var(--accent-dark); width: 16px; height: 16px; border-radius: 50%; font-size: 11px; cursor: pointer; line-height: 1; }
-.ms-chip button:hover { background: var(--accent); color: var(--on-accent); }
+
+
+
+
+
+
 
 /* date range preset */
-.range-preset-wrap { position: relative; }
-.range-preset-btn {
-  display: flex; align-items: center; gap: 6px; height: 34px; padding: 6px 10px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);
-  font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
-}
-.range-preset-btn.has-preset { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-light); }
-.range-preset-menu {
-  position: absolute; top: calc(100% + 4px); right: 0; z-index: 200; width: 170px; background: var(--surface);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: 0 8px 28px rgba(0,0,0,.14); display: none; padding: 4px;
-}
-.range-preset-menu.open { display: block; }
-.range-preset-clear-row { padding: 6px 8px; border-bottom: 1px solid var(--border); }
-.range-preset-clear-row button { font-size: 11.5px; font-weight: 700; color: var(--red); background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 5px; }
-.range-preset-clear-row button:hover { background: var(--red-light); }
-.range-preset-item { display: flex; justify-content: space-between; padding: 7px 10px; font-size: 12px; border-radius: 6px; cursor: pointer; }
-.range-preset-item:hover { background: var(--surface-2); }
-.range-preset-item.active { background: var(--accent-light); color: var(--accent-dark); font-weight: 700; }
-.range-preset-item .pr-check { display: none; color: var(--accent); }
-.range-preset-item.active .pr-check { display: inline; }
-.range-preset-sep { height: 1px; background: var(--border); margin: 4px 2px; }
-.range-date-wrap input[type=date] {
-  width: 150px; height: 34px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  padding: 6px 10px; font-family: inherit; font-size: 12px; outline: none; cursor: pointer;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ══ Table section ══ */
-.tbl-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px;
-  background: var(--surface-2); cursor: pointer; user-select: none; transition: background .12s; flex-wrap: wrap;
-}
-.tbl-bar:hover { background: var(--surface-hover); }
-.tbl-bar-right, .tbl-bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.results-wrap { display: flex; align-items: center; gap: 8px; }
-.results-label { font-size: 14px; font-weight: 800; color: var(--text-primary); white-space: nowrap; }
-.results-count {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 44px; height: 34px; padding: 0 10px;
-  font-family: var(--font-mono); font-size: 17px; font-weight: 800;
-  color: var(--purple); background: var(--purple-light);
-  border: 1.5px solid var(--purple-border); border-radius: var(--radius-sm);
-}
-.tbl-toggle { font-size: 13px; color: var(--text-muted); transition: transform .25s; }
-.tbl-toggle.open { transform: rotate(180deg); }
+
+
+
+
+
+
+
+
 .act-btn {
   display: flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: var(--radius-sm);
   font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s; white-space: nowrap; border: none;
@@ -305,28 +242,15 @@
 
 /* 🔴 html-builder v8.0.0 (Standards #46): مفيش سقف رقمي — `max-height:4000px` كان بيقص أي صف بعده بصمت.
    الطي بـ grid `1fr`/`0fr` فالارتفاع `auto` فعليًا. */
-.tbl-body-wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; transition: grid-template-rows .3s ease; border-radius: 0 0 var(--radius) var(--radius); }
-.tbl-body-wrap > * { min-height: 0; min-width: 0; }
-.tbl-body-wrap.collapsed { grid-template-rows: 0fr; overflow: hidden; }
-.tbl-body-wrap.collapsed > * { overflow: hidden; }
-.tbl-scroll { overflow-x: auto; border-radius: 0 0 var(--radius) var(--radius); }
 
-.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.data-table thead th {
-  text-align: center; background: var(--surface-2); color: var(--text-secondary);
-  font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .3px;
-  padding: 10px 8px; border-bottom: 2px solid var(--border-strong); white-space: nowrap;
-}
-.sortable-th { cursor: pointer; user-select: none; transition: background .12s, color .12s; }
-.sortable-th:hover  { background: var(--accent-light); color: var(--accent-dark); }
-.sortable-th.sorted { background: var(--accent-light); color: var(--accent-dark); }
-.sort-icon { display: inline-block; font-size: 10px; color: var(--accent); font-weight: 900; }
-.sort-icon.active { margin-inline-start: 4px; }
-.data-table tbody td { text-align: center; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.data-table thead th, .data-table tbody td { border-inline-start: 1px solid var(--border); }
-.data-table thead th:first-child, .data-table tbody td:first-child { border-inline-start: none; }
-.data-table tbody tr:hover { background: var(--surface-2); }
-.data-table tbody tr.selected { background: var(--accent-light); }
+
+
+
+
+
+/* 🔴 v1.120.0 — الـ SKU بيلفّ جوّه الخلية بدل ما يتقص بـ «…». المحرّك بيثبّت عرض الأعمدة (colgroup)،
+   فاللفّ مابيوسّعش العمود — والقصّ كان بيخبّي المقاس اللي الموظف بيدوّر عليه وهو واقف على الطابعة. */
+#printTableBody .item-name, #reprintTableBody .item-name { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
 .col-num { font-family: var(--font-mono); direction: ltr; white-space: nowrap; }
 
 /* ══ §COLS — أعمدة «عدد القطع» · «الإجمالي» · «الأصناف» (v1.20.0) ══ */
@@ -334,7 +258,8 @@
 .total-num { font-weight: 800; font-size: 13px; }
 /* عمود الأصناف بيتمدّد بعرض محدود — من غير السقف ده SKU طويل
    (`RN-AD-115 / Black / 45`) بيوسّع العمود ويضغط باقي الجدول. */
-.col-items { max-width: 240px; }
+/* ⚠️ v1.120.0: `max-width` اتشال — المحرّك بيوزّع عرض الأعمدة بالـ colgroup، وسقف على الـ td كان بيسيب
+   فراغ في آخر الجدول، ومش بيسيب الموظف يوسّع العمود بالسحب. */
 /* 🔴 صنف في كل سطر — مش جنب بعض (v1.25.1 · قرار أحمد 14-09-2026).
    الأصناف كانت بادچات متلاصقة بتلفّ في سطر واحد، فأوردر بتلات أصناف بيتقري
    كتلة واحدة والموظف لازم يفصلها بعينه وهو واقف على الطابعة. السطر لكل صنف
@@ -372,7 +297,7 @@
   color: var(--text-secondary); cursor: pointer; white-space: nowrap;
 }
 .items-btn:hover { background: var(--surface-2); color: var(--text-primary); }
-.empty-row td { padding: 40px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
 
 /* ── Order number → hyperlink to Shopify (design-system § Order Number Display) ── */
 .order-link { font-family: var(--font-mono); font-weight: 600; color: var(--accent); text-decoration: none; }
@@ -786,6 +711,8 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 }
 .invoice-page:last-child { page-break-after: auto; }
 </style>
+  <link rel="stylesheet" href="shared/table.css?v=1.1.0">
+  <script src="shared/table.js?v=1.1.0"></script>
 </head>
 <body>
 
@@ -909,198 +836,12 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
       <button class="btn btn-ghost" id="clearSelBtn" onclick="clearSelection()" disabled>إلغاء التحديد</button>
     </div>
 
-    <!-- ─── §TOOL::unifiedSection (فلاتر + جدول — كارت واحد) ─── -->
-    <div class="unified-section">
-
-      <div class="flt-header" onclick="toggleFilters('print')">
-        <div class="flt-header-right">
-          <span class="flt-toggle" id="fltToggleIcon-print">▲</span>
-          <svg class="flt-icon" id="fltIcon-print" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="2 3 13 3 8.3 10.2 8.3 19 6.7 19 6.7 10.2 2 3"></polygon>
-            <line x1="18" y1="5" x2="33" y2="5"></line>
-            <line x1="18" y1="11" x2="29" y2="11"></line>
-            <line x1="18" y1="17" x2="25" y2="17"></line>
-          </svg>
-        </div>
-        <button class="clear-btn inactive" id="clearAllBtn-print" onclick="event.stopPropagation(); clearAllFilters('print');">✕ مسح كل الفلاتر</button>
-      </div>
-
-      <div class="flt-body collapsed" id="fltBody-print">
-
-        <!-- صف 1: فلاتر الاختيار المتعدد -->
-        <div class="flt-row">
-          <div class="flt-g">
-            <span class="flt-label">النوع</span>
-            <div class="ms-wrap" id="msWrap-pType">
-              <button class="ms-btn" id="msBtn-pType" onclick="msToggle('pType')"><span id="msBtnLabel-pType">الكل</span><span class="ms-arrow">▾</span></button>
-              <div class="ms-menu" id="msMenu-pType">
-                <div class="ms-ftr-top"><button class="ms-ftr-clear" onclick="msClear('pType')">مسح الاختيار</button><span class="ms-ftr-count" id="msFtrCount-pType"></span></div>
-                <div class="ms-selectall-row" onclick="msToggleSelectAll('pType')">
-                  <input type="checkbox" id="msSelectAll-pType" onclick="event.stopPropagation()" onchange="msToggleSelectAll('pType', this.checked)">
-                  <span id="msSelectAllLabel-pType">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="msList-pType"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">الحالة</span>
-            <div class="ms-wrap" id="msWrap-pStatus">
-              <button class="ms-btn" id="msBtn-pStatus" onclick="msToggle('pStatus')"><span id="msBtnLabel-pStatus">الكل</span><span class="ms-arrow">▾</span></button>
-              <div class="ms-menu" id="msMenu-pStatus">
-                <div class="ms-ftr-top"><button class="ms-ftr-clear" onclick="msClear('pStatus')">مسح الاختيار</button><span class="ms-ftr-count" id="msFtrCount-pStatus"></span></div>
-                <div class="ms-selectall-row" onclick="msToggleSelectAll('pStatus')">
-                  <input type="checkbox" id="msSelectAll-pStatus" onclick="event.stopPropagation()" onchange="msToggleSelectAll('pStatus', this.checked)">
-                  <span id="msSelectAllLabel-pStatus">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="msList-pStatus"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flt-g">
-            <span class="flt-label">مرات الطباعة</span>
-            <div class="ms-wrap" id="msWrap-pCount">
-              <button class="ms-btn" id="msBtn-pCount" onclick="msToggle('pCount')"><span id="msBtnLabel-pCount">الكل</span><span class="ms-arrow">▾</span></button>
-              <div class="ms-menu" id="msMenu-pCount">
-                <div class="ms-ftr-top"><button class="ms-ftr-clear" onclick="msClear('pCount')">مسح الاختيار</button><span class="ms-ftr-count" id="msFtrCount-pCount"></span></div>
-                <div class="ms-modes">
-                  <button class="ms-mode-btn active" id="msModeBtn-pCount-list" onclick="msSwitchMode('pCount','list')">☰ قائمة قيم</button>
-                  <button class="ms-mode-btn" id="msModeBtn-pCount-range" onclick="msSwitchMode('pCount','range')">↔ نطاق من-إلى</button>
-                </div>
-                <div class="ms-mode-panel active" id="msPanel-pCount-list">
-                  <div class="ms-selectall-row" onclick="msToggleSelectAll('pCount')">
-                    <input type="checkbox" id="msSelectAll-pCount" onclick="event.stopPropagation()" onchange="msToggleSelectAll('pCount', this.checked)">
-                    <span id="msSelectAllLabel-pCount">تحديد الكل</span>
-                  </div>
-                  <div class="ms-list" id="msList-pCount"></div>
-                </div>
-                <div class="ms-mode-panel" id="msPanel-pCount-range">
-                  <div class="ms-range-body">
-                    <div class="ms-range-row">
-                      <div class="ms-range-g"><span class="ms-range-lbl">من</span><input type="number" class="ms-range-input" id="msRangeFrom-pCount" oninput="msRangeChanged('pCount')"></div>
-                      <div class="ms-range-g"><span class="ms-range-lbl">إلى</span><input type="number" class="ms-range-input" id="msRangeTo-pCount" oninput="msRangeChanged('pCount')"></div>
-                    </div>
-                    <div class="ms-range-hint">النطاق يُلغي أي قيم مختارة من القائمة تلقائيًا (واحد بس شغال في نفس الوقت).</div>
-                    <button class="ms-range-clear" onclick="msRangeClear('pCount')">✕ مسح النطاق</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-
-          <!-- 🔴 فلتر التنبيهات — عشان الموظف يقدر يخلّص قطع الفواتير اللاغية
-               دفعة واحدة بدل ما يتفاجأ بيها وسط دفعة كبيرة. -->
-          <div class="flt-g">
-            <span class="flt-label">تنبيهات</span>
-            <div class="ms-wrap" id="msWrap-pFlag">
-              <button class="ms-btn" id="msBtn-pFlag" onclick="msToggle('pFlag')"><span id="msBtnLabel-pFlag">الكل</span><span class="ms-arrow">▾</span></button>
-              <div class="ms-menu" id="msMenu-pFlag">
-                <div class="ms-ftr-top"><button class="ms-ftr-clear" onclick="msClear('pFlag')">مسح الاختيار</button><span class="ms-ftr-count" id="msFtrCount-pFlag"></span></div>
-                <div class="ms-selectall-row" onclick="msToggleSelectAll('pFlag')">
-                  <input type="checkbox" id="msSelectAll-pFlag" onclick="event.stopPropagation()" onchange="msToggleSelectAll('pFlag', this.checked)">
-                  <span id="msSelectAllLabel-pFlag">تحديد الكل</span>
-                </div>
-                <div class="ms-list" id="msList-pFlag"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- صف 2: بحث ← فترة سريعة ← من ← إلى -->
-        <div class="flt-row">
-          <div class="flt-g" style="min-width:240px;">
-            <span class="flt-label">بحث برقم الأوردر أو العميل</span>
-            <div class="search-wrap">
-              <input type="text" class="search-input" id="searchInput-print" oninput="onSearchInput('print', this)">
-              <span class="search-icon">🔍</span>
-            </div>
-          </div>
-          <div class="flt-g">
-            <span class="flt-label">فترة سريعة</span>
-            <div class="range-preset-wrap" id="rangePresetWrap-print">
-              <button class="range-preset-btn" id="rangePresetBtn-print" onclick="toggleRangePresetMenu(event,'print')">
-                <span id="rangePresetLabel-print">⚡ اختار فترة</span><span>▾</span>
-              </button>
-              <div class="range-preset-menu" id="rangePresetMenu-print">
-                <div class="range-preset-clear-row"><button onclick="clearRangePreset('print')">✕ مسح الاختيار</button></div>
-                <div class="range-preset-item" data-preset="today"     onclick="applyRangePreset('print','today')"><span>اليوم</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-item" data-preset="yesterday" onclick="applyRangePreset('print','yesterday')"><span>أمس</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-sep"></div>
-                <div class="range-preset-item" data-preset="last7"  onclick="applyRangePreset('print','last7')"><span>آخر 7 أيام</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-item" data-preset="last30" onclick="applyRangePreset('print','last30')"><span>آخر 30 يوم</span><span class="pr-check">✓</span></div>
-                <div class="range-preset-sep"></div>
-                <div class="range-preset-item" data-preset="thisMonth" onclick="applyRangePreset('print','thisMonth')"><span>الشهر الحالي</span><span class="pr-check">✓</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="flt-g">
-            <span class="flt-label">من تاريخ</span>
-            <div class="range-date-wrap"><input type="date" id="rangeDateFrom-print" onclick="this.showPicker&&this.showPicker();" onchange="onDateChanged('print')"></div>
-          </div>
-          <div class="flt-g">
-            <span class="flt-label">إلى تاريخ</span>
-            <div class="range-date-wrap"><input type="date" id="rangeDateTo-print" onclick="this.showPicker&&this.showPicker();" onchange="onDateChanged('print')"></div>
-          </div>
-        </div>
-
-        <div class="ms-chips-row" id="chipsRow-pType"></div>
-        <div class="ms-chips-row" id="chipsRow-pStatus"></div>
-        <div class="ms-chips-row" id="chipsRow-pCount"></div>
-        <div class="ms-chips-row" id="chipsRow-pFlag"></div>
-      </div>
-
-      <div class="section-divider"></div>
-
-      <div class="tbl-bar" onclick="toggleTable('print')">
-        <div class="tbl-bar-right">
-          <span class="tbl-toggle open" id="tblToggleIcon-print">▲</span>
-          <div class="results-wrap">
-            <span class="results-label">النتائج:</span>
-            <span class="results-count" id="filteredCount-print">—</span>
-          </div>
-        </div>
-        <div class="tbl-bar-left">
-          <button class="act-btn bulk" id="selectAllVisibleBtn" onclick="event.stopPropagation(); selectAllVisible();">☑ تحديد كل النتائج</button>
-        </div>
-      </div>
-
-      <div class="tbl-body-wrap" id="tblBodyWrap-print">
-        <div class="tbl-scroll">
-          <table class="data-table">
-            <thead><tr>
-              <th style="width:44px;"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)"></th>
-              <th class="sortable-th" data-sort-key="name"     onclick="toggleSort('print','name')">رقم الأوردر<span class="sort-icon" data-sort-key="name"></span></th>
-              <!-- §REPRINT-COLS — التلاتة دول لتاب «إعادة طباعة» بس: بيتشالوا من الجدول في تاب الطباعة. -->
-              <th class="sortable-th rp-col" data-sort-key="rpAt"     onclick="toggleSort('print','rpAt')">تاريخ / وقت الطباعة<span class="sort-icon" data-sort-key="rpAt"></span></th>
-              <th class="sortable-th rp-col" data-sort-key="rpEmp"    onclick="toggleSort('print','rpEmp')">الموظف<span class="sort-icon" data-sort-key="rpEmp"></span></th>
-              <th class="sortable-th rp-col" data-sort-key="rpResult" onclick="toggleSort('print','rpResult')">نتيجة الطباعة<span class="sort-icon" data-sort-key="rpResult"></span></th>
-              <!-- ⚠️ عمود واحد بدل «التاريخ» و«الوقت» (بند ٤، v1.14.0) —
-                   **نفس عمود `Orders-Packing-Checker.html`** بالحرف: التاريخ + بادج العمر.
-                   الوقت اتشال بقرار: ساعة إنشاء الأوردر مش معلومة المخزن
-                   بيتصرّف عليها، واللي بيفرق فعلاً هو «بقاله قد إيه». -->
-              <th class="sortable-th" data-sort-key="date"     onclick="toggleSort('print','date')">تاريخ الأوردر<span class="sort-icon" data-sort-key="date"></span></th>
-              <th class="sortable-th" data-sort-key="customer" onclick="toggleSort('print','customer')">العميل<span class="sort-icon" data-sort-key="customer"></span></th>
-              <th class="sortable-th" data-sort-key="type"     onclick="toggleSort('print','type')">نوع الأوردر<span class="sort-icon" data-sort-key="type"></span></th>
-              <th class="sortable-th" data-sort-key="chan"     onclick="toggleSort('print','chan')">نوع الفاتورة<span class="sort-icon" data-sort-key="chan"></span></th>
-              <th class="sortable-th" data-sort-key="qty"      onclick="toggleSort('print','qty')">عدد القطع<span class="sort-icon" data-sort-key="qty"></span></th>
-              <th class="sortable-th" data-sort-key="total"    onclick="toggleSort('print','total')">الإجمالي<span class="sort-icon" data-sort-key="total"></span></th>
-              <!-- §ITEMS — الأصناف بتتجاب في **تمريرة تانية** للأوردرات اللي
-                   سبق طباعتها بس (Worker v2.7.0 · `items: 'printed'`). الصفوف
-                   التانية فيها زرار «👁 عرض» بيجيب صفها لوحده عند الضغط.
-                   ⛔ العمود ده **مش قابل للترتيب** — قيمته قايمة أصناف. -->
-              <th>الأصناف</th>
-              <th class="sortable-th" data-sort-key="status"   onclick="toggleSort('print','status')">الحالة<span class="sort-icon" data-sort-key="status"></span></th>
-              <th class="sortable-th" data-sort-key="count"    onclick="toggleSort('print','count')">مرات الطباعة<span class="sort-icon" data-sort-key="count"></span></th>
-            </tr></thead>
-            <tbody id="printTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
+    <!-- ─── §TOOL::unifiedSection — جدول الطابور على EcoTable (v1.120.0) ───
+         🔴 جدولين على نفس المحرّك: `queueTable` (تاب «الطباعة») و`reprintTable` (تاب «إعادة طباعة»).
+            الاتنين client-side (القايمة محمّلة كاملة)، والإعدادات في §TOOL-JS::tables.
+            القسم القديم (فلاتر فوق الجدول + ترتيب يدوي) اتشال — الفلاتر في رأس العمود. -->
+    <div id="queueTableMount"></div>
+    <div id="reprintTableMount" style="display:none;"></div>
   </div>
 </div>
 
@@ -1331,18 +1072,17 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li><code>§STYLES</code> — التوكنز وكل CSS الأداة</li>
             <li><code>§LOGIN</code> — شاشة الدخول على خطوتين (PIN)</li>
             <li><code>§SHELL</code> — الهيدر الـ sticky + شريط التابات + chip التاب</li>
-            <li><code>§TOOL</code> — تاب الطباعة: KPIs · شريط الطباعة · القسم الموحّد (فلاتر + جدول)</li>
+            <li><code>§TOOL</code> — تاب الطباعة: KPIs · شريط الطباعة · مكانين لجدولي <code>EcoTable</code> (<code>#queueTableMount</code> · <code>#reprintTableMount</code>)</li>
             <li><code>§LOG</code> — تاب السجل: KPIs · جدول <code>EcoTable</code></li>
             <li><code>§MODALS</code> — الإعدادات · تأكيد إعادة الطباعة · نتيجة تسجيل الطباعة · About · Changelog</li>
             <li><code>§CONFIG</code> — <code>WORKER_URL</code> · <code>LS_SECRET</code> · <code>apiRequest</code>/<code>apiPath</code>/<code>apiGet</code>/<code>apiPost</code></li>
             <li><code>§SHELL-JS</code> — النسخ · حارس الـ Worker · التوست · <code>playBeep</code> · <code>runDiag</code> · Freeze on Scroll</li>
             <li><code>§AUTH-JS</code> — ماكينة حالات الدخول الأربعة</li>
-            <li><code>§TABLE-JS</code> — منطق عام للقسمين: multi-select · الفترة · الترتيب · الـ chips</li>
-            <li><code>§TOOL-JS</code> — تحميل الأوردرات · الاختيار · <code>mapLimit</code> (حد التزامن) · الطباعة · نافذة النتيجة</li>
+            <li><code>§TOOL-JS</code> — تحميل الأوردرات · <code>§TOOL-JS::tables</code> (<code>queueTable</code>/<code>reprintTable</code> · <code>renderPrintRows</code> = بوابة القناة ثم المحرّك) · <code>mapLimit</code> (حد التزامن) · الطباعة · نافذة النتيجة</li>
             <li><code>§LOG-JS</code> — <code>logTable</code> (server) · KPIs · <code>print_summary</code> · التصدير</li>
             <li><code>§INVOICE-JS</code> — رسم فواتير S1/S2 + مستند التاب (والـ iframe لو التاب اتمنع)</li>
             <li><code>§SNAPSHOT</code> · <code>§HOLDS</code> · <code>§DOC-TAB</code> · <code>§PENDING</code> — فحص الحالة، الحجز، التاب الخارجي، ونافذة التأكيد</li>
-            <li><code>§REPRINT-TAB</code> — تاب «إعادة طباعة» (نفس لوحة الطباعة بمصدر صفوف تاني)</li>
+            <li><code>§REPRINT-TAB</code> — تاب «إعادة طباعة» (نفس لوحة الطباعة بجدول تاني <code>reprintTable</code> فيه أعمدة الإعادة التلاتة)</li>
           </ul>
 
           <h4>KEY VARIABLES</h4>
@@ -1352,9 +1092,8 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             <li><code>MIN_WORKER_VERSION</code> — أقل نسخة Worker مقبولة. <strong>مالهاش علاقة بـ <code>TOOL_VERSION</code></strong></li>
             <li><code>LS_SECRET = 'order_printer_worker_secret'</code> — المفتاح الوحيد في <code>localStorage</code></li>
             <li><code>WORKER_URL</code> — ثابت في <code>§CONFIG</code>، مش حقل إعدادات (Standards #28)</li>
-            <li><code>msState</code> — حالة كل فلاتر التابين بمفاتيح مسبوقة بـ <code>p</code> (طباعة) أو <code>l</code> (سجل)</li>
+            <li><code>queueTable</code> · <code>reprintTable</code> · <code>curTable()</code> — جدولا <code>EcoTable</code> (client). الفلاتر والترتيب والتحديد جوّه المحرّك؛ أي قراءة لـ«الظاهر» أو «المحدد» من <code>rows()</code>/<code>selected()</code></li>
             <li><code>TYPE_LABEL</code> — تسميات العرض بس (عادي / استبدال/استرجاع). قيم D1 وعقد الـ Worker بتفضل <code>S1</code>/<code>S2</code></li>
-            <li><code>sec.print</code> — حالة البحث والتاريخ والترتيب لتاب الطباعة</li>
             <li><code>PRINT_CONCURRENCY = 4</code> — أقصى عدد نداءات <code>/invoice</code> أو <code>/track</code> شغّالة في نفس الوقت. <strong>مش ضبط أداء</strong> — هو اللي بيمنع فشل الدفعة كلها (R15)</li>
           </ul>
 
@@ -1391,8 +1130,23 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.119.0</span>
+          <span class="cl-ver">v1.120.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">29-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>جدول الطباعة وجدول «إعادة طباعة» على <strong>الجدول الموحّد</strong>: الفلاتر بقت في رأس كل عمود (علامة القمع)، والترتيب بضغطة على اسم العمود، وعرض العمود بيتسحب ويتحفظ. قسم الفلاتر اللي كان فوق الجدول اتشال.</span></div>
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>فلتر <strong>«تنبيهات»</strong> (فاتورة لاغية · متغلّف) بقى قمع تاني في رأس عمود «الحالة»، والتنبيهات نفسها لسه تحت الحالة زي ما هي.</span></div>
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>شكل الجداول الجديد في كل صفحات قسم المخزن: خطوط زي إكسل، وشريط النتائج أزرق، والعناوين رمادي. ومربع التحديد المقفول بيقول السبب لما تقف عليه بالماوس.</span></div>
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>البحث بقى في عمودين: رقم الأوردر من قمع <strong>«رقم الأوردر»</strong>، واسم العميل من قمع <strong>«العميل»</strong>.</span></div>
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>الجدول بقى على عرض الصفحة من غير سكرول جانبي، والـ SKU والمقاس في «الأصناف» بيظهروا كاملين بدل ما يتقصّوا بـ «…».</span></div>
+          <div class="cl-item"><span class="cl-tag fix">إصلاح</span><span>عدّاد «طباعة المحدد» مابقاش بيعدّ أوردر اتحدد وبعدين اتخفى بفلتر — الرقم = المحدد الظاهر بس، وده اللي بيتطبع.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.119.0</span>
           <span class="cl-date">28-12-2026</span>
         </div>
         <div class="cl-list">
@@ -1926,16 +1680,19 @@ function onSettingsSaved() { checkWorkerVersion(PAGE_WORKERS); loadOrders(true);
 //    على كل أوردر عادي. وسجل الطباعة (`printCountsMap`/`printLastS1Map`) هو
 //    اللي بيدي «اتطبع كام مرة» و«آخر طباعة» للبوابة — من غيره أوردر متطبَّع
 //    بيعدّي على البوابة كأنه نضيف.
+// فلتر «رقم الأوردر» في جدول الطابور على رقم واحد (`setFilter` لعمود نصي — EcoTable v1.1.0).
+function prtFilterOrderNumber(num) {
+  if (viewMode !== "queue") return false;
+  queueTable.setFilter("name", String(num));
+  return queueTable.anyActive();
+}
+
 async function applyOrderParam() {
   const p = new URLSearchParams(location.search);
   const num = p.get('order');
   if (p.get('from') === 'pack') showBackToQueue();
   if (!num) return;
-  const el = document.getElementById('searchInput-print');
-  if (!el) return;
-  el.value = num;
-  onSearchInput('print', el);
-  showToast(`الجدول مفلتر على الأوردر ${num}`, 'neutral', 4000);
+  if (prtFilterOrderNumber(num)) showToast(`الجدول مفلتر على الأوردر ${num}`, 'neutral', 4000);
 
   // الأوردر في الطابور خلاص → الفلترة كفاية ومفيش كارت. المقارنة **تامة**
   // بعد شيل الـ `#` — `includes` كان هيطابق `#5362` مع `#53621`.
@@ -2308,7 +2065,7 @@ async function restorePending() {
   if (!s || pending || !(await claimPendingLock())) return;
   pending = s; pendingRows = [];
   openConfirm();
-  applyPrintFilters();
+  renderPrintRows();
 }
 
 function openConfirm() {
@@ -2502,10 +2259,9 @@ async function loadReprint() {
     applyPrintSummary(await fetchPrintSummary(names), names);
     reprintMeta = { itemsError: data.itemsError, itemsTruncated: data.itemsTruncated };
     if (viewMode === "reprint") {
-      selectedIds.clear();
+      reprintTable.clearSelection();
       renderItemsWarning(reprintMeta);
-      rebuildPrintFilterItems();
-      applyPrintFilters();
+      renderPrintRows();
     }
     stampUpdated("reprint");
     showPrint("printDashboard", "reprint");
@@ -2518,28 +2274,24 @@ async function loadReprint() {
   }
 }
 
-// §REPRINT-COLS — الأعمدة بتتشال من الـ DOM مش بتتخبّى: محرّك فلاتر/عروض الأعمدة بيعدّ الـ `th`.
-const REPRINT_HEADS = [...document.querySelectorAll("#tblBodyWrap-print th.rp-col")];
-const reprintHeadAnchor = REPRINT_HEADS[REPRINT_HEADS.length - 1].nextElementSibling;
-function syncReprintCols() {
-  if (viewMode === "reprint") { REPRINT_HEADS.forEach(th => reprintHeadAnchor.before(th)); return; }
-  REPRINT_HEADS.forEach(th => th.remove());
-  const st = sec.print.sortState;          // ترتيب على عمود مش موجود = صفوف ملخبطة
-  if (String(st.key).startsWith("rp")) { st.key = "date"; st.dir = "asc"; }
-}
-REPRINT_HEADS.forEach(th => th.remove());   // الصفحة بتفتح على تاب الطباعة (`viewMode` لسه متعرّفش هنا)
+// §REPRINT-COLS — تاب «إعادة طباعة» جدول تاني على نفس المحرّك (`reprintTable`) بأعمدة الإعادة
+// التلاتة. الجدولين متعرّفين في §TOOL-JS::tables، والتبديل بيظهّر واحد ويخفي التاني.
+// (v1.120.0 — قبل كده جدول واحد بيتشال منه/بيتحط فيه `th.rp-col` من الـ DOM.)
 
 // تبديل مصدر الصفوف بين «الطباعة» و«إعادة طباعة».
 function setViewMode(mode) {
   if (mode === viewMode) return;
   viewMode = mode;
-  syncReprintCols();
-  updateSortHeaderUI("print");
+  document.getElementById("queueTableMount").style.display   = mode === "queue"   ? "" : "none";
+  document.getElementById("reprintTableMount").style.display = mode === "reprint" ? "" : "none";
+  EcoTable.closeAll();
   activeChannel = null;
-  selectedIds.clear();
+  // 🔴 التحديد بيتمسح في الجدولين، والفلاتر بتتمسح في الجدول اللي ظاهر — نفس
+  //    سلوك قبل v1.120.0 (كل تبديل كان بيبدأ من غير فلاتر ومن غير تحديد).
+  queueTable.clearSelection(); reprintTable.clearSelection();
   renderItemsWarning(mode === "reprint" ? reprintMeta : queueMeta);
-  rebuildPrintFilterItems();
-  clearAllFilters("print");              // بتعيد رسم الجدول والعدّادات
+  curTable().clear();                    // بيرسم الجدول من غير فلاتر
+  renderPrintRows();
   showPrint(viewState[mode], mode);
   prtRenderFreshness();
   ecoFreshUnitLoading("prtFresh", refreshing[mode]);
@@ -2555,7 +2307,7 @@ async function refreshHolds() {
     if (!Array.isArray(d.holds)) return;
     const map = new Map(d.holds.map(h => [`${h.orderId}|${h.machine}`, h]));
     for (const o of [...allOrders, ...reprintOrders]) o.hold = map.get(`${numId(o.orderId)}|${o.type}`) || null;
-    applyPrintFilters();
+    renderPrintRows();
   } catch {}
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshHolds(); });
@@ -2767,346 +2519,9 @@ function chanText(c) {
 function unknownCell() { return '<span class="cell-unknown">—</span>'; }
 
 // ══════════════════════════════════════════════════════════════
-// §TABLE-JS — المنطق العام للقسمين (data-table-standard.md)
-// ══════════════════════════════════════════════════════════════
-// مفاتيح الفلاتر مسبوقة بـ p (تاب الطباعة) أو l (تاب السجل) — نفس الـ msState
-// بيخدم القسمين، فالدوال العامة تحت بتفضل منسوخة حرفيًا من المعيار.
-const msState = {
-  pType:   { items: [], selected: new Set(), search: "", mode: "list" },
-  pStatus: { items: [], selected: new Set(), search: "", mode: "list" },
-  pCount:  { items: [], selected: new Set(), search: "", mode: "list", rangeFrom: "", rangeTo: "" },
-  pFlag:   { items: [], selected: new Set(), search: "", mode: "list" },
-};
-const keySection  = { pType:"print", pStatus:"print", pCount:"print", pFlag:"print" };
-const filterLabels = {
-  pType:"نوع الأوردر", pStatus:"الحالة", pCount:"مرات الطباعة", pFlag:"تنبيهات",
-};
-const sec = {
-  // ⚠️ الترتيب الافتراضي للطابور: تاريخ الأوردر تصاعديًا (الأقدم أولاً) —
-  //    قرار أحمد. لسه بيتحرّك عادي بضغط الهيدر (٣ ضغطات = بلا ترتيب).
-  print: { keys:["pType","pStatus","pCount","pFlag"], searchTerm:"", dateFrom:null, dateTo:null,
-           dateFilterActive:false, activePreset:"", sortState:{key:"date",dir:"asc"}, fltOpen:false, tblOpen:true },
-};
-const sortConfig = {
-  name:{type:"string"}, customer:{type:"string"}, type:{type:"string"}, status:{type:"string"},
-  count:{type:"number"}, date:{type:"date"}, chan:{type:"string"},
-  // §COLS — أعمدة الطابور الجديدة (v1.20.0)
-  qty:{type:"number"}, total:{type:"number"},
-  // §REPRINT-COLS
-  rpAt:{type:"date"}, rpEmp:{type:"string"}, rpResult:{type:"string"},
-};
-
-function applyFilters() { applyPrintFilters(); }   // تاب السجل بقى على EcoTable بفلاتره
-
-/* ── طي الفلاتر والجدول ── */
-function toggleFilters(section) {
-  sec[section].fltOpen = !sec[section].fltOpen;
-  document.getElementById(`fltBody-${section}`).classList.toggle("collapsed", !sec[section].fltOpen);
-  document.getElementById(`fltToggleIcon-${section}`).classList.toggle("open", sec[section].fltOpen);
-}
-function toggleTable(section) {
-  sec[section].tblOpen = !sec[section].tblOpen;
-  document.getElementById(`tblBodyWrap-${section}`).classList.toggle("collapsed", !sec[section].tblOpen);
-  document.getElementById(`tblToggleIcon-${section}`).classList.toggle("open", sec[section].tblOpen);
-}
-
-/* ── ⚠️ !!value مش !== null — الخاصية ممكن تكون undefined أصلاً (البند القاتل) ── */
-function anyFilterActive(section) {
-  const s = sec[section];
-  const msActive = s.keys.some(k => msState[k].selected.size > 0 || !!msState[k].rangeFrom || !!msState[k].rangeTo);
-  return msActive || s.searchTerm.trim().length > 0 || s.dateFilterActive;
-}
-function updateFilterIconState(section) {
-  const active = anyFilterActive(section);
-  document.getElementById(`fltIcon-${section}`).classList.toggle("active", active);
-  document.getElementById(`clearAllBtn-${section}`).classList.toggle("inactive", !active);
-}
-
-/* ── Multi-select ── */
-function msRenderList(key) {
-  const st = msState[key];
-  const listEl = document.getElementById(`msList-${key}`);
-  if (!listEl) return;
-  const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-  listEl.innerHTML = !visible.length
-    ? '<div class="ms-empty">لا توجد نتائج مطابقة للبحث</div>'
-    : visible.map(it => {
-        const checked = st.selected.has(it.value);
-        const v = String(it.value).replace(/'/g, "\\'");
-        return `<div class="ms-item ${checked?"checked":""}" onclick="msToggleItem('${key}','${v}')">
-          <input type="checkbox" ${checked?"checked":""} onclick="event.stopPropagation(); msToggleItem('${key}','${v}')">
-          <span class="ms-item-label">${escHtml(it.label)}</span>
-        </div>`;
-      }).join("");
-  const allVisibleChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
-  const saEl = document.getElementById(`msSelectAll-${key}`);
-  if (saEl) saEl.checked = allVisibleChecked;
-  const saLbl = document.getElementById(`msSelectAllLabel-${key}`);
-  if (saLbl) saLbl.textContent = q ? `تحديد كل نتائج البحث (${visible.length})` : "تحديد الكل";
-  msUpdateButtonLabel(key);
-  const cnt = document.getElementById(`msFtrCount-${key}`);
-  if (cnt) cnt.textContent = `${st.selected.size} مختار`;
-}
-
-function msUpdateButtonLabel(key) {
-  const st  = msState[key];
-  const btn = document.getElementById(`msBtn-${key}`);
-  const lbl = document.getElementById(`msBtnLabel-${key}`);
-  if (!btn || !lbl) return;
-  const n = st.selected.size;
-  const hasRange = st.mode === "range" && (st.rangeFrom || st.rangeTo);
-  btn.classList.toggle("has-selection", n > 0 || !!hasRange);
-  if (hasRange)      lbl.textContent = `${st.rangeFrom||"0"} – ${st.rangeTo||"∞"}`;
-  else if (n === 0)  lbl.textContent = "الكل";
-  else if (n === 1) {
-    const it = st.items.find(i => i.value === [...st.selected][0]);
-    lbl.textContent = it ? it.label : [...st.selected][0];
-  }
-  else lbl.innerHTML = `${n} محدد <span class="ms-count">${n}</span>`;
-}
-
-function msToggle(key) {
-  const menu = document.getElementById(`msMenu-${key}`), btn = document.getElementById(`msBtn-${key}`);
-  const willOpen = !menu.classList.contains("open");
-  Object.keys(msState).forEach(k => {
-    document.getElementById(`msMenu-${k}`)?.classList.remove("open");
-    document.getElementById(`msBtn-${k}`)?.classList.remove("open");
-  });
-  if (willOpen) { menu.classList.add("open"); btn.classList.add("open"); }
-}
-function msToggleItem(key, value) {
-  const st = msState[key];
-  st.selected.has(value) ? st.selected.delete(value) : st.selected.add(value);
-  msRenderList(key); renderChips(); applyFilters(keySection[key]);
-}
-function msToggleSelectAll(key, forceState) {
-  const st = msState[key];
-  const q = st.search.trim().toLowerCase();
-  const visible = q ? st.items.filter(it => it.label.toLowerCase().includes(q)) : st.items;
-  const allChecked = visible.length > 0 && visible.every(it => st.selected.has(it.value));
-  const shouldCheck = forceState !== undefined ? forceState : !allChecked;
-  visible.forEach(it => shouldCheck ? st.selected.add(it.value) : st.selected.delete(it.value));
-  msRenderList(key); renderChips(); applyFilters(keySection[key]);
-}
-function msFilterList(key, value) { msState[key].search = value; msRenderList(key); }
-function msClear(key) {
-  msState[key].selected.clear();
-  msRenderList(key); renderChips(); applyFilters(keySection[key]);
-}
-function msSwitchMode(key, mode) {
-  const st = msState[key];
-  if (st.mode === mode) return;
-  st.mode = mode;
-  if (mode === "range") { st.selected.clear(); msRenderList(key); }
-  else {
-    st.rangeFrom = ""; st.rangeTo = "";
-    const f = document.getElementById(`msRangeFrom-${key}`), t = document.getElementById(`msRangeTo-${key}`);
-    if (f) f.value = ""; if (t) t.value = "";
-  }
-  document.getElementById(`msModeBtn-${key}-list`).classList.toggle("active", mode === "list");
-  document.getElementById(`msModeBtn-${key}-range`).classList.toggle("active", mode === "range");
-  document.getElementById(`msPanel-${key}-list`).classList.toggle("active", mode === "list");
-  document.getElementById(`msPanel-${key}-range`).classList.toggle("active", mode === "range");
-  msUpdateButtonLabel(key); renderChips(); applyFilters(keySection[key]);
-}
-function msRangeChanged(key) {
-  msState[key].rangeFrom = document.getElementById(`msRangeFrom-${key}`).value;
-  msState[key].rangeTo   = document.getElementById(`msRangeTo-${key}`).value;
-  msUpdateButtonLabel(key); renderChips(); applyFilters(keySection[key]);
-}
-function msRangeClear(key) {
-  document.getElementById(`msRangeFrom-${key}`).value = "";
-  document.getElementById(`msRangeTo-${key}`).value = "";
-  msState[key].rangeFrom = ""; msState[key].rangeTo = "";
-  msUpdateButtonLabel(key); renderChips(); applyFilters(keySection[key]);
-}
-
-// ⚠️ الحارس الأول إلزامي: اختيار عنصر بيعمل re-render للقائمة، فالعنصر المضغوط
-// بيتشال من الـ DOM قبل ما الحدث يوصل هنا، و wrap.contains(detached) بترجّع false
-// فالقائمة كانت هتتقفل بعد أول اختيار — يعني multi-select بالاسم بس. لا تشيله.
-document.addEventListener("click", (e) => {
-  if (!document.contains(e.target)) return;
-  Object.keys(msState).forEach(k => {
-    const wrap = document.getElementById(`msWrap-${k}`);
-    if (wrap && !wrap.contains(e.target)) {
-      document.getElementById(`msMenu-${k}`)?.classList.remove("open");
-      document.getElementById(`msBtn-${k}`)?.classList.remove("open");
-    }
-  });
-});
-
-function numericPass(key, value) {
-  const st = msState[key];
-  if (st.mode === "range") {
-    if (!st.rangeFrom && !st.rangeTo) return true;
-    const from = st.rangeFrom !== "" && st.rangeFrom != null ? Number(st.rangeFrom) : -Infinity;
-    const to   = st.rangeTo   !== "" && st.rangeTo   != null ? Number(st.rangeTo)   :  Infinity;
-    return value >= from && value <= to;
-  }
-  if (st.selected.size === 0) return true;
-  return st.selected.has(String(value));
-}
-
-function rangeLabel(key) {
-  const st = msState[key];
-  if (st.mode !== "range") return null;
-  if (!st.rangeFrom && !st.rangeTo) return null;
-  return `${st.rangeFrom||"0"} – ${st.rangeTo||"∞"}`;
-}
-// اسم الفلتر مرة واحدة في أول السطر — مش مكرر جوّه كل chip
-function renderChips() {
-  Object.keys(msState).forEach(key => {
-    const row = document.getElementById(`chipsRow-${key}`);
-    if (!row) return;
-    const label = filterLabels[key] || key;
-    const valueChips = [...msState[key].selected].map(val => {
-      const item = msState[key].items.find(it => it.value === val);
-      const v = item ? item.label : val;
-      return `<span class="ms-chip">${escHtml(v)}<button onclick="msToggleItem('${key}','${String(val).replace(/'/g,"\\'")}')">✕</button></span>`;
-    }).join("");
-    const rl = rangeLabel(key);
-    const rangeChip = rl ? `<span class="ms-chip">${escHtml(rl)}<button onclick="msRangeClear('${key}')">✕</button></span>` : "";
-    const chips = valueChips + rangeChip;
-    row.innerHTML = chips ? `<span class="chips-label">${label}:</span>${chips}` : "";
-  });
-}
-
-/* ── Search ── */
-const searchTimers = {};
-function onSearchInput(section, el) {
-  el.classList.toggle("has-value", el.value.trim().length > 0);
-  clearTimeout(searchTimers[section]);
-  searchTimers[section] = setTimeout(() => { sec[section].searchTerm = el.value; applyFilters(section); }, 300);
-}
-
-/* ── Date range preset — بدون افتراضي (data-table-standard § 5) ── */
-const presetLabels = { today:"اليوم", yesterday:"أمس", last7:"آخر 7 أيام", last30:"آخر 30 يوم", thisMonth:"الشهر الحالي" };
-function toggleRangePresetMenu(e, section) {
-  e.stopPropagation();
-  document.getElementById(`rangePresetMenu-${section}`).classList.toggle("open");
-}
-document.addEventListener("click", (e) => {
-  ["print"].forEach(s => {
-    const wrap = document.getElementById(`rangePresetWrap-${s}`);
-    if (wrap && !wrap.contains(e.target)) document.getElementById(`rangePresetMenu-${s}`)?.classList.remove("open");
-  });
-});
-// ⚠️ الفترات بتتحسب بيوم القاهرة — نفس المرجع اللي بتتفلتر بيه الصفوف
-//    (html-builder v9.0.0) حساب على نصوص `YYYY-MM-DD` من `cairoDayStr` + `ecoAddDays` — مش toCairo + getUTC*.
-function presetRange(preset) {
-  const today = cairoDayStr(new Date());
-  let from = today, to = today;
-  if      (preset === "yesterday") { from = to = ecoAddDays(today, -1); }
-  else if (preset === "last7")     { from = ecoAddDays(today, -6); }
-  else if (preset === "last30")    { from = ecoAddDays(today, -29); }
-  else if (preset === "thisMonth") { from = today.slice(0, 8) + "01"; }
-  return { from, to };
-}
-function applyRangePreset(section, preset) {
-  const s = sec[section], r = presetRange(preset);
-  s.activePreset = preset; s.dateFrom = r.from; s.dateTo = r.to;
-  s.dateFilterActive = true;   // أي فترة يختارها المستخدم — حتى "اليوم" — فلتر مفعّل
-  document.getElementById(`rangeDateFrom-${section}`).value = r.from;
-  document.getElementById(`rangeDateTo-${section}`).value   = r.to;
-  document.getElementById(`rangePresetLabel-${section}`).textContent = `⚡ ${presetLabels[preset]}`;
-  document.getElementById(`rangePresetBtn-${section}`).classList.add("has-preset");
-  document.querySelectorAll(`#rangePresetMenu-${section} .range-preset-item`)
-    .forEach(el => el.classList.toggle("active", el.dataset.preset === preset));
-  document.getElementById(`rangePresetMenu-${section}`).classList.remove("open");
-  applyFilters(section);
-}
-function onDateChanged(section) {
-  const s = sec[section];
-  s.activePreset = "";
-  s.dateFrom = document.getElementById(`rangeDateFrom-${section}`).value || null;
-  s.dateTo   = document.getElementById(`rangeDateTo-${section}`).value   || null;
-  s.dateFilterActive = !!(s.dateFrom || s.dateTo);
-  document.getElementById(`rangePresetLabel-${section}`).textContent = "⚡ اختار فترة";
-  document.getElementById(`rangePresetBtn-${section}`).classList.toggle("has-preset", s.dateFilterActive);
-  document.querySelectorAll(`#rangePresetMenu-${section} .range-preset-item`).forEach(el => el.classList.remove("active"));
-  applyFilters(section);
-}
-// الحالة المحايدة الوحيدة: بلا فلتر تاريخ خالص (مش "اليوم")
-function resetDateFilter(section) {
-  const s = sec[section];
-  s.activePreset = ""; s.dateFrom = null; s.dateTo = null; s.dateFilterActive = false;
-  document.getElementById(`rangeDateFrom-${section}`).value = "";
-  document.getElementById(`rangeDateTo-${section}`).value   = "";
-  document.getElementById(`rangePresetLabel-${section}`).textContent = "⚡ اختار فترة";
-  document.getElementById(`rangePresetBtn-${section}`).classList.remove("has-preset");
-  document.querySelectorAll(`#rangePresetMenu-${section} .range-preset-item`).forEach(el => el.classList.remove("active"));
-}
-function clearRangePreset(section) {
-  resetDateFilter(section);
-  document.getElementById(`rangePresetMenu-${section}`).classList.remove("open");
-  applyFilters(section);
-}
-
-function clearAllFilters(section) {
-  sec[section].keys.forEach(k => {
-    const st = msState[k];
-    st.selected.clear();
-    if (st.rangeFrom !== undefined) {
-      st.rangeFrom = ""; st.rangeTo = ""; st.mode = "list";
-      const f = document.getElementById(`msRangeFrom-${k}`), t = document.getElementById(`msRangeTo-${k}`);
-      if (f) f.value = ""; if (t) t.value = "";
-      document.getElementById(`msModeBtn-${k}-list`)?.classList.add("active");
-      document.getElementById(`msModeBtn-${k}-range`)?.classList.remove("active");
-      document.getElementById(`msPanel-${k}-list`)?.classList.add("active");
-      document.getElementById(`msPanel-${k}-range`)?.classList.remove("active");
-    }
-    msRenderList(k);
-  });
-  const si = document.getElementById(`searchInput-${section}`);
-  si.value = ""; si.classList.remove("has-value"); sec[section].searchTerm = "";
-  renderChips();
-  resetDateFilter(section);
-  applyFilters(section);
-}
-
-/* ── الترتيب — مستقل تمامًا عن الفلاتر ── */
-function toggleSort(section, key) {
-  const st = sec[section].sortState;
-  if (st.key !== key)            { st.key = key; st.dir = "asc"; }
-  else if (st.dir === "asc")     { st.dir = "desc"; }
-  else                           { st.key = null; st.dir = null; }   // ضغطة تالتة = بلا ترتيب
-  updateSortHeaderUI(section);
-  applyFilters(section);
-}
-function updateSortHeaderUI(section) {
-  const st = sec[section].sortState;
-  const root = document.getElementById(`tblBodyWrap-${section}`).parentElement;
-  root.querySelectorAll(".sort-icon").forEach(el => {
-    const isActive = st.key === el.dataset.sortKey;
-    el.textContent = isActive ? (st.dir === "asc" ? "▲" : "▼") : "";
-    el.classList.toggle("active", isActive);
-  });
-  root.querySelectorAll(".sortable-th").forEach(th => th.classList.toggle("sorted", th.dataset.sortKey === st.key));
-}
-function applySort(section, rows) {
-  const st = sec[section].sortState;
-  if (!st.key) return rows;                       // بلا ترتيب = الترتيب الأصلي
-  const cfg = sortConfig[st.key], dir = st.dir === "asc" ? 1 : -1;
-  return [...rows].sort((a, b) => {               // نسخة جديدة — ممنوع تعديل المصفوفة الأصلية
-    const av = a[st.key], bv = b[st.key];
-    if (cfg.type === "date")   return (new Date(av).getTime() - new Date(bv).getTime()) * dir;
-    if (cfg.type === "string") return String(av ?? "").localeCompare(String(bv ?? ""), "ar") * dir;
-    return ((av ?? 0) - (bv ?? 0)) * dir;
-  });
-}
-function rebuildMsItems(key, values, labelFn) {
-  const st = msState[key];
-  st.items = values.map(v => ({ value: String(v), label: labelFn ? labelFn(v) : String(v) }));
-  [...st.selected].forEach(v => { if (!st.items.some(i => i.value === v)) st.selected.delete(v); });
-  msRenderList(key);
-}
-
-// ══════════════════════════════════════════════════════════════
 // §TOOL-JS — تاب الطباعة
 // ══════════════════════════════════════════════════════════════
 let allOrders      = [];       // الطابور
-let filteredOrders = [];
 // §VIEW — تاب «الطباعة» (`queue`) وتاب «إعادة طباعة» (`reprint`) بيشتركوا في
 // نفس الجدول والفلاتر؛ اللي بيتبدّل مصدر الصفوف بس.
 let viewMode   = "queue";
@@ -3116,7 +2531,6 @@ const viewError  = { queue: "", reprint: "" };
 const loadedAt   = { queue: null, reprint: null };
 const refreshing = { queue: false, reprint: false };
 const viewOrders = () => (viewMode === "reprint" ? reprintOrders : allOrders);
-let selectedIds    = new Set();
 let printCountsMap = {};
 // آخر طباعة S1 لكل أوردر من سجل D1 — بتغذّي الحارس لما الميتافيلد يكون فاضي
 // (الطباعة نجحت والميتافيلد فشل → `/track` بيرجّع warning، والورقة موجودة برضه).
@@ -3247,7 +2661,7 @@ async function loadOrders(forceRefresh = false) {
     //   العدّادات · الـ KPIs · «تحديد الكل» · الكاش) بيتبني من `allOrders`،
     //   فمفيش أي مصدر تاني يقدر يفترق عنها (درس R1).
     allOrders = dropRecentlyPrinted(ordersData.orders || []);
-    if (viewMode === "queue") selectedIds.clear();
+    queueTable.clearSelection();
 
     // 🔴 تدهور آمن: Worker أقدم من 2.3.0 مابيرجّعش `printingTimeS1` خالص،
     //    فحارس الفاتورة اللاغية بيرجع لسجل D1 لوحده (محدود بالسقف ومن
@@ -3270,8 +2684,7 @@ async function loadOrders(forceRefresh = false) {
     //    أوردر اتطبع خلاص بيخلّي الرئيسية تقول رقم والصفحة تفتح على رقم تاني.
     cacheSet(ECO_CACHE_PRINT, { ...ordersData, orders: allOrders, total: allOrders.length });
 
-    rebuildPrintFilterItems();
-    applyPrintFilters();
+    renderPrintRows();
     stampUpdated("queue");
     showPrint("printDashboard", "queue");
     measureSticky();
@@ -3323,7 +2736,7 @@ let prtTickTimer = null;
 function prtTick() {
   const nowMs = Date.now(), now = new Date(nowMs);
   prtRenderFreshness(nowMs);
-  document.querySelectorAll("#printTableBody [data-prt-age]").forEach(el => {
+  document.querySelectorAll("#printTableBody [data-prt-age], #reprintTableBody [data-prt-age]").forEach(el => {
     const info = ecoOrderAge(el.dataset.prtAge || null, now);
     el.className   = `time-badge age-badge ${info.cls}`;
     el.textContent = info.text;
@@ -3341,9 +2754,8 @@ function prtStartTicker() {
 //    أسوأ من عدّاد لسه بيتحمّل.
 function renderOrdersFrom(data) {
   allOrders = dropRecentlyPrinted(data?.orders || []);
-  selectedIds.clear();
-  rebuildPrintFilterItems();
-  applyPrintFilters();
+  queueTable.clearSelection();
+  renderPrintRows();
   showPrint("printDashboard", "queue");
   measureSticky();
 }
@@ -3353,13 +2765,6 @@ function getPrintCount(order) {
   return printCountsMap[String(order.name).replace("#","")] || 0;
 }
 
-function rebuildPrintFilterItems() {
-  const rows = decoratePrintRows();
-  rebuildMsItems("pType",   [...new Set(rows.map(r => r.type))].sort(), typeLabel);
-  rebuildMsItems("pStatus", [...new Set(rows.map(r => r.status).filter(Boolean))].sort());
-  rebuildMsItems("pCount",  [...new Set(rows.map(r => r.count))].sort((a,b)=>a-b));
-  rebuildMsItems("pFlag",   [...new Set(rows.map(r => r.flag))].sort(), flagLabel);
-}
 
 // ══════════════════════════════════════════════════════════════
 // §CHANNEL — القناة: إيه اللي بيتطبع للأوردر ده
@@ -3416,8 +2821,8 @@ function setChannel(ch) {
   //    التحديد اتعمل تحت قناة، وشيل القناة معناه إن الدفعة مابقاش ليها
   //    مسار.
   activeChannel = (ch === activeChannel) ? null : ch;
-  selectedIds.clear();
-  applyPrintFilters();
+  curTable().clearSelection();
+  renderPrintRows();
 }
 
 // عدّادات القنوات — بتتحسب من الطابور **كله** مش من المفلتر، عشان الموظف
@@ -3594,7 +2999,7 @@ async function showOrderItems(id) {
   const row = viewOrders().find(o => o.id === id);
   if (!row || Array.isArray(row.items) || row.itemsBusy) return;
   row.itemsBusy = true;
-  applyPrintFilters();
+  renderPrintRows();
   try {
     const data = await apiPath("/lookup", { orderId: row.orderId, items: true });
     // 🔴 مطابقة الاسم قبل ما نلزق النتيجة على الصف — `/lookup` بالاسم بحث،
@@ -3607,7 +3012,7 @@ async function showOrderItems(id) {
     showToast(`⚠️ تعذّر جلب أصناف ${row.name}: ${err.message}`, "warning", 6000);
   } finally {
     row.itemsBusy = false;
-    applyPrintFilters();
+    renderPrintRows();
   }
 }
 
@@ -3672,118 +3077,114 @@ function decoratePrintRows() {
   });
 }
 
-function applyPrintFilters() {
-  updateFilterIconState("print");
-  const s = sec.print;
-  const q = s.searchTerm.trim().toLowerCase();
-  filteredOrders = decoratePrintRows().filter(o => {
-    // ① بوابة القناة أولاً — مش فلتر، ده وضع الأداة الحالي.
-    //    ⚠️ الاستبعاد **مش معروض في شريط ملاحظات** من v1.12.0 (قرار أحمد
-    //       07-09-2026 — الشريط الأصفر اتشال بالكامل). اللي بيمنع الغياب
-    //       من إنه يبقى كذب هو إن **بادج القناة بيعدّ المعروض فعلاً**
-    //       (`renderChannelCounts` بيعدّي على نفس البوابة بالحرف)، وصف
-    //       «بلا قناة» بيفضل ظاهر ومقفول بسببه مكتوب جنبه في الجدول.
-    // 🔴 مفيش قناة مختارة = **اعرض الكل**، وكل صف بيعدّي على بوابة
-    //    **قناته هو** بالحرف — مش بوابة مفتوحة. يعني أوردر بوسطة لسه
-    //    ما اترفعش يفضل مستبعَد زي ما هو، ومجموع مربعات القنوات يفضل
-    //    مساوي لعدد صفوف الجدول بالظبط (نفس البند في فحص المتصفح).
-    if (ecoChannelGate(o, activeChannel === null ? o.chan : activeChannel)) return false;
-    if (q && !(String(o.name).toLowerCase().includes(q) || String(o.customer).toLowerCase().includes(q))) return false;
-    if (msState.pType.selected.size   && !msState.pType.selected.has(o.type))     return false;
-    if (msState.pStatus.selected.size && !msState.pStatus.selected.has(o.status)) return false;
-    if (!numericPass("pCount", o.count)) return false;
-    if (msState.pFlag.selected.size   && !msState.pFlag.selected.has(o.flag))   return false;
-    if (s.dateFrom && o.day < s.dateFrom) return false;
-    if (s.dateTo   && o.day > s.dateTo)   return false;
-    return true;
-  });
-  renderPrintTable(applySort("print", filteredOrders));
-  document.getElementById("filteredCount-print").textContent = filteredOrders.length.toLocaleString("en-US");
+// ══════════════════════════════════════════════════════════════
+// §TOOL-JS::tables — جدولا الطابور والإعادة على `EcoTable` (v1.120.0)
+// ══════════════════════════════════════════════════════════════
+//
+// 🔴 **مصدر واحد للفلترة والتحديد:** كل اللي كان بيقرا `filteredOrders`
+//    و`selectedIds` (العدّادات · «طباعة الكل» · «طباعة المحدد» · بوابة القناة)
+//    بقى بيقرا `curTable().rows()` و`curTable().selected()` — يعني **الصفوف
+//    الظاهرة على الشاشة بالحرف**. صف مخفي بفلتر عمره ما يدخل دفعة طباعة
+//    (نفس قاعدة القسم القديم في `startPrint`، بقت جوّه المحرّك).
+// 🔴 **بوابة القناة مش فلتر عمود** — هي وضع الأداة: بتتطبّق **قبل** المحرّك
+//    (`renderPrintRows`)، والمحرّك بياخد الصفوف اللي عدّت عليها بس. عشان كده
+//    مجموع مربعات القنوات == صفوف الجدول لما مفيش فلتر عمود ولا قناة مختارة.
+// ⚠️ الترتيب الافتراضي: **تاريخ الأوردر من الأقدم للأحدث** (قرار أحمد) — ظاهر على العمود، والضغطة
+//    التالتة على أي عمود بترجّع له (قبل v1.120.0 كانت بترجّع ترتيب الـ Worker).
+// ⚠️ جدولين مش جدول واحد بأعمدة مخفية (`hidden`/`setHidden` في EcoTable v1.1.0): الترتيب على عمود
+//    اتخفى بيفضل شغّال ومفيش دالة ترجّعه — جدول لكل تاب بيقفل الفخ ده من أصله.
+// ⚠️ `rowKey` = رقم الأوردر + الماكينة: نفس الأوردر ممكن يظهر S1 وS2 في
+//    «إعادة طباعة»، وتحديد واحد منهم ماينفعش يحدّد التاني.
+const prtRowKey = o => `${o.id}|${o.type}`;
+
+function prtColumns(withReprint) {
+  const cols = [
+    { key: "name", label: "رقم الأوردر", type: "text", digits: true, html: o => prtOrderLink(o.name, o.orderId) },
+  ];
+  if (withReprint) cols.push(
+    { key: "rpAt", label: "تاريخ / وقت الطباعة", type: "datetime", value: o => o.rpAt, cls: "col-num",
+      html: o => o.printLog ? formatDate(o.printLog.timestamp) + `<span class="cell-sub">${formatTimeOnly(o.printLog.timestamp)}</span>` : unknownCell() },
+    { key: "rpEmp", label: "الموظف", type: "list", html: o => o.printLog?.employee ? escHtml(o.printLog.employee) : unknownCell() },
+    { key: "rpResult", label: "نتيجة الطباعة", type: "list", html: o => logResultCell(o.printLog || {}) },
+  );
+  cols.push(
+    // ⚠️ الـ ISO في `data-prt-age` عشان `prtTick` تحدّث البادج **في مكانه** كل ٣٠ ثانية
+    //    من غير إعادة رسم الجدول (إعادة الرسم بتصفّر تمرير الجدول تحت إيد الموظف).
+    { key: "date", label: "تاريخ الأوردر", type: "date", value: o => o.createdAt, cls: "col-num",
+      html: o => { const a = ecoOrderAge(o.createdAt, new Date());
+        return `${formatDate(o.createdAt)}<span class="time-badge age-badge ${a.cls}" data-prt-age="${escHtml(o.createdAt || "")}">${escHtml(a.text)}</span>`; } },
+    { key: "customer", label: "العميل", type: "text" },
+    { key: "type", label: "نوع الأوردر", type: "list", labels: TYPE_LABEL, html: o => typeText(o.type) },
+    // ⛔ صف مقفول: السبب مكتوب في خلية القناة نفسها، ومربع التحديد متعطّل (`select.disabled`).
+    { key: "chan", label: "نوع الفاتورة", type: "list", labels: Object.fromEntries(Object.entries(CHANNELS).map(([k, v]) => [k, v.short])),
+      html: o => chanText(o.chan) + (o.printable ? "" : `<span class="lock-note">⚠️ ${escHtml(o.lockReason)}</span>`) },
+    { key: "qty", label: "عدد القطع", type: "number", cls: "col-num", html: qtyCell },
+    { key: "total", label: "الإجمالي", type: "number", value: o => typeof o.total === "number" ? o.total : null, cls: "col-num", html: totalCell },
+    // §ITEMS — قيمته قايمة أصناف: مالوش فلتر ولا ترتيب.
+    { key: "items", label: "الأصناف", sort: false, cls: "col-items", html: itemsCell },
+    // التنبيهات (فاتورة لاغية · متغلّف · اتطبعت من غير تأكيد) تحت الحالة زي ما كانت.
+    { key: "status", label: "الحالة", type: "list",
+      html: o => statusCell(o.status) + (o.flag ? `<br>${flagChips(o)}` : "") + (o.unconfirmed ? `<br>${unconfirmedChip(o)}` : "") },
+    // 🔴 فلتر «تنبيهات» من غير عمود (`show:false`) وقمعه في رأس «الحالة» (`funnelIn`) — بيتجمع **و**
+    //    مع فلتر الحالة زي القسم القديم بالظبط (EcoTable v1.1.0).
+    { key: "flag", label: "تنبيهات", type: "list", show: false, funnelIn: "status", labels: FLAG_LABEL, export: false },
+    { key: "count", label: "مرات الطباعة", type: "number",
+      html: o => `<span class="count-badge ${countClass(o.count)}">${o.count}</span>` +
+        (o.printedAt ? `<span class="cell-sub">آخر طباعة ${escHtml(prtSinceText(o.printedAt))}</span>` : "") + lastDocChip(o) },
+  );
+  return cols;
+}
+
+function prtTableCfg(mount, id, withReprint) {
+  return {
+    mount, id, rowKey: prtRowKey, columns: prtColumns(withReprint),
+    // ⚠️ من غير `tieSort` عن قصد: التعادل بيفضل على ترتيب الـ Worker زي القسم القديم (`applySort` كان stable).
+    defaultSort: { key: "date", dir: "asc" },
+    rowClass: o => o.printable ? "" : "row-locked",
+    // «تحديد كل النتائج» — نفس مربع «تحديد الكل» اللي في رأس عمود التحديد (القابل للطباعة بس).
+    actionsHtml: `<button type="button" class="act-btn bulk" id="${withReprint ? "rpSelectAllBtn" : "selectAllVisibleBtn"}" onclick="selectAllVisible()">☑ تحديد كل النتائج</button>`,
+    emptyText: withReprint ? "مفيش أوردرات اتطبعت النهارده" : "مفيش أوردرات في الطابور",
+    // `why` = سبب القفل في تلميح على مربع التحديد المتعطّل (نفس النص المكتوب في خلية القناة).
+    select: { disabled: o => !o.printable, why: o => o.lockReason || "", onChange: () => updatePrintBar() },
+    onRender: () => { updatePrintBar(); measureSticky(); },
+  };
+}
+const queueTable   = EcoTable(prtTableCfg("#queueTableMount", "print-queue", false));
+const reprintTable = EcoTable(prtTableCfg("#reprintTableMount", "print-reprint", true));
+queueTable.body.id   = "printTableBody";      // `prtTick` وفحوصات docs/ بيدوّروا بيه
+reprintTable.body.id = "reprintTableBody";
+const curTable = () => (viewMode === "reprint" ? reprintTable : queueTable);
+
+// الرسم: البوابة ← المحرّك ← العدّادات. **النقطة الوحيدة** اللي الصفوف بتدخل منها الجدول.
+function renderPrintRows() {
+  // ① بوابة القناة أولاً — مش فلتر، ده وضع الأداة الحالي.
+  // 🔴 مفيش قناة مختارة = **اعرض الكل**، وكل صف بيعدّي على بوابة **قناته هو**
+  //    بالحرف — مش بوابة مفتوحة. يعني أوردر بوسطة لسه ما اترفعش يفضل مستبعَد،
+  //    ومجموع مربعات القنوات يفضل مساوي لعدد صفوف الجدول (بند في فحص المتصفح).
+  const rows = decoratePrintRows().filter(o => !ecoChannelGate(o, activeChannel === null ? o.chan : activeChannel));
+  curTable().setRows(rows);
   renderChannelCounts();
   updatePrintBar();
 }
 
-function renderPrintTable(rows) {
-  const tbody = document.getElementById("printTableBody");
-  if (!rows.length) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="${viewMode === "reprint" ? 14 : 11}">${
-      viewMode === "reprint" && !viewOrders().length ? "مفيش أوردرات اتطبعت النهارده" : "لا توجد أوردرات تطابق الفلاتر"}</td></tr>`;
-  } else {
-    const now = new Date();
-    tbody.innerHTML = rows.map(o => {
-      const isSel = selectedIds.has(o.id);
-      const c = o.count;
-      // ⚠️ الـ ISO بيتحط في `data-prt-age` عشان النبضة تحدّث البادج **في
-      //    مكانه** كل ٣٠ ثانية من غير إعادة رسم الجدول — إعادة الرسم
-      //    بتصفّر تمرير الجدول تحت إيد الموظف (نفس `data-rdy-age`).
-      const age = ecoOrderAge(o.createdAt, now);
-      // ⛔ صف بلا قناة: مربع التحديد **متعطّل** والسبب مكتوب جنبه. الصف
-      //    بيظهر عشان الموظف يعرف إن فيه أوردر مستني قرار، مش عشان يطبعه.
-      const lock = !o.printable;
-      return `<tr class="${isSel ? "selected" : ""}${lock ? " row-locked" : ""}">
-        <td><input type="checkbox" ${isSel ? "checked" : ""} ${lock ? "disabled" : ""}
-             onchange="toggleRow('${o.id}', this.checked)"></td>
-        <td>${prtOrderLink(o.name, o.orderId)}</td>${viewMode === "reprint" ? reprintCells(o) : ""}
-        <td class="col-num">${formatDate(o.createdAt)}<span class="time-badge age-badge ${age.cls}" data-prt-age="${escHtml(o.createdAt || "")}">${escHtml(age.text)}</span></td>
-        <td>${escHtml(o.customer)}</td>
-        <td>${typeText(o.type)}</td>
-        <td>${chanText(o.chan)}${
-          lock ? `<span class="lock-note">⚠️ ${escHtml(o.lockReason)}</span>` : ""}</td>
-        <td class="col-num">${qtyCell(o)}</td>
-        <td class="col-num">${totalCell(o)}</td>
-        <td class="col-items">${itemsCell(o)}</td>
-        <td>${statusCell(o.status)}${o.flag ? `<br>${flagChips(o)}` : ""}${o.unconfirmed ? `<br>${unconfirmedChip(o)}` : ""}</td>
-        <td><span class="count-badge ${countClass(c)}">${c}</span>${
-          o.printedAt ? `<span class="cell-sub">آخر طباعة ${escHtml(prtSinceText(o.printedAt))}</span>` : ""
-        }${lastDocChip(o)}</td>
-      </tr>`;
-    }).join("");
-  }
-  // «تحديد الكل» بيتحسب على **القابل للطباعة** بس — وإلا بيفضل مش متعلّم
-  // للأبد في قناة فيها صف مقفول واحد.
-  const sel = rows.filter(o => o.printable);
-  const allSel = sel.length > 0 && sel.every(o => selectedIds.has(o.id));
-  document.getElementById("selectAll").checked = allSel;
-}
-
-// §REPRINT-COLS — `data-eco-v` بيخلّي فلتر العمود يعرض النتيجة لوحدها من غير نص السبب.
-function reprintCells(o) {
-  const log = o.printLog;
-  return `
-        <td class="col-num">${log ? formatDate(log.timestamp) + `<span class="cell-sub">${formatTimeOnly(log.timestamp)}</span>` : unknownCell()}</td>
-        <td>${log?.employee ? escHtml(log.employee) : unknownCell()}</td>
-        <td data-eco-v="${escHtml(o.rpResult)}">${logResultCell(log || {})}</td>`;
-}
-
-function toggleRow(id, checked) {
-  const row = filteredOrders.find(o => o.id === id);
-  if (checked && row && !row.printable) return;   // حزام أمان تاني جنب `disabled`
-  checked ? selectedIds.add(id) : selectedIds.delete(id);
-  applyPrintFilters();
-}
-function toggleSelectAll(checked) {
-  filteredOrders.filter(o => o.printable)
-    .forEach(o => checked ? selectedIds.add(o.id) : selectedIds.delete(o.id));
-  applyPrintFilters();
-}
+// «☑ تحديد كل النتائج» — كل القابل للطباعة الظاهر، والضغطة التانية بتلغيه (`selectAll` في EcoTable v1.1.0).
 function selectAllVisible() {
-  const sel = filteredOrders.filter(o => o.printable);
-  const allSel = sel.length > 0 && sel.every(o => selectedIds.has(o.id));
-  toggleSelectAll(!allSel);
+  const t = curTable(), pool = t.rows().filter(o => o.printable);
+  const all = pool.length > 0 && pool.every(o => t.isSelected(prtRowKey(o)));
+  t.selectAll(!all);
 }
-function clearSelection() { selectedIds.clear(); applyPrintFilters(); }
+function clearSelection() { curTable().clearSelection(); }
 
 function updatePrintBar() {
-  // 🔴 بادج «طباعة الكل» بيعدّ **القابل للطباعة في القناة النشطة** — بنفس
-  //    الفلتر اللي `printAll` بتشتغل بيه بالحرف. رقم على زرار بيتقرا كوعد
+  // 🔴 بادج «طباعة الكل» بيعدّ **القابل للطباعة في الصفوف الظاهرة** — بنفس
+  //    القايمة اللي `printAll` بتشتغل بيها بالحرف. رقم على زرار بيتقرا كوعد
   //    بشغل، فلو عدّ الصفوف المقفولة كمان الموظف يدوس ويلاقي عدد أقل
   //    (نفس درس بادج القناة في v1.11.1).
-  const n   = selectedIds.size;
-  const all = filteredOrders.filter(o => o.printable).length;
+  const t   = curTable();
+  const n   = t.selected().length;
+  const all = t.rows().filter(o => o.printable).length;
   // 🔴 مفيش قناة مختارة = **مفيش مسار طباعة**، فالزراير مقفولة والبادج
-  //    بيقول `—` مش رقم. رقم على زرار متعطّل بيتقرا **وعد بشغل** والموظف
-  //    بيدوس عليه — والرقم ده مجموع تلات قنوات بتطبع على ورق مختلف، يعني
-  //    وعد مستحيل ننفّذه أصلاً (نفس درس بادج ٦٦ فوق جدول فيه ٦ في v1.11.1).
+  //    بيقول `—` مش رقم (مجموع تلات قنوات بتطبع على ورق مختلف = وعد مستحيل).
   const hasChan = activeChannel !== null;
   document.getElementById("pbAllCount").textContent = hasChan ? all.toLocaleString("en-US") : "—";
   document.getElementById("pbSelCount").textContent = n.toLocaleString("en-US");
@@ -3795,26 +3196,26 @@ function updatePrintBar() {
 }
 
 function printAll() {
-  // حزام أمان تاني جنب `disabled` — نفس نمط `toggleRow`.
+  // حزام أمان تاني جنب `disabled`.
   if (activeChannel === null) { showToast("اختر قناة الأول — الورق والطابعة بيختلفوا من قناة لقناة", "warning"); return; }
   if (pendingBlocks()) return;
-  const printable = filteredOrders.filter(o => o.printable);
+  const printable = curTable().rows().filter(o => o.printable);
   if (!printable.length) { showToast("لا توجد أوردرات قابلة للطباعة في القناة دي", "warning"); return; }
-  selectedIds = new Set(printable.map(o => o.id));
-  applyPrintFilters();
-  startPrint();
+  startPrint(printable);
 }
 
 const gateLink = prtOrderLink;   // نفس كود البوابة في الملفين — الفرق الوحيد السطر ده
 
-async function startPrint() {
+// `list` — من `printAll` (كل القابل للطباعة الظاهر). من غيره = المحدد في الجدول الظاهر.
+async function startPrint(list) {
   // 🔴 الحارس ده **آخر نقطة** قبل مسار الطباعة، ومن غيره دفعة مختلطة
   //    ممكن توصل لـ `executePrint` لو حد نادى الدالة من الكونسول أو من
   //    مسار جديد اتضاف بعدين. القناة هي اللي بتفرّق بين `/invoice`
   //    و`bosta_awb` — بلا قناة مفيش مسار أصلاً.
   if (activeChannel === null) { showToast("اختر قناة الأول — الورق والطابعة بيختلفوا من قناة لقناة", "warning"); return; }
   if (pendingBlocks()) return;
-  const selected = filteredOrders.filter(o => selectedIds.has(o.id) && o.printable);
+  // 🔴 `selected()` = المحدد **والظاهر** بس — صف اتحدد وبعدين اتخفى بفلتر مايتطبعش.
+  const selected = (Array.isArray(list) ? list : curTable().selected()).filter(o => o.printable);
   if (!selected.length) { showToast("لم يتم تحديد أي أوردر", "warning"); return; }
 
   // القناة النشطة هي اللي بتحدد المسار — والتحديد اتمسح وقت التبديل،
@@ -4884,8 +4285,7 @@ async function refreshQueueSummary() {
   const names = allOrders.map(o => o.name);
   try {
     applyPrintSummary(await fetchPrintSummary(names), names);
-    rebuildPrintFilterItems();
-    applyPrintFilters();
+    renderPrintRows();
   } catch (err) {
     showToast(`تعذّر قراءة سجل الطباعة — ${err.message}`, "warning", 6000);
   }
@@ -5349,14 +4749,6 @@ window.addEventListener("load", () => {
   renderVersionUI();                 // بعد ما الهيدر يتحقن — زرار النسخة جوّاه
   checkWorkerVersion(PAGE_WORKERS);
   renderAboutWorkers();
-
-  Object.keys(msState).forEach(k => msRenderList(k));
-  renderChips();
-  ["print"].forEach(s2 => {
-    resetDateFilter(s2);             // بلا فلتر تاريخ خالص من أول تحميل
-    updateFilterIconState(s2);
-    updateSortHeaderUI(s2);
-  });
 
   buildTabChipMenu();                // لازم بعد ما أزرار التابات تبقى في الـ DOM
   updateTabChip();
