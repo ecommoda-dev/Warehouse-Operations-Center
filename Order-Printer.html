@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v10.10.0 (29-12-2026 — طابور الطباعة على EcoTable v1.1.0) · worker-builder v4.5.0 · order-lifecycle v1.2.0 — 29-12-2026 -->
+<!-- skills: html-builder v10.10.1 (29-12-2026 — طابور الطباعة على EcoTable v1.1.0) · worker-builder v4.5.0 · order-lifecycle v1.2.0 — 29-12-2026 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>قسم الطباعة — مركز عمليات المخزن</title>
@@ -1136,9 +1136,9 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
         </div>
         <div class="cl-list">
           <div class="cl-item"><span class="cl-tag change">تغيير</span><span>جدول الطباعة وجدول «إعادة طباعة» على <strong>الجدول الموحّد</strong>: الفلاتر بقت في رأس كل عمود (علامة القمع)، والترتيب بضغطة على اسم العمود، وعرض العمود بيتسحب ويتحفظ. قسم الفلاتر اللي كان فوق الجدول اتشال.</span></div>
-          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>فلتر <strong>«تنبيهات»</strong> (فاتورة لاغية · متغلّف) بقى قمع تاني في رأس عمود «الحالة»، والتنبيهات نفسها لسه تحت الحالة زي ما هي.</span></div>
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span><strong>«تنبيهات»</strong> (فاتورة لاغية · متغلّف · اتطبعت من غير تأكيد) بقت عمود لوحده جنب «الحالة»، وفلترها في رأس العمود.</span></div>
           <div class="cl-item"><span class="cl-tag change">تغيير</span><span>شكل الجداول الجديد في كل صفحات قسم المخزن: خطوط زي إكسل، وشريط النتائج أزرق، والعناوين رمادي. ومربع التحديد المقفول بيقول السبب لما تقف عليه بالماوس.</span></div>
-          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>البحث بقى في عمودين: رقم الأوردر من قمع <strong>«رقم الأوردر»</strong>، واسم العميل من قمع <strong>«العميل»</strong>.</span></div>
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>مربع <strong>«بحث برقم الأوردر أو العميل»</strong> بقى في شريط الجدول نفسه، وبيدوّر في الاتنين زي الأول.</span></div>
           <div class="cl-item"><span class="cl-tag change">تغيير</span><span>الجدول بقى على عرض الصفحة من غير سكرول جانبي، والـ SKU والمقاس في «الأصناف» بيظهروا كاملين بدل ما يتقصّوا بـ «…».</span></div>
           <div class="cl-item"><span class="cl-tag fix">إصلاح</span><span>عدّاد «طباعة المحدد» مابقاش بيعدّ أوردر اتحدد وبعدين اتخفى بفلتر — الرقم = المحدد الظاهر بس، وده اللي بيتطبع.</span></div>
         </div>
@@ -3122,12 +3122,11 @@ function prtColumns(withReprint) {
     { key: "total", label: "الإجمالي", type: "number", value: o => typeof o.total === "number" ? o.total : null, cls: "col-num", html: totalCell },
     // §ITEMS — قيمته قايمة أصناف: مالوش فلتر ولا ترتيب.
     { key: "items", label: "الأصناف", sort: false, cls: "col-items", html: itemsCell },
-    // التنبيهات (فاتورة لاغية · متغلّف · اتطبعت من غير تأكيد) تحت الحالة زي ما كانت.
-    { key: "status", label: "الحالة", type: "list",
-      html: o => statusCell(o.status) + (o.flag ? `<br>${flagChips(o)}` : "") + (o.unconfirmed ? `<br>${unconfirmedChip(o)}` : "") },
-    // 🔴 فلتر «تنبيهات» من غير عمود (`show:false`) وقمعه في رأس «الحالة» (`funnelIn`) — بيتجمع **و**
-    //    مع فلتر الحالة زي القسم القديم بالظبط (EcoTable v1.1.0).
-    { key: "flag", label: "تنبيهات", type: "list", show: false, funnelIn: "status", labels: FLAG_LABEL, export: false },
+    { key: "status", label: "الحالة", type: "list", html: o => statusCell(o.status) },
+    // «تنبيهات» عمود لوحده (قرار أحمد 29-12-2026): فاتورة لاغية · متغلّف · اتطبعت من غير تأكيد.
+    // الفلتر على `flag` بس (زي القسم القديم) — «اتطبعت من غير تأكيد» بتتعرض ومش قيمة فلتر.
+    { key: "flag", label: "تنبيهات", type: "list", labels: FLAG_LABEL,
+      html: o => [flagChips(o), unconfirmedChip(o)].filter(Boolean).join("<br>") },
     { key: "count", label: "مرات الطباعة", type: "number",
       html: o => `<span class="count-badge ${countClass(o.count)}">${o.count}</span>` +
         (o.printedAt ? `<span class="cell-sub">آخر طباعة ${escHtml(prtSinceText(o.printedAt))}</span>` : "") + lastDocChip(o) },
@@ -3140,6 +3139,8 @@ function prtTableCfg(mount, id, withReprint) {
     mount, id, rowKey: prtRowKey, columns: prtColumns(withReprint),
     // ⚠️ من غير `tieSort` عن قصد: التعادل بيفضل على ترتيب الـ Worker زي القسم القديم (`applySort` كان stable).
     defaultSort: { key: "date", dir: "asc" },
+    // مربع بحث واحد في شريط الجدول زي القسم القديم: بيدوّر في رقم الأوردر **و** العميل مع بعض.
+    search: { label: "بحث برقم الأوردر أو العميل", keys: ["name", "customer"] },
     rowClass: o => o.printable ? "" : "row-locked",
     // «تحديد كل النتائج» — نفس مربع «تحديد الكل» اللي في رأس عمود التحديد (القابل للطباعة بس).
     actionsHtml: `<button type="button" class="act-btn bulk" id="${withReprint ? "rpSelectAllBtn" : "selectAllVisibleBtn"}" onclick="selectAllVisible()">☑ تحديد كل النتائج</button>`,

@@ -67,6 +67,7 @@ const nums = p => p.evaluate(() => ['invoice', 'awb', 'showroom', 'none'].map(k 
   + '|all=' + document.getElementById('pbAllCount').textContent + '|sel=' + document.getElementById('pbSelCount').textContent
   + '|' + ['printAllBtn', 'printSelectedBtn', 'clearSelBtn'].map(i => +document.getElementById(i).disabled).join(''));
 const n = await open(path.join(ROOT, 'Order-Printer.html'));
+const gq = v => `{const i=document.querySelector('[data-et-id="print-queue"] [data-gsearch]');i.value=${JSON.stringify(v)};i.dispatchEvent(new Event('input',{bubbles:true}))}`;
 const typeQ = (k, v) => `document.querySelector('[data-et-id="print-queue"] [data-flt="${k}"]').click();{const i=document.querySelector('.et-pop [data-q]');i.value=${JSON.stringify(v)};i.dispatchEvent(new Event('input',{bubbles:true}))}EcoTable.closeAll()`;
 const pick = (k, sel) => `document.querySelector('[data-et-id="print-queue"] [data-flt="${k}"]').click();document.querySelector('.et-pop ${sel}').click();EcoTable.closeAll()`;
 if (OLD) {
@@ -87,10 +88,12 @@ if (OLD) {
   await same('مسح', "clearAllFilters('print')", 'queueTable.clear()');
   await same('التنبيهات: فاتورة لاغية', "msToggleItem('pFlag','void')", "queueTable.setFilter('flag',['void'])");
   await same('مسح', "clearAllFilters('print')", 'queueTable.clear()');
-  // ⚠️ البحث القديم كان مربع واحد على الرقم **أو** العميل — بقى فلترين في عمودين (بند مكتوب في التقرير).
-  await same('بحث رقم 5401', "{const e=document.getElementById('searchInput-print');e.value='5401';onSearchInput('print',e)}", typeQ('name', '5401'));
-  await sleep(300); await same('مسح', "clearAllFilters('print')", 'queueTable.clear()');
-  await same('بحث عميل منى', "{const e=document.getElementById('searchInput-print');e.value='منى';onSearchInput('print',e)}", typeQ('customer', 'منى'));
+  // البحث: مربع واحد على الرقم **أو** العميل زي القديم (`search` في المحرّك) — بيتكتب في المربع نفسه.
+  for (const q of ['5401', 'منى', '54'])
+  { await same(`بحث «${q}»`, `{const e=document.getElementById('searchInput-print');e.value=${JSON.stringify(q)};onSearchInput('print',e)}`, gq(q));
+    await sleep(300); await same('مسح', "clearAllFilters('print')", 'queueTable.clear()'); }
+  // وقمع عمود رقم الأوردر/العميل لسه شغّال لوحده.
+  await same('قمع رقم الأوردر 5401', "{const e=document.getElementById('searchInput-print');e.value='5401';onSearchInput('print',e)}", typeQ('name', '5401'));
   await sleep(300); await same('مسح', "clearAllFilters('print')", 'queueTable.clear()');
   await same('تاريخ الأوردر آخر 7 أيام', "applyRangePreset('print','last7')", pick('date', '[data-preset="last7"]'));
   await same('مسح', "clearAllFilters('print')", 'queueTable.clear()');

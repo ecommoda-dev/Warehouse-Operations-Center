@@ -341,11 +341,15 @@ check('allZones:true اتبعت للـ Worker', ordersCall?.body?.allZones === t
 //    الطابور هو الشغل، والفلاتر أداة مساعدة. والطي **مش إخفاء**: ضغطة
 //    على الشريط بتفتحه، والفلاتر جوّاه بتفضل شغّالة زي ما هي.
 // v1.120.0 — الطابور على `EcoTable`: قسم الفلاتر اللي فوق الجدول اتشال، والفلاتر بقت
-//    في رأس العمود (عشر أقماع: كل الأعمدة غير التحديد والأصناف، و«تنبيهات» قمعه في رأس «الحالة»).
+//    في رأس العمود (عشر أقماع: كل الأعمدة غير التحديد والأصناف، و«تنبيهات» عمود لوحده من 29-12-2026).
+//    والبحث القديم «بحث برقم الأوردر أو العميل» رجع مربع واحد في شريط الجدول (`search`).
 check('🔴 قسم الفلاتر القديم اتشال (الطباعة)', (await page.$$('#fltBody-print, .flt-header')).length === 0);
 check('🔴 الطابور على EcoTable', (await page.$$('[data-et-id="print-queue"] #printTableBody')).length === 1);
 check('🔴 قمع في رأس ١٠ أعمدة', (await page.$$('[data-et-id="print-queue"] [data-flt]')).length === 10,
       String((await page.$$('[data-et-id="print-queue"] [data-flt]')).length));
+check('🔴 مربع بحث واحد «بحث برقم الأوردر أو العميل» في شريط الطابور',
+      (await page.$$('[data-et-id="print-queue"] [data-gsearch]')).length === 1
+      && (await page.textContent('[data-et-id="print-queue"] .et-bar-search')).includes('بحث برقم الأوردر أو العميل'));
 
 // ② عدّادات القنوات
 const n = async (k) => (await page.textContent(`#chanN-${k}`)).trim();
@@ -416,12 +420,12 @@ check('🔴 ختم الهيدر القديم اتشال', (await page.$$('#lastU
   check('🔴 عمود «نوع الفاتورة» بدل «القناة»',
         ths.some(t => t.startsWith('نوع الفاتورة')) && !ths.some(t => t === 'القناة'), ths.join(' | '));
   // ⚠️ الرقم بقى ١١ في v1.20.0 (٨ + «عدد القطع» + «الإجمالي» + «الأصناف»). من v1.120.0 عمود التحديد
-  //    من المحرّك، وفلتر «تنبيهات» قمعه في رأس «الحالة» (من غير عمود) — فالعدد فضل ١١.
+  //    من المحرّك، و«تنبيهات» عمود لوحده (29-12-2026) — فالعدد ١٢.
   //    البند بيقفل **عدد الخلايا مقابل عدد الأعمدة** — صف بخلايا أقل من
   //    الهيدر بيزحلق كل القيم عمود ورا التاني **من غير أي خطأ**.
-  check('🔴 خلايا الصف = أعمدة الهيدر (١١)',
+  check('🔴 خلايا الصف = أعمدة الهيدر (١٢)',
         (await page.$$('#printTableBody tr:first-child td')).length === ths.length
-        && ths.length === 11,
+        && ths.length === 12,
         `td=${(await page.$$('#printTableBody tr:first-child td')).length} th=${ths.length}`);
   check('🔴 بادج عمر الأوردر مرسوم في كل صف',
         (await page.$$('#printTableBody [data-prt-age]')).length === (await page.$$('#printTableBody tr')).length);
@@ -1074,8 +1078,8 @@ check('🔴 مطبوعات النهارده بس، من غير `not_found`', rpB
 const heads = (b = '#reprintTableBody') => page.$eval(b, x => [...x.closest('table').querySelectorAll('thead th')].map(t => t.textContent.replace(/[▲▼]/g,'').trim()));
 const rpCells = num => page.$eval(`#reprintTableBody tr:has-text("${num}")`, tr => [...tr.children].slice(2,5).map(td => td.textContent.replace(/\s+/g,' ').trim()));
 const hRp = await heads();
-check('🔴 أعمدة الإعادة بعد رقم الأوردر', hRp.length === 14 && hRp.slice(2,5).join('|') === 'تاريخ / وقت الطباعة|الموظف|نتيجة الطباعة', hRp.join('|'));
-check('الصفوف ١٤ خلية زي العناوين', (await page.$$('#reprintTableBody tr:first-child td')).length === 14);
+check('🔴 أعمدة الإعادة بعد رقم الأوردر', hRp.length === 15 && hRp.slice(2,5).join('|') === 'تاريخ / وقت الطباعة|الموظف|نتيجة الطباعة', hRp.join('|'));
+check('الصفوف ١٥ خلية زي العناوين', (await page.$$('#reprintTableBody tr:first-child td')).length === 15);
 const c21 = await rpCells('60021'), c22 = await rpCells('60022');
 check('🔴 وقت الطباعة والموظف والنتيجة', /\d/.test(c21[0]) && c21[0].includes(':') && c21[1] === 'Abo_Selim' && c21[2] === '✓ تم', JSON.stringify(c21));
 check('🔴 «تم جزئيًا» ومعاه السبب', c22[1] === 'Ahmed_Ibraheem' && c22[2].includes('تم جزئيًا') && c22[2].includes('الحالة ما اتغيّرتش'), JSON.stringify(c22));
@@ -1097,7 +1101,7 @@ check('🔴 تسجيل الإعادة فيه reprint و expectedStatus=Ready', r
 await closeResult();
 await page.click('#tabPrint'); await page.waitForTimeout(400);
 await page.waitForTimeout(200);
-check('🔴 تاب الطباعة من غير أعمدة الإعادة (١١)', (await heads('#printTableBody')).length === 11 && (await page.$$('#printTableBody tr:first-child td')).length === 11, (await heads('#printTableBody')).join('|'));
+check('🔴 تاب الطباعة من غير أعمدة الإعادة (١٢)', (await heads('#printTableBody')).length === 12 && (await page.$$('#printTableBody tr:first-child td')).length === 12, (await heads('#printTableBody')).join('|'));
 check('الرجوع لتاب الطباعة بيرجّع الطابور', (await page.textContent('#printTableBody')).includes('#53404') && !(await page.textContent('#printTableBody')).includes('#60021'));
 INVOICE_OK = false;
 
