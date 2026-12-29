@@ -392,8 +392,8 @@ check('🔴 سطر «اختر قناة» اتشال بالكامل', (await page
         (await page.$$('#prtFresh .eco-rbtn-badge')).length === 0 && (await page.$$('#prtRefreshBadge')).length === 0);
 }
 check('لوحة «آخر تحديث» ظاهرة', await page.isVisible('#prtFreshAgo'));
-check('🔴 عدّاد القِدَم اتملّى بعد الجلب (مش «لسه ما اتحدّثش»)',
-      !(await page.textContent('#prtFreshAgo')).includes('لسه ما اتحدّثش'),
+check('🔴 عدّاد القِدَم اتملّى بعد الجلب (مش «في انتظار التحديث...»)',
+      !(await page.textContent('#prtFreshAgo')).includes('في انتظار التحديث...'),
       await page.textContent('#prtFreshAgo'));
 check('ختم الساعة اتكتب (مش «—»)', (await page.textContent('#prtFreshStamp')).trim() !== '—',
       await page.textContent('#prtFreshStamp'));

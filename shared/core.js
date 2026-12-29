@@ -399,7 +399,7 @@ function sinceText(iso) {
 //    النبضة تنادي الدالة بـ `Date.now()` واحدة لكل الصفوف بدل قراءة جديدة
 //    للساعة مع كل صف.
 function agoInfo(at, now) {
-  if (!at) return { cls: '', text: 'لسه ما اتحدّثش', stale: false };
+  if (!at) return { cls: '', text: 'في انتظار التحديث...', stale: false };
   const mins = Math.max(0, Math.floor((now - at.getTime()) / 60000));
   if (mins < 1)  return { cls: 'ago-fresh', text: '⏱ منذ لحظات', stale: false };
   if (mins < 5)  return { cls: 'ago-fresh', text: `⏱ منذ ${arMin(mins)}`, stale: false };
@@ -427,7 +427,7 @@ function ecoFreshUnitHTML({ id, onclick, btnId }) {
   return `<div class="eco-fresh-unit age-none" id="${esc(id)}">
     <div class="eco-agebox">
       <div class="eco-agebox-top"><span class="eco-agebox-lbl">آخر تحديث منذ:</span><span class="eco-agebox-time" id="${esc(id)}Stamp">—</span></div>
-      <div class="eco-agebox-val" id="${esc(id)}Ago"><span>لسه ما اتحدّثش</span></div>
+      <div class="eco-agebox-val" id="${esc(id)}Ago"><span>في انتظار التحديث...</span></div>
       <div class="eco-agebar" aria-hidden="true"><i></i></div>
     </div>
     <button class="eco-qref" id="${esc(btnId || id + 'Btn')}" type="button" onclick="${esc(onclick)}">
@@ -450,7 +450,7 @@ function ecoFreshUnitSet(id, at, now = Date.now()) {
   unit.style.setProperty('--fill', String(has ? Math.min(mins / 60, 1) : 0));   // الدقايق ÷ ٦٠ — بيقف عند ساعة
   unit.classList.toggle('is-loading', st.loading);
   const ago = document.getElementById(id + 'Ago');
-  if (ago) ago.innerHTML = st.loading ? '<span>جاري التحديث…</span>' : has ? '<span>' + ageValueHtml(mins) + '</span>' : '<span>لسه ما اتحدّثش</span>';
+  if (ago) ago.innerHTML = st.loading ? '<span>جاري التحديث…</span>' : has ? '<span>' + ageValueHtml(mins) + '</span>' : '<span>في انتظار التحديث...</span>';
   const iso = has ? st.at.toISOString() : null;
   const p = iso ? cairoParts(iso) : null;
   const stamp = document.getElementById(id + 'Stamp');

@@ -5377,7 +5377,7 @@ window.addEventListener("load", () => {
   Promise.allSettled([queueReady, logsReady]).then(applyOrderParam);   // ?order=
 
   // ⚠️ النبضة بتشتغل **من غير ما تستنى الجلب** — لو الجلب فشل، اللوحة
-  //    لازم تفضل بتقول «لسه ما اتحدّثش» وبتكبّر عمر الرقم القديم لو كان
+  //    لازم تفضل بتقول «في انتظار التحديث...» وبتكبّر عمر الرقم القديم لو كان
   //    فيه كاش. وهي **صفر نداء شبكة** فمالهاش تكلفة.
   prtRenderFreshness();
   prtStartTicker();

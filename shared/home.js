@@ -462,7 +462,7 @@ function renderSummary(now) {
       const n = failed ? 'تعذّر' : typeof q.total === 'number' ? String(q.total) : '—';
       const cap = q.loading ? 'جاري' : q.at ? sumAgeShort(mins) : '—';
       const zero = n === '0' ? ' z0' : '';
-      const title = `${d.name} — ${q.at ? 'آخر تحديث منذ ' + sumAgeText(mins) : 'لسه ما اتحدّثش'}`;
+      const title = `${d.name} — ${q.at ? 'آخر تحديث منذ ' + sumAgeText(mins) : 'في انتظار التحديث...'}`;
       return `<a class="eco-sm ${esc(d.idCls)}${zero}" href="${esc(d.href)}" title="${esc(title)}"${da}><b class="eco-sm-nn">${esc(n)}</b><span class="eco-sm-n">${esc(d.name)}</span><i class="eco-smcap age-${lvl}">${ECO_CLOCK_SVG}${esc(cap)}</i></a>`;
     }).join('');
     el.innerHTML = tiles;
@@ -482,7 +482,7 @@ function renderFreshness(now = Date.now()) {
     row.style.setProperty('--fill', String(q.at ? Math.min(mins / 60, 1) : 0));
     document.getElementById(ids.ago).innerHTML = q.loading
       ? '<span>جاري التحديث…</span>'
-      : q.at ? '<span>' + ageValueHtml(mins) + '</span>' : '<span>لسه ما اتحدّثش</span>';
+      : q.at ? '<span>' + ageValueHtml(mins) + '</span>' : '<span>في انتظار التحديث...</span>';
     // 🕐 الساعة بس جنب العنوان (صباحاً/مساءً) — التاريخ اتشال: الكاش عمره ١٠ دقايق والخروج التلقائي
     //    بعد ساعة، فالتاريخ هو النهارده دايمًا. وبيفضل في `title` الصندوق لو احتاجه حد.
     const iso = q.at ? q.at.toISOString() : null;

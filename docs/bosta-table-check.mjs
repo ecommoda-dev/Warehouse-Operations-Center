@@ -283,7 +283,7 @@ console.log('\n── رفع بوسطة: كاش الصفوف + الوحدة ال
   is(await p.$eval('#mainFresh',e=>/age-(fresh|ok)/.test(e.className)),'الوحدة بلون مرحلة العمر بعد الجلب');
   await p.reload(); await p.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await p.waitForTimeout(900);
   is(g().length===1,'🔴 الفتح التاني (كاش < ١٠ د) = صفر نداء `get_orders` جديد',String(g().length));
-  is((await p.$eval('#mainFreshAgo',e=>e.textContent)).trim()!=='لسه ما اتحدّثش','الختم من الكاش (بوقته الحقيقي)');
+  is((await p.$eval('#mainFreshAgo',e=>e.textContent)).trim()!=='في انتظار التحديث...','الختم من الكاش (بوقته الحقيقي)');
   const KEY = await p.evaluate(()=>ECO_CACHE_UPLOAD_ROWS.s1);
   await p.evaluate((k)=>{ const c=JSON.parse(sessionStorage.getItem(k)); c.at=new Date(Date.now()-11*60000).toISOString(); sessionStorage.setItem(k,JSON.stringify(c)); },KEY);
   await p.reload(); await p.waitForSelector('[data-et-id="bosta-upload-s1"] tbody tr:not(.et-state)',{timeout:8000}); await p.waitForTimeout(700);

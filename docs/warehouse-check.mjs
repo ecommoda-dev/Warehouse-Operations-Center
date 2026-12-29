@@ -681,7 +681,7 @@ console.log('② الطابور — الفلترة من الـ shell مش من �
 
   is(await page.locator('#rqTableBody input[type=checkbox]').count() === 0,
      'مفيش مربعات اختيار — الطابور عرض بحت');
-  is((await page.locator('#rqFreshAgo').textContent() || '') !== 'لسه ما اتحدّثش',
+  is((await page.locator('#rqFreshAgo').textContent() || '') !== 'في انتظار التحديث...',
      'لوحة «آخر تحديث» اتملّت بعد الجلب');
   is(errors.length === 0, 'صفر أخطاء في الكونسول', errors.join(' | '));
 
@@ -737,7 +737,7 @@ console.log('③ السكان — الاستلام قطعة قطعة (v1.51.0)')
   is(await panelOpen(), 'لوحة الاستلام اتفتحت');
   is((await txt('#rqCount')) !== '—', 'العدّاد اتملّى');
   is(await page.locator('#rqFresh .eco-rbtn-badge, #rqBadge, #riBadge').count() === 0, '⛔ بلا بادج رقم على أي زرار تحديث (§FRESH-UNIT)');
-  is((await txt('#rqFreshAgo')).length > 0 && (await txt('#rqFreshAgo')) !== 'لسه ما اتحدّثش', 'ولوحة «آخر تحديث» اتملّت بعد الجلب');
+  is((await txt('#rqFreshAgo')).length > 0 && (await txt('#rqFreshAgo')) !== 'في انتظار التحديث...', 'ولوحة «آخر تحديث» اتملّت بعد الجلب');
   is(await page.locator('#doneCount').count() === 0, 'مربع «اتسجّل في الجلسة دي» المكرر اتشال');
   is(!(await page.locator('#recvCancelBtn').isDisabled()), '🔴 زرار الإلغاء مفتوح بعد فتح اللوحة (اترسمت بعد ما السكانة خلصت)');
   is(await page.$$eval('#recvBody tr', t => t.length) === 3, 'اللوحة فيها ٣ قطع (A×1 + B×2) — صف لكل قطعة');

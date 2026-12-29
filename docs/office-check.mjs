@@ -290,7 +290,7 @@ console.log('② الطابور — الفلترة من الـ shell مش من �
 
   is(await page.locator('#rqTableBody input[type=checkbox]').count() === 0,
      'مفيش مربعات اختيار — الطابور عرض بحت');
-  is((await page.locator('#rqFreshAgo').textContent() || '') !== 'لسه ما اتحدّثش',
+  is((await page.locator('#rqFreshAgo').textContent() || '') !== 'في انتظار التحديث...',
      'لوحة «آخر تحديث» اتملّت بعد الجلب');
 
   // 🔴 عمود «موقع الشحنة» (v1.30.0) — نفس اسم عمود طابور المرتجعات بالحرف
