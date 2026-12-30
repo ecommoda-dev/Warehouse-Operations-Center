@@ -1,4 +1,4 @@
-/* ECO-TABLE:css BEGIN v1.1.0 sha:96f0c3eb81f1ad74 — ⛔ منسوخ آليًا من ecommoda-html-builder/assets/eco-table، ممنوع التعديل هنا */
+/* ECO-TABLE:css BEGIN v1.1.1 sha:1f6599501176c7cf — ⛔ منسوخ آليًا من ecommoda-html-builder/assets/eco-table، ممنوع التعديل هنا */
 /* التوكنز: بتقرا توكنز الأداة، ولو ناقصة بتقع على قيمة المعيار — أداة :root بتاعها قديم مايختفيش منها لون في صمت */
 :root{--et-accent:var(--accent,#2563eb);--et-accent-border:var(--accent-border,#bfdbfe);--et-accent-dark:var(--accent-dark,#1d4ed8);--et-accent-light:var(--accent-light,#eff6ff);--et-border:var(--border,#e5e7eb);--et-border-strong:var(--border-strong,#d1d5db);--et-font-mono:var(--font-mono,'Noto Sans Arabic',-apple-system,sans-serif);--et-neutral-dark:var(--neutral-dark,#1a1d27);--et-on-accent:var(--on-accent,#ffffff);--et-purple:var(--purple,#7c3aed);--et-purple-border:var(--purple-border,#c4b5fd);--et-purple-light:var(--purple-light,#f5f3ff);--et-radius:var(--radius,12px);--et-radius-sm:var(--radius-sm,8px);--et-red:var(--red,#dc2626);--et-red-border:var(--red-border,#fca5a5);--et-red-dark:var(--red-dark,#b91c1c);--et-red-light:var(--red-light,#fef2f2);--et-shadow:var(--shadow,0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04));--et-surface:var(--surface,#ffffff);--et-surface-2:var(--surface-2,#f9fafb);--et-surface-hover:var(--surface-hover,#f0f4f8);--et-td-size:var(--td-size,12.5px);--et-td-weight:var(--td-weight,600);--et-text-mid:var(--text-mid,#374151);--et-text-muted:var(--text-muted,#4b5563);--et-text-primary:var(--text-primary,#111827);--et-th-color:var(--th-color,var(--text-primary,#111827));--et-th-size:var(--th-size,12px);--et-th-weight:var(--th-weight,800)}
 .et,.et-pop,.et-tp,.et-tip,.et-w-badge{box-sizing:border-box;color:var(--et-text-primary);font-family:var(--font-body,'Noto Sans Arabic',-apple-system,sans-serif);direction:rtl}
@@ -104,7 +104,6 @@
 .et-data-table tbody td{text-align:center;padding:9px 6px;border-bottom:1px solid var(--et-border);white-space:normal;overflow-wrap:anywhere;font-size:var(--et-td-size);font-weight:var(--et-td-weight)}
 .et-data-table thead th,.et-data-table tbody td{border-inline-start:1px solid var(--et-border)}
 .et-data-table thead th:first-child,.et-data-table tbody td:first-child{border-inline-start:none}
-.et-data-table tbody tr:hover{background:var(--et-surface-2)}
 .et-col-num{font-family:var(--et-font-mono);direction:ltr;white-space:nowrap}
 .et-th-in{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;max-width:100%}
 .et-th-label{cursor:pointer;user-select:none;padding:2px 4px;border-radius:5px;transition:background .12s,color .12s}
@@ -310,8 +309,11 @@ col.et-hl{background:var(--et-accent-light)}
 /* شبكة إكسل (اختيار أحمد 29-12): خط حوالين كل خلية + صفوف بالتبادل. ‎:where‎ = أي كلاس في الأداة (صف ملوّن) يغلب عليها */
 .et-data-table thead th,.et-data-table tbody td,.et-data-table tfoot td{border:1px solid var(--et-grid)}
 .et-data-table thead th:first-child,.et-data-table tbody td:first-child{border-inline-start:1px solid var(--et-grid)}
-:where(.et-data-table tbody tr.et-r:nth-child(even of .et-r))>td{background:var(--et-zebra)}
-:where(.et-data-table tbody tr.et-r:hover)>td{background:var(--et-accent-light)}
+/* التبادل والمرور على الـ<tr> نفسه وبوزن صفر: لون الأداة (على الصف أو على الخلية) بيغلب دايمًا.
+   ⛔ متنقلهمش للـ<td> — خلفية الخلية بتتغطّى فوق خلفية الصف مهما كان وزن قاعدة الصف. */
+:where(.et-data-table tbody tr.et-r){background:var(--et-surface)}
+:where(.et-data-table tbody tr.et-r:nth-child(even of .et-r)){background:var(--et-zebra)}
+:where(.et-data-table tbody tr.et-r:hover){background:var(--et-accent-light)}
 /* − / + حوالين خانة عدد الصفوف — نفس زراير الجدول */
 .et-psize .et-stepper{gap:4px}
 .et-psize .et-stepper input{width:76px;padding:0 4px;appearance:textfield;-moz-appearance:textfield}

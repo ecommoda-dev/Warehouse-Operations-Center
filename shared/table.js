@@ -1,10 +1,10 @@
-/* ECO-TABLE:js BEGIN v1.1.0 sha:3646d9d9a5afac28 — ⛔ منسوخ آليًا من ecommoda-html-builder/assets/eco-table، ممنوع التعديل هنا */
+/* ECO-TABLE:js BEGIN v1.1.1 sha:0df13f617dad9469 — ⛔ منسوخ آليًا من ecommoda-html-builder/assets/eco-table، ممنوع التعديل هنا */
 /* محرّك الجدول الموحّد — EcomModa. ⛔ ممنوع التعديل جوه أي أداة: التعديل في المهارة وبعدين sync.mjs.
    العقد الكامل (الإعدادات والدوال): references/table-engine.md */
 (function (G) {
 'use strict';
 if (G.EcoTable) return;
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 
 /* ═══ أدوات ═══ */
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -921,7 +921,7 @@ function EcoTable(cfg) {
     const E = effective(avail()); qAll('col').forEach(c => { c.style.width = E[c.dataset.c] + 'px'; }); tbl.style.width = sum(E) + 'px';
     const h1 = $('.et-hr1'); if (h1) root.style.setProperty('--et-h1', h1.offsetHeight + 'px');
     const fz = $('style.et-freeze'), n = +cfg.freeze || 0;
-    if (n) { const id = CSS.escape(cfg.id); let x = 0; fz.textContent = VIS().slice(0, n).map((c, i) => { const css = `.et[data-et-id="${id}"] .et-data-table tr.et-r>td:nth-child(${i + 1}),.et[data-et-id="${id}"] .et-data-table tr.et-foot>td:nth-child(${i + 1}),.et[data-et-id="${id}"] .et-data-table tr.et-hr>th[data-col="${CSS.escape(c.key)}"]{position:sticky;right:${x}px}`; x += E[c.key]; return css; }).join(''); }
+    if (n) { const id = CSS.escape(cfg.id); let x = 0; fz.textContent = VIS().slice(0, n).map((c, i) => { const css = `.et[data-et-id="${id}"] .et-data-table tr.et-r>td:nth-child(${i + 1}),.et[data-et-id="${id}"] .et-data-table tr.et-foot>td:nth-child(${i + 1}),.et[data-et-id="${id}"] .et-data-table tr.et-hr>th[data-col="${CSS.escape(c.key)}"]{position:sticky;right:${x}px}:where(.et[data-et-id="${id}"] .et-data-table tr.et-r>td:nth-child(${i + 1})){background:inherit}`; x += E[c.key]; return css; }).join(''); }
   }
   function initW() {      // القياس بيستنى الجدول يبقى ظاهر وفيه صفوف — تاب مخفي عرضه صفر
     if (ready || avail() <= 0 || !fontsOk) return;
