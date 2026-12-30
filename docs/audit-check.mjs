@@ -214,8 +214,9 @@ for(const opts of [{},{prioTruncated:true},{brokenCursor:true},{workerVersion:'6
     const values=await page.locator('.ih-stat').allTextContents();
     const ring=await page.locator('.ih-stat i').first().evaluate(el=>getComputedStyle(el).backgroundImage);
     is(ring.includes('conic-gradient'),'المتصفح قرأ CSS الحلقات',ring);
-    is(await page.inputValue('#healthPanel select')==='90','الدورة الافتراضية 90 يوم');
-    is(values[0].includes('2 من 3') && values.slice(6,8).every(t=>t.includes('1 من 1')),'التغطية وأول عدّة بعد ربط SKU بالمعرّف والفئتين',values.join(' / '));
+    is(await page.inputValue('#healthPanel select')==='30','الدورة الافتراضية 30 يوم');
+    is(!(await page.innerText('#healthPanel')).includes('السجل لحد') && !await page.locator('#bulkLoadOverlay.open').count(),'سطر التاريخين اتشال ونافذة التحميل اتقفلت');
+    is(values[0].includes('2 من 3') && values[6].includes('0 من 1') && values[7].includes('1 من 1'),'التغطية وآخر جرد بس (العدّة الأقدم المطابقة ما بتتحسبش)',values.join(' / '));
     await page.selectOption('#healthPanel select','15');
     await page.click('#ihwarehouseMap');
     await page.click('.ih-map button[onclick*="model"]');
@@ -223,7 +224,7 @@ for(const opts of [{},{prioTruncated:true},{brokenCursor:true},{workerVersion:'6
     await page.click('#ihtasks');
     is((await page.innerText('#healthPanel')).includes('عينة الأسبوع'),'العينة الأسبوعية');
     const sample=await page.locator('#ihTable tbody').innerText();
-    await page.selectOption('#healthPanel select:first-of-type >> nth=0','30');
+    await page.selectOption('#healthPanel select:first-of-type >> nth=0','60');
     is(sample===await page.locator('#ihTable tbody').innerText(),'عينة الأسبوع ثابتة مع تغيير الدورة');
     await page.click('#ihsizes');
     is(await page.locator('#ihTable tbody tr').count()===3,'كل المقاسات بما فيها الصفري');
