@@ -1432,6 +1432,15 @@ img.cf-img{cursor:zoom-in;}
           <span class="cl-ver-date">30-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صحة المخزون بتحسب <b>آخر جرد بس</b> لكل مقاس · الدورة الافتراضية 30 يوم · نافذة تحميل زي الأولويات · سطر التاريخين اتشال.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.121.0</span>
+          <span class="cl-ver-date">30-12-2026</span>
+        </div>
+        <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag new">جديد</span><span>صحة المخزون بعد السجل · التغطية والدقة والخريطة ومهام الألوان وعينة الأسبوع وجداول المنتجات والمقاسات.</span></li>
           <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>لو المقاس المطلوب مش موجود في البحث، الجرد مش هيفتح مقاس تاني مكانه.</span></li>
         </ul>
@@ -1776,7 +1785,7 @@ img.cf-img{cursor:zoom-in;}
       <details class="about-sec" open>
         <summary>📋 وصف الأداة</summary>
         <div class="about-sec-body">
-          <p>صحة المخزون للقراءة بس. التغطية حسب أحدث جرد، والدقة حسب أول عدّة ناجحة أو بتحذير في الدورة من غير الأرشفة. اللون بيتحسب لما كل مقاساته تتجرد. الحركة بتقارن وقت تغيير on_hand بآخر جرد. حدّث بعد العدّ عشان تشوف النتيجة.</p>
+          <p>صحة المخزون للقراءة بس. التغطية حسب أحدث جرد، والدقة حسب آخر جرد بس لكل مقاس خلال الدورة (ناجح أو بتحذير، من غير الأرشفة) — أي جرد قبله ما بيتحسبش. اللون بيتحسب لما كل مقاساته تتجرد. الحركة بتقارن وقت تغيير on_hand بآخر جرد. حدّث بعد العدّ عشان تشوف النتيجة.</p>
           <p>أداة مراجعة وضبط الجرد — بتعرض أولويات المقاسات تلقائيًا (P0–P6) بفلاتر
              متقدمة وجرد متسلسل، وبتستثني من الـ Worker المنتجات غير المتتبعة
              (<code>inventoryItem.tracked = false</code>) وكل المنتج أو المقاس الموقوف (<code>custom.suspended = true</code>).</p>
@@ -2068,9 +2077,9 @@ const MAIN_TAB_KEY = 'woc_audit_tab';
 const health = (() => {
   const views = {rings, warehouseMap, tasks, products:()=>list(true), sizes:()=>list(false)};
   // الترتيب = الأولوية. «اتحرك» إشارة بس (أي بيعة بتحرّك الرصيد) — مش بتعمل مهمة لوحدها.
-  const states = ['مراجع','اتحرك بعد آخر جرد','فرق في آخر عدّة','خارج الدورة','لسه ماتجردش'];
+  const states = ['مراجع','اتحرك بعد آخر جرد','فرق في آخر جرد','خارج الدورة','لسه ماتجردش'];
   const colors = ['green','blue','orange','amber','red'];
-  let snapshot, pending=false, failure='', active, days=90, table, brand='', limit=8;
+  let snapshot, pending=false, failure='', active, days=30, table, brand='', limit=8;
   const root = document.getElementById('healthPanel');
   setInterval(()=>{if(active && snapshot)ecoFreshUnitSet('ihFresh');},30000);
   const group = (rows,key) => {
@@ -2089,12 +2098,15 @@ const health = (() => {
     if(pending)return;
     const previous=snapshot?.today===cairoDayStr(new Date())?snapshot:null;
     pending=true; snapshot=null; failure=''; render();
+    healthLoadAbort=new AbortController();
+    const signal=healthLoadAbort.signal;
+    openLoadOverlay('⏳ انتظر ثواني لتحميل المخزون وسجل الجرد...','الوقت المتوقع 15 - 30 ثانية (نصف دقيقة).');
     try{
-      const cfg=await apiGet('get_config');
+      const cfg=await apiGet('get_config',{},signal);
       const min=ECO_WORKERS.audit.min;
       if(cmpVersion(cfg.version||cfg.WORKER_VERSION||'0',min)<0)
         throw Error('تابات صحة المخزون محتاجة Worker الجرد إصدار '+min+' أو أحدث.');
-      const data=await apiGet('get_audit_priorities',force?{refresh:'1'}:{});
+      const data=await apiGet('get_audit_priorities',force?{refresh:'1'}:{},signal);
       const rows=data.variants;
       requireComplete(data.ok && Number.isFinite(Date.parse(data.cachedAt)) && data.truncated===false && Array.isArray(rows) && rows.length===data.count &&
         rows.every(v=>v.variantId && v.productId && v.sku && Number.isFinite(v.onHand) &&
@@ -2105,9 +2117,9 @@ const health = (() => {
       const to=new Date().toISOString(), today=cairoDayStr(to);
       const from=new Date(cairoDayStartMs(ecoAddDays(today,-89))).toISOString();
       const events=[];
-      let afterId=0, unmatched=0;
+      let afterId=0;
       for(;;){
-        const page=await apiGet('get_logs',{view:'audit',from,to,afterId});
+        const page=await apiGet('get_logs',{view:'audit',from,to,afterId},signal);
         requireComplete(page.ok && Array.isArray(page.entries) && typeof page.truncated==='boolean');
         const start=afterId;
         for(const e of page.entries){
@@ -2116,7 +2128,7 @@ const health = (() => {
           if(!['success','warning'].includes(e.result) || e.mode==='archive')continue;
           const candidates=bySku.get(e.sku?.trim());
           const v=e.variantId ? byId.get(e.variantId) : candidates?.length===1 ? candidates[0] : null;
-          if(!v){unmatched++;continue;}
+          if(!v)continue;
           const time=Date.parse(e.timestamp);
           requireComplete(time>=Date.parse(from) && time<Date.parse(to) &&
             [e.expected,e.counted].every(n=>n!=null && String(n).trim() && Number.isFinite(Number(n))));
@@ -2126,22 +2138,19 @@ const health = (() => {
         requireComplete(afterId>start && page.nextAfterId===afterId && page.entries.length===page.cap);
       }
       events.sort((a,b)=>a.time-b.time||a.id-b.id);
-      snapshot={rows,events,today,to,at:data.cachedAt,unmatched};
+      snapshot={rows,events,today,at:data.cachedAt};
       derive();
-    }catch(e){snapshot=previous;failure=e.message;}
-    finally{pending=false;render();}
+    }catch(e){snapshot=previous;failure=e.cancelled?'اتلغى التحميل.':e.message;}
+    finally{pending=false;healthLoadAbort=null;closeLoadOverlay();render();}
   }
   function derive(){
     const {rows,events,today}=snapshot;
     const since=cairoDayStartMs(ecoAddDays(today,1-days));
     const week=ecoAddDays(today,-((new Date(today).getUTCDay()+1)%7));
-    const first=new Map(), latest=new Map(), weekly=new Map();
+    // 🔴 آخر جرد لكل مقاس بس (قرار أحمد 30-12-2026) — أي جرد قبله ما بيدخلش في أي رقم.
+    const latest=new Map();
     const start=cairoDayStartMs(week);
-    for(const e of events){
-      latest.set(e.key,e);
-      if(e.time>=since && !first.has(e.key))first.set(e.key,e);
-      if(e.time>=start && !weekly.has(e.key))weekly.set(e.key,e);
-    }
+    for(const e of events)latest.set(e.key,e);   // events مترتبة من الأقدم للأحدث
     const variants=rows.map((v,i)=>{
       const key=v.variantId, last=latest.get(key), p=parseSku(v.sku);
       const stamp=Math.max(Date.parse(v.lastAuditDate)||0,last?.time||0);
@@ -2151,7 +2160,7 @@ const health = (() => {
       const rank=!stamp?4 : stamp<since?3 : last && last.expected!==last.counted ? 2 : moved?1:0;
       return {...v,i,key,date,age,rank,moved,state:states[rank],fresh:stamp>=since,q:Math.max(0,v.onHand),
         brand:v.vendor||'غير محدد',model:p.ok?p.code:v.productTitle||v.sku,name:v.sku,
-        first:first.get(key),weekly:weekly.get(key)};
+        recent:last?.time>=since?last:undefined,weekly:last?.time>=start?last:undefined};
     });
     const products=[...group(variants,'productId').values()].map(vs=>{
       const oldest=vs.reduce((a,b)=>a.age>b.age?a:b), p=parseSku(oldest.sku);
@@ -2200,7 +2209,7 @@ const health = (() => {
     return '<h3>التغطية خلال الدورة</h3><div class="ih-grid">'+metric('مقاسات',done.length,r.length)+
       metric('ألوان بكل مقاساتها',p.filter(x=>x.fresh).length,p.length)+metric('قطع على اليد',sum(done),sum(r))+
       '</div><h3>محتاج جرد دلوقتي</h3><div class="ih-grid">'+need('لسه ماتجردش خالص',r.filter(v=>v.rank===4))+
-      need('خارج الدورة',r.filter(v=>v.rank===3))+need('فرق في آخر عدّة',r.filter(v=>v.rank===2))+'</div><h3>الدقة · أول عدّة لكل مقاس خلال الدورة</h3>'+accuracy(r,'first')+
+      need('خارج الدورة',r.filter(v=>v.rank===3))+need('فرق في آخر جرد',r.filter(v=>v.rank===2))+'</div><h3>الدقة · آخر جرد لكل مقاس خلال الدورة</h3>'+accuracy(r,'recent')+
       '<h3>تغطية المقاسات حسب البراند</h3><div class="ih-grid">'+brands.map((b,i)=>{
         const a=groups.get(b);
         return `<button onclick="health.pick(${i})">${metric(b,a.filter(v=>v.fresh).length,a.length)}</button>`;
@@ -2254,7 +2263,7 @@ const health = (() => {
       <label>طاقة اليوم <select onchange="health.capacity(this.value)">${Array.from({length:50},(_,i)=>i+1).map(n=>`<option ${n===limit?'selected':''}>${n}</option>`).join('')}</select> ألوان</label>
       <div class="ih-grid">${jobs.slice(0,limit).map(p=>`<div class="ih-job"><b>${esc(p.name)}</b> · ${esc(p.brand)}<p>${p.state} · ${p.vs.filter(v=>v.rank===p.rank).length} مقاسات · ${p.q} قطعة في اللون</p>${button(p,true)}</div>`).join('')}</div>
       <h3>عينة الأسبوع من ${esc(week)} · ${sample.length} من ${variants.length} مقاس</h3>
-      <p>اتعدّ ${sample.filter(v=>v.weekly).length} من ${sample.length} · أول عدّة الأسبوع. الهامش التقريبي الأقصى عند ثقة 95% بالنقاط المئوية، ونتيجة العينة لسه أولية لحد ما تكتمل.</p>
+      <p>اتجرد ${sample.filter(v=>v.weekly).length} من ${sample.length} · آخر جرد لكل مقاس الأسبوع ده. الهامش التقريبي الأقصى عند ثقة 95% بالنقاط المئوية، ونتيجة العينة لسه أولية لحد ما تكتمل.</p>
       ${accuracy(sample,'weekly')}<div id="ihTable"></div>`;
   }
   function list(product){
@@ -2266,7 +2275,7 @@ const health = (() => {
       search:{label:'بحث بالكود أو اللون أو البراند',keys:['name','brand','model']},
       defaultSort:sample?{key:'checked',dir:'asc'}:{key:'rank',dir:'desc'},
       columns:[
-        ...(sample?[{key:'checked',label:'عدّة الأسبوع',type:'list',value:r=>r.weekly?'تم':'باقي'}]:[]),
+        ...(sample?[{key:'checked',label:'جرد الأسبوع',type:'list',value:r=>r.weekly?'تم':'باقي'}]:[]),
         {key:'name',label:product?'المنتج واللون':'SKU',type:'text',width:215},
         {key:'model',label:'الموديل',type:'list'},
         {key:'brand',label:'البراند',type:'list'},
@@ -2287,14 +2296,13 @@ const health = (() => {
     root.hidden=false;
     const update='<button class="btn-primary" onclick="health.refresh()">تحديث</button>';
     if(!snapshot){
-      root.innerHTML=pending?'جاري تحميل المخزون وكل صفحات العدّات…':'<p role="alert">'+esc(failure)+'</p>'+update;
+      root.innerHTML=pending?'':'<p role="alert">'+esc(failure)+'</p>'+update;
       return;
     }
-    const {at,to,unmatched}=snapshot;
+    const {at}=snapshot;
     root.innerHTML=`<div class="ih-row"><label>دورة الجرد <select onchange="health.cycle(this.value)">${[15,30,60,90].map(n=>`<option value="${n}" ${days===n?'selected':''}>${n} يوم</option>`).join('')}</select></label>
-      ${ecoFreshUnitHTML({id:'ihFresh',onclick:'health.refresh()'})} المخزون ${esc(formatDateTime(at))} · السجل لحد ${esc(formatDateTime(to))} بتوقيت القاهرة</div>
+      ${ecoFreshUnitHTML({id:'ihFresh',onclick:'health.refresh()'})}</div>
       ${failure?'<p role="alert">تعذّر التحديث، المعروض آخر تحميل كامل. '+esc(failure)+'</p>':''}
-      ${unmatched?'<p>عدّات مستبعدة خلال 90 يوم لعدم وجود مقاس مطابق فريد · '+unmatched+'</p>':''}
       ${views[active]()}`;
     ecoFreshUnitSet('ihFresh',at);
     if(root.querySelector('#ihTable'))mount(active==='products',active==='tasks');
@@ -4290,7 +4298,8 @@ let bulkLoadAbort = null;
 function openBulkStartPrompt(){ loadBulkIndex(); }
 function bulkLoadBtnClick(){ loadBulkIndex(); }
 let prioLoadAbort = null;
-function cancelBulkLoad(){ if (bulkLoadAbort) bulkLoadAbort.abort(); else if (prioLoadAbort) prioLoadAbort.abort(); }
+let healthLoadAbort = null;   // §HEALTH — نفس النافذة ونفس زرار الإلغاء
+function cancelBulkLoad(){ if (bulkLoadAbort) bulkLoadAbort.abort(); else if (prioLoadAbort) prioLoadAbort.abort(); else if (healthLoadAbort) healthLoadAbort.abort(); }
 // نافذة التحميل المشتركة — نفس الشكل في التابين
 function openLoadOverlay(title, sub){
   document.getElementById('loadOvTitle').textContent = title;
