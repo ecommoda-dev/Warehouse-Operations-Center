@@ -71,7 +71,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.5.0', bulkDelayMs = 0, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false, bulkVariants = null } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.14.0', bulkDelayMs = 0, brokenCursor = false, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false, bulkVariants = null } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -115,7 +115,7 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
       case 'get_employees':         return reply({ ok: true, employees: EMPLOYEES });
       case 'get_audit_priorities': {
         if (prioDelayMs) await new Promise(r => setTimeout(r, prioDelayMs));
-        return reply({ ok: true, variants: [...PRIORITIES, ...prioExtra], truncated: prioTruncated, cap: 10000, cached: prioCachedAgo > 0, cachedAt: new Date(Date.now() - prioCachedAgo * 60000).toISOString() });
+        return reply({ ok: true, variants: [...PRIORITIES, ...prioExtra].map(v=>({vendor:'Demo',onHand:v.available,onHandUpdatedAt:null,movedSinceAudit:null,...v})), count:PRIORITIES.length+prioExtra.length, truncated: prioTruncated, cap: 10000, cached: prioCachedAgo > 0, cachedAt: new Date(Date.now() - prioCachedAgo * 60000).toISOString() });
       }
       case 'get_audit_shelf':       return shelfFail ? reply({ ok: false, error: 'boom' }, 500)
                                       : reply({ ok: true, shelf: shelf || {}, truncated: shelfTrunc, cap: 2000, pages: 1, scannedOrders: 3 });
@@ -125,7 +125,15 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
       case 'get_details':           return reply({ ok: true, orders });
       case 'get_audit_date':        return reply({ ok: true, auditDate: null });
       case 'set_audit_date':        return reply({ ok: true, result: 'success', auditDate: '2026-10-13T10:00:00Z', logged: true });
-      case 'get_logs':              return reply({ ok: true, entries: LOG_ROWS });
+      case 'get_logs': {
+        if(rec.params.view!=='audit')return reply({ ok: true, entries: LOG_ROWS });
+        const event={timestamp:new Date(Date.parse(rec.params.to)-60000).toISOString(),result:'warning',expected:2,counted:2};
+        if(rec.params.afterId==='0')return reply({ok:true,entries:[{...event,id:1,variantId:VARIANT.id}],cap:1,truncated:true,nextAfterId:brokenCursor?0:1});
+        return reply({ok:true,entries:[
+          {...event,id:2,sku:PRIORITIES[0].sku,counted:1},
+          {...event,id:3,sku:PRIORITIES[1].sku,expected:0}
+        ],cap:2,truncated:false,nextAfterId:null});
+      }
       case 'get_logs_count':        return reply({ ok: true, total: LOG_ROWS.length });
       case 'get_color_variants':    return color ? reply({ ok: true, code: u.searchParams.get('code'), variants: color, count: color.length, truncated: colorTrunc, cap: 750, skippedNoLevel: 0, otherCodes: 0 })
                                       : reply({ ok: false, error: 'Unknown action' }, 400);
@@ -173,6 +181,70 @@ function cors() {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
+{
+  const prioExtra=Array.from({length:125},(_,i)=>({...PRIORITIES[0],sku:'Zero / Blue / '+i,variantId:'size'+i,productId:'zero'}));
+  const {page,ctx}=await makePage({prioExtra});
+  await page.goto(BASE+'/'+PAGE);
+  await page.click('#ihtasks');
+  await page.waitForSelector('#ihTable tbody tr');
+  const sample=await page.locator('#ihTable tbody tr').allTextContents();
+  is(sample.length===100 && new Set(sample).size===100,'عينة 100 مقاس مختلف قبل الفلاتر');
+  await page.click('#ihwarehouseMap');
+  is((await page.innerText('#healthPanel')).includes('1 صفري'),'الموديل الصفري موجود في الدليل');
+  await page.click('#ihFreshBtn');
+  await page.waitForSelector('.ih-map');
+  await page.click('#ihtasks');
+  is(sample.join()=== (await page.locator('#ihTable tbody tr').allTextContents()).join(),'العينة ثابتة بعد التحديث');
+  await ctx.close();
+}
+
+// صحة المخزون — نفس الجلسة ونفس Worker الجرد الوهمي.
+for(const opts of [{},{prioTruncated:true},{brokenCursor:true},{workerVersion:'6.13.0'}]){
+  const {page,ctx,calls,errors}=await makePage(opts);
+  await page.goto(BASE+'/'+PAGE);
+  await page.click('#ihrings');
+  if(Object.keys(opts).length){
+    const alert=await page.locator('#healthPanel [role=alert]').innerText({timeout:5000});
+    is(alert.includes(opts.workerVersion?'6.14.0':'ناقصة') && !await page.locator('.ih-stat').count(),'حجب المؤشرات مع النسخة القديمة أو الرد الناقص',alert);
+    await page.click('#mainTabAudit');
+    is(await page.isVisible('#auditTabContent'),'الجرد الفردي متاح');
+  }else{
+    await page.waitForSelector('.ih-stat',{timeout:5000});
+    is(await page.isVisible('#ihFreshAgo'),'عمر البيانات ظاهر');
+    const values=await page.locator('.ih-stat').allTextContents();
+    const ring=await page.locator('.ih-stat i').first().evaluate(el=>getComputedStyle(el).backgroundImage);
+    is(ring.includes('conic-gradient'),'المتصفح قرأ CSS الحلقات',ring);
+    is(await page.inputValue('#healthPanel select')==='90','الدورة الافتراضية 90 يوم');
+    is(values[0].includes('2 من 3') && values.slice(6,8).every(t=>t.includes('1 من 1')),'التغطية وأول عدّة بعد ربط SKU بالمعرّف والفئتين',values.join(' / '));
+    await page.selectOption('#healthPanel select','15');
+    await page.click('#ihwarehouseMap');
+    await page.click('.ih-map button[onclick*="model"]');
+    is(await page.isVisible('#ihTable .et'),'الموديل بيفتح جدول المنتجات');
+    await page.click('#ihtasks');
+    is((await page.innerText('#healthPanel')).includes('عينة الأسبوع'),'العينة الأسبوعية');
+    const sample=await page.locator('#ihTable tbody').innerText();
+    await page.selectOption('#healthPanel select:first-of-type >> nth=0','30');
+    is(sample===await page.locator('#ihTable tbody').innerText(),'عينة الأسبوع ثابتة مع تغيير الدورة');
+    await page.click('#ihsizes');
+    is(await page.locator('#ihTable tbody tr').count()===3,'كل المقاسات بما فيها الصفري');
+    const logs=calls.filter(c=>c.params?.view==='audit' && c.method==='GET');
+    is(logs.length===2 && logs[1].params.afterId==='1' && logs[1].params.to===logs[0].params.to && !calls.some(c=>c.method==='POST'),'تحميل مشترك بحد ثابت ومن غير كتابة');
+    await page.click('#ihtasks');
+    await page.locator('#ihTable tbody tr',{hasText:PRIORITIES[0].sku}).locator('button').click();
+    await page.waitForSelector('#auditTabContent');
+    await page.waitForFunction(()=>!!currentVariant);
+    await wait(150);
+    is(await page.evaluate(()=>!priorityMode.active),'العينة بتفتح الجرد من غير طابور الأولويات');
+    const before=calls.filter(c=>c.action==='get_details').length;
+    await page.evaluate(()=>loadVariantFromPriority({sku:'missing',variantId:'missing'}));
+    is(calls.filter(c=>c.action==='get_details').length===before,'مقاس مش موجود مايفتحش أول نتيجة');
+  }
+  is(!errors.length,'مفيش أخطاء متصفح في الصحة',errors.join(' / '));
+  await ctx.close();
+}
+
+
+
 // ══════════════════════════════════════════════════════════════
 console.log('\n① بلا جلسة → تحويل لـ index.html بـ ?next= وفحص next بيقبل الاسم');
 {
@@ -209,7 +281,7 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   is((await page.locator('#clLatestVerBadge').innerText()) === tv, 'بادج الـ changelog مطابق لنسخة الهب');
   is(await page.locator('#settingsOverlay').count() === 1 && !(await page.locator('#settingsOverlay').evaluate(e => e.classList.contains('open'))), 'مودال الإعدادات من الـ shell ومش مفتوح لوحده');
   is(await page.locator('#toastContainer').count() === 1, 'حاوية التوست من الـ shell');
-  is(await page.locator('.main-tabs-bar .main-tab-btn').count() === 6, '٦ تابات: جرد فردي · جرد لون كامل · جرد جماعي · أولويات المنتجات · أولويات المقاسات · سجل العمليات');
+  is(await page.locator('.main-tabs-bar .main-tab-btn').count() === 11, '١١ تاب مع صحة المخزون · جرد فردي · جرد لون كامل · جرد جماعي · أولويات المنتجات · أولويات المقاسات · سجل العمليات');
   is((await page.locator('.main-tabs-bar .main-tab-btn').nth(1).getAttribute('id')) === 'mainTabColor', '«جرد لون كامل» التاب التاني (بعد الفردي)');
   is(await page.locator('.inv-hub-card, .inv-back-btn').count() === 0, 'مفيش شاشة اختيار ولا أزرار رجوع (التابات هي التنقل)');
   is(await page.locator('#mainTabAudit.active').count() === 1 && await page.locator('#auditTabContent').isVisible(), 'الجرد الفردي هو التاب الافتراضي');
@@ -231,7 +303,7 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   const cfgCalls = calls.filter(c => c.action === 'get_config');
   is(cfgCalls.length >= 1 && cfgCalls.every(c => c.auth === `Bearer ${SECRET}`), 'get_config اتنادى بسر الهب (warehouse_ops_worker_secret)', JSON.stringify(cfgCalls.map(c => c.auth)));
   is(!calls.some(c => ['check_employee', 'verify_employee', 'register_pin', 'log_logout'].includes(c.action)), 'صفر نداء دخول/خروج على Worker الجرد');
-  is(await page.locator('#verStaleBtn').isHidden(), 'Worker 6.5.0 ≥ الحد الأدنى → مفيش تحذير نسخة');
+  is(await page.locator('#verStaleBtn').isHidden(), 'Worker 6.14.0 ≥ الحد الأدنى → مفيش تحذير نسخة');
 
   // localStorage
   const keys = await page.evaluate(() => Object.keys(localStorage));
@@ -271,18 +343,18 @@ console.log('\n④ حارس نسخة الـ Worker (الاتجاهين) وغيا
   await old.page.goto(`${BASE}/${PAGE}`);
   await old.page.waitForSelector('#verStaleBtn', { state: 'attached' });
   await old.page.waitForFunction(() => document.getElementById('verStaleBtn').style.display !== 'none', null, { timeout: 5000 }).catch(() => {});
-  is(await old.page.locator('#verStaleBtn').isVisible(), 'Worker 6.0.0 < 6.5.0 → تحذير «نسخة قديمة» ظاهر');
+  is(await old.page.locator('#verStaleBtn').isVisible(), 'Worker 6.0.0 < 6.14.0 → تحذير «نسخة قديمة» ظاهر');
   await old.page.click('#verStaleBtn');
   await wait(200);
   const toast = await old.page.locator('#toastContainer').innerText();
   is(toast.includes('جرد المخزون'), 'رسالة التحذير بتسمّي الأداة', toast);
-  is(toast.includes('6.5.0'), 'والرسالة بتذكر الحد الأدنى 6.5.0', toast);
+  is(toast.includes('6.14.0'), 'والرسالة بتذكر الحد الأدنى 6.14.0', toast);
   await old.ctx.close();
   // Worker 6.2.2 (كان كافي قبل v1.85.0) → دلوقتي تحذير
   const mid = await makePage({ workerVersion: '6.2.2' });
   await mid.page.goto(`${BASE}/${PAGE}`);
   await mid.page.waitForFunction(() => document.getElementById('verStaleBtn')?.style.display !== 'none', null, { timeout: 5000 }).catch(() => {});
-  is(await mid.page.locator('#verStaleBtn').isVisible(), 'Worker 6.2.2 < 6.5.0 → تحذير');
+  is(await mid.page.locator('#verStaleBtn').isVisible(), 'Worker 6.2.2 < 6.14.0 → تحذير');
   await mid.ctx.close();
 
   const nosec = await makePage({ secret: '' });
