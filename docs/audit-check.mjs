@@ -216,11 +216,12 @@ for(const opts of [{},{prioTruncated:true},{brokenCursor:true},{workerVersion:'6
     is(ring.includes('conic-gradient'),'المتصفح قرأ CSS الحلقات',ring);
     is(await page.inputValue('#healthPanel select')==='30','الدورة الافتراضية 30 يوم');
     is(!(await page.innerText('#healthPanel')).includes('السجل لحد') && !await page.locator('#bulkLoadOverlay.open').count(),'سطر التاريخين اتشال ونافذة التحميل اتقفلت');
-    is(values[0].includes('2 من 3') && values.slice(3,5).every(t=>t.includes('من 3') && t.includes('%') && t.includes('متاح')),'التغطية ومحتاج جرد بنفس الشكل وبتقسيمة القطع',values.join(' / '));
-    is(values.length>=9 && values[5].includes('0 من 2') && values[6].includes('+2') && values[7].includes('−1') && values[8].includes('3'),'نتيجة آخر جرد بس: مطابقة وزيادة وعجز',values.join(' / '));
+    is(values[0].includes('1 من 2') && values[1].includes('1 من 3') && values[1].includes('متاح') && values[1].includes('خارج الدورة'),'مربع ألوان ومربع واحد لمحتاج جرد',values.join(' / '));
+    is(!await page.locator('.ih-matrix,.ih-bars').count(),'قسمي عمر الجرد و٨ أسابيع اتشالوا');
+    is(values.length>=6 && values[2].includes('0 من 2') && values[3].includes('+2') && values[4].includes('−1') && values[5].includes('3'),'نتيجة آخر جرد بس: مطابقة وزيادة وعجز',values.join(' / '));
     is(!(await page.innerText('#healthPanel')).includes('فرق في آخر') && !(await page.innerText('#healthPanel')).includes('على اليد'),'مفيش «فرق» ولا «على اليد»');
     await page.locator('.ih-status label',{hasText:'Draft'}).locator('input').click();
-    is((await page.locator('.ih-stat').first().innerText()).includes('2 من 2'),'فلتر الحالة بيغيّر الأرقام');
+    is((await page.locator('.ih-stat').first().innerText()).includes('1 من 1'),'فلتر الحالة بيغيّر الأرقام');
     await page.locator('.ih-status label',{hasText:'Draft'}).locator('input').click();
     await page.locator('.ih-result button[title^="عجز"]').click();
     is(await page.locator('#ihTable tbody tr').count()===1,'جزء العجز بيفتح مقاساته');
