@@ -30,6 +30,10 @@
 .ih-stat{display:flex;align-items:center;gap:16px;background:var(--surface-2)}
 .ih-stat strong{display:block;font-size:22px;color:var(--accent)}
 .ih-stat i{width:64px;aspect-ratio:1;border-radius:50%;mask:radial-gradient(circle,transparent 49%,var(--text-primary) 51%)}
+.ih-split{display:block;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.ih-status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.ih-result{display:flex;gap:2px;height:34px}
+.ih-result button{border:0;border-radius:var(--radius-sm);cursor:pointer;min-width:6px}
 .ih-bars{align-items:end;direction:ltr;flex-wrap:nowrap}
 .ih-bars b{flex:1;text-align:center;background:var(--blue-light);border-top:3px solid var(--blue)}
 .ih-matrix{width:100%;text-align:center;background:var(--surface-2)}
@@ -1432,6 +1436,15 @@ img.cf-img{cursor:zoom-in;}
           <span class="cl-ver-date">30-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صحة المخزون: قسم «نتيجة آخر جرد» (مظبوط · زيادة · عجز) · فلتر حالة المنتج · «عدد القطع» بتقسيمة متاح ومحجوز · شيل «فرق في آخر جرد».</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.122.0</span>
+          <span class="cl-ver-date">30-12-2026</span>
+        </div>
+        <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صحة المخزون بتحسب <b>آخر جرد بس</b> لكل مقاس · الدورة الافتراضية 30 يوم · نافذة تحميل زي الأولويات · سطر التاريخين اتشال.</span></li>
         </ul>
       </div>
@@ -1785,7 +1798,7 @@ img.cf-img{cursor:zoom-in;}
       <details class="about-sec" open>
         <summary>📋 وصف الأداة</summary>
         <div class="about-sec-body">
-          <p>صحة المخزون للقراءة بس. التغطية حسب أحدث جرد، والدقة حسب آخر جرد بس لكل مقاس خلال الدورة (ناجح أو بتحذير، من غير الأرشفة) — أي جرد قبله ما بيتحسبش. اللون بيتحسب لما كل مقاساته تتجرد. الحركة بتقارن وقت تغيير on_hand بآخر جرد. حدّث بعد العدّ عشان تشوف النتيجة.</p>
+          <p>صحة المخزون للقراءة بس. التغطية حسب أحدث جرد، ونتيجة آخر جرد (مظبوط · زيادة · عجز) من آخر جرد بس لكل مقاس خلال الدورة (ناجح أو بتحذير، من غير الأرشفة). عدد القطع متقسّم متاح · محجوز، وفلتر حالة المنتج بيأثر على التابات الخمسة. اللون بيتحسب لما كل مقاساته تتجرد. الحركة بتقارن وقت تغيير on_hand بآخر جرد. حدّث بعد العدّ عشان تشوف النتيجة.</p>
           <p>أداة مراجعة وضبط الجرد — بتعرض أولويات المقاسات تلقائيًا (P0–P6) بفلاتر
              متقدمة وجرد متسلسل، وبتستثني من الـ Worker المنتجات غير المتتبعة
              (<code>inventoryItem.tracked = false</code>) وكل المنتج أو المقاس الموقوف (<code>custom.suspended = true</code>).</p>
@@ -2077,15 +2090,17 @@ const MAIN_TAB_KEY = 'woc_audit_tab';
 const health = (() => {
   const views = {rings, warehouseMap, tasks, products:()=>list(true), sizes:()=>list(false)};
   // الترتيب = الأولوية. «اتحرك» إشارة بس (أي بيعة بتحرّك الرصيد) — مش بتعمل مهمة لوحدها.
-  const states = ['مراجع','اتحرك بعد آخر جرد','فرق في آخر جرد','خارج الدورة','لسه ماتجردش'];
-  const colors = ['green','blue','orange','amber','red'];
-  let snapshot, pending=false, failure='', active, days=30, table, brand='', limit=8;
+  const states = ['مراجع','اتحرك بعد آخر جرد','خارج الدورة','لسه ماتجردش'];
+  const colors = ['green','blue','amber','red'];
+  let snapshot, pending=false, failure='', active, days=30, table, brand='', preset='', limit=8;
+  const hidden=new Set();   // حالات المنتج المخفية بالفلتر — فاضي = الكل
+  const statusOf=v=>v.productStatus||'غير محدد';
   const root = document.getElementById('healthPanel');
   setInterval(()=>{if(active && snapshot)ecoFreshUnitSet('ihFresh');},30000);
   const group = (rows,key) => {
     const groups=new Map();
     for(const row of rows){
-      const k=row[key];
+      const k=typeof key==='function'?key(row):row[key];
       if(!groups.has(k)) groups.set(k,[]);
       groups.get(k).push(row);
     }
@@ -2151,13 +2166,13 @@ const health = (() => {
     const latest=new Map();
     const start=cairoDayStartMs(week);
     for(const e of events)latest.set(e.key,e);   // events مترتبة من الأقدم للأحدث
-    const variants=rows.map((v,i)=>{
+    const variants=rows.filter(v=>!hidden.has(statusOf(v))).map((v,i)=>{
       const key=v.variantId, last=latest.get(key), p=parseSku(v.sku);
       const stamp=Math.max(Date.parse(v.lastAuditDate)||0,last?.time||0);
       const date=stamp?new Date(stamp).toISOString():null;
       const age=date?(Date.parse(today)-Date.parse(cairoDayStr(date)))/86400000:Infinity;
       const moved=stamp && v.onHandUpdatedAt ? Date.parse(v.onHandUpdatedAt)>stamp : null;
-      const rank=!stamp?4 : stamp<since?3 : last && last.expected!==last.counted ? 2 : moved?1:0;
+      const rank=!stamp?3 : stamp<since?2 : moved?1:0;
       return {...v,i,key,date,age,rank,moved,state:states[rank],fresh:stamp>=since,q:Math.max(0,v.onHand),
         brand:v.vendor||'غير محدد',model:p.ok?p.code:v.productTitle||v.sku,name:v.sku,
         recent:last?.time>=since?last:undefined,weekly:last?.time>=start?last:undefined};
@@ -2179,23 +2194,51 @@ const health = (() => {
       return (h^(h>>>16))>>>0;
     }
     const sample=variants.map(v=>({v,n:score(v)})).sort((a,b)=>a.n-b.n||a.v.key.localeCompare(b.v.key)).slice(0,100).map(x=>x.v);
-    Object.assign(snapshot,{variants,products,sample,week,brands:[...group(products,'brand').keys()].sort()});
+    Object.assign(snapshot,{statuses:[...new Set(rows.map(statusOf))].sort(),variants,products,sample,week,brands:[...group(products,'brand').keys()].sort()});
     if(!snapshot.brands.includes(brand))brand='';
   }
   const sum=a=>a.reduce((s,v)=>s+v.q,0);
-  function metric(title,k,n,weekly=false){
+  // تقسيمة عدد القطع (On hand): متاح · محجوز · وأي حالة تانية (تالف/فحص) «أخرى» عشان المجموع يظبط.
+  function parts(a){
+    let av=0,co=0,other=0;
+    for(const v of a){
+      const x=v.available||0,y=v.committed||0;
+      av+=x; co+=y; other+=v.onHand-x-y;
+    }
+    return 'متاح '+av+' · محجوز '+co+(other?' · أخرى '+other:'');
+  }
+  const split_=text=>`<small class="ih-split">${text}</small>`;
+  function metric(title,k,n,extra=''){
     const pct=n?100*k/n:0;
-    const margin=weekly&&n?' ± '+(98/Math.sqrt(n)).toFixed(1)+' نقطة':'';
-    return `<div class="ih-stat"><i style="background:conic-gradient(var(--accent) ${pct}%,var(--border) 0)"></i><div>${esc(title)}<strong>${n?pct.toFixed(1)+'%'+margin:'—'}</strong>${k} من ${n}</div></div>`;
+    return `<div class="ih-stat"><i style="background:conic-gradient(var(--accent) ${pct}%,var(--border) 0)"></i><div>${esc(title)}<strong>${n?pct.toFixed(1)+'%':'—'}</strong>${k} من ${n}${extra}</div></div>`;
   }
-  function accuracy(rows,key){
-    const events=rows.map(v=>v[key]).filter(Boolean);
-    const a=events.filter(e=>e.expected>0), b=events.filter(e=>e.expected<=0);
-    return '<div class="ih-grid">'+metric('رصيد متوقع موجب · مطابق',a.filter(e=>e.expected===e.counted).length,a.length,key==='weekly')+
-      metric('متوقع صفر أو أقل · لقينا قطع',b.filter(e=>e.counted>0).length,b.length,key==='weekly')+'</div>';
+  // نتيجة آخر جرد للمقاس. «صفر وفاضي» = السيستم قال صفر أو أقل والرف فاضي — برّه نسبة المطابقة.
+  function result(v,key){
+    const e=v[key];
+    if(!e)return 'ما اتجردش';
+    if(e.expected<=0 && e.counted<=0)return 'صفر وفاضي';
+    return e.counted===e.expected?'مظبوط':e.counted>e.expected?'زيادة':'عجز';
   }
-  function need(title,a){
-    return `<div class="ih-stat"><div>${esc(title)}<strong>${a.length} مقاس</strong>${sum(a)} قطعة على اليد</div></div>`;
+  const kinds=[['مظبوط','green'],['زيادة','amber'],['عجز','red']];
+  function results(rows,key){
+    const done=rows.filter(v=>v[key]);
+    const by=group(done,x=>result(x,key));
+    const of=k=>by.get(k)||[];
+    const base=kinds.reduce((n,[k])=>n+of(k).length,0);
+    const pieces=k=>of(k).reduce((n,v)=>n+Math.abs(v[key].counted-Math.max(0,v[key].expected)),0);
+    const pct=n=>base?100*n/base:0;
+    const margin=key==='weekly'&&base?' ± '+(98/Math.sqrt(base)).toFixed(1):'';
+    const card=(title,big,small,tone='accent')=>`<div class="ih-stat"><div>${title}<strong style="color:var(--${tone})">${big}</strong>${small}</div></div>`;
+    const bar=base?'<div class="ih-result">'+kinds.filter(([k])=>of(k).length).map(([k,c])=>
+      `<button ${key==='weekly'?'disabled':`onclick="health.result('${k}')"`} style="flex:${of(k).length};background:var(--${c})" title="${k}: ${of(k).length} مقاس"></button>`).join('')+'</div>':'';
+    return '<div class="ih-grid">'+
+      card('نسبة المطابقة',base?pct(of('مظبوط').length).toFixed(1)+'%'+margin:'—',of('مظبوط').length+' من '+base+' مقاس')+
+      card('قطع زيادة','+'+pieces('زيادة'),'في '+of('زيادة').length+' مقاس','amber')+
+      card('قطع عجز','−'+pieces('عجز'),'في '+of('عجز').length+' مقاس','red')+
+      card('قطع اتجردت',done.reduce((n,v)=>n+v[key].counted,0),'المعدود فعليًا في '+done.length+' مقاس')+
+      '</div>'+bar+'<div class="ih-row ih-legend">'+kinds.map(([k,c])=>
+        `<span style="border-inline-start:6px solid var(--${c})">${k}: ${of(k).length} (${Math.round(pct(of(k).length))}%)</span>`).join('')+
+      '</div><p>مقاسات السيستم قال إنها صفر وطلعت فاضية مستبعدة من النسبة · '+of('صفر وفاضي').length+' مقاس.'+(key==='weekly'?'':' اضغط على أي جزء من الشريط عشان تشوف مقاساته.')+'</p>';
   }
   function rings(){
     const {variants:r,products:p,brands}=snapshot;
@@ -2206,10 +2249,12 @@ const health = (() => {
       if(v.age>=0 && v.age<56)weeks[Math.floor(v.age/7)]++;
     }
     const groups=group(r,'brand');
+    const need=(title,x)=>metric(title,x.length,r.length,'<br>'+sum(x)+' قطعة'+split_(parts(x)));
     return '<h3>التغطية خلال الدورة</h3><div class="ih-grid">'+metric('مقاسات',done.length,r.length)+
-      metric('ألوان بكل مقاساتها',p.filter(x=>x.fresh).length,p.length)+metric('قطع على اليد',sum(done),sum(r))+
-      '</div><h3>محتاج جرد دلوقتي</h3><div class="ih-grid">'+need('لسه ماتجردش خالص',r.filter(v=>v.rank===4))+
-      need('خارج الدورة',r.filter(v=>v.rank===3))+need('فرق في آخر جرد',r.filter(v=>v.rank===2))+'</div><h3>الدقة · آخر جرد لكل مقاس خلال الدورة</h3>'+accuracy(r,'recent')+
+      metric('ألوان بكل مقاساتها',p.filter(x=>x.fresh).length,p.length)+
+      metric('عدد القطع',sum(done),sum(r),split_('اللي اتجرد: '+parts(done))+split_('الإجمالي: '+parts(r)))+
+      '</div><h3>محتاج جرد دلوقتي</h3><div class="ih-grid">'+need('لسه ماتجردش خالص',r.filter(v=>v.rank===3))+
+      need('خارج الدورة',r.filter(v=>v.rank===2))+'</div><h3>نتيجة آخر جرد · لكل مقاس خلال الدورة</h3>'+results(r,'recent')+
       '<h3>تغطية المقاسات حسب البراند</h3><div class="ih-grid">'+brands.map((b,i)=>{
         const a=groups.get(b);
         return `<button onclick="health.pick(${i})">${metric(b,a.filter(v=>v.fresh).length,a.length)}</button>`;
@@ -2225,10 +2270,10 @@ const health = (() => {
     const blocks=brands.map((b,i)=>{
       const items=groups.get(b);
       // لون الموديل = الحالة اللي فيها أكبر عدد قطع (مش أسوأ مقاس)، وإلا الخريطة كلها تبقى لون واحد.
-      return {b,i,q:sum(items),models:[...group(items,'model')].map(([name,a])=>{
+      return {b,i,q:sum(items),vs:items.flatMap(p=>p.vs),models:[...group(items,'model')].map(([name,a])=>{
         const w=states.map(()=>0);
         for(const p of a)for(const v of p.vs)w[v.rank]+=v.q||0.001;
-        return {name,q:sum(a),rank:w.indexOf(Math.max(...w)),i:a[0].i};
+        return {name,q:sum(a),vs:a.flatMap(p=>p.vs),rank:w.indexOf(Math.max(...w)),i:a[0].i};
       })};
     });
     function split(a,x,y,w,h,draw){
@@ -2243,12 +2288,12 @@ const health = (() => {
     }
     const positive=a=>a.filter(v=>v.q).sort((a,b)=>b.q-a.q);
     const pos=(x,y,w,h)=>`left:${x/10}%;top:${y/5}%;width:${w/10}%;height:${h/5}%`;
-    const tile=(m,style,label=true)=>`<button style="${style};background:var(--${colors[m.rank]})" title="${esc(m.name+' · '+m.q+' · '+states[m.rank])}" onclick="health.model(${m.i})">${label?esc(m.name)+'<br>'+m.q:''}</button>`;
-    return '<h3>البراند ← الموديل</h3>المساحة حسب القطع على اليد · اللون للحالة اللي فيها أكتر قطع · الاسم بيظهر على المربعات الكبيرة، والباقي بالوقوف عليه أو من الدليل تحت<div class="ih-row ih-legend">'+
+    const tile=(m,style,label=true)=>`<button style="${style};background:var(--${colors[m.rank]})" title="${esc(m.name+' · '+m.q+' قطعة ('+parts(m.vs)+') · '+states[m.rank])}" onclick="health.model(${m.i})">${label?esc(m.name)+'<br>'+m.q:''}</button>`;
+    return '<h3>البراند ← الموديل</h3>المساحة حسب عدد القطع · اللون للحالة اللي فيها أكتر قطع · الاسم بيظهر على المربعات الكبيرة، والباقي بالوقوف عليه أو من الدليل تحت<div class="ih-row ih-legend">'+
       states.map((s,i)=>`<span style="background:var(--${colors[i]}-light);border-inline-start:6px solid var(--${colors[i]})">${s}</span>`).join('')+
       '</div><div class="ih-map">'+split(positive(blocks),0,0,1000,500,(b,x,y,w,h)=>{
         const head=Math.min(24,h/4);
-        return `<button style="${pos(x,y,w,head)}" onclick="health.pick(${b.i})">${esc(b.b)} · ${b.q}</button>`+
+        return `<button style="${pos(x,y,w,head)}" title="${esc(b.b+' · '+b.q+' قطعة ('+parts(b.vs)+')')}" onclick="health.pick(${b.i})">${esc(b.b)} · ${b.q}</button>`+
           split(positive(b.models),x,y+head,w,h-head,(m,x,y,w,h)=>tile(m,pos(x,y,w,h),w>45&&h>32));
       })+'</div><h3>دليل الموديلات شامل الصفري</h3>'+blocks.map(b=>
         `<details><summary>${esc(b.b)} · ${b.models.length} موديل · ${b.models.filter(m=>!m.q).length} صفري</summary><div class="ih-row ih-models">${b.models.map(m=>tile(m,'')).join('')}</div></details>`).join('');
@@ -2261,13 +2306,13 @@ const health = (() => {
     const jobs=products.filter(p=>p.rank>1);
     return `<h3>مهام النهارده · ${jobs.length} لون محتاج مراجعة</h3>
       <label>طاقة اليوم <select onchange="health.capacity(this.value)">${Array.from({length:50},(_,i)=>i+1).map(n=>`<option ${n===limit?'selected':''}>${n}</option>`).join('')}</select> ألوان</label>
-      <div class="ih-grid">${jobs.slice(0,limit).map(p=>`<div class="ih-job"><b>${esc(p.name)}</b> · ${esc(p.brand)}<p>${p.state} · ${p.vs.filter(v=>v.rank===p.rank).length} مقاسات · ${p.q} قطعة في اللون</p>${button(p,true)}</div>`).join('')}</div>
+      <div class="ih-grid">${jobs.slice(0,limit).map(p=>`<div class="ih-job"><b>${esc(p.name)}</b> · ${esc(p.brand)}<p>${p.state} · ${p.vs.filter(v=>v.rank===p.rank).length} مقاسات · ${p.q} قطعة في اللون${split_(parts(p.vs))}</p>${button(p,true)}</div>`).join('')}</div>
       <h3>عينة الأسبوع من ${esc(week)} · ${sample.length} من ${variants.length} مقاس</h3>
       <p>اتجرد ${sample.filter(v=>v.weekly).length} من ${sample.length} · آخر جرد لكل مقاس الأسبوع ده. الهامش التقريبي الأقصى عند ثقة 95% بالنقاط المئوية، ونتيجة العينة لسه أولية لحد ما تكتمل.</p>
-      ${accuracy(sample,'weekly')}<div id="ihTable"></div>`;
+      ${results(sample,'weekly')}<div id="ihTable"></div>`;
   }
   function list(product){
-    return `<h3>${product?'كل لون صف · تاريخ أقدم مقاس وأعلى أولوية':'كل مقاس صف'} · القطع على اليد</h3><div id="ihTable"></div>`;
+    return `<h3>${product?'كل لون صف · تاريخ أقدم مقاس وأعلى أولوية':'كل مقاس صف'} · عدد القطع</h3><div id="ihTable"></div>`;
   }
   function mount(product,sample){
     const rows=sample?snapshot.sample:product?snapshot.products:snapshot.variants;
@@ -2280,7 +2325,8 @@ const health = (() => {
         {key:'model',label:'الموديل',type:'list'},
         {key:'brand',label:'البراند',type:'list'},
         {key:'productStatus',label:'حالة المنتج',type:'list'},
-        {key:'q',label:'القطع',type:'number'},
+        {key:'q',label:'عدد القطع',type:'number',width:150,html:r=>r.q+split_(parts(r.vs||[r]))},
+        ...(product?[]:[{key:'result',label:'نتيجة آخر جرد',type:'list',value:r=>result(r,sample?'weekly':'recent')}]),
         {key:'date',label:'آخر جرد',type:'datetime',sortValue:r=>Date.parse(r.date)||0,html:r=>r.date?esc(formatDateTime(r.date)):'—'},
         {key:'rank',label:'الأولوية',type:'number',firstDir:'desc'},
         {key:'state',label:'حالة الجرد',type:'list',width:155},
@@ -2289,6 +2335,7 @@ const health = (() => {
       ]});
     table.setRows(rows);
     if(!sample && brand)table.setFilter('brand',[brand]);
+    if(!sample && !product && preset)table.setFilter('result',[preset]);
   }
   function render(){
     if(table){table.destroy();table=null;}
@@ -2301,6 +2348,7 @@ const health = (() => {
     }
     const {at}=snapshot;
     root.innerHTML=`<div class="ih-row"><label>دورة الجرد <select onchange="health.cycle(this.value)">${[15,30,60,90].map(n=>`<option value="${n}" ${days===n?'selected':''}>${n} يوم</option>`).join('')}</select></label>
+      <span class="ih-status">حالة المنتج: ${snapshot.statuses.map((x,i)=>`<label><input type="checkbox" ${hidden.has(x)?'':'checked'} onchange="health.status(${i})"> ${esc(x.length>1 && /^[A-Z]+$/.test(x)?x[0]+x.slice(1).toLowerCase():x)}</label>`).join(' ')}</span>
       ${ecoFreshUnitHTML({id:'ihFresh',onclick:'health.refresh()'})}</div>
       ${failure?'<p role="alert">تعذّر التحديث، المعروض آخر تحميل كامل. '+esc(failure)+'</p>':''}
       ${views[active]()}`;
@@ -2322,6 +2370,13 @@ const health = (() => {
     refresh:()=>load(true),
     cycle(n){days=Number(n);derive();render();},
     capacity(n){limit=Number(n);render();},
+    status(i){
+      const x=snapshot.statuses[i];
+      if(hidden.has(x))hidden.delete(x);
+      else if(snapshot.statuses.some(y=>y!==x && !hidden.has(y)))hidden.add(x);   // حالة واحدة على الأقل لازم تفضل
+      derive();render();
+    },
+    result(k){preset=k;switchMainTab('sizes');preset='';},
     pick(i){brand=snapshot.brands[i];switchMainTab('products');brand='';},
     model(i){
       const p=snapshot.products[i];
