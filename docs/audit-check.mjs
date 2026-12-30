@@ -71,7 +71,7 @@ const EMPLOYEES = [
   { username: 'Abo_Selim', display_name: 'Abo Selim' },
 ];
 
-async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.14.0', bulkDelayMs = 0, brokenCursor = false, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false, bulkVariants = null } = {}) {
+async function makePage({ siblings = false, session = true, secret = SECRET, workerVersion = '6.14.0', bulkDelayMs = 0, brokenCursor = false, prioTruncated = false, orders = [], prioExtra = [], shelf = null, shelfFail = false, shelfTrunc = false, prioDelayMs = 0, prioCachedAgo = 0, color = null, colorTrunc = false, adjustStale = [], skus = null, office = null, officeMode = 'ok', officePartial = false, bulkVariants = null, healthStatus = false } = {}) {
   const ctx = await browser.newContext({ locale: 'ar-EG' });
   const page = await ctx.newPage();
   const calls = [];          // { action, method, auth, body, aborted }
@@ -115,7 +115,7 @@ async function makePage({ siblings = false, session = true, secret = SECRET, wor
       case 'get_employees':         return reply({ ok: true, employees: EMPLOYEES });
       case 'get_audit_priorities': {
         if (prioDelayMs) await new Promise(r => setTimeout(r, prioDelayMs));
-        return reply({ ok: true, variants: [...PRIORITIES, ...prioExtra].map(v=>({vendor:'Demo',onHand:v.available,onHandUpdatedAt:null,movedSinceAudit:null,...v})), count:PRIORITIES.length+prioExtra.length, truncated: prioTruncated, cap: 10000, cached: prioCachedAgo > 0, cachedAt: new Date(Date.now() - prioCachedAgo * 60000).toISOString() });
+        return reply({ ok: true, variants: [...PRIORITIES, ...prioExtra].map(v=>({vendor:'Demo',...(healthStatus?{productStatus:v.variantId.endsWith('1003')?'DRAFT':'ACTIVE'}:{}),onHand:v.available,onHandUpdatedAt:null,movedSinceAudit:null,...v})), count:PRIORITIES.length+prioExtra.length, truncated: prioTruncated, cap: 10000, cached: prioCachedAgo > 0, cachedAt: new Date(Date.now() - prioCachedAgo * 60000).toISOString() });
       }
       case 'get_audit_shelf':       return shelfFail ? reply({ ok: false, error: 'boom' }, 500)
                                       : reply({ ok: true, shelf: shelf || {}, truncated: shelfTrunc, cap: 2000, pages: 1, scannedOrders: 3 });
@@ -200,7 +200,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // صحة المخزون — نفس الجلسة ونفس Worker الجرد الوهمي.
 for(const opts of [{},{prioTruncated:true},{brokenCursor:true},{workerVersion:'6.13.0'}]){
-  const {page,ctx,calls,errors}=await makePage(opts);
+  const {page,ctx,calls,errors}=await makePage({healthStatus:true,...opts});
   await page.goto(BASE+'/'+PAGE);
   await page.click('#ihrings');
   if(Object.keys(opts).length){
@@ -216,7 +216,15 @@ for(const opts of [{},{prioTruncated:true},{brokenCursor:true},{workerVersion:'6
     is(ring.includes('conic-gradient'),'المتصفح قرأ CSS الحلقات',ring);
     is(await page.inputValue('#healthPanel select')==='30','الدورة الافتراضية 30 يوم');
     is(!(await page.innerText('#healthPanel')).includes('السجل لحد') && !await page.locator('#bulkLoadOverlay.open').count(),'سطر التاريخين اتشال ونافذة التحميل اتقفلت');
-    is(values[0].includes('2 من 3') && values[6].includes('0 من 1') && values[7].includes('1 من 1'),'التغطية وآخر جرد بس (العدّة الأقدم المطابقة ما بتتحسبش)',values.join(' / '));
+    is(values[0].includes('2 من 3') && values.slice(3,5).every(t=>t.includes('من 3') && t.includes('%') && t.includes('متاح')),'التغطية ومحتاج جرد بنفس الشكل وبتقسيمة القطع',values.join(' / '));
+    is(values.length>=9 && values[5].includes('0 من 2') && values[6].includes('+2') && values[7].includes('−1') && values[8].includes('3'),'نتيجة آخر جرد بس: مطابقة وزيادة وعجز',values.join(' / '));
+    is(!(await page.innerText('#healthPanel')).includes('فرق في آخر') && !(await page.innerText('#healthPanel')).includes('على اليد'),'مفيش «فرق» ولا «على اليد»');
+    await page.locator('.ih-status label',{hasText:'Draft'}).locator('input').click();
+    is((await page.locator('.ih-stat').first().innerText()).includes('2 من 2'),'فلتر الحالة بيغيّر الأرقام');
+    await page.locator('.ih-status label',{hasText:'Draft'}).locator('input').click();
+    await page.locator('.ih-result button[title^="عجز"]').click();
+    is(await page.locator('#ihTable tbody tr').count()===1,'جزء العجز بيفتح مقاساته');
+    await page.click('#ihrings');
     await page.selectOption('#healthPanel select','15');
     await page.click('#ihwarehouseMap');
     await page.click('.ih-map button[onclick*="model"]');
