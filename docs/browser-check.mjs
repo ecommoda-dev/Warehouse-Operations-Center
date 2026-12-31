@@ -109,7 +109,7 @@ const TODAY_LOG = ['21','22','23'].map(id => ({ orderNumber:'600'+id, orderId:id
 //    بند §AWB-MACHINE بيتفحص بيه — والقياس الوحيد الممكن، لأن الفشل في
 //    الحقيقة **صامت**: الرد بيقول `ok` والبوليصة بتطلع، بس بتاعة الشحنة الغلط.
 let MOCK_NO_MACHINE = false;
-const RANGE_Q = [];   // §REPRINT-RANGE — فترات `get_print_log_export` المطلوبة
+const RANGE_Q = [];   // §REPRINT-DAY — تواريخ `get_print_log_export` المطلوبة
 // §WHEREABOUTS-GUARD (v1.65.0) — `POST /precheck-whereabouts` الوهمي.
 //   WH_BLOCK : خريطة `"<id>|<machine>"` → قيمة الميتافيلد (غيابه = فاضي)
 //   WH_OTHER : خريطة `"<id>|<machine>"` → قيمة الميتافيلد التاني (للعرض)
@@ -1073,19 +1073,30 @@ delete STATUS_OVERRIDE['5']; await closeResult();
 
 // ── تاب «إعادة طباعة» ──
 await freshQueue(); b0 = calls.length;
-await page.click('#tabReprint'); await page.waitForTimeout(900);
+// §REPRINT-DAY (v1.126.0)
+const q0 = RANGE_Q.length;
+await page.click('#tabReprint'); await page.waitForSelector('#dayOverlay.open'); await page.waitForTimeout(600);
+const todayRow = await page.evaluate(() => ({ focused: document.activeElement?.dataset.day, today: cairoToday(), rows: document.querySelectorAll('#dayPickList [data-day]').length, first: document.querySelector('#dayPickList .rp-pick-n').textContent }));
+check('🔴 فتح التاب بيفتح نافذة الأيام و«اليوم» متحدد', todayRow.focused === todayRow.today && todayRow.rows === 6, JSON.stringify(todayRow));
+check('عدد المطبوع جنب اليوم (من غير `not_found`)', todayRow.first === '3 أوردر', todayRow.first);
+check('الجلب بعد الاختيار — النافذة بتطلب العدد بس', RANGE_Q.length === q0 + 1);
+await page.keyboard.press('Enter'); await page.waitForTimeout(900);
 const rpBody = await page.textContent('#reprintTableBody');
 check('🔴 مطبوعات النهارده بس، من غير `not_found`', rpBody.includes('#60021') && rpBody.includes('#60022') && rpBody.includes('#60023') && !rpBody.includes('#60099') && !rpBody.includes('#53404'), rpBody.slice(0,200));
-// §REPRINT-RANGE (v1.125.0)
-const askRange = async r => { await page.click(`#rpRange [data-range="${r}"]`); await page.waitForTimeout(900); return RANGE_Q.at(-1); };
 const dayDiff = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
 const qToday = RANGE_Q.at(-1);
-check('اختيار الفترة ظاهر والافتراضي النهارده', await page.isVisible('#rpRange') && qToday.dateFrom === qToday.dateTo, JSON.stringify(qToday));
-const qY = await askRange('yesterday');
-check('«إمبارح» = يوم واحد قبل النهارده', qY.dateFrom === qY.dateTo && dayDiff(qY.dateTo, qToday.dateTo) === 1, JSON.stringify(qY));
-const qW = await askRange('week');
-check('«آخر أسبوع» = من ٧ أيام لحد النهارده', dayDiff(qW.dateFrom, qW.dateTo) === 7 && qW.dateTo === qToday.dateTo, JSON.stringify(qW));
-await askRange('today');
+check('«اليوم» = يوم واحد و«التالي» مقفول', qToday.dateFrom === qToday.dateTo && await page.isDisabled('#rpNextDay'), JSON.stringify(qToday));
+await page.click('#rpPrevDay'); await page.waitForTimeout(900);
+const qY = RANGE_Q.at(-1);
+check('«اليوم السابق» = يوم قبله', qY.dateFrom === qY.dateTo && dayDiff(qY.dateTo, qToday.dateTo) === 1 && (await page.textContent('#rpCurDay')).includes('أمس'), JSON.stringify(qY));
+await page.click('#rpNextDay'); await page.waitForTimeout(900);
+check('«اليوم التالي» بيرجّع النهارده', RANGE_Q.at(-1).dateTo === qToday.dateTo);
+await page.click('#rpCurDay'); await page.click('#dayPickOlder'); await page.waitForTimeout(400);
+await page.click('#dayPickList [data-day] >> nth=0'); await page.waitForTimeout(900);
+check('يوم من صفحة أقدم', dayDiff(RANGE_Q.at(-1).dateTo, qToday.dateTo) === 6, JSON.stringify(RANGE_Q.at(-1)));
+await page.click('#rpCurDay'); await page.fill('#dayPickDate', '2026-05-10'); await page.click('.rp-pick-date button'); await page.waitForTimeout(900);
+check('تاريخ محدد', RANGE_Q.at(-1).dateFrom === '2026-05-10' && RANGE_Q.at(-1).dateTo === '2026-05-10', JSON.stringify(RANGE_Q.at(-1)));
+await page.click('#rpCurDay'); await page.click('#dayPickList [data-day] >> nth=0'); await page.waitForTimeout(900);
 // §REPRINT-COLS (v1.115.0) — من v1.120.0 جدول لوحده (`reprintTable` · `#reprintTableBody`)، و١٤ عمود زي قبل كده
 const heads = (b = '#reprintTableBody') => page.$eval(b, x => [...x.closest('table').querySelectorAll('thead th')].map(t => t.textContent.replace(/[▲▼]/g,'').trim()));
 const rpCells = num => page.$eval(`#reprintTableBody tr:has-text("${num}")`, tr => [...tr.children].slice(2,5).map(td => td.textContent.replace(/\s+/g,' ').trim()));
