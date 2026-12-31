@@ -1083,6 +1083,7 @@ check('الجلب بعد الاختيار — النافذة بتطلب العد
 await page.keyboard.press('Enter'); await page.waitForTimeout(900);
 const rpBody = await page.textContent('#reprintTableBody');
 check('🔴 مطبوعات النهارده بس، من غير `not_found`', rpBody.includes('#60021') && rpBody.includes('#60022') && rpBody.includes('#60023') && !rpBody.includes('#60099') && !rpBody.includes('#53404'), rpBody.slice(0,200));
+check('🔴 سطر اليوم أول حاجة تحت التابات', await page.evaluate(() => document.getElementById('panelPrint').firstElementChild.id === 'rpDayBar' && document.getElementById('rpDayBar').offsetHeight > 0));
 const dayDiff = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
 const qToday = RANGE_Q.at(-1);
 check('«اليوم» = يوم واحد و«التالي» مقفول', qToday.dateFrom === qToday.dateTo && await page.isDisabled('#rpNextDay'), JSON.stringify(qToday));
