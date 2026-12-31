@@ -390,6 +390,11 @@
 .rp-day-btn:disabled { opacity: .45; cursor: not-allowed; }
 .rp-day-cur { font: inherit; font-size: 17px; font-weight: 800; padding: 9px 24px; border-radius: var(--radius-sm); cursor: pointer;
   background: var(--accent-light); color: var(--accent-dark); border: 2px solid var(--accent); }
+/* السطر فوق الصفحة: إطار خاص بيه، وزرارين بإطار أزرق */
+.rp-day { background: var(--surface); border: 2px solid var(--accent-border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+.rp-day .rp-day-btn { font-size: 15px; font-weight: 800; padding: 12px 22px; border: 2px solid var(--accent); color: var(--accent-dark); }
+.rp-day .rp-day-btn:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+.rp-day .rp-day-btn:disabled { border-color: var(--border-strong); color: var(--text-muted); }
 .eco-modal.rp-pick { max-width: 520px; }
 .rp-pick-row { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; text-align: right; padding: 12px 16px; margin-bottom: 8px;
   border-radius: var(--radius-sm); cursor: pointer; background: var(--surface); color: var(--text-primary); border: 1.5px solid var(--border-strong); }
@@ -769,6 +774,13 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
      ══════════════════════════════════════════════════════════════ -->
 <div class="tab-panel active" id="panelPrint">
 
+  <!-- §REPRINT-DAY — اليوم المعروض في تاب «إعادة طباعة» (v1.126.0) · أول حاجة تحت التابات، برّه `#printDashboard` فبيفضل ظاهر وقت التحميل (v1.128.0) -->
+  <div class="rp-day" id="rpDayBar" style="display:none;">
+    <button type="button" class="rp-day-btn" id="rpPrevDay" onclick="shiftReprintDay(-1)">➡️ اليوم السابق</button>
+    <button type="button" class="rp-day-cur" id="rpCurDay" onclick="openDayPicker()"></button>
+    <button type="button" class="rp-day-btn" id="rpNextDay" onclick="shiftReprintDay(1)">اليوم التالي ⬅️</button>
+  </div>
+
   <div id="printLoadingState" class="eco-loadbox" role="status" aria-live="polite" style="display:none;">
     <span class="eco-load-spin" aria-hidden="true"></span>
     <div class="eco-load-title">⏳ جاري الاستعلام عن الأوردرات برجاء الانتظار ...</div>
@@ -861,12 +873,6 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             الاتنين client-side (القايمة محمّلة كاملة)، والإعدادات في §TOOL-JS::tables.
             القسم القديم (فلاتر فوق الجدول + ترتيب يدوي) اتشال — الفلاتر في رأس العمود. -->
     <div id="queueTableMount"></div>
-    <!-- §REPRINT-DAY — اليوم المعروض في تاب «إعادة طباعة» (v1.126.0) -->
-    <div class="rp-day" id="rpDayBar" style="display:none;">
-      <button type="button" class="rp-day-btn" id="rpPrevDay" onclick="shiftReprintDay(-1)">➡️ اليوم السابق</button>
-      <button type="button" class="rp-day-cur" id="rpCurDay" onclick="openDayPicker()"></button>
-      <button type="button" class="rp-day-btn" id="rpNextDay" onclick="shiftReprintDay(1)">اليوم التالي ⬅️</button>
-    </div>
     <div id="reprintTableMount" style="display:none;"></div>
   </div>
 </div>
@@ -1040,7 +1046,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
           <h4>🔁 تاب «إعادة طباعة» (v1.114.0)</h4>
           <ul>
-            <li>مطبوعات من السجل بنفس جدول تاب الطباعة وفلاتره، لـ<b>يوم واحد</b> بتختاره من النافذة اللي بتظهر أول ما تفتح التاب (بتوقيت القاهرة)، وتغيّره من «اليوم السابق / التالي» فوق الجدول.</li>
+            <li>مطبوعات من السجل بنفس جدول تاب الطباعة وفلاتره، لـ<b>يوم واحد</b> بتختاره من النافذة اللي بتظهر أول ما تفتح التاب (بتوقيت القاهرة)، وتغيّره من «اليوم السابق / التالي» أول الصفحة تحت التابات.</li>
             <li>أعمدة زيادة في التاب ده بس: <b>تاريخ / وقت الطباعة · الموظف · نتيجة الطباعة</b> (لآخر طباعة في اليوم المختار).</li>
             <li>⛔ ممنوع: المتغلّف بعد آخر طباعة، وأي حالة غير <code>Ready</code>، واللي على جهاز تاني — بيظهر مقفول والسبب جنبه.</li>
             <li>الإعادة من التاب ورقة جديدة، <b>فبتتسجّل</b> طباعة (وقت طباعة جديد) بعد «طبعت تمام».</li>
@@ -1178,8 +1184,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.127.0</span>
+          <span class="cl-ver">v1.128.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">31-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>سطر اليوم في <b>إعادة طباعة</b> بقى أول حاجة تحت التابات، وله إطار وأزرار أوضح.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.127.0</span>
           <span class="cl-date">31-12-2026</span>
         </div>
         <div class="cl-list">
