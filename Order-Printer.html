@@ -384,6 +384,12 @@
    الفاضية، والأكشن بيتزحلق للطرف من `margin-inline-start:auto`. لو حد حط
    `flex:1` على منطقة تانية، الأكشن بيقع في نص الصندوق (نفس فخّ
    `.eco-row-mid` في الشاشة الرئيسية). */
+.rp-range { flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; }
+.rp-range-lbl { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+.rp-range-btn { font: inherit; font-size: 13.5px; font-weight: 700; padding: 8px 18px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong); }
+.rp-range-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
 .chan-chips {
   display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
   flex: 1; min-width: 0; justify-content: center;
@@ -841,6 +847,13 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             الاتنين client-side (القايمة محمّلة كاملة)، والإعدادات في §TOOL-JS::tables.
             القسم القديم (فلاتر فوق الجدول + ترتيب يدوي) اتشال — الفلاتر في رأس العمود. -->
     <div id="queueTableMount"></div>
+    <!-- §REPRINT-RANGE — فترة مطبوعات تاب «إعادة طباعة» (v1.125.0) -->
+    <div class="rp-range" id="rpRange" role="group" aria-label="فترة الطباعة" style="display:none;">
+      <span class="rp-range-lbl">فترة الطباعة</span>
+      <button type="button" class="rp-range-btn active" data-range="today" aria-pressed="true" onclick="setReprintRange('today')">النهارده</button>
+      <button type="button" class="rp-range-btn" data-range="yesterday" aria-pressed="false" onclick="setReprintRange('yesterday')">إمبارح</button>
+      <button type="button" class="rp-range-btn" data-range="week" aria-pressed="false" onclick="setReprintRange('week')">آخر أسبوع</button>
+    </div>
     <div id="reprintTableMount" style="display:none;"></div>
   </div>
 </div>
@@ -992,8 +1005,8 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
           <h4>🔁 تاب «إعادة طباعة» (v1.114.0)</h4>
           <ul>
-            <li>مطبوعات <b>النهارده بتوقيت القاهرة</b> من السجل، بنفس جدول تاب الطباعة وفلاتره.</li>
-            <li>أعمدة زيادة في التاب ده بس: <b>تاريخ / وقت الطباعة · الموظف · نتيجة الطباعة</b> (لآخر طباعة النهارده).</li>
+            <li>مطبوعات من السجل بنفس جدول تاب الطباعة وفلاتره، والفترة من الأزرار فوق الجدول: <b>النهارده · إمبارح · آخر أسبوع</b> (بتوقيت القاهرة).</li>
+            <li>أعمدة زيادة في التاب ده بس: <b>تاريخ / وقت الطباعة · الموظف · نتيجة الطباعة</b> (لآخر طباعة في الفترة المختارة).</li>
             <li>⛔ ممنوع: المتغلّف بعد آخر طباعة، وأي حالة غير <code>Ready</code>، واللي على جهاز تاني — بيظهر مقفول والسبب جنبه.</li>
             <li>الإعادة من التاب ورقة جديدة، <b>فبتتسجّل</b> طباعة (وقت طباعة جديد) بعد «طبعت تمام».</li>
           </ul>
@@ -1130,8 +1143,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.120.0</span>
+          <span class="cl-ver">v1.125.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">31-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag new">جديد</span><span>تاب <b>إعادة طباعة</b> بقى فيه اختيار الفترة: <b>النهارده · إمبارح · آخر أسبوع</b>. قاعدة الإعادة زي ما هي: أوردرات <code>Ready</code> غير المتغلّفة بس.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.120.0</span>
           <span class="cl-date">29-12-2026</span>
         </div>
         <div class="cl-list">
@@ -2233,19 +2256,40 @@ async function reloadViews() {
 }
 
 // ══════════════════════════════════════════════════════════════
-// §REPRINT-TAB — «إعادة طباعة»: مطبوعات النهارده بنفس جدول الطابور (v1.114.0)
+// §REPRINT-TAB — «إعادة طباعة»: مطبوعات الفترة المختارة بنفس جدول الطابور (v1.114.0 · §REPRINT-RANGE v1.125.0)
 // ══════════════════════════════════════════════════════════════
 // نفس الـ DOM والفلاتر وشريط الطباعة — اللي بيتبدّل **مصدر الصفوف** بس
 // (`viewMode`). القايمة من سجل D1 (يوم القاهرة)، والبيانات والحالة من شوبيفاي.
 let reprintOrders = [];
 let reprintMeta   = null;
+// §REPRINT-RANGE — الأيام بتوقيت القاهرة، محسوبة من «النهارده». «آخر أسبوع» = النهارده + ٧ أيام قبله.
+const REPRINT_RANGES = { today: [0, 0], yesterday: [-1, -1], week: [-7, 0] };
+const PRINT_SUMMARY_CHUNK = 2000;            // = PRINT_SUMMARY_MAX في الـ Worker
+let reprintRange = "today";
+let reprintSeq   = 0;                        // رد فترة قديمة مايغطّيش على الأحدث
+
+function setReprintRange(range) {
+  if (range === reprintRange) return;
+  reprintRange = range;
+  document.querySelectorAll("#rpRange [data-range]").forEach(b => {
+    b.classList.toggle("active", b.dataset.range === range);
+    b.setAttribute("aria-pressed", String(b.dataset.range === range));
+  });
+  // الصفوف القديمة بتتشال فورًا — مايتطبعش منها تحت اسم الفترة الجديدة.
+  reprintOrders = []; reprintMeta = null;
+  loadedAt.reprint = null;
+  reprintTable.clearSelection();
+  loadReprint();
+}
 
 async function loadReprint() {
+  const seq = ++reprintSeq;
   showPrint("printLoadingState", "reprint");
   prtSetRefreshing("reprint", true);
   try {
     const today = cairoToday();
-    const log = await apiGet("get_print_log_export", { dateFrom: today, dateTo: today });
+    const [from, to] = REPRINT_RANGES[reprintRange];
+    const log = await apiGet("get_print_log_export", { dateFrom: ecoAddDays(today, from), dateTo: ecoAddDays(today, to) });
     const latest = new Map();
     for (const e of (log.entries || [])) {
       if (e.result === "not_found" || !e.orderId || !e.otype) continue;
@@ -2253,10 +2297,15 @@ async function loadReprint() {
       if (!latest.has(key) || e.timestamp > latest.get(key).timestamp) latest.set(key, e);
     }
     const data = await lookupMany([...latest.values()].map(e => ({ orderId: e.orderId, type: e.otype })), true);
+    if (seq !== reprintSeq) return;
     reprintOrders = data.rows.map(r => ({ ...r, reprint: true, forceType: r.type,
       printLog: latest.get(`${numId(r.orderId)}|${r.type}`) || null }));
     const names = reprintOrders.map(o => o.name);
-    applyPrintSummary(await fetchPrintSummary(names), names);
+    for (let i = 0; i < names.length; i += PRINT_SUMMARY_CHUNK) {
+      const part = names.slice(i, i + PRINT_SUMMARY_CHUNK);
+      applyPrintSummary(await fetchPrintSummary(part), part);
+    }
+    if (seq !== reprintSeq) return;
     reprintMeta = { itemsError: data.itemsError, itemsTruncated: data.itemsTruncated };
     if (viewMode === "reprint") {
       reprintTable.clearSelection();
@@ -2267,10 +2316,11 @@ async function loadReprint() {
     showPrint("printDashboard", "reprint");
     measureSticky();
   } catch (err) {
+    if (seq !== reprintSeq) return;
     viewError.reprint = lookupErrorText(err);
     showPrint("printErrorState", "reprint");
   } finally {
-    prtSetRefreshing("reprint", false);
+    if (seq === reprintSeq) prtSetRefreshing("reprint", false);
   }
 }
 
@@ -2284,6 +2334,7 @@ function setViewMode(mode) {
   viewMode = mode;
   document.getElementById("queueTableMount").style.display   = mode === "queue"   ? "" : "none";
   document.getElementById("reprintTableMount").style.display = mode === "reprint" ? "" : "none";
+  document.getElementById("rpRange").style.display = mode === "reprint" ? "flex" : "none";
   EcoTable.closeAll();
   activeChannel = null;
   // 🔴 التحديد بيتمسح في الجدولين، والفلاتر بتتمسح في الجدول اللي ظاهر — نفس
@@ -3144,7 +3195,7 @@ function prtTableCfg(mount, id, withReprint) {
     rowClass: o => o.printable ? "" : "row-locked",
     // «تحديد كل النتائج» — نفس مربع «تحديد الكل» اللي في رأس عمود التحديد (القابل للطباعة بس).
     actionsHtml: `<button type="button" class="act-btn bulk" id="${withReprint ? "rpSelectAllBtn" : "selectAllVisibleBtn"}" onclick="selectAllVisible()">☑ تحديد كل النتائج</button>`,
-    emptyText: withReprint ? "مفيش أوردرات اتطبعت النهارده" : "مفيش أوردرات في الطابور",
+    emptyText: withReprint ? "مفيش أوردرات اتطبعت في الفترة دي" : "مفيش أوردرات في الطابور",
     // `why` = سبب القفل في تلميح على مربع التحديد المتعطّل (نفس النص المكتوب في خلية القناة).
     select: { disabled: o => !o.printable, why: o => o.lockReason || "", onChange: () => updatePrintBar() },
     onRender: () => { updatePrintBar(); measureSticky(); },
