@@ -384,11 +384,25 @@
    الفاضية، والأكشن بيتزحلق للطرف من `margin-inline-start:auto`. لو حد حط
    `flex:1` على منطقة تانية، الأكشن بيقع في نص الصندوق (نفس فخّ
    `.eco-row-mid` في الشاشة الرئيسية). */
-.rp-range { flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; }
-.rp-range-lbl { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
-.rp-range-btn { font: inherit; font-size: 13.5px; font-weight: 700; padding: 8px 18px; border-radius: var(--radius-sm); cursor: pointer;
-  background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong); }
-.rp-range-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.rp-day { flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin: 0 0 12px; }
+.rp-day-btn { font: inherit; font-size: 14px; font-weight: 700; padding: 10px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong); white-space: nowrap; }
+.rp-day-btn:disabled { opacity: .45; cursor: not-allowed; }
+.rp-day-cur { font: inherit; font-size: 17px; font-weight: 800; padding: 9px 24px; border-radius: var(--radius-sm); cursor: pointer;
+  background: var(--accent-light); color: var(--accent-dark); border: 2px solid var(--accent); }
+.eco-modal.rp-pick { max-width: 520px; }
+.rp-pick-row { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; text-align: right; padding: 12px 16px; margin-bottom: 8px;
+  border-radius: var(--radius-sm); cursor: pointer; background: var(--surface); color: var(--text-primary); border: 1.5px solid var(--border-strong); }
+.rp-pick-row b { font-size: 17px; min-width: 74px; }
+.rp-pick-row span { font-size: 14px; }
+.rp-pick-row .rp-pick-n { margin-inline-start: auto; font-size: 13px; font-weight: 800; padding: 2px 12px; border-radius: 20px;
+  background: var(--accent-light); color: var(--accent-dark); white-space: nowrap; }
+.rp-pick-row:hover, .rp-pick-row:focus-visible { border-color: var(--accent); outline: none; }
+.rp-pick-row.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.rp-pick-row.active:focus-visible { box-shadow: 0 0 0 3px var(--accent-border); }
+.rp-pick-nav, .rp-pick-date { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.rp-pick-date { margin-top: 14px; font-size: 13.5px; font-weight: 700; }
+.rp-pick-date input { flex: 1; font: inherit; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
 
 .chan-chips {
   display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
@@ -847,12 +861,11 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
             الاتنين client-side (القايمة محمّلة كاملة)، والإعدادات في §TOOL-JS::tables.
             القسم القديم (فلاتر فوق الجدول + ترتيب يدوي) اتشال — الفلاتر في رأس العمود. -->
     <div id="queueTableMount"></div>
-    <!-- §REPRINT-RANGE — فترة مطبوعات تاب «إعادة طباعة» (v1.125.0) -->
-    <div class="rp-range" id="rpRange" role="group" aria-label="فترة الطباعة" style="display:none;">
-      <span class="rp-range-lbl">فترة الطباعة</span>
-      <button type="button" class="rp-range-btn active" data-range="today" aria-pressed="true" onclick="setReprintRange('today')">النهارده</button>
-      <button type="button" class="rp-range-btn" data-range="yesterday" aria-pressed="false" onclick="setReprintRange('yesterday')">إمبارح</button>
-      <button type="button" class="rp-range-btn" data-range="week" aria-pressed="false" onclick="setReprintRange('week')">آخر أسبوع</button>
+    <!-- §REPRINT-DAY — اليوم المعروض في تاب «إعادة طباعة» (v1.126.0) -->
+    <div class="rp-day" id="rpDayBar" style="display:none;">
+      <button type="button" class="rp-day-btn" id="rpPrevDay" onclick="shiftReprintDay(-1)">➡️ اليوم السابق</button>
+      <button type="button" class="rp-day-cur" id="rpCurDay" onclick="openDayPicker()"></button>
+      <button type="button" class="rp-day-btn" id="rpNextDay" onclick="shiftReprintDay(1)">اليوم التالي ⬅️</button>
     </div>
     <div id="reprintTableMount" style="display:none;"></div>
   </div>
@@ -945,6 +958,28 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
   </div>
 </div>
 
+<!-- ─── §REPRINT-DAY — اختيار يوم إعادة الطباعة ─── -->
+<div class="eco-overlay" id="dayOverlay" onclick="if(event.target===this)closeDayPicker()">
+  <div class="eco-modal rp-pick" role="dialog" aria-modal="true" aria-labelledby="dayPickTitle">
+    <div class="eco-modal-hdr">
+      <span id="dayPickTitle">🔁 إعادة طباعة — أنهي يوم؟</span>
+      <button class="modal-close-x" onclick="closeDayPicker()" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="eco-modal-body">
+      <div id="dayPickList"></div>
+      <div class="rp-pick-nav">
+        <button type="button" class="rp-day-btn" id="dayPickOlder" onclick="pageDayPicker(1)">➡️ أيام أقدم</button>
+        <button type="button" class="rp-day-btn" id="dayPickNewer" onclick="pageDayPicker(-1)">أيام أحدث ⬅️</button>
+      </div>
+      <div class="rp-pick-date">
+        <label for="dayPickDate">📅 تاريخ محدد</label>
+        <input type="date" id="dayPickDate">
+        <button type="button" class="rp-day-btn" onclick="pickTypedDay()">عرض</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ─── About ─── -->
 <div class="eco-overlay" id="aboutOverlay" onclick="if(event.target===this)closeAbout()">
   <div class="eco-modal">
@@ -1005,8 +1040,8 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
           <h4>🔁 تاب «إعادة طباعة» (v1.114.0)</h4>
           <ul>
-            <li>مطبوعات من السجل بنفس جدول تاب الطباعة وفلاتره، والفترة من الأزرار فوق الجدول: <b>النهارده · إمبارح · آخر أسبوع</b> (بتوقيت القاهرة).</li>
-            <li>أعمدة زيادة في التاب ده بس: <b>تاريخ / وقت الطباعة · الموظف · نتيجة الطباعة</b> (لآخر طباعة في الفترة المختارة).</li>
+            <li>مطبوعات من السجل بنفس جدول تاب الطباعة وفلاتره، لـ<b>يوم واحد</b> بتختاره من النافذة اللي بتظهر أول ما تفتح التاب (بتوقيت القاهرة)، وتغيّره من «اليوم السابق / التالي» فوق الجدول.</li>
+            <li>أعمدة زيادة في التاب ده بس: <b>تاريخ / وقت الطباعة · الموظف · نتيجة الطباعة</b> (لآخر طباعة في اليوم المختار).</li>
             <li>⛔ ممنوع: المتغلّف بعد آخر طباعة، وأي حالة غير <code>Ready</code>، واللي على جهاز تاني — بيظهر مقفول والسبب جنبه.</li>
             <li>الإعادة من التاب ورقة جديدة، <b>فبتتسجّل</b> طباعة (وقت طباعة جديد) بعد «طبعت تمام».</li>
           </ul>
@@ -1143,8 +1178,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.125.0</span>
+          <span class="cl-ver">v1.126.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">31-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>أول ما تفتح <b>إعادة طباعة</b> بتختار اليوم من نافذة فيها عدد المطبوع لكل يوم (أو تاريخ محدد). وفوق الجدول «اليوم السابق / التالي». «آخر أسبوع» اتشال.</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.125.0</span>
           <span class="cl-date">31-12-2026</span>
         </div>
         <div class="cl-list">
@@ -2256,30 +2301,92 @@ async function reloadViews() {
 }
 
 // ══════════════════════════════════════════════════════════════
-// §REPRINT-TAB — «إعادة طباعة»: مطبوعات الفترة المختارة بنفس جدول الطابور (v1.114.0 · §REPRINT-RANGE v1.125.0)
+// §REPRINT-TAB — «إعادة طباعة»: مطبوعات اليوم المختار بنفس جدول الطابور (v1.114.0 · §REPRINT-DAY v1.126.0)
 // ══════════════════════════════════════════════════════════════
 // نفس الـ DOM والفلاتر وشريط الطباعة — اللي بيتبدّل **مصدر الصفوف** بس
 // (`viewMode`). القايمة من سجل D1 (يوم القاهرة)، والبيانات والحالة من شوبيفاي.
 let reprintOrders = [];
 let reprintMeta   = null;
-// §REPRINT-RANGE — الأيام بتوقيت القاهرة، محسوبة من «النهارده». «آخر أسبوع» = النهارده + ٧ أيام قبله.
-const REPRINT_RANGES = { today: [0, 0], yesterday: [-1, -1], week: [-7, 0] };
+// §REPRINT-DAY — يوم واحد بتوقيت القاهرة. `null` = «اليوم» (بيتحرّك مع نص الليل).
 const PRINT_SUMMARY_CHUNK = 2000;            // = PRINT_SUMMARY_MAX في الـ Worker
-let reprintRange = "today";
-let reprintSeq   = 0;                        // رد فترة قديمة مايغطّيش على الأحدث
+const DAY_PICK_SIZE = 6;                     // أيام الصفحة الواحدة في نافذة الاختيار
+let reprintDay  = null;
+let reprintSeq  = 0;                         // رد يوم قديم مايغطّيش على الأحدث
+let dayPickPage = 0, dayPickSeq = 0;
 
-function setReprintRange(range) {
-  if (range === reprintRange) return;
-  reprintRange = range;
-  document.querySelectorAll("#rpRange [data-range]").forEach(b => {
-    b.classList.toggle("active", b.dataset.range === range);
-    b.setAttribute("aria-pressed", String(b.dataset.range === range));
-  });
-  // الصفوف القديمة بتتشال فورًا — مايتطبعش منها تحت اسم الفترة الجديدة.
+const reprintDayStr = () => reprintDay || cairoToday();
+const dayUtc  = d => new Date(`${d}T00:00:00Z`);
+const dayFmt  = opts => new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeZone: "UTC", ...opts });
+const dayName = d => {
+  const t = cairoToday();
+  return d === t ? "اليوم" : d === ecoAddDays(t, -1) ? "أمس" : dayFmt({ weekday: "long" }).format(dayUtc(d));
+};
+const dayDate = d => dayFmt({ day: "numeric", month: "long", year: "numeric" }).format(dayUtc(d));
+// «اليوم — الخميس 31 ديسمبر 2026» · والأيام الأقدم اسمها هو اسم اليوم فمش بيتكرر.
+const dayFull = d => {
+  const week = dayFmt({ weekday: "long" }).format(dayUtc(d));
+  return dayName(d) === week ? `${week} ${dayDate(d)}` : `${dayName(d)} — ${week} ${dayDate(d)}`;
+};
+
+function renderDayBar() {
+  document.getElementById("rpCurDay").textContent = `📅 ${dayFull(reprintDayStr())} ▾`;
+  document.getElementById("rpNextDay").disabled = reprintDayStr() >= cairoToday();
+}
+
+// الاختيار (حتى لو نفس اليوم) بيجيب القايمة من جديد.
+function pickReprintDay(day) {
+  document.getElementById("dayOverlay").classList.remove("open");
+  reprintDay = day && day < cairoToday() ? day : null;
+  // الصفوف القديمة بتتشال فورًا — مايتطبعش منها تحت اسم اليوم الجديد.
   reprintOrders = []; reprintMeta = null;
   loadedAt.reprint = null;
   reprintTable.clearSelection();
+  renderDayBar();
   loadReprint();
+}
+function shiftReprintDay(step) { pickReprintDay(ecoAddDays(reprintDayStr(), step)); }
+
+function openDayPicker() {
+  dayPickPage = 0;
+  document.getElementById("dayPickDate").max = cairoToday();
+  document.getElementById("dayPickDate").value = "";
+  document.getElementById("dayOverlay").classList.add("open");
+  renderDayPicker();
+}
+// الإغلاق من غير اختيار = اليوم المعروض حاليًا.
+function closeDayPicker() { pickReprintDay(reprintDay); }
+function pageDayPicker(step) { dayPickPage = Math.max(0, dayPickPage + step); renderDayPicker(); }
+function pickTypedDay() {
+  const d = document.getElementById("dayPickDate").value;
+  if (!d || d > cairoToday() || d < "2026-01-01") return showToast("اختار تاريخ صحيح لحد النهارده", "warning");
+  pickReprintDay(d);
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.getElementById("dayOverlay").classList.contains("open")) closeDayPicker();
+});
+
+async function renderDayPicker() {
+  const seq = ++dayPickSeq, today = cairoToday();
+  const days = Array.from({ length: DAY_PICK_SIZE }, (_, i) => ecoAddDays(today, -(dayPickPage * DAY_PICK_SIZE + i)));
+  const list = document.getElementById("dayPickList");
+  list.innerHTML = days.map(d => `<button type="button" class="rp-pick-row${d === today ? " active" : ""}" data-day="${d}" onclick="pickReprintDay('${d}')">
+    <b>${dayName(d)}</b><span>${d === today || d === ecoAddDays(today, -1) ? dayFmt({ weekday: "long" }).format(dayUtc(d)) + " " : ""}${dayDate(d)}</span><span class="rp-pick-n">…</span></button>`).join("");
+  document.getElementById("dayPickNewer").disabled = dayPickPage === 0;
+  list.querySelector("button").focus();      // Enter = اليوم (أو أحدث يوم في الصفحة)
+  // عدد المطبوع في كل يوم — معلومة مساعدة، وفشلها مايمنعش الاختيار.
+  let counts = null;
+  try {
+    const log = await apiGet("get_print_log_export", { dateFrom: days[days.length - 1], dateTo: days[0] });
+    counts = new Map(days.map(d => [d, new Set()]));
+    for (const e of (log.entries || [])) {
+      if (e.result === "not_found" || !e.orderId || !e.otype) continue;
+      counts.get(cairoDayStr(e.timestamp))?.add(`${numId(e.orderId)}|${e.otype}`);
+    }
+  } catch {}
+  if (seq !== dayPickSeq) return;
+  list.querySelectorAll("[data-day]").forEach(b => {
+    b.querySelector(".rp-pick-n").textContent = counts ? `${counts.get(b.dataset.day).size} أوردر` : "—";
+  });
 }
 
 async function loadReprint() {
@@ -2287,9 +2394,8 @@ async function loadReprint() {
   showPrint("printLoadingState", "reprint");
   prtSetRefreshing("reprint", true);
   try {
-    const today = cairoToday();
-    const [from, to] = REPRINT_RANGES[reprintRange];
-    const log = await apiGet("get_print_log_export", { dateFrom: ecoAddDays(today, from), dateTo: ecoAddDays(today, to) });
+    const day = reprintDayStr();
+    const log = await apiGet("get_print_log_export", { dateFrom: day, dateTo: day });
     const latest = new Map();
     for (const e of (log.entries || [])) {
       if (e.result === "not_found" || !e.orderId || !e.otype) continue;
@@ -2334,7 +2440,7 @@ function setViewMode(mode) {
   viewMode = mode;
   document.getElementById("queueTableMount").style.display   = mode === "queue"   ? "" : "none";
   document.getElementById("reprintTableMount").style.display = mode === "reprint" ? "" : "none";
-  document.getElementById("rpRange").style.display = mode === "reprint" ? "flex" : "none";
+  document.getElementById("rpDayBar").style.display = mode === "reprint" ? "flex" : "none";
   EcoTable.closeAll();
   activeChannel = null;
   // 🔴 التحديد بيتمسح في الجدولين، والفلاتر بتتمسح في الجدول اللي ظاهر — نفس
@@ -2346,8 +2452,6 @@ function setViewMode(mode) {
   showPrint(viewState[mode], mode);
   prtRenderFreshness();
   ecoFreshUnitLoading("prtFresh", refreshing[mode]);
-  const stale = !loadedAt.reprint || Date.now() - loadedAt.reprint.getTime() > ECO_CACHE_TTL_MS;
-  if (mode === "reprint" && stale && !refreshing.reprint) loadReprint();
 }
 
 // الحجز بيتغيّر من أجهزة تانية — بنحدّثه لما الصفحة ترجع قدام الموظف (قراءة D1 رخيصة).
@@ -2372,6 +2476,7 @@ let currentTab = "print";
 let logsLoaded = false;
 
 function switchMainTab(tab) {
+  const opened = tab === "reprint" && currentTab !== "reprint";
   currentTab = tab;
   TAB_IDS.forEach(id => document.getElementById(TAB_BTN[id]).classList.toggle("active", id === tab));
   for (const panel of new Set(Object.values(TAB_PANEL))) {
@@ -2381,6 +2486,7 @@ function switchMainTab(tab) {
   if (tab === "log" && !logsLoaded) refreshLog();
   updateTabChip();
   closeTabChipMenu();
+  if (opened) openDayPicker();   // §REPRINT-DAY — الجلب بعد اختيار اليوم
 }
 function handleRefresh() { if (viewMode === 'reprint') loadReprint(); else loadOrders(true); if (logsLoaded) refreshLog(); }
 
@@ -3195,7 +3301,7 @@ function prtTableCfg(mount, id, withReprint) {
     rowClass: o => o.printable ? "" : "row-locked",
     // «تحديد كل النتائج» — نفس مربع «تحديد الكل» اللي في رأس عمود التحديد (القابل للطباعة بس).
     actionsHtml: `<button type="button" class="act-btn bulk" id="${withReprint ? "rpSelectAllBtn" : "selectAllVisibleBtn"}" onclick="selectAllVisible()">☑ تحديد كل النتائج</button>`,
-    emptyText: withReprint ? "مفيش أوردرات اتطبعت في الفترة دي" : "مفيش أوردرات في الطابور",
+    emptyText: withReprint ? "مفيش أوردرات اتطبعت في اليوم ده" : "مفيش أوردرات في الطابور",
     // `why` = سبب القفل في تلميح على مربع التحديد المتعطّل (نفس النص المكتوب في خلية القناة).
     select: { disabled: o => !o.printable, why: o => o.lockReason || "", onChange: () => updatePrintBar() },
     onRender: () => { updatePrintBar(); measureSticky(); },
