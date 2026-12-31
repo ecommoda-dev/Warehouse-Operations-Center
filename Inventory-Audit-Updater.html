@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- skills: html-builder v10.7.0 · order-lifecycle v1.11.1 · worker-builder v3.8.0 · constants v3.1.0 — 28-12-2026 -->
+<!-- skills: html-builder v10.10.2 · order-lifecycle v1.11.1 · worker-builder v3.8.0 · constants v3.1.0 — 31-12-2026 -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>جرد المخزون — مركز عمليات المخزن</title>
@@ -26,12 +26,16 @@
 #healthPanel h3{margin:20px 0 10px}
 .ih-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .ih-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:12px;margin:12px 0}
-.ih-stat,.ih-job,.ih-legend span,#healthPanel select,.ih-grid>button,#healthPanel summary{padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font:inherit}
+.ih-stat,.ih-legend span,#healthPanel select,.ih-grid>button,#healthPanel summary{padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font:inherit}
 .ih-stat{display:flex;align-items:center;gap:16px;background:var(--surface-2)}
 .ih-stat strong{display:block;font-size:22px;color:var(--accent)}
 .ih-stat i{width:64px;aspect-ratio:1;border-radius:50%;mask:radial-gradient(circle,transparent 49%,var(--text-primary) 51%)}
 .ih-split{display:block;font-size:12px;font-weight:600;color:var(--text-secondary)}
-.ih-status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.ih-status{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ih-status button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:2px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-secondary);font:inherit;font-weight:800;cursor:pointer}
+.ih-status button span{min-width:20px;padding:0 6px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);font-size:12px}
+.ih-status button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ih-status button[aria-pressed="true"] span{border-color:var(--surface);color:var(--accent-dark)}
 .ih-result{display:flex;gap:2px;height:34px}
 .ih-result button{border:0;border-radius:var(--radius-sm);cursor:pointer;min-width:6px}
 .ih-map{height:500px;position:relative}
@@ -964,7 +968,6 @@ img.cf-img{cursor:zoom-in;}
   <button class="main-tab-btn" id="mainTabLog" onclick="switchMainTab('log')">📜 سجل العمليات</button>
   <button class="main-tab-btn" id="ihrings" onclick="switchMainTab('rings')">أ · أرقام وحلقات</button>
   <button class="main-tab-btn" id="ihwarehouseMap" onclick="switchMainTab('warehouseMap')">ب · خريطة المخزن</button>
-  <button class="main-tab-btn" id="ihtasks" onclick="switchMainTab('tasks')">ج · مهام النهارده</button>
   <button class="main-tab-btn" id="ihproducts" onclick="switchMainTab('products')">صحة المنتجات</button>
   <button class="main-tab-btn" id="ihsizes" onclick="switchMainTab('sizes')">صحة المقاسات</button>
 </div>
@@ -1430,6 +1433,15 @@ img.cf-img{cursor:zoom-in;}
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge" id="clLatestVerBadge"></span>
+          <span class="cl-ver-date">31-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صحة المخزون: اتشال تاب «مهام النهارده» (ومعاه عينة الأسبوع) · «حالة الجرد للمخزون» قسم واحد باللون كامل · نتيجة آخر جرد: مظبوط وزيادة وعجز بالنسبة، ومربع «قطع اتجردت» اتشال · فلتر حالة المنتج بقى أزرار.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.124.0</span>
           <span class="cl-ver-date">30-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -1804,7 +1816,7 @@ img.cf-img{cursor:zoom-in;}
       <details class="about-sec" open>
         <summary>📋 وصف الأداة</summary>
         <div class="about-sec-body">
-          <p>صحة المخزون للقراءة بس. التغطية حسب أحدث جرد، ونتيجة آخر جرد (مظبوط · زيادة · عجز) من آخر جرد بس لكل مقاس خلال الدورة (ناجح أو بتحذير، من غير الأرشفة). عدد القطع متقسّم متاح · محجوز، وفلتر حالة المنتج بيأثر على التابات الخمسة. اللون بيتحسب لما كل مقاساته تتجرد. الحركة بتقارن وقت تغيير on_hand بآخر جرد. حدّث بعد العدّ عشان تشوف النتيجة.</p>
+          <p>صحة المخزون للقراءة بس. التغطية حسب أحدث جرد، ونتيجة آخر جرد (مظبوط · زيادة · عجز) من آخر جرد بس لكل مقاس خلال الدورة (ناجح أو بتحذير، من غير الأرشفة). عدد القطع متقسّم متاح · محجوز، وفلتر حالة المنتج بيأثر على التابات الأربعة. اللون بيتحسب لما كل مقاساته تتجرد. الحركة بتقارن وقت تغيير on_hand بآخر جرد. حدّث بعد العدّ عشان تشوف النتيجة.</p>
           <p>أداة مراجعة وضبط الجرد — بتعرض أولويات المقاسات تلقائيًا (P0–P6) بفلاتر
              متقدمة وجرد متسلسل، وبتستثني من الـ Worker المنتجات غير المتتبعة
              (<code>inventoryItem.tracked = false</code>) وكل المنتج أو المقاس الموقوف (<code>custom.suspended = true</code>).</p>
@@ -2094,11 +2106,11 @@ const MAIN_TAB_BTN = { audit:'mainTabAudit', color:'mainTabColor', bulk:'mainTab
 const MAIN_TAB_KEY = 'woc_audit_tab';
 // §HEALTH — الحالة من الأولويات، والعدّات أحداث. مفيش نشر لجزء من النتيجة.
 const health = (() => {
-  const views = {rings, warehouseMap, tasks, products:()=>list(true), sizes:()=>list(false)};
+  const views = {rings, warehouseMap, products:()=>list(true), sizes:()=>list(false)};
   // الترتيب = الأولوية. «اتحرك» إشارة بس (أي بيعة بتحرّك الرصيد) — مش بتعمل مهمة لوحدها.
   const states = ['مراجع','اتحرك بعد آخر جرد','خارج الدورة','لسه ماتجردش'];
   const colors = ['green','blue','amber','red'];
-  let snapshot, pending=false, failure='', active, days=30, table, brand='', preset='', limit=8;
+  let snapshot, pending=false, failure='', active, days=30, table, brand='', preset='';
   const hidden=new Set();   // حالات المنتج المخفية بالفلتر — فاضي = الكل
   const statusOf=v=>v.productStatus||'غير محدد';
   const root = document.getElementById('healthPanel');
@@ -2167,10 +2179,8 @@ const health = (() => {
   function derive(){
     const {rows,events,today}=snapshot;
     const since=cairoDayStartMs(ecoAddDays(today,1-days));
-    const week=ecoAddDays(today,-((new Date(today).getUTCDay()+1)%7));
     // 🔴 آخر جرد لكل مقاس بس (قرار أحمد 30-12-2026) — أي جرد قبله ما بيدخلش في أي رقم.
     const latest=new Map();
-    const start=cairoDayStartMs(week);
     for(const e of events)latest.set(e.key,e);   // events مترتبة من الأقدم للأحدث
     const variants=rows.filter(v=>!hidden.has(statusOf(v))).map((v,i)=>{
       const key=v.variantId, last=latest.get(key), p=parseSku(v.sku);
@@ -2181,7 +2191,7 @@ const health = (() => {
       const rank=!stamp?3 : stamp<since?2 : moved?1:0;
       return {...v,i,key,date,age,rank,moved,state:states[rank],fresh:stamp>=since,q:Math.max(0,v.onHand),
         brand:v.vendor||'غير محدد',model:p.ok?p.code:v.productTitle||v.sku,name:v.sku,
-        recent:last?.time>=since?last:undefined,weekly:last?.time>=start?last:undefined};
+        recent:last?.time>=since?last:undefined};
     });
     const products=[...group(variants,'productId').values()].map(vs=>{
       const oldest=vs.reduce((a,b)=>a.age>b.age?a:b), p=parseSku(oldest.sku);
@@ -2191,16 +2201,7 @@ const health = (() => {
         name:p.ok?p.code+' / '+p.color:oldest.productTitle||oldest.sku};
     }).sort((a,b)=>b.rank-a.rank||b.age-a.age||b.q-a.q);
     products.forEach((p,i)=>p.i=i);
-    // ترتيب عشوائي ثابت من بداية أسبوع القاهرة ومعرّف المقاس، قبل أي فلتر.
-    function score(v){
-      let h=2166136261;
-      for(const c of week+v.key)h=Math.imul(h^c.charCodeAt(0),16777619);
-      h=Math.imul(h^(h>>>16),0x7feb352d);
-      h=Math.imul(h^(h>>>15),0x846ca68b);
-      return (h^(h>>>16))>>>0;
-    }
-    const sample=variants.map(v=>({v,n:score(v)})).sort((a,b)=>a.n-b.n||a.v.key.localeCompare(b.v.key)).slice(0,100).map(x=>x.v);
-    Object.assign(snapshot,{statuses:[...new Set(rows.map(statusOf))].sort(),variants,products,sample,week,brands:[...group(products,'brand').keys()].sort()});
+    Object.assign(snapshot,{colorCounts:new Map([...group(rows,statusOf)].map(([k,a])=>[k,new Set(a.map(v=>v.productId)).size])),statuses:[...new Set(rows.map(statusOf))].sort(),variants,products,brands:[...group(products,'brand').keys()].sort()});
     if(!snapshot.brands.includes(brand))brand='';
   }
   const sum=a=>a.reduce((s,v)=>s+v.q,0);
@@ -2226,34 +2227,36 @@ const health = (() => {
     return e.counted===e.expected?'مظبوط':e.counted>e.expected?'زيادة':'عجز';
   }
   const kinds=[['مظبوط','green'],['زيادة','amber'],['عجز','red']];
-  function results(rows,key){
-    const done=rows.filter(v=>v[key]);
-    const by=group(done,x=>result(x,key));
+  function results(rows){
+    const by=group(rows.filter(v=>v.recent),x=>result(x,'recent'));
     const of=k=>by.get(k)||[];
     const base=kinds.reduce((n,[k])=>n+of(k).length,0);
-    const pieces=k=>of(k).reduce((n,v)=>n+Math.abs(v[key].counted-Math.max(0,v[key].expected)),0);
+    const pieces=k=>of(k).reduce((n,v)=>n+Math.abs(v.recent.counted-Math.max(0,v.recent.expected)),0);
     const pct=n=>base?100*n/base:0;
-    const margin=key==='weekly'&&base?' ± '+(98/Math.sqrt(base)).toFixed(1):'';
-    const card=(title,big,small,tone='accent')=>`<div class="ih-stat"><div>${title}<strong style="color:var(--${tone})">${big}</strong>${small}</div></div>`;
+    const card=([k,tone])=>`<div class="ih-stat"><div>${k}<strong style="color:var(--${tone})">${base?pct(of(k).length).toFixed(1)+'%':'—'}</strong>${of(k).length} من ${base} مقاس${k==='مظبوط'?'':split_((k==='زيادة'?'+':'−')+pieces(k)+' قطعة')}</div></div>`;
     const bar=base?'<div class="ih-result">'+kinds.filter(([k])=>of(k).length).map(([k,c])=>
-      `<button ${key==='weekly'?'disabled':`onclick="health.result('${k}')"`} style="flex:${of(k).length};background:var(--${c})" title="${k}: ${of(k).length} مقاس"></button>`).join('')+'</div>':'';
-    return '<div class="ih-grid">'+
-      card('نسبة المطابقة',base?pct(of('مظبوط').length).toFixed(1)+'%'+margin:'—',of('مظبوط').length+' من '+base+' مقاس')+
-      card('قطع زيادة','+'+pieces('زيادة'),'في '+of('زيادة').length+' مقاس','amber')+
-      card('قطع عجز','−'+pieces('عجز'),'في '+of('عجز').length+' مقاس','red')+
-      card('قطع اتجردت',done.reduce((n,v)=>n+v[key].counted,0),'المعدود فعليًا في '+done.length+' مقاس')+
+      `<button onclick="health.result('${k}')" style="flex:${of(k).length};background:var(--${c})" title="${k}: ${of(k).length} مقاس"></button>`).join('')+'</div>':'';
+    return '<div class="ih-grid">'+kinds.map(card).join('')+
       '</div>'+bar+'<div class="ih-row ih-legend">'+kinds.map(([k,c])=>
         `<span style="border-inline-start:6px solid var(--${c})">${k}: ${of(k).length} (${Math.round(pct(of(k).length))}%)</span>`).join('')+
-      '</div><p>مقاسات السيستم قال إنها صفر وطلعت فاضية مستبعدة من النسبة · '+of('صفر وفاضي').length+' مقاس.'+(key==='weekly'?'':' اضغط على أي جزء من الشريط عشان تشوف مقاساته.')+'</p>';
+      '</div><p>مقاسات السيستم قال إنها صفر وطلعت فاضية مستبعدة من النسبة · '+of('صفر وفاضي').length+' مقاس. اضغط على أي جزء من الشريط عشان تشوف مقاساته.</p>';
+  }
+  // حالة الجرد باللون كامل: اللون متجرد لما كل مقاساته تتجرد خلال الدورة، والباقي محتاج جرد.
+  function coverage(){
+    const {products}=snapshot;
+    const need=products.filter(p=>!p.fresh), done=products.length-need.length;
+    const never=need.filter(p=>p.vs.every(v=>!v.date)).length;
+    const vs=need.flatMap(p=>p.vs);
+    const pct=n=>products.length?(100*n/products.length).toFixed(1)+'%':'—';
+    return `<div class="ih-grid"><div class="ih-stat"><i style="background:conic-gradient(var(--accent) ${products.length?100*done/products.length:0}%,var(--border) 0)"></i>
+      <div>ألوان اتجردت بكل مقاساتها<strong>${pct(done)}</strong>${done} من ${products.length} لون</div>
+      <div>محتاج جرد دلوقتي<strong style="color:var(--red)">${pct(need.length)}</strong>${need.length} من ${products.length} لون<br>${sum(vs)} قطعة${split_(parts(vs))}${split_('ولا مقاس فيه اتجرد قبل كده: '+never+' · اتجرد قبل كده وناقص: '+(need.length-never))}</div></div></div>`;
   }
   function rings(){
-    const {variants:r,products:p,brands}=snapshot;
+    const {variants:r,brands}=snapshot;
     const groups=group(r,'brand');
-    const need=r.filter(v=>!v.fresh), never=need.filter(v=>!v.date).length;
-    return '<h3>التغطية خلال الدورة</h3><div class="ih-grid">'+metric('ألوان بكل مقاساتها',p.filter(x=>x.fresh).length,p.length)+
-      '</div><h3>محتاج جرد دلوقتي</h3><div class="ih-grid">'+metric('مقاسات ما اتجردتش خلال الدورة',need.length,r.length,
-        '<br>'+sum(need)+' قطعة'+split_(parts(need))+split_('لسه ماتجردش خالص: '+never+' · خارج الدورة: '+(need.length-never)))+
-      '</div><h3>نتيجة آخر جرد · لكل مقاس خلال الدورة</h3>'+results(r,'recent')+
+    return '<h3>حالة الجرد للمخزون</h3>'+coverage()+
+      '<h3>نتيجة آخر جرد · لكل مقاس خلال الدورة</h3>'+results(r)+
       '<h3>تغطية المقاسات حسب البراند</h3><div class="ih-grid">'+brands.map((b,i)=>{
         const a=groups.get(b);
         return `<button onclick="health.pick(${i})">${metric(b,a.filter(v=>v.fresh).length,a.length)}</button>`;
@@ -2296,32 +2299,21 @@ const health = (() => {
   function button(v,product){
     return `<button class="btn-outline" onclick="health.open(${v.i},${product})">${product?'جرد اللون':'جرد المقاس'}</button>`;
   }
-  function tasks(){
-    const {products,sample,week,variants}=snapshot;
-    const jobs=products.filter(p=>p.rank>1);
-    return `<h3>مهام النهارده · ${jobs.length} لون محتاج مراجعة</h3>
-      <label>طاقة اليوم <select onchange="health.capacity(this.value)">${Array.from({length:50},(_,i)=>i+1).map(n=>`<option ${n===limit?'selected':''}>${n}</option>`).join('')}</select> ألوان</label>
-      <div class="ih-grid">${jobs.slice(0,limit).map(p=>`<div class="ih-job"><b>${esc(p.name)}</b> · ${esc(p.brand)}<p>${p.state} · ${p.vs.filter(v=>v.rank===p.rank).length} مقاسات · ${p.q} قطعة في اللون${split_(parts(p.vs))}</p>${button(p,true)}</div>`).join('')}</div>
-      <h3>عينة الأسبوع من ${esc(week)} · ${sample.length} من ${variants.length} مقاس</h3>
-      <p>اتجرد ${sample.filter(v=>v.weekly).length} من ${sample.length} · آخر جرد لكل مقاس الأسبوع ده. الهامش التقريبي الأقصى عند ثقة 95% بالنقاط المئوية، ونتيجة العينة لسه أولية لحد ما تكتمل.</p>
-      ${results(sample,'weekly')}<div id="ihTable"></div>`;
-  }
   function list(product){
     return `<h3>${product?'كل لون صف · تاريخ أقدم مقاس وأعلى أولوية':'كل مقاس صف'} · عدد القطع</h3><div id="ihTable"></div>`;
   }
-  function mount(product,sample){
-    const rows=sample?snapshot.sample:product?snapshot.products:snapshot.variants;
+  function mount(product){
+    const rows=product?snapshot.products:snapshot.variants;
     table=EcoTable({mount:'#ihTable',id:'audit-'+active,rowKey:r=>r.key,paging:{size:100},
       search:{label:'بحث بالكود أو اللون أو البراند',keys:['name','brand','model']},
-      defaultSort:sample?{key:'checked',dir:'asc'}:{key:'rank',dir:'desc'},
+      defaultSort:{key:'rank',dir:'desc'},
       columns:[
-        ...(sample?[{key:'checked',label:'جرد الأسبوع',type:'list',value:r=>r.weekly?'تم':'باقي'}]:[]),
         {key:'name',label:product?'المنتج واللون':'SKU',type:'text',width:215},
         {key:'model',label:'الموديل',type:'list'},
         {key:'brand',label:'البراند',type:'list'},
         {key:'productStatus',label:'حالة المنتج',type:'list'},
         {key:'q',label:'عدد القطع',type:'number',width:150,html:r=>r.q+split_(parts(r.vs||[r]))},
-        ...(product?[]:[{key:'result',label:'نتيجة آخر جرد',type:'list',value:r=>result(r,sample?'weekly':'recent')}]),
+        ...(product?[]:[{key:'result',label:'نتيجة آخر جرد',type:'list',value:r=>result(r,'recent')}]),
         {key:'date',label:'آخر جرد',type:'datetime',sortValue:r=>Date.parse(r.date)||0,html:r=>r.date?esc(formatDateTime(r.date)):'—'},
         {key:'rank',label:'الأولوية',type:'number',firstDir:'desc'},
         {key:'state',label:'حالة الجرد',type:'list',width:155},
@@ -2329,8 +2321,8 @@ const health = (() => {
         {key:'open',label:'جرد',sort:false,html:r=>button(r,product)}
       ]});
     table.setRows(rows);
-    if(!sample && brand)table.setFilter('brand',[brand]);
-    if(!sample && !product && preset)table.setFilter('result',[preset]);
+    if(brand)table.setFilter('brand',[brand]);
+    if(!product && preset)table.setFilter('result',[preset]);
   }
   function render(){
     if(table){table.destroy();table=null;}
@@ -2343,12 +2335,12 @@ const health = (() => {
     }
     const {at}=snapshot;
     root.innerHTML=`<div class="ih-row"><label>دورة الجرد <select onchange="health.cycle(this.value)">${[15,30,60,90].map(n=>`<option value="${n}" ${days===n?'selected':''}>${n} يوم</option>`).join('')}</select></label>
-      <span class="ih-status">حالة المنتج: ${snapshot.statuses.map((x,i)=>`<label><input type="checkbox" ${hidden.has(x)?'':'checked'} onchange="health.status(${i})"> ${esc(x.length>1 && /^[A-Z]+$/.test(x)?x[0]+x.slice(1).toLowerCase():x)}</label>`).join(' ')}</span>
+      <div class="ih-status" role="group" aria-label="حالة المنتج">${snapshot.statuses.map((x,i)=>`<button type="button" aria-pressed="${!hidden.has(x)}" onclick="health.status(${i})">${esc(x.length>1 && /^[A-Z]+$/.test(x)?x[0]+x.slice(1).toLowerCase():x)}<span>${snapshot.colorCounts.get(x)}</span></button>`).join('')}</div>
       ${ecoFreshUnitHTML({id:'ihFresh',onclick:'health.refresh()'})}</div>
       ${failure?'<p role="alert">تعذّر التحديث، المعروض آخر تحميل كامل. '+esc(failure)+'</p>':''}
       ${views[active]()}`;
     ecoFreshUnitSet('ihFresh',at);
-    if(root.querySelector('#ihTable'))mount(active==='products',active==='tasks');
+    if(root.querySelector('#ihTable'))mount(active==='products');
   }
   return {
     tabs:Object.keys(views),
@@ -2364,7 +2356,6 @@ const health = (() => {
     },
     refresh:()=>load(true),
     cycle(n){days=Number(n);derive();render();},
-    capacity(n){limit=Number(n);render();},
     status(i){
       const x=snapshot.statuses[i];
       if(hidden.has(x))hidden.delete(x);
