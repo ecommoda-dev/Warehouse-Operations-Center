@@ -109,6 +109,7 @@ const TODAY_LOG = ['21','22','23'].map(id => ({ orderNumber:'600'+id, orderId:id
 //    بند §AWB-MACHINE بيتفحص بيه — والقياس الوحيد الممكن، لأن الفشل في
 //    الحقيقة **صامت**: الرد بيقول `ok` والبوليصة بتطلع، بس بتاعة الشحنة الغلط.
 let MOCK_NO_MACHINE = false;
+const RANGE_Q = [];   // §REPRINT-RANGE — فترات `get_print_log_export` المطلوبة
 // §WHEREABOUTS-GUARD (v1.65.0) — `POST /precheck-whereabouts` الوهمي.
 //   WH_BLOCK : خريطة `"<id>|<machine>"` → قيمة الميتافيلد (غيابه = فاضي)
 //   WH_OTHER : خريطة `"<id>|<machine>"` → قيمة الميتافيلد التاني (للعرض)
@@ -236,6 +237,7 @@ await page.route('**order-printer-worker.ecommoda-dev.workers.dev/**', async (ro
   if (action === 'hold_list') return route.fulfill(J({ ok:true, holds: [] }));
   if (action === 'get_print_log_export') {
     const q = Object.fromEntries(url.searchParams);
+    RANGE_Q.push(q);
     return route.fulfill(J({ ok:true, entries: q.dateFrom ? TODAY_LOG : [], total: TODAY_LOG.length, truncated:false }));
   }
   if (url.pathname === '/invoice' && INVOICE_OK) {
@@ -1074,6 +1076,16 @@ await freshQueue(); b0 = calls.length;
 await page.click('#tabReprint'); await page.waitForTimeout(900);
 const rpBody = await page.textContent('#reprintTableBody');
 check('🔴 مطبوعات النهارده بس، من غير `not_found`', rpBody.includes('#60021') && rpBody.includes('#60022') && rpBody.includes('#60023') && !rpBody.includes('#60099') && !rpBody.includes('#53404'), rpBody.slice(0,200));
+// §REPRINT-RANGE (v1.125.0)
+const askRange = async r => { await page.click(`#rpRange [data-range="${r}"]`); await page.waitForTimeout(900); return RANGE_Q.at(-1); };
+const dayDiff = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
+const qToday = RANGE_Q.at(-1);
+check('اختيار الفترة ظاهر والافتراضي النهارده', await page.isVisible('#rpRange') && qToday.dateFrom === qToday.dateTo, JSON.stringify(qToday));
+const qY = await askRange('yesterday');
+check('«إمبارح» = يوم واحد قبل النهارده', qY.dateFrom === qY.dateTo && dayDiff(qY.dateTo, qToday.dateTo) === 1, JSON.stringify(qY));
+const qW = await askRange('week');
+check('«آخر أسبوع» = من ٧ أيام لحد النهارده', dayDiff(qW.dateFrom, qW.dateTo) === 7 && qW.dateTo === qToday.dateTo, JSON.stringify(qW));
+await askRange('today');
 // §REPRINT-COLS (v1.115.0) — من v1.120.0 جدول لوحده (`reprintTable` · `#reprintTableBody`)، و١٤ عمود زي قبل كده
 const heads = (b = '#reprintTableBody') => page.$eval(b, x => [...x.closest('table').querySelectorAll('thead th')].map(t => t.textContent.replace(/[▲▼]/g,'').trim()));
 const rpCells = num => page.$eval(`#reprintTableBody tr:has-text("${num}")`, tr => [...tr.children].slice(2,5).map(td => td.textContent.replace(/\s+/g,' ').trim()));
