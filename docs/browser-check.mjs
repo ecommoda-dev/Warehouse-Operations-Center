@@ -1094,7 +1094,11 @@ check('«اليوم التالي» بيرجّع النهارده', RANGE_Q.at(-1
 await page.click('#rpCurDay'); await page.click('#dayPickOlder'); await page.waitForTimeout(400);
 await page.click('#dayPickList [data-day] >> nth=0'); await page.waitForTimeout(900);
 check('يوم من صفحة أقدم', dayDiff(RANGE_Q.at(-1).dateTo, qToday.dateTo) === 6, JSON.stringify(RANGE_Q.at(-1)));
-await page.click('#rpCurDay'); await page.fill('#dayPickDate', '2026-05-10'); await page.click('.rp-pick-date button'); await page.waitForTimeout(900);
+await page.click('#rpCurDay');
+await page.evaluate(() => { window.__picker = 0; HTMLInputElement.prototype.showPicker = () => { window.__picker++; }; });
+await page.click('#dayPickDate', { position: { x: 40, y: 10 } });
+check('🔴 الضغط في أي مكان في مربع التاريخ بيفتح التقويم', await page.evaluate(() => window.__picker) === 1);
+await page.fill('#dayPickDate', '2026-05-10'); await page.click('.rp-pick-date button'); await page.waitForTimeout(900);
 check('تاريخ محدد', RANGE_Q.at(-1).dateFrom === '2026-05-10' && RANGE_Q.at(-1).dateTo === '2026-05-10', JSON.stringify(RANGE_Q.at(-1)));
 await page.click('#rpCurDay'); await page.click('#dayPickList [data-day] >> nth=0'); await page.waitForTimeout(900);
 // §REPRINT-COLS (v1.115.0) — من v1.120.0 جدول لوحده (`reprintTable` · `#reprintTableBody`)، و١٤ عمود زي قبل كده

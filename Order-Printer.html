@@ -402,7 +402,7 @@
 .rp-pick-row.active:focus-visible { box-shadow: 0 0 0 3px var(--accent-border); }
 .rp-pick-nav, .rp-pick-date { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
 .rp-pick-date { margin-top: 14px; font-size: 13.5px; font-weight: 700; }
-.rp-pick-date input { flex: 1; font: inherit; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.rp-pick-date input { flex: 1; cursor: pointer; font: inherit; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
 
 .chan-chips {
   display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
@@ -962,7 +962,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 <div class="eco-overlay" id="dayOverlay" onclick="if(event.target===this)closeDayPicker()">
   <div class="eco-modal rp-pick" role="dialog" aria-modal="true" aria-labelledby="dayPickTitle">
     <div class="eco-modal-hdr">
-      <span id="dayPickTitle">🔁 إعادة طباعة — أنهي يوم؟</span>
+      <span id="dayPickTitle">🔁 إعادة طباعة — أي يوم؟</span>
       <button class="modal-close-x" onclick="closeDayPicker()" aria-label="إغلاق">✕</button>
     </div>
     <div class="eco-modal-body">
@@ -973,7 +973,7 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
       </div>
       <div class="rp-pick-date">
         <label for="dayPickDate">📅 تاريخ محدد</label>
-        <input type="date" id="dayPickDate">
+        <input type="date" id="dayPickDate" onclick="openDateCalendar(this)">
         <button type="button" class="rp-day-btn" onclick="pickTypedDay()">عرض</button>
       </div>
     </div>
@@ -1178,8 +1178,18 @@ input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-colo
 
       <div class="cl-entry">
         <div class="cl-head">
-          <span class="cl-ver">v1.126.0</span>
+          <span class="cl-ver">v1.127.0</span>
           <span class="cl-badge" id="clLatestBadge">آخر نسخة</span>
+          <span class="cl-date">31-12-2026</span>
+        </div>
+        <div class="cl-list">
+          <div class="cl-item"><span class="cl-tag change">تغيير</span><span>نافذة اليوم: الضغط في أي مكان في مربع «تاريخ محدد» بيفتح التقويم، والعنوان بقى «أي يوم؟».</span></div>
+        </div>
+      </div>
+
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">v1.126.0</span>
           <span class="cl-date">31-12-2026</span>
         </div>
         <div class="cl-list">
@@ -2356,6 +2366,8 @@ function openDayPicker() {
 // الإغلاق من غير اختيار = اليوم المعروض حاليًا.
 function closeDayPicker() { pickReprintDay(reprintDay); }
 function pageDayPicker(step) { dayPickPage = Math.max(0, dayPickPage + step); renderDayPicker(); }
+// الضغط في أي مكان في المربع بيفتح التقويم، مش الأيقونة بس.
+function openDateCalendar(input) { try { input.showPicker(); } catch {} }
 function pickTypedDay() {
   const d = document.getElementById("dayPickDate").value;
   if (!d || d > cairoToday() || d < "2026-01-01") return showToast("اختار تاريخ صحيح لحد النهارده", "warning");
