@@ -798,14 +798,24 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .redo-sec{font-size:13px;font-weight:800;color:var(--text-mid);margin-top:4px;}
 .redo-tbl-scroll{overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);}
 .redo-card .warn-banner,.redo-card .danger-banner{margin:0;}
-.redo-sec.is-old{color:var(--red);}
-.redo-tbl-scroll.is-old{border:1.5px solid var(--red-border);}
-.redo-tbl-scroll.is-old .data-table thead th{background:var(--red-light);color:var(--red-dark);border-bottom-color:var(--red-border);}
-.redo-tbl-scroll.is-old .data-table thead th,.redo-tbl-scroll.is-old .data-table tbody td{border-inline-start-color:var(--red-border);}
-.redo-tbl-scroll.is-old .data-table thead th:first-child,.redo-tbl-scroll.is-old .data-table tbody td:first-child{border-inline-start:none;}
-.redo-tbl-scroll .data-table tbody td.redo-items{white-space:normal;text-align:right;min-width:220px;line-height:1.7;}
-.redo-item{font-weight:700;}
+.redo-tbl-scroll .data-table tbody tr.redo-old td{background:var(--red-light);}
+.redo-tbl-scroll .data-table tbody tr.redo-new td{background:var(--accent-light);}
+.redo-tbl-scroll .data-table tbody tr.redo-new td.redo-diff,
+.redo-tbl-scroll .data-table tbody tr.redo-new .redo-item.redo-diff{background:var(--amber-light);box-shadow:inset 0 0 0 1px var(--amber-border);}
+.redo-tbl-scroll .data-table tbody td.redo-ship{white-space:nowrap;line-height:1.9;font-weight:800;border-inline-start:5px solid var(--border);}
+.redo-tbl-scroll .data-table tbody tr.redo-old td.redo-ship{color:var(--red-dark);border-inline-start-color:var(--red);}
+.redo-tbl-scroll .data-table tbody tr.redo-new td.redo-ship{color:var(--accent-dark);border-inline-start-color:var(--accent);}
+.redo-tbl-scroll .data-table tbody td.redo-items{white-space:normal;min-width:230px;}
+.redo-tbl-scroll .data-table tbody td.redo-addr{white-space:normal;min-width:180px;line-height:1.7;}
+.redo-item{display:flex;align-items:center;gap:6px;direction:ltr;text-align:left;background:var(--surface);
+  border:1px solid var(--border);border-radius:7px;padding:3px 6px;margin:2px 0;}
+.redo-qty{flex:none;min-width:28px;text-align:center;font-family:var(--font-mono);font-size:11px;font-weight:900;
+  color:var(--accent-dark);background:var(--accent-light);border:1px solid var(--accent-border);border-radius:5px;padding:1px 4px;}
+.redo-sku{font-family:var(--font-mono);font-size:11.5px;font-weight:700;}
+.redo-size{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text-secondary);margin-inline-start:auto;}
 .redo-dir{font-size:11.5px;font-weight:800;color:var(--text-secondary);}
+.redo-same{font-size:13px;font-weight:800;color:var(--green-dark);}
+.redo-changed{font-size:13px;font-weight:800;color:var(--amber-dark);}
 .redo-muted{font-size:12.5px;font-weight:600;color:var(--text-secondary);}
 .redo-actions{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:6px;}
 .redo-actions .redo-go{grid-column:2;}
@@ -947,6 +957,17 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge" id="clLatestVerBadge"></span>
+          <span class="cl-ver-date">31-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>«إعادة رفع»: لو العنوان ما اتغيّرش، الشحنة الجديدة بتاخد نفس محافظة ومدينة ومنطقة القديمة</b> من غير اختيار تاني. لو اتغيّر، الاختيار زي الأول. محتاج Worker 2.43.0.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span><b>جدول واحد:</b> القديمة (أحمر) والجديدة (أزرق) تحت بعض، والمختلف متلوّن أصفر.</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>المنتجات بقت سطر لكل صنف والكمية جنبه، من غير تكرار المقاس.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.128.0</span>
           <span class="cl-ver-date">30-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -5347,6 +5368,8 @@ async function redoLookup(method, value) {
     if (!d.ok) { redoFail(value, d.error || 'البحث فشل'); return; }
     redo.look = d;
     redo.row = d.row ? { ...d.row, orderId: `redo:${d.order.id}` } : null;
+    // نفس العنوان ⇒ اختيار الشحنة القديمة هو الافتراضي (والموظف يقدر يغيّره)
+    if (redo.row && d.addressReuse?.override) districtOverride[redo.row.orderId] = { ...d.addressReuse.override, reused: true };
     playBeep(d.blocked ? 'fail' : 'scan');
   } catch (e) {
     redoFail(value, redoError(e));
@@ -5364,64 +5387,125 @@ function clearRedo() { clearRedoRow(); redo.result = null; renderRedo(); focusRe
 // ─── §REDO::render ───
 function renderRedo() { renderRedoOrphans(); renderRedoResult(); renderRedoCard(); }
 
-// وصف المنتجات زي ما هو على بوسطة (`SKU / مقاس x2 + …`) — سطر لكل قطعة
+// وصف المنتجات اللي على بوسطة (`SKU / مقاس x2 + …`) ← سطر لكل صنف. عرض بس — النص المبعوت ما بيتغيّرش.
 const REDO_DIR = { out: 'الخارج', back: 'الراجع' };
-function redoContentsCells(contents, labelled, error) {
+function redoParseItem(t) {
+  const m = /^(.*?)\s+x(\d+)$/.exec(t);
+  const parts = (m ? m[1] : t).split(' / ');
+  let size = '';
+  if (parts.length > 1 && (parts[parts.length - 1] === parts[parts.length - 2] || parts[parts.length - 1] === '-')) parts.pop();
+  else if (parts.length >= 4) size = parts.pop();   // الـ SKU تلات أجزاء، والرابع اسم المقاس
+  return { qty: m ? m[2] : null, name: parts.join(' / '), size };
+}
+const redoItems = c => String(c?.description || '').split(/\s+[+|]\s+/).filter(Boolean).map(redoParseItem);
+const redoItemKey = x => `${x.name}|${x.size}|${x.qty}`;
+function redoCount(contents, labelled) {
   const c = contents || [];
-  if (!c.length) {
-    return ['—', error ? `<span class="redo-muted" title="${esc(error)}">تعذّر قراءة المنتجات من بوسطة</span>` : '—'];
-  }
-  const count = c.map(x => `${labelled ? `${REDO_DIR[x.dir]}: ` : ''}${x.count == null ? '—' : fmtNum(x.count)}`).join('<br>');
-  const items = c.map(x => (labelled ? `<div class="redo-dir">${REDO_DIR[x.dir]}</div>` : '')
-    + (x.description ? x.description.split(/\s+[+|]\s+/).map(t => `<div class="redo-item"><bdi>${esc(t)}</bdi></div>`).join('') : '—')).join('');
-  return [count, items];
+  if (!c.length) return '—';
+  return c.map(x => `${labelled ? `${REDO_DIR[x.dir]}: ` : ''}${x.count == null ? '—' : fmtNum(x.count)}`).join('<br>');
+}
+// `against` = محتوى الشحنة القديمة: الصنف اللي مش فيها بيتلوّن
+function redoItemsHTML(contents, labelled, error, against) {
+  const c = contents || [];
+  if (!c.length) return error ? `<span class="redo-muted" title="${esc(error)}">تعذّر قراءة المنتجات من بوسطة</span>` : '—';
+  return c.map(x => {
+    const old = against?.find(o => o.dir === x.dir);
+    const left = old ? redoItems(old).map(redoItemKey) : null;
+    const rows = redoItems(x).map(it => {
+      let diff = '';
+      if (left) {
+        const n = left.indexOf(redoItemKey(it));
+        if (n < 0) diff = ' redo-diff'; else left.splice(n, 1);
+      }
+      return `<div class="redo-item${diff}">${it.qty ? `<span class="redo-qty">×${esc(it.qty)}</span>` : ''}`
+        + `<span class="redo-sku">${esc(it.name)}</span>${it.size ? `<span class="redo-size">${esc(it.size)}</span>` : ''}</div>`;
+    }).join('');
+    return (labelled ? `<div class="redo-dir">${REDO_DIR[x.dir]}</div>` : '') + (rows || '—');
+  }).join('');
 }
 
-// 🔴 الجدول الأحمر = الشحنات اللي **هتتلغي** بس (ولو الأوردر ممنوع: كل الشحنات عشان السبب يبان).
-//    الباقي (دورة قديمة · نوع تاني) في سطر تحته — عمره ما يتقرا إنه هيتحذف.
-function redoShipmentsHTML(L) {
-  const title = '<div class="redo-sec is-old">الشحنات على بوسطة</div>';
-  if (!L.shipments.length) return `${title}<div class="redo-muted">مفيش ولا شحنة للأوردر على بوسطة دلوقتي.</div>`;
-  const state = s => REDO_STATE_AR[s.stateCode] || s.stateLabel || '—';
-  const scanned = s => (L.scanned === s.trackingNumber ? ' <span class="badge badge-muted">الممسوحة</span>' : '');
-  const rows = L.blocked ? L.shipments.filter(s => s.role !== 'gone') : L.shipments.filter(s => s.role === 'cancel');
-  const rest = L.shipments.filter(s => !rows.includes(s));
-  const table = rows.length ? `<div class="redo-tbl-scroll is-old"><table class="data-table"><thead><tr>
-    <th>البوليصة</th><th>الحالة</th><th>المبلغ</th><th>عدد القطع</th><th>المنتجات</th></tr></thead><tbody>`
-    + rows.map(s => {
-      const [count, items] = redoContentsCells(s.contents, s.jobType === 'exchange', s.contentsError);
-      return `<tr><td>${trackingLink(s.trackingNumber)}${scanned(s)}</td>
-        <td title="${esc(s.stateLabel || '')}">${esc(state(s))}</td>
-        <td class="col-num">${s.cod == null ? '—' : fmtNum(s.cod)}</td>
-        <td>${count}</td><td class="redo-items">${items}</td></tr>`;
-    }).join('')
-    + '</tbody></table></div>' : '<div class="redo-muted">مفيش شحنة قديمة هتتلغي.</div>';
-  const others = rest.length ? `<div class="redo-muted">شحنات تانية للأوردر مش هتتلمس: `
-    + rest.map(s => `${trackingLink(s.trackingNumber)} (${esc(state(s))})${scanned(s)}`).join(' · ') + '</div>' : '';
-  return title + table + others;
-}
-
-// نفس خلايا الجدول بالحرف (ونفس نافذة المنطقة وأزرار الاقتراحات) على صف واحد
-function redoNewHTML(L, r) {
+function redoNewContents(L, r) {
   const back = { dir: 'back', count: r.returnCount, description: r.returnDescription };
-  const contents = L.jobType === 's1' ? [{ dir: 'out', count: r.itemsCount, description: r.itemsDescription }]
+  return L.jobType === 's1' ? [{ dir: 'out', count: r.itemsCount, description: r.itemsDescription }]
     : L.jobType === 'exchange' ? [{ dir: 'out', count: r.outgoingCount, description: r.outgoingDescription }, back]
     : [back];
-  const [count, items] = redoContentsCells(contents, L.jobType === 'exchange');
+}
+function redoOldDegree(a) {
+  if (!a) return '—';
+  const t = a.districtId ? '📍 منطقة' : a.zoneId ? '🗺️ المدينة فقط' : '🏙️ المحافظة فقط';
+  return `<span class="badge badge-muted">${t}</span>`;
+}
+const redoName = (en, ar) => displayName(en, ar) || '';
+
+function redoOldRow(L, s) {
+  const a = s.address;
+  const state = REDO_STATE_AR[s.stateCode] || s.stateLabel || '—';
+  const scanned = L.scanned === s.trackingNumber ? ' <span class="badge badge-muted">الممسوحة</span>' : '';
+  const name = (en, ar) => (a ? esc(redoName(en, ar) || '—') : '—');
+  return `<tr class="redo-old">
+    <td class="redo-ship">القديمة${scanned}<br>${trackingLink(s.trackingNumber)}<br><span class="redo-muted" title="${esc(s.stateLabel || '')}">${esc(state)}</span></td>
+    <td class="redo-addr">${a?.firstLine ? `<bdi>${esc(a.firstLine)}</bdi>` : `<span class="redo-muted" title="${esc(s.contentsError || '')}">تعذّر قراءة العنوان</span>`}</td>
+    <td>${name(a?.cityName, a?.cityNameAr)}</td>
+    <td>${name(a?.zoneName, a?.zoneNameAr)}</td>
+    <td>${name(a?.districtName, a?.districtNameAr)}</td>
+    <td>${redoOldDegree(a)}</td>
+    <td class="col-num">${s.cod == null ? '—' : fmtNum(s.cod)}</td>
+    <td>${redoCount(s.contents, L.jobType === 'exchange')}</td>
+    <td class="redo-items">${redoItemsHTML(s.contents, L.jobType === 'exchange', s.contentsError)}</td></tr>`;
+}
+
+// نفس خلايا جدول الرفع (ونفس نافذة المنطقة) على صف واحد، والمختلف عن القديمة متلوّن
+function redoNewRow(L, r, old) {
+  const a = old?.address;
+  const contents = redoNewContents(L, r);
+  const ov = districtOverride[r.orderId];
+  const c = effCity(r);
+  const zone = rowBostaZone(r);
+  const districtId = ov ? (ov.districtId || null) : (rowAddrMode(r) === 'district' ? r.districtId : null);
+  const total = list => (list || []).reduce((n, x) => n + Number(x.count || 0), 0);
+  const d = flag => (flag ? ' redo-diff' : '');
+  const reused = ov?.reused ? ' <span class="badge badge-muted">♻️ زي القديمة</span>' : '';
   const cycle = L.jobType !== 's1' && r.cycleName ? `<div class="redo-muted">الدورة: <bdi>${esc(r.cycleName)}</bdi></div>` : '';
-  const cols = [
-    ['العنوان بالكامل (شوبيفاي)', 'cell-wrap cell-addr', shopifyAddressCell(r)],
-    ['محافظة بوسطة', 'cell-wrap cell-bosta-col bosta-val', cityCell(r)],
-    ['مدينة بوسطة', 'cell-wrap cell-bosta-col bosta-val bosta-green', districtZoneCell(r)],
-    ['منطقة بوسطة', 'cell-wrap cell-bosta-col bosta-val bosta-green', districtCell(r)],
-    ['حالة العنوان', '', addrModeCell(r)],
-    ['المبلغ', 'col-num', codCell(r)],
-    ['عدد القطع', '', count],
-    ['المنتجات', 'redo-items', items + cycle],
-  ];
-  return `<div class="redo-sec">الشحنة الجديدة (من بيانات شوبيفاي دلوقتي)</div>
-    <div class="redo-tbl-scroll"><table class="data-table"><thead><tr>${cols.map(c => `<th>${esc(c[0])}</th>`).join('')}</tr></thead>
-    <tbody><tr>${cols.map(c => `<td class="${c[1]}">${c[2]}</td>`).join('')}</tr></tbody></table></div>`;
+  return `<tr class="redo-new">
+    <td class="redo-ship">الجديدة</td>
+    <td class="redo-addr${d(L.addressReuse?.same === false)}">${shopifyAddressCell(r)}</td>
+    <td class="bosta-val${d(a && c.cityId !== a.cityId)}">${cityCell(r)}</td>
+    <td class="bosta-val${d(a && redoName(zone.en, zone.ar) !== redoName(a.zoneName, a.zoneNameAr))}">${districtZoneCell(r)}</td>
+    <td class="bosta-val${d(a && (districtId || null) !== (a.districtId || null))}">${districtCell(r)}</td>
+    <td>${addrModeCell(r)}${reused}</td>
+    <td class="col-num${d(old && old.cod != null && Number(old.cod) !== Number(r.cod || 0))}">${codCell(r)}</td>
+    <td class="${d(old?.contents?.length && total(old.contents) !== total(contents)).trim()}">${redoCount(contents, L.jobType === 'exchange')}</td>
+    <td class="redo-items">${redoItemsHTML(contents, L.jobType === 'exchange', null, old?.contents?.length ? old.contents : null)}${cycle}</td></tr>`;
+}
+
+// 🔴 الصفوف الحمرا = الشحنات اللي **هتتلغي** بس (ولو الأوردر ممنوع: كل الشحنات عشان السبب يبان).
+//    الباقي (دورة قديمة · نوع تاني) في سطر تحت — عمره ما يتقرا إنه هيتحذف.
+function redoTableHTML(L, r) {
+  const state = s => REDO_STATE_AR[s.stateCode] || s.stateLabel || '—';
+  const rows = L.blocked ? L.shipments.filter(s => s.role !== 'gone') : L.shipments.filter(s => s.role === 'cancel');
+  const rest = L.shipments.filter(s => !rows.includes(s));
+  const none = !L.shipments.length ? '<div class="redo-muted">مفيش ولا شحنة للأوردر على بوسطة دلوقتي.</div>'
+    : !rows.length ? '<div class="redo-muted">مفيش شحنة قديمة هتتلغي.</div>' : '';
+  const newRow = !L.blocked && r ? redoNewRow(L, r, rows[0]) : '';
+  const heads = ['الشحنة', 'العنوان بالكامل', 'محافظة بوسطة', 'مدينة بوسطة', 'منطقة بوسطة', 'حالة العنوان', 'المبلغ', 'عدد القطع', 'المنتجات'];
+  const table = rows.length || newRow ? `<div class="redo-tbl-scroll"><table class="data-table"><thead><tr>`
+    + heads.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>'
+    + rows.map(s => redoOldRow(L, s)).join('') + newRow + '</tbody></table></div>' : '';
+  const others = rest.length ? `<div class="redo-muted">شحنات تانية للأوردر مش هتتلمس: `
+    + rest.map(s => `${trackingLink(s.trackingNumber)} (${esc(state(s))})`
+      + (L.scanned === s.trackingNumber ? ' <span class="badge badge-muted">الممسوحة</span>' : '')).join(' · ') + '</div>' : '';
+  return none + redoAddressNote(L, r) + table + others;
+}
+function redoAddressNote(L, r) {
+  const a = L.addressReuse;
+  if (!a || !r || L.blocked) return '';
+  if (a.same === false) return '<div class="redo-changed">✏️ العنوان اتغيّر عن الشحنة القديمة — راجع المنطقة قبل الرفع.</div>';
+  if (a.override) {
+    return districtOverride[r.orderId]?.reused
+      ? '<div class="redo-same">♻️ العنوان ما اتغيّرش — الشحنة الجديدة على نفس بيانات القديمة.</div>'
+      : '<div class="redo-changed">العنوان ما اتغيّرش، بس إنت غيّرت الاختيار بإيدك.</div>';
+  }
+  return a.reason ? `<div class="redo-changed">⚠️ ${esc(a.reason)} — راجع العنوان قبل الرفع.</div>` : '';
 }
 
 function redoWhyNot(r) {
@@ -5454,8 +5538,7 @@ function renderRedoCard() {
       ${L.jobType ? `<span class="badge badge-info">${esc(REDO_JOB[L.jobType])}</span>` : ''}</div>`;
   const blocked = L.blocked ? `<div class="danger-banner">⛔ ${esc(L.blocked.message)}</div>` : '';
   const warns = (L.warnings || []).map(w => `<div class="warn-banner">⚠️ ${esc(w)}</div>`).join('');
-  box.innerHTML = `<div class="redo-card">${head}${blocked}${warns}${redoShipmentsHTML(L)}`
-    + `${!L.blocked && r ? redoNewHTML(L, r) : ''}${redoActionsHTML(L, r)}</div>`;
+  box.innerHTML = `<div class="redo-card">${head}${blocked}${warns}${redoTableHTML(L, r)}${redoActionsHTML(L, r)}</div>`;
 }
 
 // ─── §REDO::execute ───
@@ -5468,7 +5551,8 @@ async function submitRedo() {
     header: '♻️ تأكيد إعادة الرفع', lead: `إعادة رفع ${L.orderName} — ${REDO_JOB[L.jobType]}`,
     lines: [
       L.cancel.length ? `الشحنة ${L.cancel.join(' · ')} هتتلغي عند بوسطة نهائيًا.` : 'مفيش شحنة قديمة تتلغي.',
-      `شحنة جديدة على ${displayName(c.cityName, c.cityNameAr) || '—'} · ${addrModeInfo(r).label}`,
+      `شحنة جديدة على ${displayName(c.cityName, c.cityNameAr) || '—'} · ${addrModeInfo(r).label}`
+        + (districtOverride[r.orderId]?.reused ? ' (نفس بيانات الشحنة القديمة)' : ''),
       cod < 0 ? `بوسطة هتدفع للعميل ${fmtNum(Math.abs(cod))}.` : `بوسطة هتحصّل ${fmtNum(cod)}.`,
       L.jobType === 'return' ? 'مفيش بوليصة تتطبع — بوسطة هتستلم المرتجع من العميل.' : 'بعدها اطبع البوليصة الجديدة وارمي القديمة.',
     ],
@@ -5477,7 +5561,9 @@ async function submitRedo() {
   // الحالة ممكن تكون اتغيّرت والنافذة مفتوحة
   if (!okGo || redo.look !== L || redo.row !== r || redo.running || uploadRunning) return;
   const ov = districtOverride[r.orderId];
-  const override = ov ? {
+  // اختيار منسوخ من القديمة: الـ Worker بيطبّقه بنفسه بعد ما يتأكد إن العنوان لسه زي ما هو
+  const reuseAddress = ov?.reused ? L.addressReuse.trackingNumber : null;
+  const override = ov && !ov.reused ? {
     cityId: ov.cityId || undefined, districtId: ov.districtId || undefined,
     forceZone: ov.forceZone || undefined, zoneId: ov.zoneId || undefined,
     forceProvince: ov.forceProvince || undefined,
@@ -5487,7 +5573,7 @@ async function submitRedo() {
   try {
     const d = await apiPost('reupload', {
       jobType: L.jobType, employee: currentEmployee?.username || null, orderName: L.orderName,
-      expectedCancel: L.cancel, expectedTracking: L.shopifyTracking, override,
+      expectedCancel: L.cancel, expectedTracking: L.shopifyTracking, override, reuseAddress,
     });
     redo.result = { kind: 'done', d, look: L };
     setRedoOrphan(L.orderName, d.orphaned ? (d.row?.error || 'إنشاء الشحنة الجديدة فشل') : null);
