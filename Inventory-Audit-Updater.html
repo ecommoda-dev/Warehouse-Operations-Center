@@ -26,7 +26,7 @@
 #healthPanel h3{margin:20px 0 10px}
 .ih-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .ih-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:12px;margin:12px 0}
-.ih-stat,.ih-legend span,#healthPanel select,.ih-grid>button,#healthPanel summary{padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font:inherit}
+.ih-stat,.ih-legend span,#healthPanel select,.ih-grid>button{padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font:inherit}
 .ih-stat{display:flex;align-items:center;gap:16px;background:var(--surface-2)}
 .ih-stat strong{display:block;font-size:22px;color:var(--accent)}
 .ih-stat i{width:64px;aspect-ratio:1;border-radius:50%;mask:radial-gradient(circle,transparent 49%,var(--text-primary) 51%)}
@@ -38,12 +38,7 @@
 .ih-status button[aria-pressed="true"] span{border-color:var(--surface);color:var(--accent-dark)}
 .ih-result{display:flex;gap:2px;height:34px}
 .ih-result button{border:0;border-radius:var(--radius-sm);cursor:pointer;min-width:6px}
-.ih-map{height:500px;position:relative}
-.ih-map button,.ih-models button{border:1px solid var(--surface);font:inherit;background:var(--accent);cursor:pointer;padding:4px}
-.ih-map button{position:absolute;overflow:hidden;padding:0;font-size:12px;font-weight:700;line-height:1.3}
-.ih-map button,.ih-models button{color:var(--on-accent)}
-.ih-map button:hover{outline:2px solid var(--accent);z-index:1}
-#healthPanel summary,.ih-grid>button{cursor:pointer}
+.ih-grid>button{cursor:pointer}
 @media(max-width:560px){.main-tab-btn{white-space:normal;min-width:0;padding:8px 4px;text-align:center;line-height:1.3;}}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
 .modal-overlay.open{opacity:1;pointer-events:all;}
@@ -966,8 +961,7 @@ img.cf-img{cursor:zoom-in;}
   <button class="main-tab-btn" id="mainTabProd" onclick="switchMainTab('prod')">🧭 أولويات المنتجات</button>
   <button class="main-tab-btn" id="mainTabPriority" onclick="switchMainTab('priority')">🎯 أولويات المقاسات<span class="tab-badge" id="prioTabBadge" style="display:none;" title="أصناف P0 + P1"></span></button>
   <button class="main-tab-btn" id="mainTabLog" onclick="switchMainTab('log')">📜 سجل العمليات</button>
-  <button class="main-tab-btn" id="ihrings" onclick="switchMainTab('rings')">أ · أرقام وحلقات</button>
-  <button class="main-tab-btn" id="ihwarehouseMap" onclick="switchMainTab('warehouseMap')">ب · خريطة المخزن</button>
+  <button class="main-tab-btn" id="ihrings" onclick="switchMainTab('rings')">حالة الجرد</button>
   <button class="main-tab-btn" id="ihproducts" onclick="switchMainTab('products')">صحة المنتجات</button>
   <button class="main-tab-btn" id="ihsizes" onclick="switchMainTab('sizes')">صحة المقاسات</button>
 </div>
@@ -1436,6 +1430,15 @@ img.cf-img{cursor:zoom-in;}
           <span class="cl-ver-date">31-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>اتشال تاب «خريطة المخزن»، وتاب «أرقام وحلقات» بقى اسمه «حالة الجرد».</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.130.0</span>
+          <span class="cl-ver-date">31-12-2026</span>
+        </div>
+        <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>صحة المخزون: اتشال تاب «مهام النهارده» (ومعاه عينة الأسبوع) · «حالة الجرد للمخزون» قسم واحد باللون كامل · نتيجة آخر جرد: مظبوط وزيادة وعجز بالنسبة، ومربع «قطع اتجردت» اتشال · فلتر حالة المنتج بقى أزرار.</span></li>
         </ul>
       </div>
@@ -1816,7 +1819,7 @@ img.cf-img{cursor:zoom-in;}
       <details class="about-sec" open>
         <summary>📋 وصف الأداة</summary>
         <div class="about-sec-body">
-          <p>صحة المخزون للقراءة بس. التغطية حسب أحدث جرد، ونتيجة آخر جرد (مظبوط · زيادة · عجز) من آخر جرد بس لكل مقاس خلال الدورة (ناجح أو بتحذير، من غير الأرشفة). عدد القطع متقسّم متاح · محجوز، وفلتر حالة المنتج بيأثر على التابات الأربعة. اللون بيتحسب لما كل مقاساته تتجرد. الحركة بتقارن وقت تغيير on_hand بآخر جرد. حدّث بعد العدّ عشان تشوف النتيجة.</p>
+          <p>صحة المخزون للقراءة بس. التغطية حسب أحدث جرد، ونتيجة آخر جرد (مظبوط · زيادة · عجز) من آخر جرد بس لكل مقاس خلال الدورة (ناجح أو بتحذير، من غير الأرشفة). عدد القطع متقسّم متاح · محجوز، وفلتر حالة المنتج بيأثر على التابات التلاتة. اللون بيتحسب لما كل مقاساته تتجرد. الحركة بتقارن وقت تغيير on_hand بآخر جرد. حدّث بعد العدّ عشان تشوف النتيجة.</p>
           <p>أداة مراجعة وضبط الجرد — بتعرض أولويات المقاسات تلقائيًا (P0–P6) بفلاتر
              متقدمة وجرد متسلسل، وبتستثني من الـ Worker المنتجات غير المتتبعة
              (<code>inventoryItem.tracked = false</code>) وكل المنتج أو المقاس الموقوف (<code>custom.suspended = true</code>).</p>
@@ -2106,10 +2109,9 @@ const MAIN_TAB_BTN = { audit:'mainTabAudit', color:'mainTabColor', bulk:'mainTab
 const MAIN_TAB_KEY = 'woc_audit_tab';
 // §HEALTH — الحالة من الأولويات، والعدّات أحداث. مفيش نشر لجزء من النتيجة.
 const health = (() => {
-  const views = {rings, warehouseMap, products:()=>list(true), sizes:()=>list(false)};
+  const views = {rings, products:()=>list(true), sizes:()=>list(false)};
   // الترتيب = الأولوية. «اتحرك» إشارة بس (أي بيعة بتحرّك الرصيد) — مش بتعمل مهمة لوحدها.
   const states = ['مراجع','اتحرك بعد آخر جرد','خارج الدورة','لسه ماتجردش'];
-  const colors = ['green','blue','amber','red'];
   let snapshot, pending=false, failure='', active, days=30, table, brand='', preset='';
   const hidden=new Set();   // حالات المنتج المخفية بالفلتر — فاضي = الكل
   const statusOf=v=>v.productStatus||'غير محدد';
@@ -2262,40 +2264,6 @@ const health = (() => {
         return `<button onclick="health.pick(${i})">${metric(b,a.filter(v=>v.fresh).length,a.length)}</button>`;
       }).join('')+'</div>';
   }
-  function warehouseMap(){
-    const {brands,products}=snapshot;
-    const groups=group(products,'brand');
-    const blocks=brands.map((b,i)=>{
-      const items=groups.get(b);
-      // لون الموديل = الحالة اللي فيها أكبر عدد قطع (مش أسوأ مقاس)، وإلا الخريطة كلها تبقى لون واحد.
-      return {b,i,q:sum(items),vs:items.flatMap(p=>p.vs),models:[...group(items,'model')].map(([name,a])=>{
-        const w=states.map(()=>0);
-        for(const p of a)for(const v of p.vs)w[v.rank]+=v.q||0.001;
-        return {name,q:sum(a),vs:a.flatMap(p=>p.vs),rank:w.indexOf(Math.max(...w)),i:a[0].i};
-      })};
-    });
-    function split(a,x,y,w,h,draw){
-      if(!a.length)return '';
-      if(a.length===1)return draw(a[0],x,y,w,h);
-      const total=sum(a);
-      let k=1,v=a[0].q;
-      while(k<a.length-1 && v+a[k].q/2<total/2)v+=a[k++].q;
-      const f=v/total,wide=w>h;
-      return split(a.slice(0,k),x,y,wide?w*f:w,wide?h:h*f,draw)+
-        split(a.slice(k),wide?x+w*f:x,wide?y:y+h*f,wide?w*(1-f):w,wide?h:h*(1-f),draw);
-    }
-    const positive=a=>a.filter(v=>v.q).sort((a,b)=>b.q-a.q);
-    const pos=(x,y,w,h)=>`left:${x/10}%;top:${y/5}%;width:${w/10}%;height:${h/5}%`;
-    const tile=(m,style,label=true)=>`<button style="${style};background:var(--${colors[m.rank]})" title="${esc(m.name+' · '+m.q+' قطعة ('+parts(m.vs)+') · '+states[m.rank])}" onclick="health.model(${m.i})">${label?esc(m.name)+'<br>'+m.q:''}</button>`;
-    return '<h3>البراند ← الموديل</h3>المساحة حسب عدد القطع · اللون للحالة اللي فيها أكتر قطع · الاسم بيظهر على المربعات الكبيرة، والباقي بالوقوف عليه أو من الدليل تحت<div class="ih-row ih-legend">'+
-      states.map((s,i)=>`<span style="background:var(--${colors[i]}-light);border-inline-start:6px solid var(--${colors[i]})">${s}</span>`).join('')+
-      '</div><div class="ih-map">'+split(positive(blocks),0,0,1000,500,(b,x,y,w,h)=>{
-        const head=Math.min(24,h/4);
-        return `<button style="${pos(x,y,w,head)}" title="${esc(b.b+' · '+b.q+' قطعة ('+parts(b.vs)+')')}" onclick="health.pick(${b.i})">${esc(b.b)} · ${b.q}</button>`+
-          split(positive(b.models),x,y+head,w,h-head,(m,x,y,w,h)=>tile(m,pos(x,y,w,h),w>45&&h>32));
-      })+'</div><h3>دليل الموديلات شامل الصفري</h3>'+blocks.map(b=>
-        `<details><summary>${esc(b.b)} · ${b.models.length} موديل · ${b.models.filter(m=>!m.q).length} صفري</summary><div class="ih-row ih-models">${b.models.map(m=>tile(m,'')).join('')}</div></details>`).join('');
-  }
   function button(v,product){
     return `<button class="btn-outline" onclick="health.open(${v.i},${product})">${product?'جرد اللون':'جرد المقاس'}</button>`;
   }
@@ -2364,11 +2332,6 @@ const health = (() => {
     },
     result(k){preset=k;switchMainTab('sizes');preset='';},
     pick(i){brand=snapshot.brands[i];switchMainTab('products');brand='';},
-    model(i){
-      const p=snapshot.products[i];
-      brand=p.brand;switchMainTab('products');brand='';
-      table.setFilter('model',[p.model]);
-    },
     open(i,product){
       if(!product)return loadVariantFromPriority(snapshot.variants[i],false);
       const p=parseSku(snapshot.products[i].vs[0].sku);

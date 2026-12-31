@@ -185,10 +185,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const prioExtra=Array.from({length:125},(_,i)=>({...PRIORITIES[0],sku:'Zero / Blue / '+i,variantId:'size'+i,productId:'zero'}));
   const {page,ctx}=await makePage({prioExtra});
   await page.goto(BASE+'/'+PAGE);
-  await page.click('#ihwarehouseMap');
-  await page.waitForSelector('.ih-map');
-  is((await page.innerText('#healthPanel')).includes('1 صفري'),'الموديل الصفري موجود في الدليل');
-  is(!await page.locator('#ihtasks').count(),'تاب مهام النهارده اتشال');
+  await page.click('#ihsizes');
+  await page.waitForSelector('#ihTable tbody tr');
+  is(!await page.locator('#ihtasks,#ihwarehouseMap').count(),'تابي المهام والخريطة اتشالوا');
+  is((await page.innerText('#ihrings'))==='حالة الجرد','اسم التاب «حالة الجرد»');
   await ctx.close();
 }
 
@@ -221,9 +221,8 @@ for(const opts of [{},{prioTruncated:true},{brokenCursor:true},{workerVersion:'6
     is(await page.locator('#ihTable tbody tr').count()===1,'جزء العجز بيفتح مقاساته');
     await page.click('#ihrings');
     await page.selectOption('#healthPanel select','15');
-    await page.click('#ihwarehouseMap');
-    await page.click('.ih-map button[onclick*="model"]');
-    is(await page.isVisible('#ihTable .et'),'الموديل بيفتح جدول المنتجات');
+    await page.click('#ihproducts');
+    is(await page.isVisible('#ihTable .et'),'تاب صحة المنتجات بيفتح الجدول');
     await page.click('#ihsizes');
     is(await page.locator('#ihTable tbody tr').count()===3,'كل المقاسات بما فيها الصفري');
     const logs=calls.filter(c=>c.params?.view==='audit' && c.method==='GET');
@@ -280,7 +279,7 @@ console.log('\n② بجلسة — الهيكل والـ chrome من الـ shell
   is((await page.locator('#clLatestVerBadge').innerText()) === tv, 'بادج الـ changelog مطابق لنسخة الهب');
   is(await page.locator('#settingsOverlay').count() === 1 && !(await page.locator('#settingsOverlay').evaluate(e => e.classList.contains('open'))), 'مودال الإعدادات من الـ shell ومش مفتوح لوحده');
   is(await page.locator('#toastContainer').count() === 1, 'حاوية التوست من الـ shell');
-  is(await page.locator('.main-tabs-bar .main-tab-btn').count() === 10, '١٠ تابات مع صحة المخزون · جرد فردي · جرد لون كامل · جرد جماعي · أولويات المنتجات · أولويات المقاسات · سجل العمليات');
+  is(await page.locator('.main-tabs-bar .main-tab-btn').count() === 9, '٩ تابات مع صحة المخزون · جرد فردي · جرد لون كامل · جرد جماعي · أولويات المنتجات · أولويات المقاسات · سجل العمليات');
   is((await page.locator('.main-tabs-bar .main-tab-btn').nth(1).getAttribute('id')) === 'mainTabColor', '«جرد لون كامل» التاب التاني (بعد الفردي)');
   is(await page.locator('.inv-hub-card, .inv-back-btn').count() === 0, 'مفيش شاشة اختيار ولا أزرار رجوع (التابات هي التنقل)');
   is(await page.locator('#mainTabAudit.active').count() === 1 && await page.locator('#auditTabContent').isVisible(), 'الجرد الفردي هو التاب الافتراضي');
