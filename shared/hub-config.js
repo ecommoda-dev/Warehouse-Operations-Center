@@ -216,7 +216,7 @@ const ECO_WORKERS = {
   // ⚠️ الـ Worker ده **عضو في مجموعتين**: `delivery_cod_ops` (`WORKER_SECRET`) و`warehouse_ops` (`WORKER_SECRET_WAREHOUSE`) —
   //    تدوير أي من المجموعتين لازم يشمله. الخطوة اليدوية: `WORKER_SECRET_WAREHOUSE` = قيمة `warehouse_ops` → Promote.
   // 🎯 min 2.39.0 (23-12-2026) — تاب «إعادة رفع» بيعتمد على `reupload` + `contents`/`itemsDescription`.
-  bostaUpload: { url: 'https://bosta-orders-upload-worker.ecommoda-dev.workers.dev', min: '2.39.0', label: 'رفع بوسطة' },
+  bostaUpload: { url: 'https://bosta-orders-upload-worker.ecommoda-dev.workers.dev', min: '2.44.0', label: 'رفع بوسطة' },
   // 🧵 ديفوهات — صفحة `Defect-Products.html` (v1.70.0). `1.0.0` = أول نسخة؛ مفيش نسخة أقدم منشورة، فالحارس بيمسك حالة واحدة:
   // الـ Worker ما اتنشرش أو الـ Promote ناقص. الواجهة معتمدة عليه بالكامل (`register_defect` · `set_status` · `get_defects*` · `get_image`…)،
   // وعلى `core.js` (`apiUpload`/`apiGetBlob`) لرفع وعرض الصور.
@@ -224,7 +224,7 @@ const ECO_WORKERS = {
   defects: { url: 'https://defect-products-worker.ecommoda-dev.workers.dev', min: '1.0.0', label: 'ديفوهات' },
 };
 
-const TOOL_VERSION = 'v1.131.0';                     // الهب كله — مصدر واحد (#24)
+const TOOL_VERSION = 'v1.132.0';                     // الهب كله — مصدر واحد (#24)
 const LS_SECRET    = 'warehouse_ops_worker_secret';  // مفتاح مجموعة warehouse_ops (#39)
 const SHOP_HANDLE  = '6c7e1a-53';
 

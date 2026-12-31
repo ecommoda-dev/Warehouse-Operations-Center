@@ -961,6 +961,15 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
           <span class="cl-ver-date">31-12-2026</span>
         </div>
         <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span>«إعادة رفع» بترجّع حالة الأوردر بعد الشحنة الجديدة: <b>الشحن العادي Confirmed + Edit</b> · <b>الاستبدال Confirmed + EXCHANGE</b>. الاسترجاع زي ما هو. محتاج Worker 2.44.0.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.130.1</span>
+          <span class="cl-ver-date">31-12-2026</span>
+        </div>
+        <ul class="cl-items">
           <li class="cl-item"><span class="cl-tag change">تغيير</span><span>«إعادة رفع»: عنوان الشحنة القديمة على سطرين زي الجديدة، وتلوين المختلف بقى أقوى.</span></li>
         </ul>
       </div>
@@ -5285,6 +5294,9 @@ const REDO_ROLE = {
   gone: ['متلغية خلاص', 'badge-muted'], other: ['نوع تاني — مش هتتلمس', 'badge-muted'],
 };
 
+// اللي الـ Worker بيرجّع الأوردر ليه بعد الشحنة الجديدة (v2.44.0) — للعرض في نافذة التأكيد بس
+const REDO_STATUS = { s1: 'STATUS = Confirmed + Edit', exchange: '[S-2] = Confirmed + EXCHANGE' };
+
 // ─── §REDO::input ───
 const redoLatin = s => String(s ?? '')
   .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
@@ -5573,6 +5585,7 @@ async function submitRedo() {
         + (districtOverride[r.orderId]?.reused ? ' (نفس بيانات الشحنة القديمة)' : ''),
       cod < 0 ? `بوسطة هتدفع للعميل ${fmtNum(Math.abs(cod))}.` : `بوسطة هتحصّل ${fmtNum(cod)}.`,
       L.jobType === 'return' ? 'مفيش بوليصة تتطبع — بوسطة هتستلم المرتجع من العميل.' : 'بعدها اطبع البوليصة الجديدة وارمي القديمة.',
+      ...(REDO_STATUS[L.jobType] ? [`حالة الأوردر هتبقى ${REDO_STATUS[L.jobType]}.`] : []),
     ],
     okLabel: L.cancel.length ? 'إلغاء القديمة وإنشاء الجديدة' : 'إنشاء الشحنة',
   });
@@ -5628,6 +5641,7 @@ function redoResultHTML(res) {
     : '<div class="redo-big">🖨️ اطبع البوليصة الجديدة وارمي القديمة.</div>';
   const noLog = d.logged === false ? `<div>⚠️ العملية اتنفّذت بس السجل ما اتكتبش: ${esc(d.logError || '')}</div>` : '';
   const err = row.error ? `<div>${esc(row.error)}</div>` : '';
+  const st = d.statusReset ? `<div>حالة الأوردر بقت <bdi>${esc(d.statusReset.to)}</bdi>.</div>` : '';
   if (d.unknownState) {
     return box('bad', `<div class="redo-big">❓ ${name} — مش متأكدين من الشحنة الجديدة</div>${old}${err}${list}${noLog}${again}`);
   }
@@ -5636,11 +5650,11 @@ function redoResultHTML(res) {
       + `<button type="button" class="redo-go" onclick="redoAgain('${jsq(num)}')">🔁 حاول ترفع تاني</button>`);
   }
   if (d.status === 'success') {
-    return box('ok', `<div class="redo-big">✅ ${name} — اترفعت الشحنة الجديدة ${trackingLink(row.trackingNumber)}</div>${old}${print}${list}${noLog}`);
+    return box('ok', `<div class="redo-big">✅ ${name} — اترفعت الشحنة الجديدة ${trackingLink(row.trackingNumber)}</div>${old}${st}${print}${list}${noLog}`);
   }
   if (d.status === 'warning') {
     return box('warn', `<div class="redo-big">⚠️ ${name} — تم جزئيًا: الشحنة ${trackingLink(row.trackingNumber)} موجودة على بوسطة. متعيدش الرفع.</div>`
-      + `${old}${list}${print}${noLog}`);
+      + `${old}${st}${list}${print}${noLog}`);
   }
   return box('bad', `<div class="redo-big">✗ ${name} — ما اترفعتش شحنة جديدة</div>`
     + `${old || '<div>الشحنة القديمة زي ما هي — ما اتغيّرش حاجة.</div>'}${err}${list}${noLog}${again}`);
