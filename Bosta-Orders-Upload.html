@@ -801,7 +801,8 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
 .redo-tbl-scroll .data-table tbody tr.redo-old td{background:var(--red-light);}
 .redo-tbl-scroll .data-table tbody tr.redo-new td{background:var(--accent-light);}
 .redo-tbl-scroll .data-table tbody tr.redo-new td.redo-diff,
-.redo-tbl-scroll .data-table tbody tr.redo-new .redo-item.redo-diff{background:var(--amber-light);box-shadow:inset 0 0 0 1px var(--amber-border);}
+.redo-tbl-scroll .data-table tbody tr.redo-new .redo-item.redo-diff{background:var(--amber-border);
+  box-shadow:inset 0 0 0 2px var(--amber);font-weight:800;}
 .redo-tbl-scroll .data-table tbody td.redo-ship{white-space:nowrap;line-height:1.9;font-weight:800;border-inline-start:5px solid var(--border);}
 .redo-tbl-scroll .data-table tbody tr.redo-old td.redo-ship{color:var(--red-dark);border-inline-start-color:var(--red);}
 .redo-tbl-scroll .data-table tbody tr.redo-new td.redo-ship{color:var(--accent-dark);border-inline-start-color:var(--accent);}
@@ -957,6 +958,15 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--text-primary)
       <div class="cl-version-block">
         <div class="cl-version-row">
           <span class="cl-ver-badge" id="clLatestVerBadge"></span>
+          <span class="cl-ver-date">31-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>«إعادة رفع»: عنوان الشحنة القديمة على سطرين زي الجديدة، وتلوين المختلف بقى أقوى.</span></li>
+        </ul>
+      </div>
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge">v1.129.0</span>
           <span class="cl-ver-date">31-12-2026</span>
         </div>
         <ul class="cl-items">
@@ -5437,6 +5447,14 @@ function redoOldDegree(a) {
 }
 const redoName = (en, ar) => displayName(en, ar) || '';
 
+// `address1 - address2, city- province` ← نفس سطرين الشحنة الجديدة. شكل تاني = النص زي ما هو.
+function redoOldAddress(text) {
+  const m = /^(?:(.*), )?([^,]*)- ([A-Za-z0-9 ]+)$/.exec(text);
+  if (!m) return `<bdi>${esc(text)}</bdi>`;
+  const head = [m[3], m[2]].map(x => x.trim()).filter(Boolean).map(x => `<bdi>${esc(x)}</bdi>`).join(' ◀ ');
+  return `<div class="addr-head">${head}</div>` + (m[1] ? `<div class="addr-rest">${esc(m[1])}</div>` : '');
+}
+
 function redoOldRow(L, s) {
   const a = s.address;
   const state = REDO_STATE_AR[s.stateCode] || s.stateLabel || '—';
@@ -5444,7 +5462,7 @@ function redoOldRow(L, s) {
   const name = (en, ar) => (a ? esc(redoName(en, ar) || '—') : '—');
   return `<tr class="redo-old">
     <td class="redo-ship">القديمة${scanned}<br>${trackingLink(s.trackingNumber)}<br><span class="redo-muted" title="${esc(s.stateLabel || '')}">${esc(state)}</span></td>
-    <td class="redo-addr">${a?.firstLine ? `<bdi>${esc(a.firstLine)}</bdi>` : `<span class="redo-muted" title="${esc(s.contentsError || '')}">تعذّر قراءة العنوان</span>`}</td>
+    <td class="redo-addr">${a?.firstLine ? redoOldAddress(a.firstLine) : `<span class="redo-muted" title="${esc(s.contentsError || '')}">تعذّر قراءة العنوان</span>`}</td>
     <td>${name(a?.cityName, a?.cityNameAr)}</td>
     <td>${name(a?.zoneName, a?.zoneNameAr)}</td>
     <td>${name(a?.districtName, a?.districtNameAr)}</td>
